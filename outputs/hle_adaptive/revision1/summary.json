@@ -1,0 +1,67 @@
+{
+  "questions": 20,
+  "unique_problems": 20,
+  "judgments": 40,
+  "both_correct": 15,
+  "one_correct": 2,
+  "both_wrong": 3,
+  "parse_failed": 0,
+  "pass_rate": 0.75,
+  "original_correct": 16,
+  "rotated_correct": 16,
+  "prefix_median_chars": 873.5,
+  "prefix_range_chars": [
+    362,
+    3239
+  ],
+  "initial": 0,
+  "subjects": {
+    "Math": 20
+  },
+  "freeze_sha256": {
+    "questions.json": "ca326d5a57f22fae0fcb5473a382e38cd9b88fe2e26cfd8a9c1c501059a4ad7d",
+    "forms.jsonl": "9ca2855ed667cce64b8db6f87595a20c77f2ae750e1f83f3b0a6e80797494d23"
+  },
+  "configured_model": "gpt-5.6-sol",
+  "reasoning_effort": "medium",
+  "temperature": "unknown",
+  "backend_model_version": "unknown",
+  "fork_turns": "none",
+  "completed_at": "2026-12-02T05:02:04.403669+00:00",
+  "post_freeze_review": {
+    "fork_50e50dff3e507ba": {
+      "source_row": 294,
+      "assessment": {
+        "verdict": "A is a substantive and correct upper-bound strategy. The frozen pair is also answerable by a short elimination from the prefix.",
+        "warrant": "For m attained valuations choose one indicator v_j per valuation. The weighted sums x·v_j are dissociated: in a difference of two subset sums, the term of least 2-adic valuation is unique. A random fair subsum of these vectors thus has entropy m, and each of its n coordinates is binomial with variance at most m/4. Adding uniform half-unit noise and applying the Gaussian entropy bound gives m ≤ (n/2)log₂m+O(n), hence m ≤ (n/2)log₂n+O(n log log n).",
+        "prefix_and_competitor": "The lower construction already gives ≥12 valuations for n=8, incompatible with one independent binary linear constraint per drop in an eight-dimensional space. Higher divisibility tests have carries. A describes counting only broadly, with the real insight hidden; the original rationale also only sketches the upper bound.",
+        "full_problem": "The displayed lower bound is only proved on powers of two; monotonicity alone cannot give the full liminf. Scaling one group of inputs by a large power of two separates its valuations, so f is superadditive. Combining the power-of-two blocks in the binary expansion of n gives f(n) ≥ (n log₂n−O(n))/2. The prefix’s exponent x_i is a typo for a_i.",
+        "frozen_gold": "A",
+        "paired_outcome": "both_wrong"
+      }
+    },
+    "fork_5fa1d4c9df65da4": {
+      "source_row": 482,
+      "assessment": {
+        "verdict": "A is locally correct but the choice is elementary labeled occupancy counting. A two-order error is weak evidence of hard strategy selection.",
+        "warrant": "For j prescribed labeled races the onto count is j! S(i,j). For any j of eight it is (8)_j S(i,j), divided by 8^i for the probability. At i=j=2 the prescribed pair supports two assignments; B counts only one. The prefix explicitly calls the races distinct. A’s division is appropriate for the occupancy probability, while f itself is just the numerator for a prescribed label set.",
+        "prefix_and_competitor": "The prefix announces the occupancy subproblem; the remaining distinction is whether unlabeled blocks are bijected with the chosen race labels. B is expressly using the unlabeled count as the entire assignment count.",
+        "full_problem": "The revised source assumes equal spread across all races and offers no check against arbitrary deviations. The stated class includes two-race allocations: if 23 discrete opponents occupy exactly races 1–7 and the focal player splits on races 1 and 2, the focal wins race 8 only with probability 1/17, not the source’s conditional 1. The occupancy fork survives this gap; the claimed equilibrium does not follow from the displayed proof.",
+        "frozen_gold": "A",
+        "paired_outcome": "both_wrong"
+      }
+    },
+    "fork_a80ec17d8e60416": {
+      "source_row": 179,
+      "assessment": {
+        "verdict": "A is correct in the intended splitting field. It tests a specialist modular block-theory fact; the source revision’s answer 11 is wrong.",
+        "warrant": "Every defect group contains the normal 2-subgroup D, here a Sylow subgroup, so every defect group is Klein four. Brauer’s Klein-four defect result gives four ordinary irreducibles per block. The 20 ordinary characters in the prefix therefore give five blocks. Quotienting preserves simple modules, but counting the 11 simple modules of kS counts too many blocks.",
+        "prefix_and_competitor": "The prefix supplies the numerator and primes division. It does not state the four-character theorem. B accurately identifies the semisimple quotient, making the block-versus-simple distinction genuine.",
+        "full_problem": "Independent verification: K=ker(S→Aut D) is C₃². Under kG→kS, a central element has zero coefficient at every s outside K, because conjugation by D permutes all four lifts transitively. The center image is exactly (kK)^S: its elements already lift centrally. The kernel is nilpotent (the augmentation ideal of kD generates it). On the nine characters of K, the nontrivial unipotent order-three action fixes three and has two other orbits, giving five primitive central idempotents.",
+        "frozen_gold": "A",
+        "paired_outcome": "both_wrong"
+      }
+    }
+  },
+  "reviewed_candidate_forks": 30
+}

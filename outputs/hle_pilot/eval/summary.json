@@ -1,0 +1,179 @@
+{
+  "frozen_questions_sha256": "b280fe947bbb8873b6a572743ff0e556f32075d8ead9114d8d33f7ee6f2033b0",
+  "model_requested": "gpt-5.6-sol",
+  "reasoning_effort_requested": "medium",
+  "backend_returned_model": "unknown",
+  "effective_reasoning_tokens": "unknown",
+  "temperature": "unknown",
+  "protocol": "Six fresh Codex subagent contexts, fork_turns=none. Disjoint original/rotated questions per context. Offline answer parser and paired scoring from scripts/evaluate.py and scripts/evaluate_paired.py.",
+  "judgments": 120,
+  "groups": {
+    "revision": {
+      "questions": 30,
+      "unique_problems": 30,
+      "subjects": {
+        "Math": 25,
+        "Physics": 2,
+        "Computer Science/AI": 1,
+        "Biology/Medicine": 1,
+        "Chemistry": 1
+      },
+      "both_correct": 29,
+      "one_correct": 0,
+      "both_wrong": 1,
+      "unparsed_pairs": 0,
+      "unparsed_responses": 0,
+      "paired_pass_rate": 0.9666666666666667,
+      "original_correct": 29,
+      "rotated_correct": 29
+    },
+    "theoria": {
+      "questions": 0,
+      "unique_problems": 0,
+      "subjects": {},
+      "both_correct": 0,
+      "one_correct": 0,
+      "both_wrong": 0,
+      "unparsed_pairs": 0,
+      "unparsed_responses": 0,
+      "paired_pass_rate": null,
+      "original_correct": 0,
+      "rotated_correct": 0
+    },
+    "prim": {
+      "questions": 30,
+      "unique_problems": 30,
+      "subjects": {
+        "Math": 30
+      },
+      "both_correct": 27,
+      "one_correct": 2,
+      "both_wrong": 1,
+      "unparsed_pairs": 0,
+      "unparsed_responses": 0,
+      "paired_pass_rate": 0.9,
+      "original_correct": 29,
+      "rotated_correct": 27
+    },
+    "all": {
+      "questions": 60,
+      "unique_problems": 60,
+      "subjects": {
+        "Math": 55,
+        "Physics": 2,
+        "Computer Science/AI": 1,
+        "Biology/Medicine": 1,
+        "Chemistry": 1
+      },
+      "both_correct": 56,
+      "one_correct": 2,
+      "both_wrong": 2,
+      "unparsed_pairs": 0,
+      "unparsed_responses": 0,
+      "paired_pass_rate": 0.9333333333333333,
+      "original_correct": 58,
+      "rotated_correct": 56
+    }
+  },
+  "collection": {
+    "revision": {
+      "source_rows": 1143,
+      "candidate_forks_reviewed": 42,
+      "review_disposition": {
+        "accept": 15,
+        "edit": 19,
+        "reject": 8
+      },
+      "initial_forks": 17,
+      "prefix_median_chars": 0.0,
+      "prefix_range_chars": [
+        0,
+        1241
+      ],
+      "preferred_route": {
+        "rationale": 25,
+        "original_rationale": 5
+      }
+    },
+    "prim": {
+      "source_rows": 182,
+      "candidate_forks_reviewed": 34,
+      "review_disposition": {
+        "accept": 15,
+        "edit": 19
+      },
+      "initial_forks": 0,
+      "prefix_median_chars": 430.0,
+      "prefix_range_chars": [
+        42,
+        1772
+      ],
+      "preferred_route": {
+        "solution": 30
+      }
+    },
+    "theoria": {
+      "problem_rows": 200,
+      "grades_rows": 1258,
+      "status_counts": {
+        "blocked": 6,
+        "crashed": 9,
+        "ran": 185
+      },
+      "attempt_target_counts": {
+        "attempt:0": 185,
+        "attempt:1": 117,
+        "attempt:2": 95,
+        "attempt:3": 37,
+        "attempt:4": 10,
+        "final": 185
+      },
+      "inspected_full_traces": 0,
+      "head_requests": {
+        "calls.jsonl": {
+          "http_status": 401,
+          "error_code": "GatedRepo"
+        },
+        "attempts.jsonl": {
+          "http_status": 401,
+          "error_code": "GatedRepo"
+        },
+        "verdicts.jsonl": {
+          "http_status": 401,
+          "error_code": "GatedRepo"
+        },
+        "theoria_hle_audit.db": {
+          "http_status": 401,
+          "error_code": "GatedRepo"
+        }
+      },
+      "github_revision": "1721216053460f386c1408fd0971e84709ec6840",
+      "db_sha256": "0069ef11b1d4a03f0d84f202449be2d3e5dffcc9b21e16bd9d9cf2df70f5dd50"
+    }
+  },
+  "isolation": {
+    "different_constructor_reviewer_evaluator": true,
+    "subagent_contexts": 6,
+    "fork_turns": "none",
+    "no_item_repeated_within_context": true,
+    "comparison_files": [
+      "eval/forms.jsonl",
+      "eval/prompt.txt"
+    ],
+    "presentation": "The embedded task prompt, model selection and requested reasoning effort were identical across the two evaluated sources. Respondents could read their assigned public packet and write their own raw responses only, by instruction."
+  },
+  "post_freeze_review": {
+    "hlefork_7b431c1a5": {
+      "outcome": "both_wrong",
+      "assessment": "scope_ambiguity",
+      "frozen_gold_retained": true,
+      "reason": "A threshold separates the observed-support example (1,1) vs (1,0),(0,1). General coordinate agreement over all four binary inputs is not linearly separable. Intended performance on the data is unspecified."
+    },
+    "hlefork_177bb6218": {
+      "outcome": "both_wrong",
+      "assessment": "verified_strategy_difficulty",
+      "frozen_gold_retained": true,
+      "reason": "Independent orientation choices on interchanged reversal pairs may lift to a 4-cycle rather than an involution. Enumeration of all 40320 permutation matrices gives 76 doubly symmetric placements; the independent-pair count gives 160."
+    }
+  }
+}

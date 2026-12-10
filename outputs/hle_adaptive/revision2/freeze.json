@@ -1,0 +1,336 @@
+{
+  "frozen_at": "2026-12-02T05:15:15.853494+00:00",
+  "source_versions": {
+    "revision": "0bc83643672d4f68a5f89998617a639d85e7318b",
+    "prim": "6a609e1fa2cb9cc7be4c99c5f67c69d28b5b422e",
+    "theoria": "8f040b79c6b3a451c2abe288cadbd953d467510c"
+  },
+  "sha256": {
+    "questions.json": "7b9d74ea105ba7727db7a36c352066ac462440181b07be6586aa48820ce5fc4b",
+    "forms.jsonl": "9dfe0339254e68dca5f71f0a8bd0b4cb0eee1a060207905d1000be83621ad759"
+  },
+  "prompt_sha256": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550",
+  "orders": [
+    {
+      "key": "a4163d7b5b88756",
+      "id": "fork_39843bf05a42866",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "1976e514d7fe414",
+      "id": "fork_39843bf05a42866",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "90c8a864022c03e",
+      "id": "fork_16158ea4acd7e9c",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "e2032578510576d",
+      "id": "fork_16158ea4acd7e9c",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "92b162864ab533d",
+      "id": "fork_26e54cd56219468",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "ddcecc1b82f3b34",
+      "id": "fork_26e54cd56219468",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "0884213ac5afaa0",
+      "id": "fork_31d3f3e24cb8aa2",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "198f43ef7a09df4",
+      "id": "fork_31d3f3e24cb8aa2",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "c854cc74e85cdc7",
+      "id": "fork_fc9856e2b808e2d",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "e2c30ab75734cb5",
+      "id": "fork_fc9856e2b808e2d",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "272a4f566e7b3a0",
+      "id": "fork_3b9ed7cc67fffe5",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "ba697d1de1c5ddf",
+      "id": "fork_3b9ed7cc67fffe5",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "13a9f804ceef7a5",
+      "id": "fork_8f335893fc5af78",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "d6bcf3c61d9251c",
+      "id": "fork_8f335893fc5af78",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "577a866049a982f",
+      "id": "fork_f4b24a5b499a20c",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "e923607212464fa",
+      "id": "fork_f4b24a5b499a20c",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "9c909f152be6bfd",
+      "id": "fork_5ddac4bbc5f4b0c",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "54e389a008a0cc6",
+      "id": "fork_5ddac4bbc5f4b0c",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "d6dd074cee830b5",
+      "id": "fork_268ba27d1283f58",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "16309d30e353a31",
+      "id": "fork_268ba27d1283f58",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "285c5459f7e91cf",
+      "id": "fork_7d4987055a40475",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "949afe2456e97c4",
+      "id": "fork_7d4987055a40475",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "7c963fd0983a8f3",
+      "id": "fork_3d5017838785648",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "cb2f50d435addc1",
+      "id": "fork_3d5017838785648",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "31813228ab0ea72",
+      "id": "fork_21d113539fc5fd0",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "137a14d1995b5bd",
+      "id": "fork_21d113539fc5fd0",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "2f90b74472d89bb",
+      "id": "fork_c489bf957624af9",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "dc96e598084371a",
+      "id": "fork_c489bf957624af9",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "04746d4c6c67cf7",
+      "id": "fork_ac7510ef18bc6cd",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "ec34948df35a43d",
+      "id": "fork_ac7510ef18bc6cd",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "60b5019be4720c1",
+      "id": "fork_6eb25aec1b79ca2",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "d7bc4116820f858",
+      "id": "fork_6eb25aec1b79ca2",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "9f2cf3c476df8d4",
+      "id": "fork_b434d462d437017",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "179d4d390ba03dd",
+      "id": "fork_b434d462d437017",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "3a960870e976364",
+      "id": "fork_5c3a5bf33afeb59",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "2e3a2c89f243eb2",
+      "id": "fork_5c3a5bf33afeb59",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "d2d88b6b7f68b44",
+      "id": "fork_046fb85fed94877",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "6e8efecdca2a7a0",
+      "id": "fork_046fb85fed94877",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "5fb727ec1f55820",
+      "id": "fork_6453236b3f2ccdf",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "6997776f8c04096",
+      "id": "fork_6453236b3f2ccdf",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    }
+  ],
+  "review": "Independent prospective defense of both options, followed by checking source traces; repaired the continuant cut and matched the scope of four local forks before freezing.",
+  "selection": {
+    "reviewed": 33,
+    "frozen_ids": [
+      1066,
+      338,
+      424,
+      735,
+      366,
+      1111,
+      1003,
+      299,
+      212,
+      244,
+      790,
+      8,
+      187,
+      162,
+      568,
+      1026,
+      132,
+      1089,
+      1098,
+      980
+    ],
+    "excluded_source_rows": [
+      28,
+      97,
+      200,
+      357,
+      377,
+      451,
+      539,
+      762,
+      935,
+      1050,
+      1078,
+      1122,
+      1134
+    ]
+  }
+}

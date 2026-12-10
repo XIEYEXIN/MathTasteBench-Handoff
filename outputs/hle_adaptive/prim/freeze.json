@@ -1,0 +1,326 @@
+{
+  "frozen_at": "2026-12-02T04:59:54.406274+00:00",
+  "source_versions": {
+    "revision": "0bc83643672d4f68a5f89998617a639d85e7318b",
+    "prim": "6a609e1fa2cb9cc7be4c99c5f67c69d28b5b422e",
+    "theoria": "8f040b79c6b3a451c2abe288cadbd953d467510c"
+  },
+  "sha256": {
+    "questions.json": "fcfd3a31b44f6d90882694f293cb550e2651ae16e33abf9b0156e5c3914730a1",
+    "forms.jsonl": "0692c94200bc0499b4cd720e981d1e00cba477669163c8786113b99cd0b861a1"
+  },
+  "prompt_sha256": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550",
+  "orders": [
+    {
+      "key": "fb8da17b50b5be4",
+      "id": "fork_13eae36954350e7",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "4f7239f5fbf7dc4",
+      "id": "fork_13eae36954350e7",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "ef77e7a6ed1d538",
+      "id": "fork_09675d8c7976cd9",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "81313f1f3c02091",
+      "id": "fork_09675d8c7976cd9",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "38889ae73b2e002",
+      "id": "fork_71553ec805d381a",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "799239fcac1fb20",
+      "id": "fork_71553ec805d381a",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "6acdc31bbc01f81",
+      "id": "fork_bba1c84bc39fcfb",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "6f71d3bdb257428",
+      "id": "fork_bba1c84bc39fcfb",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "d645bda248821fd",
+      "id": "fork_0a950d4b2a6e2c2",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "c6ddfef36ba28ff",
+      "id": "fork_0a950d4b2a6e2c2",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "8b9dc6e94f9cc7c",
+      "id": "fork_3ceb79ce2af2c6d",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "f502d66662dd1f6",
+      "id": "fork_3ceb79ce2af2c6d",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "ef7a66cf2f9c7bc",
+      "id": "fork_443ea884a5ed7f1",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "71bc619883f40f8",
+      "id": "fork_443ea884a5ed7f1",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "2f4d5f68e8c6e76",
+      "id": "fork_d52cd539e0e45b5",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "d18a7690098c368",
+      "id": "fork_d52cd539e0e45b5",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "bdccef29a1473b3",
+      "id": "fork_6afb532b04914a5",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "ef6b1f97ca347eb",
+      "id": "fork_6afb532b04914a5",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "d7db8f72cdd5b5f",
+      "id": "fork_915a8fc96dd99e5",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "a7b14ba35dfbd4a",
+      "id": "fork_915a8fc96dd99e5",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "fbdfdc7ff3ce4a5",
+      "id": "fork_4cdbd4dd2490e6c",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "28e4149a0483737",
+      "id": "fork_4cdbd4dd2490e6c",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "47473bff351ad3d",
+      "id": "fork_a717ba2a6bf1f7d",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "59fa8caf65edb82",
+      "id": "fork_a717ba2a6bf1f7d",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "6b5e4582a67aab9",
+      "id": "fork_b05238cac455959",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "8bc8e2e14c79d5b",
+      "id": "fork_b05238cac455959",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "c8ef784537ac0eb",
+      "id": "fork_091fd6b237e2060",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "69596516c3168bf",
+      "id": "fork_091fd6b237e2060",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "54e1d9e13f80e39",
+      "id": "fork_ff4da35e74c3db2",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "2f4e5877c5ae6c4",
+      "id": "fork_ff4da35e74c3db2",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "7aced5b3a2c3e88",
+      "id": "fork_62423978b5e9474",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "b747a94ce804341",
+      "id": "fork_62423978b5e9474",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "2108ae1c32ac7e4",
+      "id": "fork_4ab3a6394f24018",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "96f215358ce2049",
+      "id": "fork_4ab3a6394f24018",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "041b30ae1afbc56",
+      "id": "fork_1d3acfce8dbfce6",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "9a0db6244b511dc",
+      "id": "fork_1d3acfce8dbfce6",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "ec32149887a6a2b",
+      "id": "fork_fee3793fd90d1fc",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "5b5c80a016d8a94",
+      "id": "fork_fee3793fd90d1fc",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "445e5909bd4bb42",
+      "id": "fork_3d96f54009e9472",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "7977e7a0c3e4a80",
+      "id": "fork_3d96f54009e9472",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    }
+  ],
+  "review": "Evidence-blind red team then source verification; wording repairs and exclusions applied before freezing.",
+  "selection": {
+    "reviewed": 23,
+    "frozen_ids": [
+      149,
+      28,
+      18,
+      29,
+      68,
+      164,
+      92,
+      72,
+      60,
+      56,
+      32,
+      90,
+      136,
+      112,
+      115,
+      81,
+      148,
+      175,
+      140,
+      93
+    ],
+    "excluded_source_rows": [
+      9,
+      38,
+      117
+    ]
+  }
+}

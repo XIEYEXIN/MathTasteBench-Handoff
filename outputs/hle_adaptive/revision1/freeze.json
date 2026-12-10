@@ -1,0 +1,333 @@
+{
+  "frozen_at": "2026-12-02T04:59:54.390980+00:00",
+  "source_versions": {
+    "revision": "0bc83643672d4f68a5f89998617a639d85e7318b",
+    "prim": "6a609e1fa2cb9cc7be4c99c5f67c69d28b5b422e",
+    "theoria": "8f040b79c6b3a451c2abe288cadbd953d467510c"
+  },
+  "sha256": {
+    "questions.json": "ca326d5a57f22fae0fcb5473a382e38cd9b88fe2e26cfd8a9c1c501059a4ad7d",
+    "forms.jsonl": "9ca2855ed667cce64b8db6f87595a20c77f2ae750e1f83f3b0a6e80797494d23"
+  },
+  "prompt_sha256": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550",
+  "orders": [
+    {
+      "key": "58f660c9d824aa7",
+      "id": "fork_35e1c327ab09ace",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "b921db91af6c6da",
+      "id": "fork_35e1c327ab09ace",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "06b93a1d59c01fe",
+      "id": "fork_7d88b14b2cb33c4",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "8dba7eb881d3427",
+      "id": "fork_7d88b14b2cb33c4",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "5a11199db0fabc2",
+      "id": "fork_9e5f29193b0c124",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "5755010849ba70b",
+      "id": "fork_9e5f29193b0c124",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "a3c699a76b1773b",
+      "id": "fork_55784b516076a1c",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "2f8c0b587dea0f0",
+      "id": "fork_55784b516076a1c",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "98c739b66fd9b2a",
+      "id": "fork_e3fa0d711e79c1d",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "c68859afb8ab4f0",
+      "id": "fork_e3fa0d711e79c1d",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "997c6d53dcb2500",
+      "id": "fork_50e50dff3e507ba",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "728bbc0c90e5137",
+      "id": "fork_50e50dff3e507ba",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "716f7acb9b0f095",
+      "id": "fork_63329364098869b",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "1443ea365874a41",
+      "id": "fork_63329364098869b",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "3de80ee03eca33c",
+      "id": "fork_92166f72675c43c",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "53d5a409527c291",
+      "id": "fork_92166f72675c43c",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "b55ce9c3231382b",
+      "id": "fork_3bd432099d066b1",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "0a56a78654f0093",
+      "id": "fork_3bd432099d066b1",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "f1470e62f80c809",
+      "id": "fork_f87bd2c9b233721",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "f90e2ac1335afb6",
+      "id": "fork_f87bd2c9b233721",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "59cd3e975554669",
+      "id": "fork_53a998eb0ad8f9d",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "bad60d12e7a0bc7",
+      "id": "fork_53a998eb0ad8f9d",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "40bc66a2445ecf6",
+      "id": "fork_c61aa5ce1a1878a",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "5822c29af7a7ec5",
+      "id": "fork_c61aa5ce1a1878a",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "1cdd23ea2a4bfde",
+      "id": "fork_5fa1d4c9df65da4",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "8c7891ee09f5f14",
+      "id": "fork_5fa1d4c9df65da4",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "ccad5895ce40fd1",
+      "id": "fork_8cc9985034cb480",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "cb960ea56b78861",
+      "id": "fork_8cc9985034cb480",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "1faf75861a4d228",
+      "id": "fork_66768f85a57fa7a",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "2c55d2992a91002",
+      "id": "fork_66768f85a57fa7a",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "457f31d207e7028",
+      "id": "fork_dba97843d117236",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "35fa7114f78c8fb",
+      "id": "fork_dba97843d117236",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "5938e6d29fbe63b",
+      "id": "fork_fff6724e24dd928",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "adce8ee8956f7e9",
+      "id": "fork_fff6724e24dd928",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "a95d808d149ba35",
+      "id": "fork_0e7a2bd33e12dd1",
+      "order": "original",
+      "packet": 0,
+      "gold": "A"
+    },
+    {
+      "key": "35373104a86723a",
+      "id": "fork_0e7a2bd33e12dd1",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "b2a5599e10924f2",
+      "id": "fork_8040752b0a3b9b0",
+      "order": "original",
+      "packet": 0,
+      "gold": "B"
+    },
+    {
+      "key": "c937c7c669e6ca9",
+      "id": "fork_8040752b0a3b9b0",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "a73c5e8718a3c9b",
+      "id": "fork_a80ec17d8e60416",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "c8dce88e5dee722",
+      "id": "fork_a80ec17d8e60416",
+      "order": "rotated",
+      "packet": 0,
+      "gold": "B"
+    }
+  ],
+  "review": "Prospective red-team review followed by separate source check and option revisions. Removed equivalent routes, already signaled cuts and faulty shared derivations.",
+  "selection": {
+    "reviewed": 30,
+    "frozen_ids": [
+      418,
+      215,
+      294,
+      449,
+      553,
+      265,
+      248,
+      319,
+      482,
+      730,
+      1014,
+      1117,
+      826,
+      975,
+      777,
+      1048,
+      580,
+      179,
+      994,
+      734
+    ],
+    "excluded_source_rows": [
+      13,
+      127,
+      156,
+      301,
+      321,
+      533,
+      557,
+      908,
+      1061,
+      1127
+    ]
+  }
+}

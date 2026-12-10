@@ -1,0 +1,123 @@
+"""Create isolated public question packets and score completed blind answers offline."""
+import argparse
+import hashlib
+import json
+import random
+import secrets
+from pathlib import Path
+
+from evaluate import answer, read
+from evaluate_paired import pair_result, rotate
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def json_file(path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def json_lines(path, rows):
+    with path.open("w", encoding="utf-8", newline="\n") as out:
+        for row in rows:
+            out.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def prepare(args):
+    qs = read(args.questions)
+    if not qs or len({q["id"] for q in qs}) != len(qs) or args.batch_size < 1:
+        raise ValueError("Expected unique questions and a positive packet size")
+    template = args.prompt.read_text(encoding="utf-8")
+    rng = random.SystemRandom()
+    groups = [[], []]
+    for q in qs:
+        labels = "".join(q["options"])
+        if labels not in ("AB", "ABC") or q["gold"] not in labels or len(set(q["options"].values())) != len(labels):
+            raise ValueError("Invalid choices for " + q["id"])
+        start = rng.randrange(2)
+        for index, variant in enumerate([q, rotate(q)]):
+            options = variant["options"]
+            prompt = template.format(problem=q["problem"], prefix=q["prefix"], option_labels=labels,
+                                     options_text="\n\n".join(k + ". " + v for k, v in options.items()))
+            public = {"key": secrets.token_hex(16), "prompt": prompt}
+            private = {"id": q["id"], "order": ["original", "rotated"][index], "gold": variant["gold"]}
+            groups[(start + index) % 2].append((public, private))
+    args.run.mkdir(parents=True, exist_ok=False)
+    packets = args.run / "public"
+    packets.mkdir()
+    (args.run / "replies").mkdir()
+    manifest = {"questions_sha256": digest(args.questions), "prompt_sha256": digest(args.prompt), "packets": {}, "keys": {}}
+    for group in groups:
+        rng.shuffle(group)
+        for offset in range(0, len(group), args.batch_size):
+            name = "packet-%04d.jsonl" % (len(manifest["packets"]) + 1)
+            batch = group[offset:offset + args.batch_size]
+            json_lines(packets / name, (pub for pub, _ in batch))
+            manifest["packets"][name] = digest(packets / name)
+            for pub, private in batch:
+                manifest["keys"][pub["key"]] = dict(private, packet=name)
+    json_file(args.run / "freeze.json", manifest)
+    print(f'{len(qs)} questions, {2 * len(qs)} judgments, {len(manifest["packets"])} independent packets')
+
+
+def score(args):
+    manifest = json.loads((args.run / "freeze.json").read_text(encoding="utf-8"))
+    if digest(args.questions) != manifest["questions_sha256"]:
+        raise ValueError("Frozen question file changed")
+    qs = read(args.questions)
+    by_id = {q["id"]: q for q in qs}
+    responses = []
+    seen = {}
+    replies = args.run / "replies"
+    if {p.name for p in replies.glob("*.jsonl")} != set(manifest["packets"]):
+        raise ValueError("Expected exactly one reply file per packet")
+    for name, sha in manifest["packets"].items():
+        if digest(args.run / "public" / name) != sha:
+            raise ValueError("Frozen packet changed: " + name)
+        for row in read(replies / name):
+            key = row["key"]
+            meta = manifest["keys"].get(key)
+            if not meta or meta["packet"] != name or not isinstance(row["raw"], str):
+                raise ValueError("Unexpected key, packet or raw response")
+            pair = (meta["id"], meta["order"])
+            if pair in seen:
+                raise ValueError("Duplicate reply: " + key)
+            pred = answer(row["raw"], "".join(by_id[meta["id"]]["options"]))
+            record = dict(meta, key=key, model=args.model, effort=args.effort, raw=row["raw"],
+                          prediction=pred, correct=pred == meta["gold"], status="success")
+            seen[pair] = record
+            responses.append(record)
+    if len(responses) != 2 * len(qs):
+        raise ValueError("Incomplete set of replies")
+    pairs = [pair_result(q, seen[q["id"], "original"], seen[q["id"], "rotated"]) for q in qs]
+    both = sum(p["both_correct"] for p in pairs)
+    one = sum(p["both_parsed"] and p["first_correct"] != p["second_correct"] for p in pairs)
+    parsed = sum(p["both_parsed"] for p in pairs)
+    summary = dict(questions=len(qs), original_and_rotated_responses=len(responses), model=args.model,
+                   effort=args.effort, both_correct=both, exactly_one_correct_both_parsed=one,
+                   both_wrong_both_parsed=parsed-both-one, pairs_with_parse_failure=len(qs)-parsed,
+                   pass_rate=both / len(qs), questions_sha256=manifest["questions_sha256"],
+                   prompt_sha256=manifest["prompt_sha256"])
+    result = args.run / "results"
+    result.mkdir(exist_ok=False)
+    json_lines(result / "responses.jsonl", responses)
+    json_lines(result / "paired_predictions.jsonl", pairs)
+    json_file(result / "summary.json", summary)
+    print(json.dumps(summary))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    actions = parser.add_subparsers(dest="action", required=True)
+    p = actions.add_parser("prepare")
+    p.add_argument("--prompt", required=True, type=Path)
+    p.add_argument("--batch-size", default=1, type=int)
+    s = actions.add_parser("score")
+    s.add_argument("--model", required=True)
+    s.add_argument("--effort", default="unknown")
+    for command in (p, s):
+        command.add_argument("--questions", required=True, type=Path)
+        command.add_argument("--run", required=True, type=Path)
+    args = parser.parse_args()
+    (prepare if args.action == "prepare" else score)(args)

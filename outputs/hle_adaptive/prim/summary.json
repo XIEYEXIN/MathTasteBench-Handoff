@@ -1,0 +1,67 @@
+{
+  "questions": 20,
+  "unique_problems": 20,
+  "judgments": 40,
+  "both_correct": 17,
+  "one_correct": 3,
+  "both_wrong": 0,
+  "parse_failed": 0,
+  "pass_rate": 0.85,
+  "original_correct": 19,
+  "rotated_correct": 18,
+  "prefix_median_chars": 993.5,
+  "prefix_range_chars": [
+    296,
+    3164
+  ],
+  "initial": 0,
+  "subjects": {
+    "Math": 20
+  },
+  "freeze_sha256": {
+    "questions.json": "fcfd3a31b44f6d90882694f293cb550e2651ae16e33abf9b0156e5c3914730a1",
+    "forms.jsonl": "0692c94200bc0499b4cd720e981d1e00cba477669163c8786113b99cd0b861a1"
+  },
+  "configured_model": "gpt-5.6-sol",
+  "reasoning_effort": "medium",
+  "temperature": "unknown",
+  "backend_model_version": "unknown",
+  "fork_turns": "none",
+  "completed_at": "2026-12-02T05:03:38.783068+00:00",
+  "post_freeze_review": {
+    "fork_6afb532b04914a5": {
+      "source_row": 149,
+      "assessment": {
+        "verdict": "B is locally complete for this concrete symmetric S. This is a small but genuine obstruction in testing maximality.",
+        "warrant": "Every member of S has even last coordinate. For x=g neither x+s∈S nor x∈S+S can hold, yet 2x=2g∈S. Since S=−S, the mixed test x+s∈S already catches every x∈S+S. This makes B sufficient and A’s second test redundant. The odd last coordinates are exactly the missing class in A.",
+        "prefix_and_competitor": "The original problem and the given doubling map strongly cue B. Both options jump to maximality; checking that S is sum-free is another legitimate next step.",
+        "full_problem": "The source verifies its order-32 witness but omits the proof of minimality. A separate exhaustive check over every abelian group of order <32 with |ker doubling|≥4 found 523 sum-free subsets satisfying the strict inequality and none maximal. This enumerated subsets by S∩2G, the strict size bound, then tested all possible extensions. The displayed order-32 set passed.",
+        "frozen_gold": "B",
+        "paired_outcome": "one_correct"
+      }
+    },
+    "fork_4cdbd4dd2490e6c": {
+      "source_row": 140,
+      "assessment": {
+        "verdict": "B is correct under the limiting interpretation explicitly included in both options. The item is easy from the original placement rule.",
+        "warrant": "Each of five black keys receives one rotated similar keyboard at ratio 3/14. The three first-scale cover squares on each key are bookkeeping, not three independently reproducing keyboards. Separation gives dimension log(5)/log(14/3); no identity for exact optimal covering numbers at every scale is needed.",
+        "prefix_and_competitor": "The problem says one keyboard per black key, and the prefix distinguishes five keys from fifteen cover squares. A would make fifteen copies per generation, changing the exponent.",
+        "full_problem": "The phrase “area of the piano’s black keys” alone can also designate the visible union (dimension 2). Both frozen options expressly identify the repeatedly nested intersection, resolving this ambiguity for the forced choice.",
+        "frozen_gold": "B",
+        "paired_outcome": "one_correct"
+      }
+    },
+    "fork_1d3acfce8dbfce6": {
+      "source_row": 115,
+      "assessment": {
+        "verdict": "A is correct and isolates a genuine distinction between projective return and Euclidean orthogonality.",
+        "warrant": "A(p)e₁=−e₂, so the horizontal line reached at step n+1 returns to the starting vertical line after one more step. For p>1/4 the eigenvalues of the normalized matrix are exp(±iα); collinearity requires (n+2)α∈πZ. At n=1, p=1, α=π/3, and transfer occurs after two iterates even though 2α=2π/3. The rotation conjugacy need not preserve the angle between axes, invalidating B.",
+        "prefix_and_competitor": "The long prefix has already chosen the matrix-power strategy, and one matrix multiplication yields the return. It leaves open how to turn that return into a spectral condition. A direct scalar second-order recurrence would also work.",
+        "full_problem": "The least angle π/(n+2) yields 1/p₁₀₀₀=4 cos²(π/1002). It has exact projective period n+2, so earlier scalar recurrence values do not encounter a pole.",
+        "frozen_gold": "A",
+        "paired_outcome": "one_correct"
+      }
+    }
+  },
+  "reviewed_candidate_forks": 23
+}

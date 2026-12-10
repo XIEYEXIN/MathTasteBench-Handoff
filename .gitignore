@@ -1,0 +1,7 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+*.lock
+data/raw/nemotron_proofs_v3/*.jsonl

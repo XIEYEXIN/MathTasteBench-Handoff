@@ -1,0 +1,115 @@
+{
+  "questions": 20,
+  "unique_problems": 20,
+  "judgments": 40,
+  "both_correct": 13,
+  "one_correct": 3,
+  "both_wrong": 4,
+  "parse_failed": 0,
+  "pass_rate": 0.65,
+  "original_correct": 14,
+  "rotated_correct": 15,
+  "prefix_median_chars": 429.0,
+  "prefix_range_chars": [
+    121,
+    6466
+  ],
+  "initial": 0,
+  "subjects": {
+    "Math": 19,
+    "Computer Science/AI": 1
+  },
+  "freeze_sha256": {
+    "questions.json": "7b9d74ea105ba7727db7a36c352066ac462440181b07be6586aa48820ce5fc4b",
+    "forms.jsonl": "9dfe0339254e68dca5f71f0a8bd0b4cb0eee1a060207905d1000be83621ad759"
+  },
+  "configured_model": "gpt-5.6-sol",
+  "reasoning_effort": "medium",
+  "temperature": "unknown",
+  "backend_model_version": "unknown",
+  "fork_turns": "none",
+  "completed_at": "2026-12-02T05:18:05.793900+00:00",
+  "post_freeze_review": {
+    "fork_39843bf05a42866": {
+      "source_row": 212,
+      "assessment": "B, strong construction. The interior recovers the original solid tetrahedron and hence its rotation group, while projection of the opposite boundary fills the opposite triangle, giving sixfold symmetry. A tiny decoration in at most twelve projected positions cannot fill the positive-area missing part required by a 60° rotation."
+    },
+    "fork_16158ea4acd7e9c": {
+      "source_row": 424,
+      "assessment": "B, stronger optimization under the stated permission to replace factors. The best bounded output 8/17 is reachable with density 15/17 and π≈16/5, but exact coefficient 3/20 would require π≈160/51 for that exact cancelled result. A is reasonable for a restricted one-factor search; the prefix actively encourages it."
+    },
+    "fork_26e54cd56219468": {
+      "source_row": 1003,
+      "assessment": "A, strong. A countable partition of ω₂ into ω₂-sized blocks has decreasing tails with no large pseudointersection, since the countably many exceptions would cover it and have total size at most ω₁. Diagonal selection works at the wrong cardinality; the same tail argument at ω₁ supplies the second cardinal."
+    },
+    "fork_31d3f3e24cb8aa2": {
+      "source_row": 187,
+      "assessment": "B gives an actual candidate from a non-torsion rational point. Congruence of 263 establishes existence but gives no denominator 526: the pairwise coprime primitive factors m,n,m−n,m+n cannot multiply to 4·263³. The elliptic-curve prefix cues B, and using a generator alone does not prove minimality."
+    },
+    "fork_fc9856e2b808e2d": {
+      "source_row": 1066,
+      "assessment": "B, strong specialist fork. In characteristic two a missed scalar a is equivalent to anisotropy of Q⊥⟨a⟩, whose polar form is singular, impossible in dimension eight. Removing a nonsingular plane from an anisotropic eight-form yields a six-form missing a represented plane value; the proposed half-dimension subfield rule fails. The prefix deliberately supplies the needed nonsingularity bound."
+    },
+    "fork_3b9ed7cc67fffe5": {
+      "source_row": 790,
+      "assessment": "A proves the required result directly: the vertical fibers over the two first coordinates plus a single horizontal slice give a proper subcontinuum for any pair. B is genuine progress on the decomposability subgoal explicitly requested in the prefix; the original actually takes it first. A fixed two-piece cover alone fails for a pair straddling its pieces, but adapting the cover to the pair repairs it. Preference, not outright invalidity of the next step."
+    },
+    "fork_8f335893fc5af78": {
+      "source_row": 1089,
+      "assessment": "A directly tests the literal implication in (a): two constant chamber polynomials may disagree at a wall. B is a meaningful strategy for proving actual continuity given a geometric gluing/measure theorem, but common boundary cells alone do not identify one-sided volumes; the question asks what polynomiality itself implies."
+    },
+    "fork_f4b24a5b499a20c": {
+      "source_row": 299,
+      "assessment": "B, strong for k≥1. Joining two bags that share one anchor and carrying the other k−1 names guarantees at most k−1 new entries. A still gives a decomposition but can add all k names to an intermediate bag (path a–x–y–b with overlap {a,b}). Neither option proves sharpness parameter by parameter; for k=0 handle a disjoint union separately."
+    },
+    "fork_5ddac4bbc5f4b0c": {
+      "source_row": 8,
+      "assessment": "B, strong substantive fork. Substitution x=u+2/u gives u⁷+(2/u)⁷=−22 and roots ζʲu+2/(ζʲu); Galois acts affinely on j. The quadratic subfield of ℚ(ζ₇) restricts the slopes to the squares, giving the group of order 21. Counting in the full Fano collineation group gives the same 2/7 by coincidence. Mere transitivity from the prefix establishes neither group."
+    },
+    "fork_268ba27d1283f58": {
+      "source_row": 244,
+      "assessment": "A is sound only as a leading-order statement and repeats a split and unperturbed integral already completed in the prefix. The Lambert factor varies with azimuth, so B’s ordinary cosine average cannot give the exact correction. The full numerical charge requires the unspecified ε,n,m; the useful genuine next step is estimating the weighted Fourier coefficient."
+    },
+    "fork_7d4987055a40475": {
+      "source_row": 568,
+      "assessment": "A, strong. Relative closures [0,1] and [−1,−1/j] (j≥2) cover [−1,1] with no finite subcover. Their corresponding open sets miss 0, so compactness cannot justify B’s extraction; regularity only supplies useful shrinking for a cover already open. The prefix signals a difference from compactness without giving this endpoint obstruction."
+    },
+    "fork_3d5017838785648": {
+      "source_row": 366,
+      "assessment": "A, strong. Follow the entire image subset to the accept singleton. For k=1, branch the initial state into starts of disjoint cycles of pairwise-coprime lengths pᵢ, advance synchronously, and accept on a final letter only from the last position of each cycle (trap otherwise). The shortest suffix has length ∏pᵢ, defeating B’s polynomial cutoff. Arbitrary DFA intersection reduces by the same start/final construction, so G′ is PSPACE-complete despite the source’s NP claim."
+    },
+    "fork_21d113539fc5fd0": {
+      "source_row": 1098,
+      "assessment": "B gives interior existence via a sign change of the difference between a full-height branch and an inverse branch whose height stays strictly between 0 and 1. A finite screen of elementary values supplies no exhaustive search. The crossing descriptions already cue B; this step alone neither bounds multiplicity nor proves the eventual exact count."
+    },
+    "fork_c489bf957624af9": {
+      "source_row": 338,
+      "assessment": "B, strong and easy to check. Following new faces {1,4}, retaining one 1 wins with probability 1/16 versus 1/64 for the 333 triple. After {4,5}, an empty hold wins with probability ∑ᵢ≥₁ 2^(−5i)=1/31, again better. A misses both improvements. The source revision undercounts the completely fresh roll."
+    },
+    "fork_ac7510ef18bc6cd": {
+      "source_row": 162,
+      "assessment": "B, strong but partly cued by A’s restatement of the preceding lemma. Forward propagation requires an earlier black speaker who already knew. If the preceding black speaker did not know, replacing the last black hat with a nonblack one would make that preceding speaker the last black, which by induction would have changed the observed answer; a unique black is the base case."
+    },
+    "fork_6eb25aec1b79ca2": {
+      "source_row": 1111,
+      "assessment": "A, strong local chain-rule fork. With h=1/C′, two cosine-coordinate derivatives give h²J″+hh′J′, whereas B keeps only h²J″. At B=1 the missing term vanishes but its derivative contains hh″J′≠0, changing M(1) itself. The prefix names a differential method but does not decide the operator order. Finite checks of n do not settle the global minimizer."
+    },
+    "fork_b434d462d437017": {
+      "source_row": 132,
+      "assessment": "A is more efficient, while B is algebraically correct and is actually executed in the original. Testing sixteen four-bit inputs yields ten no-carry minterms; distributing the three complement lists starts from 3×15×15 products before simplifying. The source question does not fix a unique normal form for its overall multiplication count. A win here reflects computational economy."
+    },
+    "fork_5c3a5bf33afeb59": {
+      "source_row": 980,
+      "assessment": "A directly exploits reversal symmetry of the continuant and linearity in its middle entry: the increment contributes the product of the two flanking continuants. B’s endpoint recurrences are valid but the clipped words are not the same shifted comparison. A more elaborate induction is possible; the prefix’s announced induction is a genuine cue for B."
+    },
+    "fork_046fb85fed94877": {
+      "source_row": 735,
+      "assessment": "B, strong. In the supplied full sl₂ string, starting weight a−b=1 and FP=0 imply precisely one E step, ending at (3,4). Remaining x-degree only bounds how many derivatives could act and cannot determine first vanishing. Prefix gives the bidegree progression but not its stopping rule."
+    },
+    "fork_6453236b3f2ccdf": {
+      "source_row": 1026,
+      "assessment": "A is the correct organization, already signaled by the Abel–Jacobi prefix. Projective-space linear systems have a height count but dimension alone gives none for the full symmetric product. In genus two, degree two and rank zero, only the canonical pencil is positive-dimensional and the remaining rational classes yield finitely many divisors. A by itself establishes no universal ratio for the underspecified global setup."
+    }
+  },
+  "reviewed_candidate_forks": 33
+}

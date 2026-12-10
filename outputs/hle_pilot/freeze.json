@@ -1,0 +1,861 @@
+{
+  "version": "hle-multisource-pilot-v1",
+  "frozen_at_utc": "2026-12-02T04:33:52.783622+00:00",
+  "sha256": {
+    "questions.json": "b280fe947bbb8873b6a572743ff0e556f32075d8ead9114d8d33f7ee6f2033b0",
+    "eval/forms.jsonl": "95e747b1c3c75eb5f13d3a5d200567360be7bfc6cd95bce07121272684e31083",
+    "eval/prompt.txt": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550"
+  },
+  "reviewed_counts": {
+    "accept": 30,
+    "edit": 38,
+    "reject": 8
+  },
+  "source_revisions": {
+    "revision": "0bc83643672d4f68a5f89998617a639d85e7318b",
+    "prim": "6a609e1fa2cb9cc7be4c99c5f67c69d28b5b422e",
+    "theoria": "8f040b79c6b3a451c2abe288cadbd953d467510c"
+  },
+  "orders": [
+    {
+      "key": "cf57516c0ccd46a8",
+      "id": "hlefork_53a1b72dd",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "825a523595207638",
+      "id": "hlefork_53a1b72dd",
+      "order": "rotated",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "daa613602cb60c35",
+      "id": "hlefork_0e2a68788",
+      "order": "original",
+      "packet": 2,
+      "gold": "B"
+    },
+    {
+      "key": "fef643f7da2f4656",
+      "id": "hlefork_0e2a68788",
+      "order": "rotated",
+      "packet": 5,
+      "gold": "A"
+    },
+    {
+      "key": "fcbbaa3b02570a8a",
+      "id": "hlefork_92dba5d69",
+      "order": "original",
+      "packet": 3,
+      "gold": "A"
+    },
+    {
+      "key": "02eee0a6b34c5272",
+      "id": "hlefork_92dba5d69",
+      "order": "rotated",
+      "packet": 6,
+      "gold": "B"
+    },
+    {
+      "key": "c3cbe39283572282",
+      "id": "hlefork_0b1dc0106",
+      "order": "original",
+      "packet": 4,
+      "gold": "B"
+    },
+    {
+      "key": "fa072b48c2c6e129",
+      "id": "hlefork_0b1dc0106",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "866ff345555cd9f3",
+      "id": "hlefork_fe7ec12e1",
+      "order": "original",
+      "packet": 5,
+      "gold": "A"
+    },
+    {
+      "key": "0e1ca8f212e29ef7",
+      "id": "hlefork_fe7ec12e1",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "B"
+    },
+    {
+      "key": "5d40759d6e0ccfc4",
+      "id": "hlefork_619b16240",
+      "order": "original",
+      "packet": 3,
+      "gold": "B"
+    },
+    {
+      "key": "6926f5e58fadbb5e",
+      "id": "hlefork_619b16240",
+      "order": "rotated",
+      "packet": 6,
+      "gold": "A"
+    },
+    {
+      "key": "7890f476e90c7027",
+      "id": "hlefork_554b20eea",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "694ed1b0b01bf571",
+      "id": "hlefork_554b20eea",
+      "order": "rotated",
+      "packet": 4,
+      "gold": "B"
+    },
+    {
+      "key": "b6442b6bda456690",
+      "id": "hlefork_f51b056fc",
+      "order": "original",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "04b822d23431a952",
+      "id": "hlefork_f51b056fc",
+      "order": "rotated",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "4169ab9460876faa",
+      "id": "hlefork_7b431c1a5",
+      "order": "original",
+      "packet": 6,
+      "gold": "A"
+    },
+    {
+      "key": "4436cfbc6b292fb8",
+      "id": "hlefork_7b431c1a5",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "B"
+    },
+    {
+      "key": "49406aa01028461b",
+      "id": "hlefork_eaa69330b",
+      "order": "original",
+      "packet": 4,
+      "gold": "B"
+    },
+    {
+      "key": "f82f93404122a0b0",
+      "id": "hlefork_eaa69330b",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "10504aa5d82413d8",
+      "id": "hlefork_8e536208c",
+      "order": "original",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "8739456ae2d487cb",
+      "id": "hlefork_8e536208c",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "37e9353dd8f8d832",
+      "id": "hlefork_abe23976b",
+      "order": "original",
+      "packet": 6,
+      "gold": "A"
+    },
+    {
+      "key": "1966b9564a316723",
+      "id": "hlefork_abe23976b",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "B"
+    },
+    {
+      "key": "2d3eea3821374c57",
+      "id": "hlefork_fc26c5ed9",
+      "order": "original",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "2ef23fbcb128e7f3",
+      "id": "hlefork_fc26c5ed9",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "6dd1a7202ae1e69c",
+      "id": "hlefork_02eb1a087",
+      "order": "original",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "04aafe76594f2b5c",
+      "id": "hlefork_02eb1a087",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "bd944283ab23aeeb",
+      "id": "hlefork_c3933bf86",
+      "order": "original",
+      "packet": 6,
+      "gold": "B"
+    },
+    {
+      "key": "ffa9899fbf81ffb3",
+      "id": "hlefork_c3933bf86",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "A"
+    },
+    {
+      "key": "83542580be744a91",
+      "id": "hlefork_b502df0dd",
+      "order": "original",
+      "packet": 4,
+      "gold": "B"
+    },
+    {
+      "key": "76e44b156ecd619a",
+      "id": "hlefork_b502df0dd",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "11e0cf386c3506d9",
+      "id": "hlefork_574b5f16e",
+      "order": "original",
+      "packet": 5,
+      "gold": "A"
+    },
+    {
+      "key": "c4c1c744702dad48",
+      "id": "hlefork_574b5f16e",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "B"
+    },
+    {
+      "key": "e38a63bb6619d7e8",
+      "id": "hlefork_ae83d98ed",
+      "order": "original",
+      "packet": 6,
+      "gold": "A"
+    },
+    {
+      "key": "00ccd7ab355a8f4d",
+      "id": "hlefork_ae83d98ed",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "B"
+    },
+    {
+      "key": "be02df4a766762af",
+      "id": "hlefork_9cd665dc4",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "822a91300826ae4b",
+      "id": "hlefork_9cd665dc4",
+      "order": "rotated",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "43154faad8d41ab1",
+      "id": "hlefork_0e5983a75",
+      "order": "original",
+      "packet": 5,
+      "gold": "A"
+    },
+    {
+      "key": "314f06a45a3f7f2d",
+      "id": "hlefork_0e5983a75",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "B"
+    },
+    {
+      "key": "57589065b1a8dc8f",
+      "id": "hlefork_9feb76131",
+      "order": "original",
+      "packet": 6,
+      "gold": "B"
+    },
+    {
+      "key": "6c4d19717107f1ff",
+      "id": "hlefork_9feb76131",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "A"
+    },
+    {
+      "key": "905ee58454711749",
+      "id": "hlefork_ed8be9839",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "2ceb08f9c4e25d66",
+      "id": "hlefork_ed8be9839",
+      "order": "rotated",
+      "packet": 4,
+      "gold": "B"
+    },
+    {
+      "key": "b048ca196355eb47",
+      "id": "hlefork_8d2091b41",
+      "order": "original",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "a9f1cf9bad9c7ffa",
+      "id": "hlefork_8d2091b41",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "8f9766be1dbd65da",
+      "id": "hlefork_8caeb658e",
+      "order": "original",
+      "packet": 6,
+      "gold": "A"
+    },
+    {
+      "key": "3cfdf93528c3c37c",
+      "id": "hlefork_8caeb658e",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "B"
+    },
+    {
+      "key": "769bb5bb80ad7d4c",
+      "id": "hlefork_101787a12",
+      "order": "original",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "093cccbabdffea9f",
+      "id": "hlefork_101787a12",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "c506239735d059c1",
+      "id": "hlefork_a463bb2fc",
+      "order": "original",
+      "packet": 5,
+      "gold": "A"
+    },
+    {
+      "key": "b1cf2bedb6cacf04",
+      "id": "hlefork_a463bb2fc",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "B"
+    },
+    {
+      "key": "1436d3fd932f1783",
+      "id": "hlefork_4363472e9",
+      "order": "original",
+      "packet": 3,
+      "gold": "B"
+    },
+    {
+      "key": "cfa3284f7acab7d4",
+      "id": "hlefork_4363472e9",
+      "order": "rotated",
+      "packet": 6,
+      "gold": "A"
+    },
+    {
+      "key": "cb8093ae9f3225f4",
+      "id": "hlefork_5eed47d0a",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "1925127a441622e2",
+      "id": "hlefork_5eed47d0a",
+      "order": "rotated",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "f4f19f1705f6dc0b",
+      "id": "hlefork_2926fc1a0",
+      "order": "original",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "ec8d3acee70ac445",
+      "id": "hlefork_2926fc1a0",
+      "order": "rotated",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "b05ecb7e46553d31",
+      "id": "hlefork_1cf30935b",
+      "order": "original",
+      "packet": 6,
+      "gold": "B"
+    },
+    {
+      "key": "6fb7e24a14da9cc4",
+      "id": "hlefork_1cf30935b",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "A"
+    },
+    {
+      "key": "3bea2b470d3942f0",
+      "id": "hlefork_a6aa32d21",
+      "order": "original",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "f6433837bfa534c0",
+      "id": "hlefork_a6aa32d21",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "a95bc1ef3e54878d",
+      "id": "hlefork_d37d740d6",
+      "order": "original",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "299ca627d00bd8d7",
+      "id": "hlefork_d37d740d6",
+      "order": "rotated",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "0a30fb339e665330",
+      "id": "hlefork_a5e2aacf1",
+      "order": "original",
+      "packet": 3,
+      "gold": "B"
+    },
+    {
+      "key": "ea06de9f4c403e2c",
+      "id": "hlefork_a5e2aacf1",
+      "order": "rotated",
+      "packet": 6,
+      "gold": "A"
+    },
+    {
+      "key": "dc1d1a100120f9a3",
+      "id": "hlefork_7db057c49",
+      "order": "original",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "49a79658e5d70ba5",
+      "id": "hlefork_7db057c49",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "40d30b745c92dad4",
+      "id": "hlefork_eb59df49c",
+      "order": "original",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "5ab757356c6ebd9f",
+      "id": "hlefork_eb59df49c",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "4018c43e48e78f28",
+      "id": "hlefork_735695bf5",
+      "order": "original",
+      "packet": 6,
+      "gold": "B"
+    },
+    {
+      "key": "8b883b0ac459ecdf",
+      "id": "hlefork_735695bf5",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "A"
+    },
+    {
+      "key": "fb91a0db8fec8ba7",
+      "id": "hlefork_22041984e",
+      "order": "original",
+      "packet": 4,
+      "gold": "B"
+    },
+    {
+      "key": "c81f032abcaa05df",
+      "id": "hlefork_22041984e",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "ca4602020e5f6fc5",
+      "id": "hlefork_ddf39cff1",
+      "order": "original",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "2c9db6b8f04fb04a",
+      "id": "hlefork_ddf39cff1",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "3523eafa411f5f5e",
+      "id": "hlefork_d6170af44",
+      "order": "original",
+      "packet": 3,
+      "gold": "B"
+    },
+    {
+      "key": "0251506e0151e616",
+      "id": "hlefork_d6170af44",
+      "order": "rotated",
+      "packet": 6,
+      "gold": "A"
+    },
+    {
+      "key": "3812b29a95610966",
+      "id": "hlefork_6035b822c",
+      "order": "original",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "f238c625f2af4a89",
+      "id": "hlefork_6035b822c",
+      "order": "rotated",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "e93a9cb9148d9dc7",
+      "id": "hlefork_03e3509e0",
+      "order": "original",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "b702a43ae4115fe9",
+      "id": "hlefork_03e3509e0",
+      "order": "rotated",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "589b9966a95d8045",
+      "id": "hlefork_4a9bf7518",
+      "order": "original",
+      "packet": 3,
+      "gold": "A"
+    },
+    {
+      "key": "e558dee232605841",
+      "id": "hlefork_4a9bf7518",
+      "order": "rotated",
+      "packet": 6,
+      "gold": "B"
+    },
+    {
+      "key": "0d2178121f02cba4",
+      "id": "hlefork_4c418aa5d",
+      "order": "original",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "25497eb1a7f88132",
+      "id": "hlefork_4c418aa5d",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "01974782dbdde358",
+      "id": "hlefork_eaad5355a",
+      "order": "original",
+      "packet": 2,
+      "gold": "B"
+    },
+    {
+      "key": "4ddc9b5a2338141c",
+      "id": "hlefork_eaad5355a",
+      "order": "rotated",
+      "packet": 5,
+      "gold": "A"
+    },
+    {
+      "key": "d6674ec7d402683c",
+      "id": "hlefork_4124e9fb4",
+      "order": "original",
+      "packet": 6,
+      "gold": "B"
+    },
+    {
+      "key": "62f13f9ddfa23357",
+      "id": "hlefork_4124e9fb4",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "A"
+    },
+    {
+      "key": "5e2e2abffdb9103f",
+      "id": "hlefork_d8c10cdb4",
+      "order": "original",
+      "packet": 4,
+      "gold": "B"
+    },
+    {
+      "key": "88cb7aaec596ea0a",
+      "id": "hlefork_d8c10cdb4",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "f72e72c29d357d3e",
+      "id": "hlefork_4eae86259",
+      "order": "original",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "4662a747a5c84049",
+      "id": "hlefork_4eae86259",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "c380ca363429152d",
+      "id": "hlefork_06aeb7e50",
+      "order": "original",
+      "packet": 6,
+      "gold": "B"
+    },
+    {
+      "key": "1ab99d533bc1e79b",
+      "id": "hlefork_06aeb7e50",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "A"
+    },
+    {
+      "key": "9572a1c6b595df7f",
+      "id": "hlefork_3f492d26f",
+      "order": "original",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "c72db8c893ac6398",
+      "id": "hlefork_3f492d26f",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "097e00286f288d79",
+      "id": "hlefork_88e6dafe9",
+      "order": "original",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "74de52f46459c575",
+      "id": "hlefork_88e6dafe9",
+      "order": "rotated",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "23bec92bb8d5872b",
+      "id": "hlefork_bfb62d723",
+      "order": "original",
+      "packet": 6,
+      "gold": "A"
+    },
+    {
+      "key": "cf583759c5e6af3f",
+      "id": "hlefork_bfb62d723",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "B"
+    },
+    {
+      "key": "ff0fb1b942795d41",
+      "id": "hlefork_ff6bd3b2d",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "3f27a356914a3336",
+      "id": "hlefork_ff6bd3b2d",
+      "order": "rotated",
+      "packet": 4,
+      "gold": "B"
+    },
+    {
+      "key": "e3f8b2cfb35d1186",
+      "id": "hlefork_6bd5a442c",
+      "order": "original",
+      "packet": 2,
+      "gold": "B"
+    },
+    {
+      "key": "e1ea6e9472fa1cab",
+      "id": "hlefork_6bd5a442c",
+      "order": "rotated",
+      "packet": 5,
+      "gold": "A"
+    },
+    {
+      "key": "0836c3ab65bafaf0",
+      "id": "hlefork_980fd95a2",
+      "order": "original",
+      "packet": 6,
+      "gold": "A"
+    },
+    {
+      "key": "c14138efd5da3904",
+      "id": "hlefork_980fd95a2",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "B"
+    },
+    {
+      "key": "d0f1ee64005ad269",
+      "id": "hlefork_177bb6218",
+      "order": "original",
+      "packet": 1,
+      "gold": "A"
+    },
+    {
+      "key": "f7e4bbeff15629f1",
+      "id": "hlefork_177bb6218",
+      "order": "rotated",
+      "packet": 4,
+      "gold": "B"
+    },
+    {
+      "key": "2a629732890498ea",
+      "id": "hlefork_ec44780ef",
+      "order": "original",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "4240b73d88af6006",
+      "id": "hlefork_ec44780ef",
+      "order": "rotated",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "e4181c964b59cbca",
+      "id": "hlefork_fd0e775e3",
+      "order": "original",
+      "packet": 6,
+      "gold": "B"
+    },
+    {
+      "key": "0ad358383e7bfc85",
+      "id": "hlefork_fd0e775e3",
+      "order": "rotated",
+      "packet": 3,
+      "gold": "A"
+    },
+    {
+      "key": "e8a5a1a5af0a8678",
+      "id": "hlefork_46d55c1df",
+      "order": "original",
+      "packet": 4,
+      "gold": "A"
+    },
+    {
+      "key": "c7d3621115bc92f4",
+      "id": "hlefork_46d55c1df",
+      "order": "rotated",
+      "packet": 1,
+      "gold": "B"
+    },
+    {
+      "key": "d82a3b51349407fb",
+      "id": "hlefork_ffad3652a",
+      "order": "original",
+      "packet": 5,
+      "gold": "B"
+    },
+    {
+      "key": "4b934e15833c4009",
+      "id": "hlefork_ffad3652a",
+      "order": "rotated",
+      "packet": 2,
+      "gold": "A"
+    },
+    {
+      "key": "d1060b73c09ad1f2",
+      "id": "hlefork_d9d7a2222",
+      "order": "original",
+      "packet": 3,
+      "gold": "A"
+    },
+    {
+      "key": "9da520a86961a114",
+      "id": "hlefork_d9d7a2222",
+      "order": "rotated",
+      "packet": 6,
+      "gold": "B"
+    }
+  ]
+}

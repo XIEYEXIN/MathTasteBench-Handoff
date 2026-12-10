@@ -1,0 +1,112 @@
+{
+  "model": "gpt-5.6-sol",
+  "benchmark": "outputs/detour/questions.json",
+  "benchmark_sha256": "c2f763eea992c87a84606185df440b63b14088037881ff5191d7d55ed217e585",
+  "benchmark_total": 200,
+  "evaluated_questions": 200,
+  "unevaluated_question_ids": [],
+  "criterion": "Both independent option orders must be correct",
+  "aggregation": "Reused historical answers for identical question text and option order.",
+  "channels": {
+    "Codex subagent": 66,
+    "relay API": 134
+  },
+  "rounds": {
+    "original": {
+      "total": 200,
+      "completed": 200,
+      "correct": 142,
+      "incorrect": 58,
+      "unparsed": 0,
+      "accuracy_all": 0.71,
+      "accuracy_parsed": 0.71
+    },
+    "rotated": {
+      "total": 200,
+      "completed": 200,
+      "correct": 127,
+      "incorrect": 73,
+      "unparsed": 0,
+      "accuracy_all": 0.635,
+      "accuracy_parsed": 0.635
+    }
+  },
+  "groups": {
+    "all": {
+      "all": {
+        "total": 200,
+        "both_correct": 110,
+        "not_both_correct": 90,
+        "both_parsed": 200,
+        "parsed_but_not_both_correct": 90,
+        "api_error_or_missing": 0,
+        "unparsed": 0,
+        "accuracy_all": 0.55,
+        "accuracy_both_parsed": 0.55
+      }
+    },
+    "subject": {
+      "unspecified": {
+        "total": 200,
+        "both_correct": 110,
+        "not_both_correct": 90,
+        "both_parsed": 200,
+        "parsed_but_not_both_correct": 90,
+        "api_error_or_missing": 0,
+        "unparsed": 0,
+        "accuracy_all": 0.55,
+        "accuracy_both_parsed": 0.55
+      }
+    },
+    "type": {
+      "detour": {
+        "total": 200,
+        "both_correct": 110,
+        "not_both_correct": 90,
+        "both_parsed": 200,
+        "parsed_but_not_both_correct": 90,
+        "api_error_or_missing": 0,
+        "unparsed": 0,
+        "accuracy_all": 0.55,
+        "accuracy_both_parsed": 0.55
+      }
+    },
+    "method": {
+      "unspecified": {
+        "total": 200,
+        "both_correct": 110,
+        "not_both_correct": 90,
+        "both_parsed": 200,
+        "parsed_but_not_both_correct": 90,
+        "api_error_or_missing": 0,
+        "unparsed": 0,
+        "accuracy_all": 0.55,
+        "accuracy_both_parsed": 0.55
+      }
+    },
+    "choice_count": {
+      "2": {
+        "total": 192,
+        "both_correct": 107,
+        "not_both_correct": 85,
+        "both_parsed": 192,
+        "parsed_but_not_both_correct": 85,
+        "api_error_or_missing": 0,
+        "unparsed": 0,
+        "accuracy_all": 0.5572916666666666,
+        "accuracy_both_parsed": 0.5572916666666666
+      },
+      "3": {
+        "total": 8,
+        "both_correct": 3,
+        "not_both_correct": 5,
+        "both_parsed": 8,
+        "parsed_but_not_both_correct": 5,
+        "api_error_or_missing": 0,
+        "unparsed": 0,
+        "accuracy_all": 0.375,
+        "accuracy_both_parsed": 0.375
+      }
+    }
+  }
+}

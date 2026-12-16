@@ -1,0 +1,48 @@
+{
+  "model": "gpt-5.6-sol",
+  "requested_reasoning_effort": "medium",
+  "selection": "post hoc on archived and fresh paired responses, first result per identical face, one face per source; no independent retest",
+  "both_correct": 10,
+  "exactly_one_correct": 19,
+  "both_wrong": 21,
+  "parse_failures": 0,
+  "questions": 50,
+  "unique_problems": 50,
+  "judgments": 100,
+  "paired_pass_rate": 0.2,
+  "single_judgment_accuracy": 0.39,
+  "source_counts": {
+    "prim": 16,
+    "revision": 34
+  },
+  "new_questions": 17,
+  "origin_counts": {
+    "hle_adaptive/prim": 6,
+    "hle_adaptive/revision2": 4,
+    "hle_challenge50/mining/round02": 6,
+    "hle_revision_study/ablation": 9,
+    "hle_revision_study/revision50": 5,
+    "hle_pilot": 3,
+    "hle_challenge50/mining/round01": 6,
+    "hle_adaptive/revision1": 4,
+    "hle_challenge50/mining/round05": 2,
+    "hle_revision_study/prim12": 2,
+    "hle_challenge50/mining/round04": 1,
+    "hle_challenge50/mining/round03": 2
+  },
+  "prefix_chars_median": 861.0,
+  "gold_counts": {
+    "B": 29,
+    "A": 21
+  },
+  "sha256": "cf79b0129740f2c3d822dd0119efafb8da9dd9bf6c6de9b5979e881b9d43f20d",
+  "new_blind_questions": 61,
+  "new_blind_both_correct": 47,
+  "new_blind_judgments": 122,
+  "new_blind_independent_contexts": 10,
+  "new_blind_runtime_model": "gpt-5.6-sol",
+  "new_blind_runtime_effort": "medium",
+  "new_blind_backend_revision": "unknown",
+  "new_blind_temperature": "unknown",
+  "previously_unused_seed_questions_in_selection": 13
+}

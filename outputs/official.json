@@ -1,0 +1,22 @@
+{
+  "category": "official",
+  "count": 250,
+  "question_files": [
+    {
+      "file": "detour/questions.json",
+      "sha256": "c2f763eea992c87a84606185df440b63b14088037881ff5191d7d55ed217e585",
+      "count": 200,
+      "gpt_5_6_sol_results": [
+        "detour/eval/gpt_5_6_sol/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "hle_challenge50/questions.json",
+      "sha256": "cf79b0129740f2c3d822dd0119efafb8da9dd9bf6c6de9b5979e881b9d43f20d",
+      "count": 50,
+      "gpt_5_6_sol_results": [
+        "hle_challenge50/eval/paired_predictions.jsonl"
+      ]
+    }
+  ]
+}

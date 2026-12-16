@@ -1,0 +1,157 @@
+{
+  "questions_sha256": "99c8cf235a025a804d191b5ede896608e27f1b207e319ac7a27deda4d0b81972",
+  "prompt_sha256": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550",
+  "packets": {
+    "packet-0001.jsonl": "6fefa3776d7d94dcd7ab24913b00240e2d2b1f3f84ccd1357f9b28713b3e8027",
+    "packet-0002.jsonl": "dfecc02946fe58f190602c69cf5e14b19563444a43464fa519ef8ec8e9fd8ae5"
+  },
+  "keys": {
+    "137d924b63d959ec": {
+      "id": "prim_near_174",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "1059f39d627117b7": {
+      "id": "prim_near_117",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "f6face08334f7a43": {
+      "id": "prim_near_129",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "6a996bcfe0286a09": {
+      "id": "prim_near_168",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "b39a63846e68d838": {
+      "id": "prim_near_157",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "091a810e35b83974": {
+      "id": "prim_near_8",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "3ffbe273bbe94549": {
+      "id": "prim_near_178",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "5c27935cac462577": {
+      "id": "prim_near_50",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "86822b1abf5517b2": {
+      "id": "prim_near_145",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "4f8df5cb031e760f": {
+      "id": "prim_near_7",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "e6df8b36ed441054": {
+      "id": "prim_near_143",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "6d6a012be00eab30": {
+      "id": "prim_near_139",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "8a845c7fbea78681": {
+      "id": "prim_near_8",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "b105e7422ed4c1b4": {
+      "id": "prim_near_143",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "5d6b355484d13f52": {
+      "id": "prim_near_168",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "cb7cdb6843642730": {
+      "id": "prim_near_7",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "7d69fa902332400e": {
+      "id": "prim_near_178",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "44a4a583c9c30f1e": {
+      "id": "prim_near_117",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "ea100ffc8b645f11": {
+      "id": "prim_near_129",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "30ba396b9cb427bf": {
+      "id": "prim_near_157",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "8fff6b28554fc1bc": {
+      "id": "prim_near_50",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "36c7205e3216f823": {
+      "id": "prim_near_174",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "2bfa144fe9d867e0": {
+      "id": "prim_near_145",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "d996786336aaefdb": {
+      "id": "prim_near_139",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  },
+  "model_requested": "gpt-5.6-sol",
+  "effort_requested": "medium",
+  "backend": "unknown"
+}

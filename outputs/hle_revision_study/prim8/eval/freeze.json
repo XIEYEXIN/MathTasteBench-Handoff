@@ -1,0 +1,109 @@
+{
+  "questions_sha256": "3859d8fccf9bfa6ba185d667e3e30632ec8d5ccf3311eb2ee71afcffba860131",
+  "prompt_sha256": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550",
+  "packets": {
+    "packet-0001.jsonl": "c683ae435dee300cb26914217f24ee022272542038ef1ebd266b7fd40ddf3277",
+    "packet-0002.jsonl": "757e78cb3e3e1d443afa2b07054cc25cca606850711e5eadf122088c6d8bee27"
+  },
+  "keys": {
+    "9033a1cee10f57d8": {
+      "id": "prim_f3692e66b43c",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "babfc101a17f0f82": {
+      "id": "prim_dc57a8a0ee11",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "4631c7db20f67d3f": {
+      "id": "prim_d12_122",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "798db4918e2f7823": {
+      "id": "prim_6353281a5a5a",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "d9759e75674e1c80": {
+      "id": "prim_d12_95",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "447a2498ce4b5628": {
+      "id": "prim_8f763903335e",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "7a6e2eb88f04040f": {
+      "id": "prim_b1eab955a95c",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "c85033855879804a": {
+      "id": "prim_3d7bb047d8e1",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "d8f2f1640967a035": {
+      "id": "prim_d12_122",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "ef29d9e8f6aade02": {
+      "id": "prim_d12_95",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "6e43ee9cc0ea78ca": {
+      "id": "prim_f3692e66b43c",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "f2e2ac46b04c6b93": {
+      "id": "prim_8f763903335e",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "d45af470e625a929": {
+      "id": "prim_dc57a8a0ee11",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "46091ebb4b586c14": {
+      "id": "prim_6353281a5a5a",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "05a96f56f9f98e4f": {
+      "id": "prim_3d7bb047d8e1",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "5d8932eb87ed2a87": {
+      "id": "prim_b1eab955a95c",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  },
+  "model_requested": "gpt-5.6-sol",
+  "effort_requested": "medium",
+  "backend": "unknown"
+}

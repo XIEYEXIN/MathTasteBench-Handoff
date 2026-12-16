@@ -1,0 +1,385 @@
+{
+  "questions_sha256": "5feab4dd83721ec6b93bbbca95c49d04e7cb976e3a64ac4bee03ef8511bc6d47",
+  "packets": {
+    "packet-0001.jsonl": "e61e58293a77f904cd626c72ec2540fa64caf26d05bf97e416e2f905f7a1f96d",
+    "packet-0002.jsonl": "01e5d56abb974ec68317685459200643b41df4eed98a51462878795708ab45c6",
+    "packet-0003.jsonl": "b883ca28a943848e221f91650e7b9909ad2bbdc750c55dd19a3b64e595e887b5",
+    "packet-0004.jsonl": "77a0338cb1670258df790aec47c097b860e74f79a565701fe1b81e6d5ed94be1",
+    "packet-0005.jsonl": "8f74b5433b537cb8f5a66e3d8e7fa9c2e64d56bd3ed228bb0f4b14dd6cde3677",
+    "packet-0006.jsonl": "28b78679073ea9ac06bb2a42d718ecf3c0c22f6454b6871842f137ac257653ce",
+    "packet-0007.jsonl": "afaf01274d356c68e8a3f52912b4bc609b79c012eb26b6355f895b570952f9b3",
+    "packet-0008.jsonl": "70cbb51044ac4707524f55a864341cfd2687c8a0cb0a6bc2fddd7722939efde3",
+    "packet-0009.jsonl": "e2fa15979265efd83bd193e93517c06ee964c13a5dc2d3031f82ce64c8c8b6ed",
+    "packet-0010.jsonl": "0dfe5d2647aef1f3ad84e43f8c1cea07fa5d77317791180a53da04e4dbec38db",
+    "packet-0011.jsonl": "17eb15a94fd7528342d99067ba6af027933895652aabe112172f34f5613d694e",
+    "packet-0012.jsonl": "281f8b328cda110d624cfe9dcbaa3a7e18bc53c25105c441a16336d85cf374bd"
+  },
+  "keys": {
+    "d07a53b603bf3821eae5ad38292150f6": {
+      "id": "lean_leanstral_fate_h_FATE-H_064",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "380ae228fd90438715177e47994de4dd": {
+      "id": "lean_leanstral_fate_m_FATE-M_025",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "09149aca17baecc2664fc1d49bf16409": {
+      "id": "lean_leanstral_fate_m_FATE-M_112",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "2937ff0cbd07a8eb78964b4627ae313d": {
+      "id": "lean_leanstral_putnam_putnam_1995_a1",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "23e53486c252de68050538302a109af1": {
+      "id": "lean_leanstral_minif2f_amc12_2001_p21",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "08b66228756a155a85ef3cfbb6a6b188": {
+      "id": "lean_leanstral_minif2f_imo_1981_p6",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "08974f13bf0bfc9b9fb74ce756cf2d26": {
+      "id": "lean_leanstral_fate_m_FATE-M_082",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "16027df75b37a6794fe7a084107a69ff": {
+      "id": "lean_leanstral_putnam_putnam_1990_a5",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "5bd46242d4860b0ffa9d04881f7075ae": {
+      "id": "lean_leanstral_fate_m_FATE-M_074",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "8b2584f176c14c17e5dafa90c8592196": {
+      "id": "lean_leanstral_putnam_putnam_1993_a2",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "02dc3e60451db800f781d713ec99fae6": {
+      "id": "lean_leanstral_fate_h_FATE-H_082",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "752099737916f3e6b49d33be5d7b13ce": {
+      "id": "lean_leanstral_putnam_putnam_1980_b3",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "9e6fcd107be97ef9457f6f0538ca2565": {
+      "id": "lean_leanstral_fate_h_FATE-H_005",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "9a4d965aa7cbe91ac88898d216ec537e": {
+      "id": "lean_leanstral_minif2f_numbertheory_3pow2pownm1mod2pownp3eq2pownp2",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "e197b86dcf74b6b95bc22938df4e5474": {
+      "id": "lean_leanstral_putnam_putnam_1965_a4",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "fc62ee6cd46dad95be44737a5e32b16f": {
+      "id": "lean_leanstral_minif2f_numbertheory_3pow2pownm1mod2pownp3eq2pownp2",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "0424087ddf3d3e4c85f010ff476680c2": {
+      "id": "lean_leanstral_putnam_putnam_1990_a5",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "7740fb4f798d789d466b8803125da29f": {
+      "id": "lean_leanstral_putnam_putnam_1993_a2",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "37b98b3561b3bc89388c3dabd8fb0bc8": {
+      "id": "lean_leanstral_fate_m_FATE-M_112",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "3816fe9edccecc0b00dec75cfd122805": {
+      "id": "lean_leanstral_fate_m_FATE-M_025",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "6611b332e9625df950774bb45bac9c17": {
+      "id": "lean_leanstral_minif2f_amc12_2001_p21",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "9d1dc60596b9ad7b757e26fefa6f25b3": {
+      "id": "lean_leanstral_fate_h_FATE-H_064",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "6f0b72e700e1ff1b0b2d29b505073aea": {
+      "id": "lean_leanstral_fate_m_FATE-M_074",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "70bffd11b248e41c803140029587a01d": {
+      "id": "lean_leanstral_fate_h_FATE-H_005",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "5e9ae79403b6791381589dbf849df9e9": {
+      "id": "lean_leanstral_putnam_putnam_1980_b3",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "61c8e645802adee1046b9203315de532": {
+      "id": "lean_leanstral_fate_m_FATE-M_082",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "fd57405d943ca78f77061871933f5df5": {
+      "id": "lean_leanstral_putnam_putnam_1995_a1",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "8050aaf7211655bd95dad095758d7763": {
+      "id": "lean_leanstral_minif2f_imo_1981_p6",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "04bbbdc5de3121da06d7735899dceb6b": {
+      "id": "lean_leanstral_fate_h_FATE-H_082",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "f20b573e613a038730989610174b5e34": {
+      "id": "lean_leanstral_putnam_putnam_1965_a4",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "21df2268630bc0ccf6ac8d62cec57538": {
+      "id": "lean_leanstral_fate_h_FATE-H_099",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "03f4a08db64a094a8b9b85b5eb8588cd": {
+      "id": "lean_leanstral_putnam_putnam_1999_a1",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "94a598f08cd0af27a5ec4c33ab0e87fc": {
+      "id": "lean_leanstral_minif2f_imo_1983_p6",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "ad278ee5bc84f71119d54aacbd51b83e": {
+      "id": "lean_leanstral_fate_h_FATE-H_074",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "770b832f7722d5b0dfd8a030a6983200": {
+      "id": "lean_leanstral_putnam_putnam_1984_b3",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "db4f997bf2d227d966df0484831ecde8": {
+      "id": "lean_leanstral_fate_h_FATE-H_074",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "f7beb2ac5c44e7f6b3f3d00d80f794dd": {
+      "id": "lean_leanstral_minif2f_imo_1983_p6",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "dc0f08cbf9624bc6671b5c403a33cee3": {
+      "id": "lean_leanstral_fate_h_FATE-H_099",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "1e1f896c0c70214211c486602c1ed44c": {
+      "id": "lean_leanstral_putnam_putnam_1999_a1",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "6d3221ecf9a336843a4475b470b3b60c": {
+      "id": "lean_leanstral_putnam_putnam_1984_b3",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "ca81e53296d6874c57dfafcb6a5b2175": {
+      "id": "lean_leanstral_putnam_putnam_1978_a4",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "94b9367e3034871eca0ab39a438357d9": {
+      "id": "lean_leanstral_putnam_putnam_1971_b1",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "d7a2b0ed9d9d4f2b91bb79abc31ba36a": {
+      "id": "lean_leanstral_putnam_putnam_2004_b2",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "943bd5f49c769bd7bdb0b97d98012b7a": {
+      "id": "lean_leanstral_putnam_putnam_2000_a2",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "781f1800968857d3d55e0029d405711c": {
+      "id": "lean_leanstral_fate_h_FATE-H_079",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "d80e668be2e4a3cf006fb96e9fd0253a": {
+      "id": "lean_leanstral_fate_m_FATE-M_032",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "6297cf575952a1cde303763cb2d45e4a": {
+      "id": "lean_leanstral_putnam_putnam_1978_b6",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "4d30fc8987554392456b7efc37995768": {
+      "id": "lean_leanstral_putnam_putnam_1972_a2",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "022f3cb3fa733e1d6a49e106e8af37d5": {
+      "id": "lean_leanstral_putnam_putnam_1962_b3",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "1d02c04f13509498590aeeb061e0aab7": {
+      "id": "lean_leanstral_putnam_putnam_1988_b6",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "c66094e5600c18fefe0902a36109fb64": {
+      "id": "lean_leanstral_putnam_putnam_1962_b3",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0011.jsonl"
+    },
+    "b1b435c6bab4c89470e9a95be3896b17": {
+      "id": "lean_leanstral_putnam_putnam_2000_a2",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0011.jsonl"
+    },
+    "0668faa13905650be49c9ec0ac1bcedd": {
+      "id": "lean_leanstral_putnam_putnam_1971_b1",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0011.jsonl"
+    },
+    "ba2412f674fdeeee939ed97bb0135442": {
+      "id": "lean_leanstral_putnam_putnam_2004_b2",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0011.jsonl"
+    },
+    "edd116235c80883a354a56f32489197c": {
+      "id": "lean_leanstral_putnam_putnam_1978_a4",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0011.jsonl"
+    },
+    "a852e2146901c8455bee7a0cf14c5622": {
+      "id": "lean_leanstral_putnam_putnam_1972_a2",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0012.jsonl"
+    },
+    "bf0c337cafa4e252c020fa5f925c3fb5": {
+      "id": "lean_leanstral_fate_h_FATE-H_079",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0012.jsonl"
+    },
+    "1694dd9551a9fde6e0855df8875db891": {
+      "id": "lean_leanstral_putnam_putnam_1988_b6",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0012.jsonl"
+    },
+    "c2310b7d18701e164cc4f0aa405472a0": {
+      "id": "lean_leanstral_putnam_putnam_1978_b6",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0012.jsonl"
+    },
+    "1a7694a18489c4e3abbb0f895ed3483b": {
+      "id": "lean_leanstral_fate_m_FATE-M_032",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0012.jsonl"
+    }
+  },
+  "stages": [
+    "cd636962ccfe28e1c5621e5f12b3a7d5e9aa1460e4a6a164f10963b415b48be4",
+    "115880011aac757a747051bd95ba7732cd3effeafed02313b83e98d74560d86e",
+    "0a085b8bbf9841296bb0a44c94845794c09bc922d8112c7ba3b5061afd42dfee"
+  ],
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa"
+}

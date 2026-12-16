@@ -1,0 +1,181 @@
+{
+  "questions_sha256": "5d623a55863bcbbf9a4e35931cbdd41d0cd7dc0ba22a8ccc21f4c8cb8331d5b5",
+  "prompt_sha256": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550",
+  "packets": {
+    "packet-0001.jsonl": "17b76d5307413eb36f516c320daf9d69431f42a06f2216eb570d1ce33d1c24e8",
+    "packet-0002.jsonl": "6a1466cd27e6c4e9ce35c09b5fdf453567dfd8d1d53a8fe72d5508c0b43a2b9d"
+  },
+  "keys": {
+    "0c2f5c61bc9b15e7": {
+      "id": "c50_revision583",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "3c269e0cf538f4d5": {
+      "id": "c50_prim94",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "1a587185ff7d1826": {
+      "id": "c50_prim2",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "c6f429b9d57ffa01": {
+      "id": "c50_prim97",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "db85bb428c62dc20": {
+      "id": "c50_prim31",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "514ed057c090eddc": {
+      "id": "c50_revision675",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "e109ad6869413121": {
+      "id": "c50_prim91",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "3b8d324013c17c4e": {
+      "id": "c50_revision985",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "dca390a6b6b3d3c3": {
+      "id": "c50_prim81",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "c5e47479552765bf": {
+      "id": "c50_revision542",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "b782c24638f9ea60": {
+      "id": "c50_prim46",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "10ad63a5aa969d9c": {
+      "id": "c50_prim76",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "f086cd8c711c83da": {
+      "id": "c50_prim0",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "bb164beea7aba877": {
+      "id": "c50_revision1041",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "85a2b2455060bcfa": {
+      "id": "c50_revision985",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "b594a2afcd7bf8ff": {
+      "id": "c50_revision583",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e56638aa3d561968": {
+      "id": "c50_prim2",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "3f7fb0dc5b6a458a": {
+      "id": "c50_prim46",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "69fc316dea8c193a": {
+      "id": "c50_revision675",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "09774cb6a5aec29e": {
+      "id": "c50_prim76",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "12010e735f5fa254": {
+      "id": "c50_prim97",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "58709f05ddc27fa2": {
+      "id": "c50_revision1041",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "72acd96bb77abf16": {
+      "id": "c50_prim0",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "2593577abf9fe6c4": {
+      "id": "c50_prim91",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "08202a6e83b03c3d": {
+      "id": "c50_prim94",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "b446b41caca4d9cc": {
+      "id": "c50_prim31",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "db1329306c49a1da": {
+      "id": "c50_prim81",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "88a296fbd1996b6c": {
+      "id": "c50_revision542",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  },
+  "model_requested": "gpt-5.6-sol",
+  "effort_requested": "medium",
+  "backend": "unknown"
+}

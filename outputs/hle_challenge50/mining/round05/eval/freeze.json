@@ -1,0 +1,85 @@
+{
+  "questions_sha256": "814aa51fbc1b97b8024b0831c0c1820adf38a6c8c9e4c4d14d60887a653ce453",
+  "prompt_sha256": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550",
+  "packets": {
+    "packet-0001.jsonl": "69d774953b2214359113d5886342438b4eee86e9860ac2254d81f17a856766af",
+    "packet-0002.jsonl": "e5f5c868df86d7b0799346c7db81f42928de886cca112287f9dfd3fc8af92455"
+  },
+  "keys": {
+    "ff9a2fb6497fea82": {
+      "id": "c50_revision691",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "b34a61e2ba145916": {
+      "id": "c50_revision243",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "a88d0be891868a84": {
+      "id": "c50_revision255",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "38ffa06e55f8fdb7": {
+      "id": "c50_revision240",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "3fbda97d8a6f344d": {
+      "id": "c50_revision939",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "33dbc03f79b83f31": {
+      "id": "c50_revision951",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "80527fe2dc7a6bf5": {
+      "id": "c50_revision240",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "2edf3af6b9f95ad4": {
+      "id": "c50_revision255",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "5cd8856275c2ebb3": {
+      "id": "c50_revision951",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "441189e06cecad46": {
+      "id": "c50_revision939",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "4377898df87bbe11": {
+      "id": "c50_revision691",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "308759b8820b67f1": {
+      "id": "c50_revision243",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  },
+  "model_requested": "gpt-5.6-sol",
+  "effort_requested": "medium",
+  "backend": "unknown"
+}

@@ -12,4 +12,4 @@
 
 # 交接工作流
 
-接手时先读根目录 README.md 的“Antigravity 的职责”。HLE 开始新批次前读 docs/hle_adaptive.md。主智能体分配挖掘与独立复核，冻结后用未参与对应题目的新子智能体进行双顺序盲测。
+接手时先读根目录 README.md 的“Antigravity 的职责”。HLE 开始新批次前读 docs/hle_adaptive.md。Revision 的选题与复核遵循 skills/hle-revision/SKILL.md，消融结果见 docs/hle_revision_study.md。主智能体分配挖掘与独立复核，冻结后用未参与对应题目的新子智能体进行双顺序盲测。

@@ -1,0 +1,1521 @@
+{
+  "questions_sha256": "19c987c8877456645e8c01371ea961e37a865f4777503d740a1db1467793a0ff",
+  "prompt_sha256": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550",
+  "packets": {
+    "packet-0001.jsonl": "9eb09bf9674e09e68f05415b2101656b293d69b3026b8f4af18cd927797661c5",
+    "packet-0002.jsonl": "c4e8df5cce599c854779fe6bfea446bb2ab5cb1ed36c0b92d6987f6e8da35cdd",
+    "packet-0003.jsonl": "12596125905d76f4eebdc8b5166473f79030d59de7912519d2f94bcf9f229624",
+    "packet-0004.jsonl": "f6cdd997bd96352b69a05f117a4cf46d0a5fa7ce5c6ab82a3660bddcb2cd1519",
+    "packet-0005.jsonl": "db604e7a82792a36e493ccb323098e414329a64c71376e8588fbec11f32ad417",
+    "packet-0006.jsonl": "3b5e7e5f9dfd6cc1c9a5db31e1cd8e3cae9b383b8efe6a5f01c3e3e8cad41327",
+    "packet-0007.jsonl": "50326dc86f31eb4edb34c7a15a1838edda3fc3f3b045b92ed111d08b7ff6f03a",
+    "packet-0008.jsonl": "5fb9eea9f53bd706f9836bc580a377df00ceaeb2d220ae1e6b0882827543fb0f",
+    "packet-0009.jsonl": "414d109d6cbad16f9013ffda96b757d8b6aa95273decba069de50c15a0c03229",
+    "packet-0010.jsonl": "e648c9174bcd37bf2e23e55fe477066eab04364224a706041be35a9f464f052b"
+  },
+  "keys": {
+    "ab6486e6cfc797a0": {
+      "id": "dec12_legacy_at_cut_162",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "1a5cf80630d8455b": {
+      "id": "dec12_legacy_at_cut_215",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "6b492e85032a3112": {
+      "id": "dec12_plain_1070",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "d7fc9aa1422b7c39": {
+      "id": "dec12_short_1014",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "d7f710819d2fbaa8": {
+      "id": "dec12_full_418",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "33f03d46927326f6": {
+      "id": "dec12_short_654",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "df64762f0e0f2480": {
+      "id": "dec12_plain_1089",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "198b3f93afca86e5": {
+      "id": "dec12_historical_179",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "30b7d426e4e7a444": {
+      "id": "dec12_short_1111",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "41d89e57d445c503": {
+      "id": "dec12_plain_975",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "512d30bfbb4f0d21": {
+      "id": "dec12_legacy_at_cut_1048",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "cf4aecaf8fec4d34": {
+      "id": "dec12_plain_482",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "301eb960b735fd02": {
+      "id": "dec12_short_777",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "b7c0416ed6c43458": {
+      "id": "dec12_historical_826",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "6179b0067fbc052c": {
+      "id": "dec12_full_1117",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "cee8106503bb315b": {
+      "id": "dec12_short_1066",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "c3764ba01654dbfd": {
+      "id": "dec12_plain_319",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "d8f947282e55a446": {
+      "id": "dec12_short_734",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "440ae07f3716da12": {
+      "id": "dec12_short_265",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "733aef58b10aedd3": {
+      "id": "dec12_historical_449",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "ec7af23764d33869": {
+      "id": "dec12_legacy_at_cut_338",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "fde01375a55c0bfe": {
+      "id": "dec12_legacy_at_cut_116",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "8f4c3804bc446ca7": {
+      "id": "dec12_legacy_at_cut_424",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "dc4cb32827ee3336": {
+      "id": "dec12_plain_568",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "dcb9e3a60826a03b": {
+      "id": "dec12_plain_994",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "8a4ff8ebf2c01cc6": {
+      "id": "dec12_historical_1066",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "05c9f3fef1dbd362": {
+      "id": "dec12_short_449",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "c8403477f33b6efa": {
+      "id": "dec12_legacy_at_cut_179",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "72e987013f681208": {
+      "id": "dec12_legacy_at_cut_482",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "3140b348bb18590f": {
+      "id": "dec12_historical_734",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "693adf5be4384e68": {
+      "id": "dec12_historical_994",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "c768d9166ee4e2f1": {
+      "id": "dec12_plain_1111",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "8ceae09b4f4265a5": {
+      "id": "dec12_short_418",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "0aac5cd4ae38b1bd": {
+      "id": "dec12_plain_1070",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "d9260cbd076ef26c": {
+      "id": "dec12_short_116",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "c9d5b685e57eb710": {
+      "id": "dec12_full_826",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "7c5222010aac5129": {
+      "id": "dec12_historical_568",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "204b60233bbb02e1": {
+      "id": "dec12_full_319",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "cdfe4d695fb6c984": {
+      "id": "dec12_short_1014",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "0318ed1a58db88ec": {
+      "id": "dec12_full_338",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "27af5b341809757c": {
+      "id": "dec12_plain_975",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "7c80024c499d4276": {
+      "id": "dec12_legacy_at_cut_1048",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "3a6cc89afd85beb5": {
+      "id": "dec12_full_1089",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "d53b4934d1c2da18": {
+      "id": "dec12_plain_265",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "b38981d49a546078": {
+      "id": "dec12_short_424",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "010d5f9e9b39138d": {
+      "id": "dec12_short_777",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "1aa348591f882f0d": {
+      "id": "dec12_legacy_at_cut_654",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "d4d49d8f6cadaee0": {
+      "id": "dec12_short_1117",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "4c9f58d29302e276": {
+      "id": "dec12_plain_215",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "938cc7dcd0a3bdc6": {
+      "id": "dec12_short_162",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "f1902e7213b3025b": {
+      "id": "dec12_legacy_at_cut_1089",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "8a5b949b47f4d054": {
+      "id": "dec12_historical_116",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "2144ab937627e72b": {
+      "id": "dec12_plain_1117",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "f5503ca677098b27": {
+      "id": "dec12_legacy_at_cut_265",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "232055aeaa6044af": {
+      "id": "dec12_historical_338",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "e938bc2fb8bce8a8": {
+      "id": "dec12_short_424",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "d107348202c8fd0f": {
+      "id": "dec12_short_994",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "5544c70549952c7f": {
+      "id": "dec12_full_179",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "0499f76c2393f08e": {
+      "id": "dec12_full_215",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "a3a9068e1642943b": {
+      "id": "dec12_plain_449",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "17a71410e781b0ce": {
+      "id": "dec12_legacy_at_cut_826",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "02e2034a90406b8a": {
+      "id": "dec12_plain_1066",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "9ae27928b52cec38": {
+      "id": "dec12_legacy_at_cut_777",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "1e8be858d101a93a": {
+      "id": "dec12_historical_1111",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "7ad8aac42a43f5d2": {
+      "id": "dec12_plain_162",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "98646075968129e0": {
+      "id": "dec12_historical_482",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "3162b3076560b42b": {
+      "id": "dec12_plain_734",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "a333fe64321ed95a": {
+      "id": "dec12_full_654",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "d3d732af5185a71c": {
+      "id": "dec12_legacy_at_cut_568",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "2407d44c4fdb228f": {
+      "id": "dec12_full_1070",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "71668b9678ca45d6": {
+      "id": "dec12_historical_975",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "9d1795c4f170bd2d": {
+      "id": "dec12_short_319",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "e149f1dbb089c3e5": {
+      "id": "dec12_legacy_at_cut_1014",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "d2eafc85b140a904": {
+      "id": "dec12_historical_418",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "61451a3910ed1e87": {
+      "id": "dec12_historical_1048",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "051cc06af5a0913b": {
+      "id": "dec12_full_162",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "ad6b135d8152cd02": {
+      "id": "dec12_legacy_at_cut_994",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "3f043b26f6b54e86": {
+      "id": "dec12_plain_215",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "192005be8b6740b5": {
+      "id": "dec12_historical_1070",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "3880a81f77daf96d": {
+      "id": "dec12_full_265",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "1b83dc5689c950e0": {
+      "id": "dec12_historical_424",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "723cecbfff0734ea": {
+      "id": "dec12_plain_482",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "70e2bbaf3c65c880": {
+      "id": "dec12_legacy_at_cut_826",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "288f3120047708eb": {
+      "id": "dec12_legacy_at_cut_1014",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "d29aeee06aa70ec2": {
+      "id": "dec12_legacy_at_cut_1111",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "b3a08b3abbf74a0d": {
+      "id": "dec12_full_734",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "ca2d88d284ab3abb": {
+      "id": "dec12_full_568",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "8918b4605aeb9255": {
+      "id": "dec12_legacy_at_cut_449",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "a02b64ca40e7aa24": {
+      "id": "dec12_legacy_at_cut_1117",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "15f7ae5830aa61e0": {
+      "id": "dec12_historical_1089",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "a00409fab851a29b": {
+      "id": "dec12_historical_179",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "c4b45118ea8e248b": {
+      "id": "dec12_full_654",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "33c33827235c4a13": {
+      "id": "dec12_legacy_at_cut_975",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "308a086ee35a14a3": {
+      "id": "dec12_historical_1048",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "c7a0a466e33aee6b": {
+      "id": "dec12_historical_338",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "ab821e3a795d982a": {
+      "id": "dec12_historical_319",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "ec3b3deac214c07d": {
+      "id": "dec12_full_777",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "83b0ba32d34f6b5a": {
+      "id": "dec12_full_1066",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "30ff58cd14cea8c7": {
+      "id": "dec12_historical_418",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "ecb4460ed6352b30": {
+      "id": "dec12_full_116",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "cbb1b92aa6a26d5a": {
+      "id": "dec12_historical_777",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "b6c6e3b959fc5200": {
+      "id": "dec12_short_1070",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "f99268a77425e4d8": {
+      "id": "dec12_plain_265",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "a163366d6fe4f64f": {
+      "id": "dec12_legacy_at_cut_734",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "3e1bc197b656ac95": {
+      "id": "dec12_short_116",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "6485ce4007666752": {
+      "id": "dec12_short_1048",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "cba718a2aeb38a53": {
+      "id": "dec12_short_975",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "60c194f741fa690e": {
+      "id": "dec12_plain_826",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "72ded0cc207b5756": {
+      "id": "dec12_short_568",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "1fcbe8cef87b29c1": {
+      "id": "dec12_short_654",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "1faf77ff2461fffc": {
+      "id": "dec12_full_162",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "0fd857b3281e6fee": {
+      "id": "dec12_legacy_at_cut_338",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "a86149691e060267": {
+      "id": "dec12_short_1117",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "3067257654b15a4d": {
+      "id": "dec12_full_319",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "43a6658f9b21846b": {
+      "id": "dec12_short_1066",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "7fc18e0cad088155": {
+      "id": "dec12_legacy_at_cut_1089",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "065229cf9c1da61d": {
+      "id": "dec12_historical_1014",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "0e71d0932b8545de": {
+      "id": "dec12_historical_215",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "fe61f62662f04811": {
+      "id": "dec12_short_418",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "b9d93079749c6b07": {
+      "id": "dec12_full_482",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "a405465f1cc78440": {
+      "id": "dec12_plain_994",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "057a6e06df3f121b": {
+      "id": "dec12_historical_1111",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "e46a3265d0f22831": {
+      "id": "dec12_legacy_at_cut_424",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0005.jsonl"
+    },
+    "4d2500778db7fd7d": {
+      "id": "dec12_plain_179",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "020046c251970cbc": {
+      "id": "dec12_historical_449",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "41d45b9d04b3cfe5": {
+      "id": "dec12_plain_568",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "92e9b34838b503b3": {
+      "id": "dec12_legacy_at_cut_1066",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "0abcd60bed1780d5": {
+      "id": "dec12_plain_654",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "0dab5a82fe7608c9": {
+      "id": "dec12_full_1111",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "17a33c723179fb95": {
+      "id": "dec12_full_975",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "339294ab0cfce849": {
+      "id": "dec12_short_1089",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "696427d781e61aca": {
+      "id": "dec12_short_265",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "bea2c3ac114f7709": {
+      "id": "dec12_plain_338",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "f65e3a30a5c49a3f": {
+      "id": "dec12_full_1048",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "fb7bf69f8add940b": {
+      "id": "dec12_historical_162",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "4946fa5867100168": {
+      "id": "dec12_short_449",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "571f4367f1ea0a4d": {
+      "id": "dec12_legacy_at_cut_994",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "9bf38abc2b40695a": {
+      "id": "dec12_historical_424",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "f5222c983524fd45": {
+      "id": "dec12_historical_116",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "8285f18f1b8cf569": {
+      "id": "dec12_short_179",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "72646cd5a8189186": {
+      "id": "dec12_short_215",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "38bd673d3f98c8c4": {
+      "id": "dec12_full_777",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "a0609603de9f9d07": {
+      "id": "dec12_short_1070",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "6bc874bf5092ffb7": {
+      "id": "dec12_legacy_at_cut_418",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "eaa26dbce83d987d": {
+      "id": "dec12_legacy_at_cut_482",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "2fdc9ebe85e54edf": {
+      "id": "dec12_full_1014",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "a8fa0eb5fae8df17": {
+      "id": "dec12_plain_319",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "649e58dd5153c662": {
+      "id": "dec12_plain_826",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "b1fa9b9d2e7c0a4e": {
+      "id": "dec12_legacy_at_cut_1117",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "a1da04a706b956d1": {
+      "id": "dec12_short_734",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0006.jsonl"
+    },
+    "09030dc96efa00f0": {
+      "id": "dec12_historical_826",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "c650f46c6b397fa6": {
+      "id": "dec12_full_424",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "aa5eb84ee6c51d60": {
+      "id": "dec12_legacy_at_cut_975",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "6cd10515f9e13136": {
+      "id": "dec12_full_1066",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "1d0d6aef1228cc30": {
+      "id": "dec12_short_179",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "a777d761b4952af4": {
+      "id": "dec12_legacy_at_cut_449",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "2d2cd6bfc412a3a6": {
+      "id": "dec12_legacy_at_cut_319",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "4fcef6ec3ef1c0f0": {
+      "id": "dec12_full_215",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "a26a56ee22b37119": {
+      "id": "dec12_full_568",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "6dc1c338d97f0836": {
+      "id": "dec12_full_265",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "b631ffdca333dc64": {
+      "id": "dec12_historical_734",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "5070ee8a76825bac": {
+      "id": "dec12_historical_994",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "297ee2b64d34a999": {
+      "id": "dec12_plain_338",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "a41712f7fc56d2be": {
+      "id": "dec12_plain_418",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "dc84f30c839eb828": {
+      "id": "dec12_historical_162",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "7fadad12739f9833": {
+      "id": "dec12_plain_1048",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "d025590fcbbd6b22": {
+      "id": "dec12_full_1089",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "f805d88360e344bf": {
+      "id": "dec12_plain_1014",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "fc0b84a36d165078": {
+      "id": "dec12_plain_1111",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "c16d3bcb40c13dc1": {
+      "id": "dec12_historical_1117",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "8a8896209a0d8998": {
+      "id": "dec12_plain_777",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "8c62a8453d130bc5": {
+      "id": "dec12_legacy_at_cut_654",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "08a0b1e32ca2f390": {
+      "id": "dec12_short_482",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0007.jsonl"
+    },
+    "3c9e69aafecda53d": {
+      "id": "dec12_historical_1070",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "dca891722f72d9e3": {
+      "id": "dec12_full_116",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "60736fb70052e1ff": {
+      "id": "dec12_historical_654",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "25d879b193a29871": {
+      "id": "dec12_legacy_at_cut_179",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "b57dc7ff97dd6dc1": {
+      "id": "dec12_full_1070",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "ed96665ed75f64d4": {
+      "id": "dec12_historical_568",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "213a82b80ded42ed": {
+      "id": "dec12_legacy_at_cut_777",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "9a618198fdc8aefc": {
+      "id": "dec12_plain_116",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "dcd1cac6c6cf00ca": {
+      "id": "dec12_full_449",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "53bf71666e3463b7": {
+      "id": "dec12_short_1111",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "8d538f8aff876b35": {
+      "id": "dec12_legacy_at_cut_734",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "f919104c875590ca": {
+      "id": "dec12_legacy_at_cut_265",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "d1ad19ff75c3dbd6": {
+      "id": "dec12_short_826",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "7a32d207ae5e6742": {
+      "id": "dec12_historical_215",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "00f047dce39d30a0": {
+      "id": "dec12_full_994",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "aeb280ed230b243d": {
+      "id": "dec12_plain_1117",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "c6fccc7f5d1087ae": {
+      "id": "dec12_short_338",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "b15b9c621e6761b6": {
+      "id": "dec12_plain_1048",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "6d72422b2161b8c2": {
+      "id": "dec12_plain_1066",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "af259c8d665567b3": {
+      "id": "dec12_short_1089",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "7352c0035a538e65": {
+      "id": "dec12_short_482",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "f22e5a3d8468fab8": {
+      "id": "dec12_plain_424",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "9ada49a678cb6dbd": {
+      "id": "dec12_short_975",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "49cae14364bb4cb9": {
+      "id": "dec12_plain_162",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "9473844e44f2b604": {
+      "id": "dec12_short_319",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "d5077bd51c4050d9": {
+      "id": "dec12_legacy_at_cut_418",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "9c1624d1e8553ade": {
+      "id": "dec12_plain_1014",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0008.jsonl"
+    },
+    "244c80fe2c6ef011": {
+      "id": "dec12_plain_654",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "6fe3db350bade3a6": {
+      "id": "dec12_short_994",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "6dce2098a42671ef": {
+      "id": "dec12_legacy_at_cut_1111",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "8ca186b4fafa0f1f": {
+      "id": "dec12_legacy_at_cut_568",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "3926b597791ed055": {
+      "id": "dec12_plain_179",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "80cf4b6ea09a5089": {
+      "id": "dec12_full_734",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "53778bfa934286ca": {
+      "id": "dec12_full_424",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "47ac003893048363": {
+      "id": "dec12_short_1048",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "f3f2cf4c4f5bbace": {
+      "id": "dec12_historical_1066",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "4181dcddbbb7b671": {
+      "id": "dec12_legacy_at_cut_215",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "90e3bdca1a61c6b1": {
+      "id": "dec12_historical_1089",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "1e5ffd2f69d12687": {
+      "id": "dec12_legacy_at_cut_116",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "2d90efb553acbc3b": {
+      "id": "dec12_full_449",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "9dc4e3a7f7835c60": {
+      "id": "dec12_legacy_at_cut_162",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "ebb7aad760c20135": {
+      "id": "dec12_historical_1014",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "192c87729237eac8": {
+      "id": "dec12_legacy_at_cut_1070",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "1274ba87644191c4": {
+      "id": "dec12_full_418",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "f3e6c0d2eb8dcd49": {
+      "id": "dec12_short_338",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "2575bf80e8cd6e03": {
+      "id": "dec12_short_826",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "a59572533ccff491": {
+      "id": "dec12_historical_482",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "4434593ee07c0171": {
+      "id": "dec12_historical_319",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "1f6c9557ee28391b": {
+      "id": "dec12_historical_1117",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0009.jsonl"
+    },
+    "3a83ec7652025155": {
+      "id": "dec12_plain_777",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "5e487b829e50524b": {
+      "id": "dec12_historical_975",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "82bd6d7d7f9c6a64": {
+      "id": "dec12_historical_265",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0009.jsonl"
+    },
+    "fb8866bff76124a5": {
+      "id": "dec12_full_994",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "0631f9133e233130": {
+      "id": "dec12_plain_1089",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "998212cc285fa04d": {
+      "id": "dec12_plain_418",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "5c0c0488d6d96ca0": {
+      "id": "dec12_full_1111",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "95fb795228a0ada9": {
+      "id": "dec12_full_1014",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "fd03ba1f696d4c0e": {
+      "id": "dec12_plain_116",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "cbf14ab35043eeb4": {
+      "id": "dec12_plain_734",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "0c267446071b37d5": {
+      "id": "dec12_full_338",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "e11b1c881524b881": {
+      "id": "dec12_full_179",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "35c075b8b12c7fa4": {
+      "id": "dec12_historical_777",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "e8156e8083dd0713": {
+      "id": "dec12_legacy_at_cut_1070",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "a700a0bac80725c4": {
+      "id": "dec12_short_568",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "6c9528e1e316c46b": {
+      "id": "dec12_full_975",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "59c1cac4b232f9fe": {
+      "id": "dec12_historical_654",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "03789b797f48c339": {
+      "id": "dec12_legacy_at_cut_1066",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "df0039ac489b9d04": {
+      "id": "dec12_legacy_at_cut_319",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "c6d89f9ace74c78d": {
+      "id": "dec12_short_162",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "79a012e7a4e56b10": {
+      "id": "dec12_plain_449",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "843f1c176f5c07c4": {
+      "id": "dec12_historical_265",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "f62571517459683a": {
+      "id": "dec12_full_482",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "000c30e8cbdb8528": {
+      "id": "dec12_full_826",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "d23a2de3cd6cf51a": {
+      "id": "dec12_full_1048",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "ed2ccae533191c6a": {
+      "id": "dec12_plain_424",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "2cb4ec6bd019ba95": {
+      "id": "dec12_short_215",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0010.jsonl"
+    },
+    "a60bc2e52d323f1c": {
+      "id": "dec12_full_1117",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    }
+  },
+  "model_requested": "gpt-5.6-sol",
+  "effort_requested": "medium",
+  "backend": "unknown"
+}

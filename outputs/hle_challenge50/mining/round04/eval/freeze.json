@@ -1,0 +1,49 @@
+{
+  "questions_sha256": "83cf4bdb5fc8faf3b9bcc51e09cba58cd62884d4b829680d578d678cc89cfdf4",
+  "prompt_sha256": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550",
+  "packets": {
+    "packet-0001.jsonl": "a721fb372d61cd83c8130e7e5b7041edb34ded13eea5f6a52c67eeed04d716d8",
+    "packet-0002.jsonl": "79f35f858ac6a146f91bd0b40eeeb6ccd70f3ef873d118999f100f890266db3e"
+  },
+  "keys": {
+    "1c6673458410a63e": {
+      "id": "c50_revision806",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "5f0feef067eae1dd": {
+      "id": "c50_revision740",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "48ac1185eafd51e6": {
+      "id": "c50_revision1002",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "c22e8bdaada47c1b": {
+      "id": "c50_revision1002",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "4ae384d77e5f82f3": {
+      "id": "c50_revision806",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "bc2975a223dbdca2": {
+      "id": "c50_revision740",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  },
+  "model_requested": "gpt-5.6-sol",
+  "effort_requested": "medium",
+  "backend": "unknown"
+}

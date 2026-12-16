@@ -1,6 +1,8 @@
 # MathTasteBench：核心想法与造题流程
 
-当前正式题集包含 200 道证明轨迹 Detour 选择题，采用第 3 节的构造方法。[正式题集](../outputs/detour/questions.json)。其余方法作为后续研究思路保留。证明Detour的具体执行依据是 [SKILL.md](../skills/proof-detour/SKILL.md)。
+[正式 benchmark](../outputs/official.json) 共 250 题，包括 [AoPS 长证明 Detour 200 题](../outputs/detour/questions.json)和 [HLE 难题精选 50 题](../outputs/hle_challenge50/questions.json)。长证明采用第 3 节的方法。HLE 中 34 题比较原解和修订解的策略，16 题比较参考解策略与人工构造的竞争策略。
+
+[初步尝试题库](../outputs/preliminary.json) 收录 264 题，包含 HLE 166 题和 Lean 98 题。已入选正式集的同一改造题只计一次，同一原题的不同分叉分别保留。[分类与成绩](../README.md) · [证明 Detour 操作流程](../skills/proof-detour/SKILL.md)
 
 借鉴 [The Tasteful Agent](https://arxiv.org/html/2609.25804v2)，我们想测的是：**给定数学题和已有推理，模型能否选出更值得继续的下一步策略。**
 

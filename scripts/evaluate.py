@@ -8,6 +8,20 @@ def read(path):
         return []
     if path.suffix == '.json':
         data = json.loads(path.read_text())
+        if isinstance(data, dict) and 'question_files' in data:
+            rows = []
+            for part in data['question_files']:
+                source = path.parent / part['file']
+                if hashlib.sha256(source.read_bytes()).hexdigest() != part['sha256']:
+                    raise ValueError(f'{source}: question file changed')
+                excluded = set(part.get('exclude_ids', []))
+                batch = [q for q in read(source) if q['id'] not in excluded]
+                if len(batch) != part['count']:
+                    raise ValueError(f'{source}: unexpected question count')
+                rows.extend(batch)
+            if len(rows) != data['count'] or len({q['id'] for q in rows}) != len(rows):
+                raise ValueError(f'{path}: inconsistent question count or duplicate IDs')
+            return rows
         rows = data.get('questions') if isinstance(data, dict) else data
         if not isinstance(rows, list):
             raise ValueError(f'{path}: expected a question list or an object containing questions')

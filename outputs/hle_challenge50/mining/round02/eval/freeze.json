@@ -1,0 +1,277 @@
+{
+  "questions_sha256": "14d08c775e0beecf0995708210e6d8e715dff35e7e2a5d5e78b8894eb7905b2a",
+  "prompt_sha256": "2454dfa79a7e37a6007403c0e0a8a758f445cf07ae1229cc0d646d1fa1647550",
+  "packets": {
+    "packet-0001.jsonl": "ff64a85faefad6fd8aac4fda3dbf6c78d24df96f6ba529d28170e5b217fe3dd1",
+    "packet-0002.jsonl": "bf75c011a4278508eb8bcb01c02a8296013b177ac42025d61f17a06381d71dca"
+  },
+  "keys": {
+    "4fdde11be6ce5904": {
+      "id": "c50_revision124",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "99132f6386e95b62": {
+      "id": "c50_prim158",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "d67b9a96237e5e60": {
+      "id": "c50_prim119",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "89795d9949f96352": {
+      "id": "c50_revision1033",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "978b47238afb5957": {
+      "id": "c50_revision144",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "5169b979c61b1c83": {
+      "id": "c50_prim111",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "7322f398b5accb07": {
+      "id": "c50_prim112",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "b4e826e2c870bad8": {
+      "id": "c50_revision976",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "8a97cabdfefb6c33": {
+      "id": "c50_prim165",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "a3678ddf6eaebf5c": {
+      "id": "c50_revision387",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "ad4d26a65aae4845": {
+      "id": "c50_revision97",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "ff355e62bfaa1a03": {
+      "id": "c50_revision821",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "2b294efe8d939493": {
+      "id": "c50_revision371",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "94d35dc7a6011a49": {
+      "id": "c50_revision68",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "b287b04ee39f399d": {
+      "id": "c50_prim164",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "49cf05524bf43caf": {
+      "id": "c50_revision301",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "032e96e3554a61bf": {
+      "id": "c50_revision775",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "93948c16fb0be65c": {
+      "id": "c50_prim124",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "17634cf5afc19132": {
+      "id": "c50_revision395",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "82a53f6039253566": {
+      "id": "c50_revision9",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "6643b2fd4b326fe7": {
+      "id": "c50_prim150",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "55066936a620181a": {
+      "id": "c50_prim113",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "a2775dad61858891": {
+      "id": "c50_prim150",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e2534dc5c06dc323": {
+      "id": "c50_prim164",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "5b9a91e3f2cb2684": {
+      "id": "c50_revision97",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "51948db4891790fa": {
+      "id": "c50_revision301",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "4c5f0276e0ab5a7b": {
+      "id": "c50_prim111",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "62ebb2b2026f3e09": {
+      "id": "c50_revision124",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "963d9841fb0effec": {
+      "id": "c50_revision144",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "d81cd13e4d30a901": {
+      "id": "c50_prim113",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "bdf6fd267f6e93f1": {
+      "id": "c50_prim165",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "05525417412417b3": {
+      "id": "c50_prim158",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "f6bebaee6a763de9": {
+      "id": "c50_prim124",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "ac32afd0c92e1f5c": {
+      "id": "c50_revision387",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "3c4e8e0c957d4b0d": {
+      "id": "c50_revision821",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "1d1416d5f9dccb68": {
+      "id": "c50_revision976",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "3d7a75194b57f786": {
+      "id": "c50_revision371",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "01084cdff05c2b1f": {
+      "id": "c50_prim119",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "649c961897bbd515": {
+      "id": "c50_revision775",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "5c4d1bb2dcbf6ffd": {
+      "id": "c50_revision395",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "b7a70bad45d46442": {
+      "id": "c50_revision68",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "09cd0bd7501fc4ab": {
+      "id": "c50_revision1033",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "1fec7bd0f02adb75": {
+      "id": "c50_prim112",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "5eb721d7416fd6ab": {
+      "id": "c50_revision9",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  },
+  "model_requested": "gpt-5.6-sol",
+  "effort_requested": "medium",
+  "backend": "unknown"
+}

@@ -33,7 +33,7 @@ def prepare(args):
     groups = [[], []]
     for q in qs:
         labels = "".join(q["options"])
-        if labels not in ("AB", "ABC") or q["gold"] not in labels or len(set(q["options"].values())) != len(labels):
+        if labels not in ("AB", "BA", "ABC") or q["gold"] not in labels or len(set(q["options"].values())) != len(labels):
             raise ValueError("Invalid choices for " + q["id"])
         start = rng.randrange(2)
         for index, variant in enumerate([q, rotate(q)]):
@@ -107,6 +107,39 @@ def score(args):
     print(json.dumps(summary))
 
 
+def summary(args):
+    """Recompute archived GPT-5.6-Sol results for one question manifest."""
+    path = args.questions
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    questions = {q["id"]: q for q in read(path)}
+    passed = 0
+    for part in manifest["question_files"]:
+        excluded = set(part.get("exclude_ids", []))
+        expected = {q["id"] for q in read(path.parent / part["file"])} - excluded
+        correct = 0
+        for result in part["gpt_5_6_sol_results"]:
+            for row in read(path.parent / result):
+                key = row["id"]
+                if key in excluded:
+                    continue
+                if key not in expected:
+                    raise ValueError(f"{result}: unexpected or duplicate answer for {key}")
+                expected.remove(key)
+                q = questions[key]
+                first = row["first_prediction"] == q["gold"]
+                second = row["second_prediction"] == rotate(q)["gold"]
+                if (first, second, first and second) != (
+                    row["first_correct"], row["second_correct"], row["both_correct"]
+                ):
+                    raise ValueError(f"{result}: score mismatch for {key}")
+                correct += first and second
+        if expected:
+            raise ValueError(f"{part['file']}: missing answers for {sorted(expected)}")
+        print(f"{part['file']}: {correct}/{part['count']}")
+        passed += correct
+    print(f"{manifest['category']} GPT-5.6-Sol: {passed}/{len(questions)} ({passed/len(questions):.1%})")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
@@ -116,8 +149,10 @@ if __name__ == "__main__":
     s = actions.add_parser("score")
     s.add_argument("--model", required=True)
     s.add_argument("--effort", default="unknown")
+    report = actions.add_parser("summary", help="Verify archived GPT-5.6-Sol results")
+    report.add_argument("--questions", required=True, type=Path)
     for command in (p, s):
         command.add_argument("--questions", required=True, type=Path)
         command.add_argument("--run", required=True, type=Path)
     args = parser.parse_args()
-    (prepare if args.action == "prepare" else score)(args)
+    {"prepare": prepare, "score": score, "summary": summary}[args.action](args)

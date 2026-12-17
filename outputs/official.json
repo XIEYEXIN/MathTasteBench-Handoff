@@ -1,6 +1,6 @@
 {
   "category": "official",
-  "count": 250,
+  "count": 310,
   "question_files": [
     {
       "file": "detour/questions.json",
@@ -16,6 +16,14 @@
       "count": 50,
       "gpt_5_6_sol_results": [
         "hle_challenge50/eval/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "lean_strategy/challenge60/questions.jsonl",
+      "sha256": "2df7735f8e588cf8516ece41013b1c6770fdef2ca589b3557d65da484fd63b2a",
+      "count": 60,
+      "gpt_5_6_sol_results": [
+        "lean_strategy/challenge60/eval/results/paired_predictions.jsonl"
       ]
     }
   ]

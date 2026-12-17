@@ -1,6 +1,6 @@
 # MathTasteBench：核心想法与造题流程
 
-[正式 benchmark](../outputs/official.json) 共 250 题，包括 [AoPS 长证明 Detour 200 题](../outputs/detour/questions.json)和 [HLE 难题精选 50 题](../outputs/hle_challenge50/questions.json)。长证明采用第 3 节的方法。HLE 中 34 题比较原解和修订解的策略，16 题比较参考解策略与人工构造的竞争策略。
+[正式 benchmark](../outputs/official.json) 共 310 题，依次为 [AoPS 长证明 Detour 200 题](../outputs/detour/questions.json)、[HLE 难题精选 50 题](../outputs/hle_challenge50/questions.json)和 [Lean 数学策略 60 题](../outputs/lean_strategy/challenge60/questions.jsonl)。长证明采用第 3 节的方法。HLE 中 34 题比较原解和修订解的策略，16 题比较参考解策略与人工构造的竞争策略。Lean 题将真实证明进度概括为自足的数学状态，在三条人工设计的路线中选出能达到局部目标的一条。[判优依据与复测记录](lean_strategy.md)
 
 [初步尝试题库](../outputs/preliminary.json) 收录 264 题，包含 HLE 166 题和 Lean 98 题。已入选正式集的同一改造题只计一次，同一原题的不同分叉分别保留。[分类与成绩](../README.md) · [证明 Detour 操作流程](../skills/proof-detour/SKILL.md)
 

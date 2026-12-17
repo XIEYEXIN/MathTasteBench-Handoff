@@ -1,0 +1,118 @@
+{
+  "questions_sha256": "13e0ba7a6054d5a23dd548f07e690283ba136820691f982652e11e5631162f3c",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "43def6231736f65161c8cd525246e7106c0cd0e585833d3894809b480e80a9af",
+    "packet-0002.jsonl": "8c4fdda5424f1e1565320d36727c5d535759774988f1b0982711f31432ffa7e4"
+  },
+  "keys": {
+    "cb72315756fbcd1fc242dfdfeaca194c": {
+      "id": "ls_r20_t1671_diagonal_digits",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "6b22e43039708430d35a57fb79a2c2d6": {
+      "id": "ls_r20_t1541_half_circle_partition",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "803d3742fb09e399b752f5216c070648": {
+      "id": "ls_r20_t2138_decimal_spacing",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "275c7460c950e79644a792556ce26c27": {
+      "id": "ls_r20_t1945_middle_third_sampling",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "88f5773f21573f8f69e7f81bf2894ddb": {
+      "id": "ls_r20_t2090_rank_deletion_pairs",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "e040845a2550c7da4eacaa7a02ef1912": {
+      "id": "ls_r20_t1723_relative_pair_cost",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "0062dbf4128f00aeef4bc508141d42b1": {
+      "id": "ls_r20_t2019_pentagon_discrepancy",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "c539fa124849ffc394e2d8ee423a14a6": {
+      "id": "ls_r20_t2321_central_digit_sets",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "1e1648f11b8cfdcd163841d86efd5512": {
+      "id": "ls_r20_t1519_acute_clearance",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "e8a56ea83e305c27b6e114808e017aad": {
+      "id": "ls_r20_t2019_pentagon_discrepancy",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "09004267244a39435bad32ba8edc1b92": {
+      "id": "ls_r20_t1519_acute_clearance",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "ca9430487d21095a37e4d998278d9fd6": {
+      "id": "ls_r20_t1541_half_circle_partition",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "849930f194795100dda02127be4f9627": {
+      "id": "ls_r20_t1671_diagonal_digits",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "ccfa7acc1dd2bc80d147f7f932b4e225": {
+      "id": "ls_r20_t1945_middle_third_sampling",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "3c72e025d33b211ccff0b4f8065fbec9": {
+      "id": "ls_r20_t1723_relative_pair_cost",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "6a8368700e728f9a2eff8446d3c2bb38": {
+      "id": "ls_r20_t2090_rank_deletion_pairs",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "61e99dca8ef4abe35d32d7527c8fae68": {
+      "id": "ls_r20_t2321_central_digit_sets",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "b206397d1342190585f368be26e2b89e": {
+      "id": "ls_r20_t2138_decimal_spacing",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

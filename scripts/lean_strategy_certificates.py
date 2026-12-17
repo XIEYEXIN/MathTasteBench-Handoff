@@ -292,6 +292,10 @@ def check_round15():
         assert neg==({(2,3,0,10):-128} if j==0 else {})
         if j==0:
             assert F[(1,4,0,10)]==160 and F[(3,2,0,10)]==32 and 128**2<4*160*32
+    # g3049. Confirm strict positivity on the diagonal and its degree in r.
+    _,nu,r=ring("nu,r",QQ)
+    d=2*nu**2+3
+    assert gap3049(r,r,r,nu,2,0,3)==48*d**3*(nu+1)**2*(2*nu+1)**2*r**5
     for pars in [(1,2,2),(2,2,5)]:
         F=gap3049(200,100,1,100,*pars)
         assert F<0
@@ -555,6 +559,245 @@ def check_round18():
     print('Round 18 finite checks passed.')
 
 
+def check_round19():
+    from sympy import QQ
+    from sympy.polys.rings import ring
+    _, i,j,k = ring("i,j,k",QQ)
+    charts = [(i+j+k,j+k,k),(j+k,i+j+k,k)]
+
+    def verify(name, f, n, lo):
+        assert (len(f),min(f.values())) == (n,lo), (name,len(f),min(f.values()))
+        print(name,n,lo)
+
+    # t1664. Two variables on the same side of 1.
+    for inverted in (False,True):
+        p,q = 1+i+j,1+j
+        E = [a*a+5*b*b if inverted else 5*a*a+b*b for a,b in [(p,1),(q,1),(1,p*q)]]
+        F = prod(E)-2*sum(n*b*c for n,(_,b,c) in zip((p,q,p*q),cycle(*E)))
+        if inverted:
+            for y,d,n,lo in [(j,1+2*j,42,8),(1+2*j,2,35,493)]:
+                G = sum(v*i**a*y**b*d**(8-b) for (a,b,_),v in F.items())
+                verify("t1664",G,n,lo)
+        else:
+            verify("t1664",F,32,8)
+
+    a,b,c = charts[0]
+    sides = (b+c,c+a,a+b)
+    s = sum(sides)
+    q = sum(x*y for x,y,z in cycle(*sides))
+    m = sum(x**3 for x in sides)
+    v = sum(x*x for x in sides)
+    ls = [(2*x+y+z)**2-x*(y+z) for x,y,z in cycle(a,b,c)]
+    F = 2*v*q*sum(ls)**2-(9*m+3*s*q)*sum(x*l*l for x,l in zip(sides,ls))
+    verify("g391",F,40,96)
+
+    for index,chart in enumerate(charts):
+        t = cycle(*chart)
+        s = sum(chart)
+        w = [x*y+2*y*z+3*z*x for x,y,z in t]
+        V = sum(x*l for x,l in zip(chart,w))
+        D = sum(x*l*l*(2*s**3+27*y**3) for (x,y,z),l in zip(t,w))
+        verify("t1489",18*s**5*V**2-(5*s**3+27*prod(chart))*D,72,(8,72)[index])
+        w = [z*(3*x+y+2*z) for x,y,z in t]
+        A = sum((4*x-3*y)*l for (x,y,z),l in zip(t,w))**2-5*sum((y*l)**2 for (x,y,z),l in zip(t,w))
+        B = 2*sum((y*z*l)**2 for (x,y,z),l in zip(t,w))
+        K,T = sum(x**4 for x in chart),sum(x**2 for x in chart)
+        verify("g3884",(T*T+3*K)*A+6*T*B,60,(80,112)[index])
+        d = [2*y*z*(2*x+y)**2+(y*y+z*z)*(x+2*y)**2 for x,y,z in t]
+        Q = sum(x*y for x,y,z in t)
+        F = 4*Q*sum((2*x+y)*(x+2*y)*h*g for (x,y,z),(_,h,g) in zip(t,cycle(*d)))-9*prod(d)
+        verify("t1505",F,82,(32,128)[index])
+
+    t = cycle(i,j,k)
+    L = [(2*y+z)*(x+2*z) for x,y,z in t]
+    E = [l*(1+x**3+(y*z)**3) for (x,y,z),l in zip(t,L)]
+    F = 9*prod(E)-sum(L)*sum(x*x*(2*y+z)*e*f for (x,y,z),(_,e,f) in zip(t,cycle(*E)))
+    G = sum(v*(i+1)**(13-x)*(j+1)**(13-y)*(k+1)**(13-z) for (x,y,z),v in F.items())
+    verify("t1349",G,2606,36)
+
+    t = charts[0]
+    S,P,Q = sum(t),prod(t),sum(x*y for x,y,z in cycle(*t))
+    n,d = sum(x**3 for x in t)+3*P,2*sum(x*x for x in t)
+    verify("t1366",(Q*Q-4*P*S)*(P*S*d*d+Q*n*n)+6*P*P*S*n*d,80,1)
+    u,w = i,j
+    A = (1+u)**2
+    B = 63*A**3+81*w*A*A+(9*w-A)**2*(A-2*w)
+    for K,profiles in [(1,[(68,16),(68,4096),(70,16)]),(16,[(69,32),(72,103432),(72,256)])]:
+        F = (1+2*u-w)*(8*(8+K*(A-w))*A**4+2*w*B)-8*(8+K)*(A-w)*A**4
+        for (a,b),profile in zip([(i,1+i),(1+2*i,1+i),(2+i,1)],profiles):
+            G = sum(v*a**x*b**(11-x)*j**y*(1+j)**(5-y) for (x,y,_),v in F.items())
+            verify("g3046",G,*profile)
+
+
+def check_round21():
+    from sympy.polys.rings import ring
+    from sympy import QQ
+
+    def charts():
+        (_, i, j, k) = ring('i,j,k', QQ)
+        yield (i + j + k, j + k, k)
+        yield (j + k, i + j + k, k)
+
+    def process(key, a, b, c, t):
+        p = a + b + c
+        q = a * b + b * c + c * a
+        r = a * b * c
+        rot = [(a, b, c), (b, c, a), (c, a, b)]
+        if key == 'g3593':
+            M = N = 0
+            for (a, b, c) in rot:
+                u = t[0] * a * b + t[1] * b * c + t[2] * c * a
+                M += b * u
+                N += b * (p * p + 3 * b * c) * u * u
+            return 12 * r * M * M - (4 * q - p * p) * N
+        if key == 'g3158':
+            D = []
+            N = []
+            for (a, b, c) in rot:
+                U = t[0] * a + t[1] * b + t[2] * c
+                V = t[0] * b + t[1] * c + t[2] * a
+                A = a * b + c * c
+                B = b * c + a * a
+                D += [(A * U * U + B * V * V) * A]
+                N += [4 * a * a * U * V * A + b * b * (A * U * U + B * V * V)]
+            return 2 * (N[0] * D[1] * D[2] + N[1] * D[0] * D[2] + N[2] * D[0] * D[1]) - 9 * D[0] * D[1] * D[2]
+        if key == 'g1471':
+            D = []
+            N = []
+            for (a, b, c) in rot:
+                U = t[0] * a + t[1] * b + t[2] * c
+                V = t[0] * b + t[1] * c + t[2] * a
+                D += [(a + b) * (b + c) ** 2 * U * V]
+                N += [a * (a * V + b * U) * (a * (b + c) ** 2 * U + 4 * b * c * c * V)]
+            return (p * p - q) * D[0] * D[1] * D[2] - (N[0] * D[1] * D[2] + N[1] * D[0] * D[2] + N[2] * D[0] * D[1])
+        if key == 'g1622':
+            M = N = P = 0
+            for (a, b, c) in rot:
+                U = t[0] * a + t[1] * b + t[2] * c
+                V = t[3] * a + t[4] * b + t[5] * c
+                M += a * a * U + b * c * V
+                W = a * a * (U * U + V * V)
+                N += W
+                P += W * (b * b + c * c)
+            return M ** 4 - 2 * p * p * N * P
+        if key == 'g3217':
+            D = []
+            N = []
+            for (a, b, c) in rot:
+                d = sum(t)
+                U = t[0] * a + t[1] * b + t[2] * c
+                H = q * q + p * q * b
+                D += [(d * H + p * p * a * U) ** 2]
+                N += [q * q * (d * d * H + p * p * U * U)]
+            return D[0] * D[1] * D[2] - (N[0] * D[1] * D[2] + N[1] * D[0] * D[2] + N[2] * D[0] * D[1])
+        if key == 't432':
+            V = (a * a - b * b) * (b * b - c * c) * (a * a - c * c)
+            D = (a * a + b * b) * (b * b + c * c) * (c * c + a * a)
+            M = sum(((t[0] * a + t[1] * b + t[2] * c) * a * (b - c) ** 2 for (a, b, c) in rot))
+            return 3 * M * D - 4 * p * p * q * V
+        if key == 't707':
+
+            def f(x, y, z):
+                return y * x ** 3 + z * y ** 3 + x * z ** 3 + 3 * (x + y + z) * x * y * z
+            (x, y, z) = rot[t]
+            return f(x + y, x + y, 2 * z) - 16 * f(x, y, z)
+        if key == 'g2922':
+
+            def gap(a, b, c):
+                return ((a + b - c) * (b + c - a) * (c + a - b)) ** 2 - (a * a + b * b - c * c) * (b * b + c * c - a * a) * (c * c + a * a - b * b)
+            (x, y, z) = rot[t]
+            return 64 * gap(x, y, z) - gap(x + y, x + y, 2 * z)
+    cases = {'g3593': [(2, 1, 0), (0, 2, 1), (1, 0, 2)], 'g3158': [(3, 1, 0), (1, 0, 3), (1, 3, 0)], 'g1471': [(2, 1, 2), (3, 1, 1), (1, 1, 3)], 'g3217': [(1, 1, 0), (1, 0, 1), (1, 3, 0)], 'g1622': [(1, 3, 2, 1, 2, 3), (1, 2, 3, 1, 2, 3), (2, 1, 3, 1, 2, 3)]}
+    cases.update({'g2922': [0, 1, 2], 't432': [(1, 1, 4), (1, 4, 1), (4, 1, 1)], 't707': [2, 0, 1]})
+
+    def domains(key):
+        (_, i, j, k) = ring('i,j,k', QQ)
+        if key == 'g3593':
+            yield (i + 2 * j + k, j + k, k)
+            yield (2 * i + j + k, i + j + k, k)
+            yield (j + k, i + j + k, k)
+        elif key in ('t432', 't707', 'g2922'):
+            yield (i + j + k, j + k, k)
+        else:
+            yield from charts()
+    checks = {'g3593': ([(49, 1), (50, 15), (47, 4)], [((1, 2, 2), -4512), ((1, 6, 6), -949500)]), 'g3158': ([(176, 162), (174, 18)], [((1, 3, 2), -55555988222), ((6, 1, 6), -24181640760614400)]), 'g1471': ([(158, 16), (158, 16)], [((1, 1, 18), -63922153550295040), ((1, 2, 8), -281586139614000)]), 'g3217': ([(301, 7), (301, 47)], [((1, 1, 7), -9775470613966700544), ((1, 5, 4), -860321152211569001472)]), 'g1622': ([(88, 1), (88, 1)], [((7, 1, 12), -19536855799664), ((1, 14, 10), -77856621810024)]), 'g2922': ([(15, 96)], [((6, 5, 4), -56448), ((12, 11, 5), -1243424)]), 't432': ([(57, 8)], [((7, 3, 1), -5653440), ((35, 4, 1), -21062396364)]), 't707': ([(12, 1)], [((3, 2, 1), -53), ((4, 2, 1), -71)])}
+    for k in cases:
+        (t, *errs) = cases[k]
+        (profiles, negative) = checks[k]
+        polys = [process(k, *pt, t) for pt in domains(k)]
+        assert [(len(F), min(F.values())) for F in polys] == profiles
+        assert min((m for (n, m) in profiles)) > 0
+        for (w, (pt, v)) in zip(errs, negative):
+            assert process(k, *pt, w) == v < 0, (k, w, pt, process(k, *pt, w))
+            if k == 'g2922':
+                assert pt[0] ** 2 < pt[1] ** 2 + pt[2] ** 2
+        print(k, 'verified', profiles)
+    (_, a, b, c) = ring('a,b,c', QQ)
+    p = a + b + c
+    q = a * b + b * c + c * a
+    D = (a * a + b * b) * (b * b + c * c) * (c * c + a * a)
+    V = (a * a - b * b) * (b * b - c * c) * (a * a - c * c)
+    assert 2 * (a * a * (a * a + b * b) * (b * b + c * c) + b * b * (b * b + c * c) * (c * c + a * a) + c * c * (c * c + a * a) * (a * a + b * b)) == 3 * D - V
+    assert p * q - 9 * a * b * c == a * (b - c) ** 2 + b * (c - a) ** 2 + c * (a - b) ** 2
+
+    def f(x, y, z):
+        return y * x ** 3 + z * y ** 3 + x * z ** 3 + 3 * (x + y + z) * x * y * z
+    assert f(a, b, c) - f(b, a, c) == p * (a - b) * (b - c) * (a - c)
+    assert 4 * (2 * a + b) ** 4 - 27 * f(a, b, a) == (a - b) ** 2 * (37 * a * a + 13 * a * b + 4 * b * b)
+    assert (2 * a - b) ** 2 * b ** 4 - (2 * a * a - b * b) * b ** 4 == 2 * b ** 4 * (a - b) ** 2
+    print('Auxiliary identities verified')
+    from fractions import Fraction as Q
+
+    def direct(key, pt, t):
+        (a, b, c) = map(Q, pt)
+        (p, q, r) = (a + b + c, a * b + b * c + c * a, a * b * c)
+        S = M = N = P = 0
+        for (a, b, c) in [(a, b, c), (b, c, a), (c, a, b)]:
+            (u, v, w) = t[:3]
+            U = u * a + v * b + w * c
+            V = u * b + v * c + w * a
+            if key == 'g3593':
+                U = u * a * b + v * b * c + w * c * a
+                M += b * U
+                N += b * (p * p + 3 * b * c) * U ** 2
+            elif key == 'g3158':
+                A = a * b + c * c
+                B = b * c + a * a
+                S += 4 * a * a / (A * U / V + B * V / U) + b * b / A
+            elif key == 'g1471':
+                h = 2 * b * c / (b + c)
+                T = b * U / V
+                S += a * (a + T) * (a + h * h / T) / (a + b)
+            elif key == 'g3217':
+                (x, y, T) = (p * a / q, p * b / q, p * U / (q * sum(t)))
+                S += (T * T + y + 1) / (x * T + y + 1) ** 2
+            elif key == 'g1622':
+                V = t[3] * a + t[4] * b + t[5] * c
+                W = a * a * (U * U + V * V)
+                M += a * a * U + b * c * V
+                N += W
+                P += 2 * W * (b * b + c * c)
+            elif key == 't432':
+                S += a * (b - c) ** 2 * U / (4 * p)
+                M += 2 * a * a / (a * a + c * c)
+        if key == 'g3593':
+            return Q(3, 4) - (3 * q - 9 * r * M * M / N) / (p * p)
+        if key == 'g3158':
+            return S - Q(9, 2)
+        if key == 'g1471':
+            return p * p - q - S
+        if key == 'g3217':
+            return 1 - S
+        if key == 'g1622':
+            return M ** 4 - p * p * N * P
+        if key == 't432':
+            return 3 * S - p * q * (3 - M)
+    for k in ('g3593', 'g3158', 'g1471', 'g3217', 'g1622', 't432'):
+        for (t, (pt, _)) in zip(cases[k][1:], checks[k][1]):
+            assert direct(k, pt, t) < 0 <= direct(k, pt, cases[k][0])
+    print('Rational bounds verified before clearing denominators')
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O to keep certificate assertions active")
@@ -565,3 +808,5 @@ if __name__ == "__main__":
     check_round16()
     check_round17()
     check_round18()
+    check_round19()
+    check_round21()

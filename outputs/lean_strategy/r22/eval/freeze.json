@@ -1,0 +1,70 @@
+{
+  "questions_sha256": "e7324fc3e07b7194752716eefbbf6033d8a2c5e75b5b5a1acdb1c52b92492a69",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "12e5471cde09e9c24af79d106edf48cef4afb928798264d7e794aed80f0093a9",
+    "packet-0002.jsonl": "05bcf834d56fa9411dfeac71e0c5274038929a5f1d936891075562f5ddf6f4ea"
+  },
+  "keys": {
+    "52c720a1c1a8107b87e0daa01751c2e7": {
+      "id": "ls_r22_g3877_gap_discriminant",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "e0b8c2e44d5cd9459bfec576a14b4205": {
+      "id": "ls_r22_g3553_tail_bisection",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "e1e9d43ea34c683e2379eb0fa38412b5": {
+      "id": "ls_r22_g114_error_block_horizon",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "03bda1d217031070a608e0a39efee44d": {
+      "id": "ls_r22_t1414_radical_correction",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "bc0df9e9bde9b5294c5f2bce2eee7275": {
+      "id": "ls_r22_g60_norm_projection_direction",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "b752f853366ff9f4efa3fdaf926d49d0": {
+      "id": "ls_r22_g114_error_block_horizon",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "b4c045c6096b329b8d645c38ed6f90bf": {
+      "id": "ls_r22_g3877_gap_discriminant",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "79135cf31efc816c00965ae93d1758bd": {
+      "id": "ls_r22_t1414_radical_correction",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "75c34c595ccb19ba55b4980edb365f08": {
+      "id": "ls_r22_g3553_tail_bisection",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e77ed1e6eb12402011afa6bebd637aa6": {
+      "id": "ls_r22_g60_norm_projection_direction",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

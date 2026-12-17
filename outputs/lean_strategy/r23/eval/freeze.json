@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "0dd217997c4c2434066c1cb59ff112c47054e5a8737ace1471fe8b62d886f43f",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "a08f75ad4211b5f0b13c93e4c26eb949c62bef9ebc0e436c2631ab4945b4bebe",
+    "packet-0002.jsonl": "1ecdcffb1e7cd453635625486ba9d72b67b36b5be9fc663ffab233c492451ac5"
+  },
+  "keys": {
+    "39bbf01934c22a958e7dd0df8192777d": {
+      "id": "ls_r23_r162_binary_coordinate_counts",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "78622f8bbe37b54c0a31df5a949fe0e6": {
+      "id": "ls_r23_m145_annihilator_substitution_steps",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "22ac808d88b1d35112ea20f87a880858": {
+      "id": "ls_r23_p85_signed_coordinate_covers",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "ad019d50f0f82fc6ba05d6ae133d9d10": {
+      "id": "ls_r23_p256_structured_symmetric_pencil",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "3c2bd27f7eec5ce90ff0a76d30af3cdb": {
+      "id": "ls_r23_p405_locking_board_rows",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "f39ffe389eba0e328006ca939dbef1db": {
+      "id": "ls_r23_i9_isosceles_gap_transfers",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "b9c2b8905240d335891c1cfacc7b9864": {
+      "id": "ls_r23_p405_locking_board_rows",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "f6fc94966d84109b66ef024ebe2e3866": {
+      "id": "ls_r23_p256_structured_symmetric_pencil",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "1b7d6b328767d9e41ff9f0e4fc745660": {
+      "id": "ls_r23_m145_annihilator_substitution_steps",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e37f560d216c134f0781f6a0eff317f3": {
+      "id": "ls_r23_p85_signed_coordinate_covers",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "7d3e96810f78dd40d4fe04a71f0df88c": {
+      "id": "ls_r23_i9_isosceles_gap_transfers",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e27e9bd5ad40d4d6b7245a51019beabf": {
+      "id": "ls_r23_r162_binary_coordinate_counts",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

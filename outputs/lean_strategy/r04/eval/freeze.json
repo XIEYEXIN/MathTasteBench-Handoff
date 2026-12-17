@@ -1,0 +1,94 @@
+{
+  "questions_sha256": "d4f7ad0bae45c3c8e609804234a3d6c010b2a0bd229745fe470b0eb319224c76",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "12723bd28407708a0977a97f49bc386e62f42b10ff30f47bf0cd805bc8412d43",
+    "packet-0002.jsonl": "aea7a05d1dbd84de6e0806376717cbab1ccf3c4528256056eb9b19cc2bca8142"
+  },
+  "keys": {
+    "ab2086fc7e3235e7ebff3a33337d3729": {
+      "id": "ls_r04_g322_digit-spacing",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "b6953c6fb8ffdcda159f89d30516a1ae": {
+      "id": "ls_r04_g459_holder-split",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "433d55ae4fdae6d8f205a8bd152e636b": {
+      "id": "ls_r04_g1779_projection",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "af2178a343ef6f01f7c93eb21fd92ed4": {
+      "id": "ls_r04_g295_affine-weights",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "4a32496c0e63fa4936871619d190105f": {
+      "id": "ls_r04_g321_radical-shift",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "b8d3bf3a225c72ec26fee04a24b51877": {
+      "id": "ls_r04_g396_spectral-squares",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "dfd74c58df5cf02901de09e16647993b": {
+      "id": "ls_r04_g3593_reciprocal-envelope",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "bd6b79c65f7bc9ab75784739badf2b38": {
+      "id": "ls_r04_g396_spectral-squares",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "96d5355f73c37e25460d09e62c09c7c9": {
+      "id": "ls_r04_g295_affine-weights",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "5ca909d0c411603f5b27f0d2da3198d0": {
+      "id": "ls_r04_g3593_reciprocal-envelope",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "24350ef30fd6ec677336f3d0591760ce": {
+      "id": "ls_r04_g322_digit-spacing",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "b54dbc6a8e72a270281794421f908b07": {
+      "id": "ls_r04_g1779_projection",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "f58a5a005cf00bd50747239899a274b3": {
+      "id": "ls_r04_g321_radical-shift",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "ee515b24511df5e5ef0eba3093724dd2": {
+      "id": "ls_r04_g459_holder-split",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

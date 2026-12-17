@@ -21,8 +21,11 @@
 | [r13](../outputs/lean_strategy/r13) | Goedel 补余、分组和成对平滑 | 1/6 | 2 | 3 |
 | [r14](../outputs/lean_strategy/r14) | Leanstral Putnam，抽样、平移、递推和凸性 | 8/9 | 0 | 1 |
 | [r15](../outputs/lean_strategy/r15) | Goedel 循环投影、切线及误差分配 | 3/8 | 1 | 4 |
+| [r16](../outputs/lean_strategy/r16) | Leanstral miniF2F，参数选择诊断 | 7/8 | 1 | 0 |
+| [r17](../outputs/lean_strategy/r17) | Goedel iter1，三角形、成对和及乘积约束 | 4/7 | 1 | 2 |
+| [r18](../outputs/lean_strategy/r18) | Leanstral ProofNet 与 FATE-M，极值抽样、局部细分及代数 | 5/7 | 1 | 1 |
 
-前十五轮共 113 题，74 题双顺序均对，19 题只对一次，20 题均错。这里的数字均为筛选成绩。每批由未参与起草的评阅者先看打乱的题面再核查证据，主持者也承担部分评阅。每轮冻结后用两个新上下文，各读一个匿名题包。使用 GPT-5.6-Sol medium、`fork_turns="none"` 和[同一提示词](../prompts/eval_lean_detour.md)。二选一交换，三选一循环换位。同题两次都对才通过。模型只接收题面、压缩后的数学进度、局部目标及选项，只回选项字母。下文的错误分析是数学复盘。
+前十八轮共 135 题，90 题双顺序均对，22 题只对一次，23 题均错。这里的数字均为筛选成绩。每批由未参与起草的评阅者先看打乱的题面再核查证据，主持者也承担部分评阅。每轮冻结后用两个新上下文，各读一个匿名题包。使用 GPT-5.6-Sol medium、`fork_turns="none"` 和[同一提示词](../prompts/eval_lean_detour.md)。二选一交换，三选一循环换位。同题两次都对才通过。模型只接收题面、压缩后的数学进度、局部目标及选项，只回选项字母。下文的错误分析是数学复盘。
 
 - r01 的十数筛法可从奇数间距直接判定。循环不等式的两条竞争界在等号点都正确，取 (2−t,1,t) 并看一阶项就能排除。评测后请一名作答者另给可核验的数学判据，三角平均题的选项虽对，补述的权重却不满足方程。正确率无法衡量推导是否完整。
 - r02 的四次多项式题两次都选了原插值节点。单独坐标的界成立，拼成矩形后却越出所需圆盘。选取另一方向可使两个极值都由端点控制。后续优先找单步有效、合并时才分出优劣的策略。额外稳定性结论有时会把问题带离原证明，需要检查它对原题的帮助。
@@ -41,15 +44,23 @@
 - r14 的 p35 两次各选一种按女孩的度数归一化的抽样。一个女孩与全部十个男孩共舞，另四个女孩各自的舞伴是前四个男孩中的不同三元子集。这两种规则都让包含关系的配对成为最优。先固定男孩的抽样概率再抽取两位女孩，每一位共同舞伴对所有配对贡献同样的正权，才可借严格包含推出矛盾。
 - r15 的 g2693 两次都选 3a+4b+5c。该权重在对称点符合要求，但在比例为 (580,1,282) 的输入上余量为负。g3049 两次则分别选了不同的系数，两者在 ν=100 时都失败。检查 ν 增大时是否保留了足够余量，是判断这条路线的关键。[代数脚本](../scripts/lean_strategy_certificates.py) 已扩展到 r13、r15 和 r16，按题目给定公式重算相关关键恒等式、系数和反例。脚本只验证其中的有限代数计算。
 
+- r16 在较初等的原题中引入有多个参数的估计。不同试探多项式、模数、分割点和投影权重并未稳定增加难度。按题号散列打乱后恰有 6/8 的原顺序优选位置为 A，仅 i158 分歧。此轮作为参数选择诊断，需谨慎解释其高分。
+- r17 的 t457 两次均选中可以写成 (y+z)(2x+y+z) 的权重。它的形式容易与分母对应，但在 (1,1,2) 上余量为负。两次误判的 t434 分别选择两条不同的失败路线，可用 (1,5,2) 和 (1,3,2) 排除。候选 t462 与 r04 的 g459 原始编号不同，缩放后数学核心重复，冻结前已剔除。
+- r18 的 r65 两次都选了取较大相邻长度的打分。该规则中每个最高分区间总有一个同分邻居，任意打破平局可能让某段永久不被切分。取较小相邻长度则能证明这种情况无法持续。r160 一次选对，一次选了所有点对距离的几何平均，在单位圆并上孤立圆心时，最大模原理会让所有最优配置都漏掉圆心。代数脚本也核对 r17 的七个证书和 r18 的关键有限计算。
+
+### 复审批注
+
+筛选文件按哈希冻结。r10 的 g3679 原判优证据把 k=n 的情形错误排除，答案和题面均不受影响。k=0 时不存在满足要求的集合族。若 k=n>0，T 由两个相异 n 元集构成。频次最小的 x 只在其中一集出现，Uₓ 恰是另一集。后者中按 T 计频次最小的 y 必只属于后者，于是 Uᵧ 恰是第一集。两集及其并集各不相同。这一边界论证补齐了优选路线，原证据中的两个反例不变。
+
 ## 来源和回放
 
-[PrincetonPLI/Goedel-Prover-V3-train](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train/tree/2205e193110016515f81a5a799e2526910159add) 使用 iter2/train 单段记录，行号从零起算。训练分片 SHA-256 为 `94428e3cfd49a97f81c8dd8d6c565d038ae3cb1aa5d6742bf7ed7ef2adab4e2c`。该来源按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供，其改编题沿用相同许可，详见[上游署名](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train/blob/2205e193110016515f81a5a799e2526910159add/ATTRIBUTION.md)。[yidannwang/Leanstral-1-5-results](https://huggingface.co/datasets/yidannwang/Leanstral-1-5-results/tree/f2d4b411a7d298bb5ac8f5b189a79a704f1f95ff) 使用有编译成功和 PASS 记录的尝试，保留尝试路径、预算和相关文件哈希。
+[PrincetonPLI/Goedel-Prover-V3-train](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train/tree/2205e193110016515f81a5a799e2526910159add) 使用 iter1/train 和 iter2/train 单段记录，行号从零起算。iter1 的 SHA-256 为 `2b9a3280c5fdc95a6c6fe5a8a0bf475f149f479c82fd157f7ce14bafe7e4a16d`，iter2 为 `94428e3cfd49a97f81c8dd8d6c565d038ae3cb1aa5d6742bf7ed7ef2adab4e2c`。该来源按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供，其改编题沿用相同许可，详见[上游署名](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train/blob/2205e193110016515f81a5a799e2526910159add/ATTRIBUTION.md)。[yidannwang/Leanstral-1-5-results](https://huggingface.co/datasets/yidannwang/Leanstral-1-5-results/tree/f2d4b411a7d298bb5ac8f5b189a79a704f1f95ff) 使用有编译成功和 PASS 记录的尝试，保留尝试路径、预算和相关文件哈希。
 
 每道题的 `source_record` 和 `anchor` 给出原始轨迹、截点前全文哈希与精确引文。用仓库的 `render` 函数重建，以 Unicode 字符从零计数，右端不含。`state` 为数学进度摘要，`local_goal` 和策略选项由作者设计。对涉及不同目标的人工推演，源记录只能证明该状态的来历。归档中的提交结果不验证人工扩展，判优另见 `preference_evidence`。本实验未重编译 Lean，未要求通读每条完整日志。
 
-从仓库根目录执行以下命令。第一条只用标准库，按冻结清单重建匿名包并核对哈希、每个字母、顺序和汇总。第二条可选，另需 PyArrow 和上游文件，两个数据参数可以分别使用。归档中的 `agent` 是当时分配的上下文名称，脚本可查重，不能单凭文件认证服务端模型身份。
+从仓库根目录执行以下命令。第一条只用标准库，按冻结清单重建匿名包并核对哈希、每个字母、顺序和汇总。第二条可选，另需 PyArrow 和上游文件，三个数据参数可以分别使用。归档中的 `agent` 是当时分配的上下文名称，脚本可查重，不能单凭文件认证服务端模型身份。
 
 ```bash
 python -X utf8 scripts/check_lean_strategy.py
-python -X utf8 scripts/check_lean_strategy.py --goedel /path/to/iter2/train.parquet --leanstral /path/to/Leanstral-1-5-results
+python -X utf8 scripts/check_lean_strategy.py --goedel /path/to/iter2/train.parquet --goedel-iter1 /path/to/iter1/train.parquet --leanstral /path/to/Leanstral-1-5-results
 ```

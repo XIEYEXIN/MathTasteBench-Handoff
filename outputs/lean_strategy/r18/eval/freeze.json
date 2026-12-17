@@ -1,0 +1,94 @@
+{
+  "questions_sha256": "c9c55ae7832587dd9c16ac7aab0d11dcea545c2f8ac76171d110fffd1f164dfd",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "72ec165ca1acfbb5e9f47088b4689edf5485c7c77652b5f606c1e45d7a245ba5",
+    "packet-0002.jsonl": "292e45b12360a244f39b5497587b6d8d68f6444b71a4037304243fbd0b9cf552"
+  },
+  "keys": {
+    "963e681bde57025bd70eec551025a82f": {
+      "id": "ls_r18_r160_packing_objective",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "9689da9e95cb58a5a75a4b3e1781fdb2": {
+      "id": "ls_r18_r65_local_mesh_refinement",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "6be04bd843b7a486bf160872ed7448de": {
+      "id": "ls_r18_r162_radical_coordinates",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "b21e3b0c813b087813a901b1266b2e84": {
+      "id": "ls_r18_r40_commutator_power_image",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "61bbcbfd78123774a4b6ebda1c64897f": {
+      "id": "ls_r18_r89_cyclic_hyperplane_tests",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "dc08d7c9da97c001b3134a482b880ce1": {
+      "id": "ls_r18_m24_prime_avoidance_fold",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "996a2e8b433fd5e50e680b116dd669f6": {
+      "id": "ls_r18_m145_annihilator_products",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "0011b7d1fc78fb7d1fa7dfe36009b466": {
+      "id": "ls_r18_r65_local_mesh_refinement",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "530f3b910e90bda73786a6fa1923d43f": {
+      "id": "ls_r18_m145_annihilator_products",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "ec76ad3797f80a3692afabe98d7a9e26": {
+      "id": "ls_r18_r89_cyclic_hyperplane_tests",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "63c556649db5b7aa26a9b23fdab65345": {
+      "id": "ls_r18_r160_packing_objective",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "74504262b217d2fbb3f8e82d0d9b4afb": {
+      "id": "ls_r18_r40_commutator_power_image",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "b1497f4eebfcf783dacfd8e9002dacd8": {
+      "id": "ls_r18_r162_radical_coordinates",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "74df0d3374c808c4425eda46c49458d8": {
+      "id": "ls_r18_m24_prime_avoidance_fold",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

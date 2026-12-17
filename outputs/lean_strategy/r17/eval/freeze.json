@@ -1,0 +1,94 @@
+{
+  "questions_sha256": "cfe2bd01e74a7855cad005d5a52affd1563386b6c610c90d02575068e9bf0c34",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "6e2b66c85d74c8d9ae772b55595651e7d177193297669b1098e8944a99f43c3e",
+    "packet-0002.jsonl": "a27d4c3afce6ead190059886b6e6a1186f59aea80c55d0fc9330b446d8d19b45"
+  },
+  "keys": {
+    "a3d601f8fce27bf74e14200a79e0895d": {
+      "id": "ls_r17_t616_omitted_coordinate_holder",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "1d4744a2f88d3e1088336db04a2ae3a3": {
+      "id": "ls_r17_t434_triangle_root_ratio",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "5ce1ef0a37e4bac3f8477014e5900bdc": {
+      "id": "ls_r17_t432_cyclic_pair_weight",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "38eb3ab6841197d498993da0442900f2": {
+      "id": "ls_r17_t1255_product_one_square_budget",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "a77007ad12b69da780fa851bdf6677b7": {
+      "id": "ls_r17_t457_pair_sum_moments",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "2abbde8351a3c46406b85b817f5b0dda": {
+      "id": "ls_r17_t680_median_pair_scaling",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "38eabfa1c72331fd73a4a91b781c5071": {
+      "id": "ls_r17_t707_cyclic_triangle_split",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "b6d746351e38d0b04b69b50b82c30197": {
+      "id": "ls_r17_t1255_product_one_square_budget",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "ede59414541baa4103a50579d00ff1ff": {
+      "id": "ls_r17_t616_omitted_coordinate_holder",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "82a6398da189ebc4ffff6b6d9c0410ed": {
+      "id": "ls_r17_t434_triangle_root_ratio",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "d1b93c8cff2ec0e175f9e95811bed909": {
+      "id": "ls_r17_t680_median_pair_scaling",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "3f4f8a8a6066e73fc687c0801bbfcbfd": {
+      "id": "ls_r17_t457_pair_sum_moments",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e1e1321e8ce2731b830f9ee83448773a": {
+      "id": "ls_r17_t707_cyclic_triangle_split",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "9e6d76f021475f36807d761a20a79570": {
+      "id": "ls_r17_t432_cyclic_pair_weight",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

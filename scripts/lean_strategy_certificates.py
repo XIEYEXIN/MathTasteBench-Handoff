@@ -391,6 +391,170 @@ def check_round16():
     print("Round 16 exact comparisons verified")
 
 
+def check_round17():
+    import sympy as sp
+
+    def cyc(x, y, z):
+        return ((x, y, z), (y, z, x), (z, x, y))
+
+    def pr(V):
+        return V[0] * V[1] * V[2]
+
+    def F(n, x, y, z, w):
+        C = cyc(x, y, z)
+        p = x + y + z
+        q = x * y + y * z + z * x
+        L = [w(a, b, c) for (a, b, c) in C]
+        if n == 432:
+            return 2 * p * q * sum((a * u for ((a, b, c), u) in zip(C, L))) ** 2 - 27 * x * y * z * sum(((a * a + c * c) * u ** 2 for ((a, b, c), u) in zip(C, L)))
+        A = [b + c for (a, b, c) in C]
+        Q = pr(A)
+        if n == 457:
+            return Q * sum((a * u for (a, u) in zip(A, L))) ** 4 - 2 * sum((a * a for a in A)) ** 2 * sum((a * u * u for (a, u) in zip(A, L))) * sum((a * t * u * u for (a, (t, h, j), u) in zip(A, C, L)))
+
+    def lin(v):
+        return lambda x, y, z: v[0] * x + v[1] * y + v[2] * z
+    (I, J, K) = sp.symbols('i j k')
+    (i, j, k) = [sp.Poly(t, I, J, K) for t in (I, J, K)]
+
+    def F4(n, a, b, c, d, w):
+        p = a + b + c + d
+        if n == 616:
+            (u, v, r, s) = w
+            C = [(a, b, c, d), (b, c, d, a), (c, d, a, b), (d, a, b, c)]
+            L = [u * x + v * y + r * z + s * t for (x, y, z, t) in C]
+            D = [L[i] ** 2 * (p - y) * (p - z) * (p - t) for (i, (x, y, z, t)) in enumerate(C)]
+            return 64 * D[0] * D[1] * D[2] * D[3] - 27 * (sum(w) * p) ** 2 * sum((y * z * t * D[(i + 1) % 4] * D[(i + 2) % 4] * D[(i + 3) % 4] for (i, (x, y, z, t)) in enumerate(C)))
+
+    def C4(n, w, cyclic=True):
+        l = sp.Symbol('l')
+        (ii, jj, kk, ll) = [sp.Poly(h, I, J, K, l) for h in (I, J, K, l)]
+        R = (ii + jj + kk + ll, jj + kk + ll, kk + ll, ll)
+        V = []
+        for Y in permutations(R[:3]) if cyclic else [R[:3]]:
+            P = F4(n, *Y, ll, w)
+            V.append((len(P.coeffs()), min(P.coeffs())))
+        return V
+
+    def quad(v):
+        return lambda x, y, z: v[0] * x * x + v[1] * x * (y + z) + v[2] * (y * y + z * z) + v[3] * y * z
+
+    def W707(x, y, z, v):
+        C = cyc(x, y, z)
+        p = x + y + z
+        L = [lin(v)(*u) for u in C]
+        return 16 * p ** 8 * pr(L) - 729 * sum((a * a * (b + c) ** 4 * e * f for ((a, b, c), (d, e, f)) in zip(C, cyc(*L)))) * sum((b * b * u for ((a, b, c), u) in zip(C, L)))
+
+    def W1255(x, y, z, v):
+        p = x * x + y * y + z * z
+        r = x * y * z
+        C = cyc(x, y, z)
+        (m, n, h) = v
+        D = [h * (a ** 5 + r * (b * b + c * c)) - m * a * (a * a - b * c) ** 2 - n * r * (b - c) ** 2 for (a, b, c) in C]
+        return 3 * pr(D) - h * p * r * sum((b * c for (a, b, c) in cyc(*D)))
+
+    def grade3(func, v):
+        return [(len(P.coeffs()), min(P.coeffs())) for P in [func(*X, v) for X in ((i + j + k, j + k, k), (j + k, i + j + k, k))]]
+
+    def H434(x, y, z, w):
+        C = cyc(x, y, z)
+        A = [y + z for (x, y, z) in C]
+        p = x + y + z
+        L = [lin(w[0])(x, y, z) for (x, y, z) in C]
+        M = [lin(w[1])(x, y, z) for (x, y, z) in C]
+        D = [a * l * l + 2 * x * m * m for (a, l, m, (x, y, z)) in zip(A, L, M, C)]
+        return 2 * sum((a ** 3 * l * m * e * f for (a, l, m, (d, e, f)) in zip(A, L, M, cyc(*D)))) ** 2 - 3 * p * pr(A) * pr(D) ** 2
+
+    def X432(x, y, z, v):
+
+        def w(a, b, c):
+            return a * b + b * c + c * a + [a * a, b * b, c * c, a * b, b * c, c * a][v]
+        return F(432, x, y, z, w)
+
+    def R680(x, y, z, v):
+
+        def w(x, y, z):
+            p = x + y + z
+            return p * p + v[0] * x * x + v[1] * x * (y + z) + v[2] * (y - z) ** 2
+        C = cyc(x, y, z)
+        A = [y + z for (x, y, z) in C]
+        Q = pr(A)
+        p = x + y + z
+        L = [w(*t) for t in C]
+        M = [2 * b * b + 2 * c * c - a * a for (a, b, c) in cyc(*A)]
+        return p * (16 * x * y * z + Q) * Q * pr(L) - 2 * x * y * z * sum((b * c * u * (h * r * r + j * v * v) for ((a, b, c), (u, v, r), (d, h, j)) in zip(cyc(*A), cyc(*L), cyc(*M))))
+
+    def W457(x, y, z, v):
+        return F(457, x, y, z, quad(v))
+
+    def W616(x, y, z, t, v):
+        return F4(616, x, y, z, t, v)
+
+    def check(n, fun, good, count, mins, neg1, neg2):
+        if n == 616:
+            values = C4(n, good)
+            assert values == [(count, mins[0])] * 6, values
+        else:
+            values = grade3(fun, good)
+            assert values == [(count, m) for m in mins], values
+        for (v, x, target) in (neg1, neg2):
+            actual = fun(*x, v)
+            assert actual == target < 0, (n, actual, target)
+        print(n, 'OK', flush=True)
+    check(432, X432, 3, 46, [8, 2], (4, (1, 1, 2), -1202), (5, (1, 1, 2), -1188))
+    check(434, H434, ((1, 2, 0), (0, 1, 2)), 263, [1152, 512], (((1, 2, 0), (2, 0, 1)), (1, 3, 2), -65575446980547168), (((1, 2, 0), (1, 0, 2)), (1, 5, 2), -3155429244139020288))
+    check(457, W457, (0, 2, 2, 1), 123, [64, 64], ((0, 1, 2, 2), (1, 1, 2), -7484800), ((0, 2, 1, 2), (1, 1, 2), -13706496))
+    check(680, R680, (2, 1, 2), 95, [27, 27], ((1, 2, 2), (1, 1, 6), -947066400), ((2, 2, 3), (1, 1, 8), -1676717280))
+    check(707, W707, (2, 4, 3), 75, [384, 384], ((1, 3, 2), (1, 1, 2), -1206909), ((2, 5, 3), (1, 1, 2), -6094800))
+    check(1255, W1255, (2, 1, 3), 99, [3, 3], ((1, 1, 2), (1, 1, 3), -55200), ((3, 1, 4), (2, 2, 3), -472560))
+    check(616, W616, (1, 2, 3, 2), 1757, [9216], ((2, 2, 3, 1), (1, 2, 1, 2), -57147161477120000), ((1, 2, 4, 1), (1, 2, 1, 2), -57147161477120000))
+
+
+def check_round18():
+    from itertools import product
+    from fractions import Fraction
+    import sympy as s
+    (A, B, C, D0, X) = s.symbols('A B C D X')
+    g = s.expand((B - X * A) ** 3 * (D0 - X * C) ** 3)
+    assert s.expand(sum((X ** i * g.diff(t) for (i, t) in enumerate((A, B, C, D0))))) == 0
+    R = range(3)
+    G = list(product(R, R, range(9)))
+
+    def mul(u, v):
+        (a, b, c) = u
+        (d, e, f) = v
+        return ((a + d) % 3, (b + e) % 3, (c + f + 3 * a * e) % 9)
+
+    def cube(x):
+        return mul(mul(x, x), x)
+    for x in G:
+        assert cube(x) == (0, 0, 3 * x[2] % 9)
+        for y in G:
+            assert mul(cube(x), cube(y)) == cube(mul(x, y))
+    for j in (2, 4):
+        assert all((sum(((-1) ** ((i + j * h) % 14) for h in R)) % 3 == 0 for i in range(14)))
+    for (p, q, c, d, i, j) in ((5, 19, 2, 3, 3, 11), (7, 41, 1, 2, 5, 29)):
+        assert (p * p + c, q * q + c) == (d * i * i, d * j * j)
+    for r in range(4):
+        z = {pow(a, 12 ** r, 11) for a in [3, 4, 5, 9]}
+        assert z == {3, 4, 5, 9}
+        assert any(((x ** 4 + x * x - 1) % 11 == 0 for x in z))
+        assert any(((x ** 4 - x + 1) % 11 == 0 for x in z))
+        assert not any(((x ** 4 - x * x + 1) % 11 == 0 for x in z))
+    for q in range(2, 8):
+        for gaps in product(range(1, 5), repeat=q - 1):
+            score = gaps[0] + gaps[-1] + sum(map(min, gaps, gaps[1:]))
+            assert score * (q - 1) <= q * sum(gaps)
+    for rule in [max, lambda x, y: abs(x - y)]:
+        lengths = list(map(Fraction, [4, 1, 1, 1]))
+        for _ in range(160):
+            scores = [h * rule(lengths[i - 1], lengths[(i + 1) % len(lengths)]) for (i, h) in enumerate(lengths)]
+            assert max(scores) == max(scores[1:])
+            i = scores.index(max(scores), 1)
+            lengths[i:i + 1] = [lengths[i] / 2] * 2
+    print('Round 18 finite checks passed.')
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O to keep certificate assertions active")
@@ -399,3 +563,5 @@ if __name__ == "__main__":
     check_round13()
     check_round15()
     check_round16()
+    check_round17()
+    check_round18()

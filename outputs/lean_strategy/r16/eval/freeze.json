@@ -1,0 +1,106 @@
+{
+  "questions_sha256": "b96cbba0cd3cb5498c888b80a0426dcc95f4e1515249801d7100f2275e774120",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "7a55db19c6b23eeadf4664081c9b09589b883f6ed795c331cc1a2a8004a8e4bf",
+    "packet-0002.jsonl": "97f01700faf924fedf28e4a7eea42b568770387bf2393e27e49411039099a2d3"
+  },
+  "keys": {
+    "89c8df3ad6335b993f7872dd7b3c7680": {
+      "id": "ls_r16_i158_cyclic_square_completion",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "e6303e44724cbc32d0849b5d8ed26615": {
+      "id": "ls_r16_i15_blended_square_root_tangents",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "24d43e7e7576067a3d542bb800919c06": {
+      "id": "ls_r16_i205_power_mean_ratio_step",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "0d97d3d786f037b7b9f9a9e0caebb02e": {
+      "id": "ls_r16_i110_harmonic_radical_surrogate",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "4a17233c0d54eaf7dda5f67a96d46be3": {
+      "id": "ls_r16_i149_log_trapezoid_partition",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "9e2aebf3f93cafe21fb2294c4a3b7f51": {
+      "id": "ls_r16_i122_nesbitt_cyclic_weights",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "6cfec334261ff2f26b411bbbb657eab6": {
+      "id": "ls_r16_i124_separable_subadditivity_weights",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "e91b61032ce38e2cec96748cea7c549f": {
+      "id": "ls_r16_i48_primitive_cubic_norm",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "2e6fdbb9389421a65d18446a89ae680f": {
+      "id": "ls_r16_i15_blended_square_root_tangents",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "53ee7979e52d71ba7e9ce0d1463f0a61": {
+      "id": "ls_r16_i205_power_mean_ratio_step",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "1167739b5e214cf41f993c866aeaabd3": {
+      "id": "ls_r16_i124_separable_subadditivity_weights",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "258664cbfd9b43414789af683a8b555e": {
+      "id": "ls_r16_i110_harmonic_radical_surrogate",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "8413b0a285f9ea4296b86d3cf823ef72": {
+      "id": "ls_r16_i48_primitive_cubic_norm",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "84c2a305a929b27e0e9e38821ab9b776": {
+      "id": "ls_r16_i158_cyclic_square_completion",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "c4c3f78878c819b47ce2d7cdb02858d2": {
+      "id": "ls_r16_i122_nesbitt_cyclic_weights",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "ae2b2557c4ac5722deb49fc0c7af751f": {
+      "id": "ls_r16_i149_log_trapezoid_partition",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

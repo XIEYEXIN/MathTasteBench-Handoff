@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "dae320b86d5b4606096c289275e847dbef3eb639fefd1b5b9084174b63eb1617",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "e43b14ba03478fab1ca6fe991a92a7538e51026618910683c733c696039ab8f0",
+    "packet-0002.jsonl": "6aa6252d7d24ca27e448846c89790d87395f90437fc3f901bc0b310b91035911"
+  },
+  "keys": {
+    "e472f250d6a3afea6e24d380866b0748": {
+      "id": "ls_r11_g3158_two_weight_projection",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "3724751d00f2a83702e514ad34a6ed92": {
+      "id": "ls_r11_g229_middle_compensation",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "42efb115dbd4d95e60fecaae5e808b77": {
+      "id": "ls_r11_g2134_radical_pair_remainders",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "55714caa3fbbd7b07fda4fc05d50bc18": {
+      "id": "ls_r11_g4341_quotient_orientation",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "6ee609969785d7448141aca699342c03": {
+      "id": "ls_r11_g3209_tilted_cauchy",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "fd0fa5b98eda1d48f51f355a509b1324": {
+      "id": "ls_r11_g2302_single_pair_statistic",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "445dea5fdeb38824d2ae21a92db09e18": {
+      "id": "ls_r11_g2302_single_pair_statistic",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "d9de386a678dbc3c7f2942123215524d": {
+      "id": "ls_r11_g229_middle_compensation",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "fa83dbc06119f9762cb236c613433392": {
+      "id": "ls_r11_g2134_radical_pair_remainders",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "f722dc5f8cd5d9eb2e070e4ce3a1fef7": {
+      "id": "ls_r11_g4341_quotient_orientation",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "af0b3234a604f9dad8abb3d971cd5e23": {
+      "id": "ls_r11_g3158_two_weight_projection",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "18cf5a6dd778071a234204abba54ee22": {
+      "id": "ls_r11_g3209_tilted_cauchy",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

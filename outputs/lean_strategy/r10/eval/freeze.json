@@ -1,0 +1,118 @@
+{
+  "questions_sha256": "82d0e3ad907503d8809e892c5fa536c9da967a913b45b3d27f3a3085cdc526eb",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "078a54055eaf17556dab0cbcf3a90748c14c9b0b549c912a9386e255c31fdd69",
+    "packet-0002.jsonl": "3fe7f19278ffa22af566fc57c54fc7b4b98e9a651f6b4a60ce2ef787076166d4"
+  },
+  "keys": {
+    "3729d91245a1ac5568095768e0e0e95c": {
+      "id": "ls_r10_g3943_cyclic_exponent_weights",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "b05ef0b6825c7995ed4860d151bdcc17": {
+      "id": "ls_r10_g3553_centers_extreme_scaling",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "4cde3b64277963f238972cce2cc86435": {
+      "id": "ls_r10_g3779_cyclic_reversal_search",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "12fc062209db9995d4b904ded23e4664": {
+      "id": "ls_r10_g4265_cut_pair_filter",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "b8cac5da68d46ba491df1138705dadc7": {
+      "id": "ls_r10_g3679_second_omission",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "1b20bc81209dd6b657855a1790ce2757": {
+      "id": "ls_r10_g3863_power_coloring_extension",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "b020d68302d4b3def646f6c1ae2baab3": {
+      "id": "ls_r10_g3898_shelf_order",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "d7cb70cf0829939d5be46e25ff005672": {
+      "id": "ls_r10_g3874_odd_chain_thresholds",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "19cee78a19e4c9f3a95087515f0867d2": {
+      "id": "ls_r10_g4645_cover_switch_test",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "99cbbfc53dab924a00207b5665dc90d3": {
+      "id": "ls_r10_g4645_cover_switch_test",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "aac2f99980cf1d620cada3324ff677fa": {
+      "id": "ls_r10_g3779_cyclic_reversal_search",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "11936bec457c678db675e6ca7c96dad7": {
+      "id": "ls_r10_g3863_power_coloring_extension",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "2be5b305a5b014f527d4e8a3c3699d57": {
+      "id": "ls_r10_g4265_cut_pair_filter",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "96c0372f616087f6fa6fa17f7bb8f7e4": {
+      "id": "ls_r10_g3679_second_omission",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "723325a0649926d82a399d44c13fe167": {
+      "id": "ls_r10_g3874_odd_chain_thresholds",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "216bd143fdba4cc462bbd41aca576d1a": {
+      "id": "ls_r10_g3943_cyclic_exponent_weights",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "68a63255cdfc72b181e5d3fd3af4e392": {
+      "id": "ls_r10_g3553_centers_extreme_scaling",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "7489e023fd889656ae1c4977b1d74e69": {
+      "id": "ls_r10_g3898_shelf_order",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

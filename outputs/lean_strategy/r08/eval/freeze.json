@@ -1,0 +1,106 @@
+{
+  "questions_sha256": "e289f8ecb83452c380b95bc43a7cc92574a1fd8171ba8abf90f4b049f5e961b6",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "eb7366342c6dc3b603463fda20fdff47c6ee9d2fd5418193af1010c199d8f432",
+    "packet-0002.jsonl": "1f859e77c0df4de34fb5663604e4e91a26dfa894aedee1411359fb903a1b58f2"
+  },
+  "keys": {
+    "a5c9aa78538c95d2d4de6fcd324de5ce": {
+      "id": "ls_r08_h75_dedekind_basis_cover",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "fb454a6101a8a938626345d657c04594": {
+      "id": "ls_r08_h70_torus_ideal",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "758ea68c3260ff0309c552bb287e27ca": {
+      "id": "ls_r08_h72_valuation_relation_edges",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "d742829c6263002e36f0c7409cf7be99": {
+      "id": "ls_r08_h79_integral_interpolation",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "4b053fe1e7e02bf4fdd7148cdb4f91d6": {
+      "id": "ls_r08_h23_torsion_denominators",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "a716c2218ba3b405ea9287785df72c5c": {
+      "id": "ls_r08_h56_inseparable_weighted_sums",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "006019d8123c99f278140d7ee19f3bd0": {
+      "id": "ls_r08_h0_transversal_products",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "04e92c6d4ea538a890a9fbc9b646719d": {
+      "id": "ls_r08_h14_quadratic_ideal_index",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "69e099b7465611ba07ff4009e9190c2f": {
+      "id": "ls_r08_h0_transversal_products",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "96650faa7a38b0f04a9015170c494cb1": {
+      "id": "ls_r08_h14_quadratic_ideal_index",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "690e1d42a644da3e68cbbcd3e47f4eef": {
+      "id": "ls_r08_h75_dedekind_basis_cover",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "de81aca40e2dd390a7b40d3695010c53": {
+      "id": "ls_r08_h56_inseparable_weighted_sums",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "ddb6b10d74d9cac272de4b671886348c": {
+      "id": "ls_r08_h70_torus_ideal",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "84d66a9e56b61f3f040b25022c6ee9c7": {
+      "id": "ls_r08_h72_valuation_relation_edges",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "60bf4ca8c5b5d687ab5ad2cafa2287e0": {
+      "id": "ls_r08_h23_torsion_denominators",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "724bb55fbdf128d5d22dc569a26de3ff": {
+      "id": "ls_r08_h79_integral_interpolation",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

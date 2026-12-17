@@ -2,6 +2,16 @@
 
 本实验从原题的一段真实证明进度出发，改写成自足的数学状态，再提出一个明确的局部目标。选项承诺怎样继续推演。判优需要证明一条策略足够，并指出每条竞争策略在约定步骤内的具体障碍。人工加强原命题的题单独标记。正式 250 题和旧尝试集都保持冻结。
 
+## 60 题版的选择与冻结
+
+[60 题版](../outputs/lean_strategy/challenge60/questions.jsonl)考察 60 个不同源题的数学决策，全部三选一。首轮复测只有 22% 通过且 28/50 是不等式，故保持前 50 题的全部内容与顺序，在末尾增加 10 个已双顺序通过筛选的 Leanstral 版本。选择与首轮成绩有关，新增题有意覆盖其他领域和较易辨认的结构。整套题在[提交 6ffd951](https://github.com/XIEYEXIN/MathTasteBench-Handoff/commit/6ffd951)冻结，SHA-256 为 `2df7735f8e588cf8516ece41013b1c6770fdef2ca589b3557d65da484fd63b2a`。随后把全部 120 个实例重新分到 12 个独立匿名包，每包 10 题，混合原顺序与换序，同一题的两个顺序进入不同包。首轮的 100 次作答均不复用。
+
+**独立重复的预定方案**　60 题第一次盲测尚未收齐时，用完全相同的题目文件和提示词生成[第二次冻结清单](../outputs/lean_strategy/challenge60/replication/freeze.json)。再次随机分配匿名键、顺序与题包，用另外 12 个独立上下文重复。分别报告两次全套成绩和同题稳定性，保留第一次为主结果。两轮合计仍为 60 个源题，不能按 120 个独立源题计算不确定性。不依据其中任何一轮换题或只保留更接近目标的分数。
+
+新题中，Q51 选择能构造平衡三元组的对称群，Q52 决定何时同步更新 Bézout 关系，Q53 在三种矩阵族中寻找反例，Q54 选单调能量，Q55 比较三种贪心删除规则。Q56–Q60 分别考察群同态的像、避免落入素理想的迭代、可数积的坐标编码、函数下降量和插值点的选择。对应 `screen_id` 的短标识依次为 p353、p253、p292、p55、p130、r40、m24、r162、i16、h79。
+
+[有限计算检查](../scripts/lean_strategy_certificates.py)可独立重算一部分判优步骤。例如 Q55 在每次删除后重新计算度数，并对所有并列选择递归取最小值。三种规则最坏情形的幸存者数依次为 4、7、5，故只有第二种保证留下 7 个。Q52 的两种竞争更新次序在同一组常数多项式上只达到 33 阶与 34 阶，优选可统一保证 36 阶。Q60 另按单位根的确切阶数计数，验证文中的容斥结果。Q58 脚本对有限坐标作示例检查，一般情形由题解中的整除论证保证。
+
 ## 50 题首轮独立复测
 
 [首套题库](../outputs/lean_strategy/challenge/questions.jsonl)由 40 题 Goedel、10 题 Leanstral 构成。[独立复测](../outputs/lean_strategy/challenge/eval/results/summary.json)双顺序均对 11/50（22%），只对一次 16 题，均错 23 题，解析失败 0。原顺序 20/50，换序 18/50。两次选择同一策略 28 题，其中 17 题重复同一错误策略。[逐题对照](../outputs/lean_strategy/challenge/comparison.json)显示，筛选两次均错的 22 题无一在复测中两次都对。筛选只对一次的 26 题复测通过 9 题，原来两次都对的 2 题均通过。[50 题题册](lean_strategy_questions.md)可展开每题的判优证据。
@@ -83,15 +93,16 @@ r15 的 g3049 末段写成“纯 r⁶ 项”。该式对 a,b,c 齐次五次，a=
 
 本次检索优先选择有可辨认数学决策的轨迹。Goedel 按分片检索单段且来源不是 palomar 的记录，在前段工具输出中寻找题面。同键保留提取到题面的较短一份，iter1 索引 279 条，iter2 索引 430 条。索引便于定位，生成时仍回看原记录，避免误删行首数字。Leanstral 五份摘要按 PASS 找到 635 个索引条目，选择性下载其中 190 份事件流。数目描述本次取样，不能代表两个数据集的总规模。按来源去重后的筛选数如下。
 
-| 来源 | 参与筛选的源题 | 筛选版本 | 入选 |
-|---|---:|---:|---:|
-| Goedel iter1 | 22 | 24 | 7 |
-| Goedel iter2 | 76 | 84 | 33 |
-| Leanstral Putnam | 26 | 29 | 3 |
-| Leanstral miniF2F | 16 | 17 | 3 |
-| Leanstral ProofNet | 5 | 6 | 2 |
-| Leanstral FATE-H | 8 | 8 | 1 |
-| Leanstral FATE-M | 2 | 3 | 1 |
+| 来源 | 参与筛选的源题 | 筛选版本 | 50 题版 | 60 题版 |
+|---|---:|---:|---:|---:|
+| Goedel iter1 | 22 | 24 | 7 | 7 |
+| Goedel iter2 | 76 | 84 | 33 | 33 |
+| Leanstral Putnam | 26 | 29 | 3 | 8 |
+| Leanstral miniF2F | 16 | 17 | 3 | 4 |
+| Leanstral ProofNet | 5 | 6 | 2 | 4 |
+| Leanstral FATE-H | 8 | 8 | 1 | 2 |
+| Leanstral FATE-M | 2 | 3 | 1 | 2 |
+| **合计** | **155** | **171** | **50** | **60** |
 
 每道题的 `source_record` 和 `anchor` 给出原始轨迹、截点前全文哈希与精确引文。用仓库的 `render` 函数重建，以 Unicode 字符从零计数，右端不含。`state` 为数学进度摘要，`local_goal` 和策略选项由作者设计。对涉及不同目标的人工推演，源记录只能证明该状态的来历。归档中的提交结果不验证人工扩展，判优另见 `preference_evidence`。本实验未重编译 Lean，未要求通读每条完整日志。
 
@@ -101,3 +112,27 @@ r15 的 g3049 末段写成“纯 r⁶ 项”。该式对 a,b,c 齐次五次，a=
 python -X utf8 scripts/check_lean_strategy.py
 python -X utf8 scripts/check_lean_strategy.py --goedel /path/to/iter2/train.parquet --goedel-iter1 /path/to/iter1/train.parquet --leanstral /path/to/Leanstral-1-5-results
 ```
+
+下面三条命令分别核对题册和跨轮统计、复算离散反例、核对代数及其余有限计算。前两条只用标准库，第三条需要 SymPy。请使用 Python 3.9 或更新版本并保留断言。首条检查首轮 50 题逐字节保留、入选题面与筛选题面一致、同一题两种顺序的数学选项对应关系，以及各轮使用的题包上下文名称没有重复。第二条覆盖 Q04、Q21、Q25、Q28、Q31–Q34、Q38、Q42、Q45、Q46，另用有限范围枚举复核部分正向论证。
+
+```bash
+python -X utf8 scripts/report_lean_strategy.py
+python -X utf8 scripts/lean_strategy_discrete.py
+python -X utf8 scripts/lean_strategy_certificates.py
+```
+
+### 重新盲测
+
+使用空白的新路径生成匿名包。下面用 `../lean-retest` 举例。随机键、分包和题内先后分配会重新抽取，原始题面与轮换规则不变。
+
+```bash
+python -X utf8 scripts/blind_batch.py prepare --questions outputs/lean_strategy/challenge60/questions.jsonl --prompt prompts/eval_lean_detour.md --batch-size 10 --run ../lean-retest
+```
+
+每个包分配一个全新上下文。本次调用参数为 `model="gpt-5.6-sol"`、`reasoning_effort="medium"`、`fork_turns="none"`。只给该包的 `public/packet-NNNN.jsonl`，每条按 prompt 作答，禁止其他文件、网络、计算工具与委派。原始回答按行写入 `replies` 下同名文件，每行格式为 `{"key":"完整匿名键","raw":"原始作答"}`。保留每个包的上下文名，收齐后运行下式。计分器检查题库和题包哈希、完整性与重复键。当前研究归档另按包将实际上下文名补到 `responses.jsonl` 的 `agent` 字段。
+
+```bash
+python -X utf8 scripts/blind_batch.py score --questions outputs/lean_strategy/challenge60/questions.jsonl --run ../lean-retest --model gpt-5.6-sol --effort medium
+```
+
+题册、`questions.jsonl` 和 `freeze.json` 都含优选信息，应与答题上下文隔离。提交模型名和推理级别只会记录标签，计分器本身不会发起模型调用。若改变题包大小、允许外部计算、要求解释或改动题面，请将结果作为新条件另行报告。

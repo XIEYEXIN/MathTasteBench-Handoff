@@ -919,7 +919,180 @@ def check_round23():
     P = X ** 2 + X
     for (prime, Y) in [(2, P - (X ** 2 + 3 * X + 2)), (3, (P + 1) ** 2 - (2 * P + 2) ** 2)]:
         assert S.Poly(Y, X, modulus=prime).is_zero
-    print('All symbolic and finite checks passed.')
+    print("Round 23 finite examples checked")
+
+
+def check_added_combinatorics():
+    """Q51 and Q55. Enumerate the orbits and all tie-breaking paths."""
+    from functools import lru_cache
+    from fractions import Fraction
+    from itertools import combinations
+    from math import gcd
+    triples = set(combinations(range(6), 3))
+    pairs = list(combinations(range(6), 2))
+
+    def designs(second):
+        unseen = triples.copy()
+        orbits = []
+        while unseen:
+            orbit = {min(unseen)}
+            while True:
+                step = {tuple(sorted(perm[v] for v in t)) for t in orbit
+                        for perm in ((1, 0, 3, 2, 4, 5), second)}
+                if not step - orbit:
+                    break
+                orbit |= step
+            orbits.append(orbit)
+            unseen -= orbit
+        good = []
+        for mask in range(1 << len(orbits)):
+            family = set().union(*(s for i, s in enumerate(orbits) if (mask >> i) & 1))
+            if len(family) == 10 and all(sum(x in t and y in t for t in family) == 2
+                                         for x, y in pairs):
+                assert all(sum(x not in t and y not in t for t in family) == 2 for x, y in pairs)
+                good.append(family)
+        return good
+
+    assert not designs((2, 3, 0, 1, 4, 5))
+    witness = {tuple(map(int, t)) for t in "014 015 023 024 035 123 125 134 245 345".split()}
+    assert witness in designs((3, 4, 2, 0, 1, 5))
+    assert not designs((1, 0, 4, 3, 2, 5))
+
+    start = frozenset(range(1, 17))
+
+    def best(vertices, rule):
+        adjacent = {i: {j for j in vertices if i != j and gcd(i, j) > 1} for i in vertices}
+        degree = {i: len(n) for i, n in adjacent.items()}
+        value = {}
+        for i, neighbors in adjacent.items():
+            if not neighbors:
+                continue
+            total = sum(degree[j] for j in neighbors)
+            value[i] = (Fraction(total, degree[i]), sum(Fraction(1, degree[j]) for j in neighbors),
+                        total)[rule]
+        return {i: v for i, v in value.items() if v == max(value.values())}
+
+    @lru_cache(None)
+    def minimum(vertices, rule):
+        choices = best(vertices, rule)
+        if not choices:
+            return len(vertices)
+        return min(minimum(vertices - {i}, rule) for i in choices)
+
+    minima = [minimum(start, r) for r in range(3)]
+    assert [n >= 7 for n in minima] == [False, True, False]
+    for rule, path, scores in [(2, [6, 12, 10, 2, 4, 3, 8, 5], [69, 50, 32, 17, 10, 5, 5, 2]),
+                               (0, [2, 4, 8, 16], [Fraction(58, 7), Fraction(45, 6),
+                                                   Fraction(34, 5), Fraction(25, 4)])]:
+        remaining = start
+        for v, score in zip(path, scores):
+            assert best(remaining, rule)[v] == score
+            remaining -= {v}
+    print("Q51 orbit families verified. Q55 minimum survivors", minima)
+
+
+def check_added_algebra():
+    """Q52, Q53, Q54. Verify sharp p-adic obstructions, matrices and energy derivatives."""
+    from sympy import cancel, diff
+    schedules = ["PBPPBBPBPP", "PPBPBPBPBP", "PBPPBPBPBP"]
+
+    def run(schedule):
+        # Compute exactly modulo 11^37, tracking certified universal lower bounds separately.
+        modulus = 11**37
+        f, g, r, s, h = 1, 1, 2, -12, 12
+        i, j = 1, 1
+        for action in schedule:
+            e, d = (h - f*g) % modulus, (1 - r*f - s*g) % modulus
+            if action == "P":
+                f, g = (f + s*e) % modulus, (g + r*e) % modulus
+                i, j = i + min(i, j), min(i, j)
+            else:
+                r, s = ((1+d)*r) % modulus, ((1+d)*s) % modulus
+                j *= 2
+            assert (h-f*g) % 11**i == (1-r*f-s*g) % 11**j == 0
+        return i, (h-f*g) % 11**(i+1)
+
+    results = [run(s) for s in schedules]
+    assert [v for v, _ in results] == [36, 33, 34]
+    assert all(remainder != 0 for _, remainder in results[1:])
+
+    a = Matrix([[0, 1, 0], [0, 0, 1], [0, 0, 0]])
+    b = Matrix([[0, 1, 0], [0, 0, 0], [1, 0, 0]])
+    for m in (a, b):
+        assert m.rank() == 2 and (m**3).is_zero_matrix
+    assert ((a*b)**2).is_zero_matrix and (b*a)**2 == Matrix([[0, 1, 0], [0, 0, 0], [0, 0, 0]])
+
+    u, v, t, c, d = symbols("u v t c d")
+    energy = t*(u**2 + v**2) + u*v + (c*u**2 + d*v**2)/t
+    dt = diff(energy, t) + v*diff(energy, u) - (u+v/t)*diff(energy, v)
+    assert cancel(dt - (2*c-2*d-1)*u*v/t + (c*u**2+3*d*v**2)/t**2) == 0
+    assert cancel(4*t**2*dt.subs({c: Rational(3, 4), d: Rational(1, 4)}) + 3*(u**2+v**2)) == 0
+    assert cancel(4*t**2*dt.subs({c: Rational(1, 4), d: Rational(-1, 4), u: 0, v: 1})) == 3
+    assert cancel(4*t**2*dt.subs({c: Rational(1, 4), d: Rational(3, 4), u: 1, v: -1}) - 8*t + 10) == 0
+    print("Q52, Q53 and Q54 verified")
+
+
+def check_added_examples():
+    """Verify the finite calculations used in Q56 to Q60."""
+    from itertools import product
+    from math import gcd, isqrt
+    from sympy import isprime, primefactors
+
+    # Q56. All pairs in the nonabelian 81-element example.
+    elements = list(product(range(3), range(3), range(9)))
+
+    def mul(g, h):
+        a, b, c = g
+        x, y, z = h
+        return ((a+x) % 3, (b+y) % 3, (c+z+3*a*y) % 9)
+
+    def cube(g):
+        return mul(g, mul(g, g))
+
+    assert all(cube(g) == (0, 0, 3*g[2] % 9) for g in elements)
+    assert all(cube(mul(g, h)) == mul(cube(g), cube(h)) for g in elements for h in elements)
+    commutator = mul(mul((1, 0, 0), (0, 1, 0)), mul((2, 0, 0), (0, 2, 0)))
+    assert commutator == (0, 0, (-6) % 9)
+    assert 30*29//2 == 435 and all(30 % k == 0 for k in (1, 2, 3, 5))
+
+    # Q57. The moving roots in F_11.
+    fifth = {3, 4, 5, 9}
+    assert {pow(t, 12, 11) for t in fifth} == fifth
+    assert all(pow(t, 5, 11) == 1 for t in fifth)
+    assert (5**4+5**2-1) % 11 == (4**4-4+1) % 11 == 0
+    assert Poly((x**4-x**2+1)*(x**2+1)-(x**6+1), x).is_zero
+
+    # Q58. Exercise the bit construction on coordinates with many divisibility relations.
+    assigned = {i: i % 4 for i in range(1, 25)}
+    primes = iter(p for p in range(25, 251) if isprime(p))
+    positions = {i*next(primes) for i, count in assigned.items() for _ in range(count)}
+    assert len(positions) == sum(assigned.values())
+    for i, count in assigned.items():
+        assert sum(m % i == 0 and len(primefactors(m//i)) == 1 for m in positions) == count
+
+    def squarefree(k):
+        return all(k % (i*i) != 0 for i in range(2, isqrt(k)+1))
+
+    for s in range(1, 501):
+        if squarefree(s):
+            assert squarefree(2*s) or (s % 2 == 0 and squarefree(s//2))
+        assert isqrt(4*s*s) == 2*s
+
+    # Q59. The local assignment is intentionally not a global solution.
+    f = {5: 12, 6: 4, 12: 3, 11: 20, 20: 2, 4: 8, 3: 18}
+    assert [j for j in (5, f[5]) if f[j] < j] == [12]
+    assert all(f[f[j-1]] < f[j] < j for j in (6, 12))
+    assert [(f[i]+f[i-1], f[i]+f[f[i]], f[i]+f[f[i-1]]) for i in (6, 12)] == [(16, 12, 7), (23, 21, 5)]
+
+    # Q60. Count evaluation points by the possible exact orders of roots of unity.
+    def distinct(orders, p):
+        return sum(sum(gcd(a, d) == 1 for a in range(1, d+1))
+                   for d in range(1, max(orders)+1)
+                   if (not p or d % p) and any(n % d == 0 for n in orders))
+
+    assert [distinct((6, 16, 21), p) for p in (2, 3, 7, 0)] == [21, 22, 20, 38]
+    assert distinct((9, 10, 24), 2) == 13 and distinct((10, 12, 21), 3) == 18
+    print("Q56 to Q60 finite calculations verified")
 
 
 if __name__ == "__main__":
@@ -937,3 +1110,7 @@ if __name__ == "__main__":
     check_round21()
     check_round22()
     check_round23()
+    check_added_combinatorics()
+    check_added_algebra()
+    check_added_examples()
+    print("All symbolic and finite checks passed.")

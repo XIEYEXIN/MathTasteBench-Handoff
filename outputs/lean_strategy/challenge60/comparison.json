@@ -42,6 +42,19 @@
       "same_letter": 14,
       "same_choice": 37,
       "same_wrong_choice": 17
+    },
+    "replication": {
+      "questions": 60,
+      "both_correct": 21,
+      "one_correct": 13,
+      "both_wrong": 26,
+      "paired_accuracy": 0.35,
+      "original_correct": 26,
+      "rotated_correct": 29,
+      "correct_responses": 55,
+      "same_letter": 13,
+      "same_choice": 40,
+      "same_wrong_choice": 19
     }
   },
   "groups": {
@@ -72,6 +85,19 @@
           "same_letter": 11,
           "same_choice": 20,
           "same_wrong_choice": 13
+        },
+        "replication": {
+          "questions": 40,
+          "both_correct": 8,
+          "one_correct": 12,
+          "both_wrong": 20,
+          "paired_accuracy": 0.2,
+          "original_correct": 12,
+          "rotated_correct": 16,
+          "correct_responses": 28,
+          "same_letter": 11,
+          "same_choice": 22,
+          "same_wrong_choice": 14
         }
       },
       "leanstral": {
@@ -100,6 +126,19 @@
           "same_letter": 3,
           "same_choice": 17,
           "same_wrong_choice": 4
+        },
+        "replication": {
+          "questions": 20,
+          "both_correct": 13,
+          "one_correct": 1,
+          "both_wrong": 6,
+          "paired_accuracy": 0.65,
+          "original_correct": 14,
+          "rotated_correct": 13,
+          "correct_responses": 27,
+          "same_letter": 2,
+          "same_choice": 18,
+          "same_wrong_choice": 5
         }
       }
     },
@@ -130,6 +169,19 @@
           "same_letter": 2,
           "same_choice": 6,
           "same_wrong_choice": 1
+        },
+        "replication": {
+          "questions": 8,
+          "both_correct": 5,
+          "one_correct": 1,
+          "both_wrong": 2,
+          "paired_accuracy": 0.625,
+          "original_correct": 5,
+          "rotated_correct": 6,
+          "correct_responses": 11,
+          "same_letter": 1,
+          "same_choice": 7,
+          "same_wrong_choice": 2
         }
       },
       "analysis": {
@@ -158,6 +210,19 @@
           "same_letter": 1,
           "same_choice": 1,
           "same_wrong_choice": 0
+        },
+        "replication": {
+          "questions": 2,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.5,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 2,
+          "same_wrong_choice": 1
         }
       },
       "combinatorics": {
@@ -186,6 +251,19 @@
           "same_letter": 0,
           "same_choice": 8,
           "same_wrong_choice": 4
+        },
+        "replication": {
+          "questions": 10,
+          "both_correct": 2,
+          "one_correct": 1,
+          "both_wrong": 7,
+          "paired_accuracy": 0.2,
+          "original_correct": 3,
+          "rotated_correct": 2,
+          "correct_responses": 5,
+          "same_letter": 2,
+          "same_choice": 7,
+          "same_wrong_choice": 5
         }
       },
       "commutative algebra": {
@@ -203,6 +281,19 @@
           "same_wrong_choice": 0
         },
         "retest": {
+          "questions": 2,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.5,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 2,
+          "same_wrong_choice": 1
+        },
+        "replication": {
           "questions": 2,
           "both_correct": 1,
           "one_correct": 0,
@@ -242,6 +333,19 @@
           "same_letter": 0,
           "same_choice": 1,
           "same_wrong_choice": 0
+        },
+        "replication": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
         }
       },
       "inequalities": {
@@ -270,6 +374,19 @@
           "same_letter": 9,
           "same_choice": 12,
           "same_wrong_choice": 8
+        },
+        "replication": {
+          "questions": 28,
+          "both_correct": 7,
+          "one_correct": 8,
+          "both_wrong": 13,
+          "paired_accuracy": 0.25,
+          "original_correct": 10,
+          "rotated_correct": 12,
+          "correct_responses": 22,
+          "same_letter": 9,
+          "same_choice": 15,
+          "same_wrong_choice": 8
         }
       },
       "linear algebra": {
@@ -287,6 +404,19 @@
           "same_wrong_choice": 0
         },
         "retest": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "replication": {
           "questions": 1,
           "both_correct": 1,
           "one_correct": 0,
@@ -326,6 +456,19 @@
           "same_letter": 1,
           "same_choice": 5,
           "same_wrong_choice": 3
+        },
+        "replication": {
+          "questions": 6,
+          "both_correct": 1,
+          "one_correct": 3,
+          "both_wrong": 2,
+          "paired_accuracy": 0.16666666666666666,
+          "original_correct": 2,
+          "rotated_correct": 3,
+          "correct_responses": 5,
+          "same_letter": 1,
+          "same_choice": 3,
+          "same_wrong_choice": 2
         }
       },
       "topology": {
@@ -353,6 +496,19 @@
           "correct_responses": 3,
           "same_letter": 1,
           "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "replication": {
+          "questions": 2,
+          "both_correct": 2,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 0,
+          "same_choice": 2,
           "same_wrong_choice": 0
         }
       }
@@ -384,6 +540,19 @@
           "same_letter": 10,
           "same_choice": 33,
           "same_wrong_choice": 14
+        },
+        "replication": {
+          "questions": 51,
+          "both_correct": 19,
+          "one_correct": 12,
+          "both_wrong": 20,
+          "paired_accuracy": 0.37254901960784315,
+          "original_correct": 24,
+          "rotated_correct": 26,
+          "correct_responses": 50,
+          "same_letter": 13,
+          "same_choice": 34,
+          "same_wrong_choice": 15
         }
       },
       "restricted_family": {
@@ -412,6 +581,19 @@
           "same_letter": 4,
           "same_choice": 4,
           "same_wrong_choice": 3
+        },
+        "replication": {
+          "questions": 9,
+          "both_correct": 2,
+          "one_correct": 1,
+          "both_wrong": 6,
+          "paired_accuracy": 0.2222222222222222,
+          "original_correct": 2,
+          "rotated_correct": 3,
+          "correct_responses": 5,
+          "same_letter": 0,
+          "same_choice": 6,
+          "same_wrong_choice": 4
         }
       }
     },
@@ -442,6 +624,19 @@
           "same_letter": 7,
           "same_choice": 13,
           "same_wrong_choice": 7
+        },
+        "replication": {
+          "questions": 22,
+          "both_correct": 7,
+          "one_correct": 5,
+          "both_wrong": 10,
+          "paired_accuracy": 0.3181818181818182,
+          "original_correct": 8,
+          "rotated_correct": 11,
+          "correct_responses": 19,
+          "same_letter": 6,
+          "same_choice": 15,
+          "same_wrong_choice": 8
         }
       },
       "B": {
@@ -469,6 +664,19 @@
           "correct_responses": 25,
           "same_letter": 3,
           "same_choice": 17,
+          "same_wrong_choice": 8
+        },
+        "replication": {
+          "questions": 25,
+          "both_correct": 10,
+          "one_correct": 4,
+          "both_wrong": 11,
+          "paired_accuracy": 0.4,
+          "original_correct": 12,
+          "rotated_correct": 12,
+          "correct_responses": 24,
+          "same_letter": 3,
+          "same_choice": 18,
           "same_wrong_choice": 8
         }
       },
@@ -498,6 +706,19 @@
           "same_letter": 4,
           "same_choice": 7,
           "same_wrong_choice": 2
+        },
+        "replication": {
+          "questions": 13,
+          "both_correct": 4,
+          "one_correct": 4,
+          "both_wrong": 5,
+          "paired_accuracy": 0.3076923076923077,
+          "original_correct": 6,
+          "rotated_correct": 6,
+          "correct_responses": 12,
+          "same_letter": 4,
+          "same_choice": 7,
+          "same_wrong_choice": 3
         }
       }
     },
@@ -541,6 +762,47 @@
         "same_choice": 11,
         "same_wrong_choice": 0
       }
+    },
+    "replication_by_screen_correct": {
+      "0": {
+        "questions": 22,
+        "both_correct": 0,
+        "one_correct": 4,
+        "both_wrong": 18,
+        "paired_accuracy": 0.0,
+        "original_correct": 1,
+        "rotated_correct": 3,
+        "correct_responses": 4,
+        "same_letter": 4,
+        "same_choice": 13,
+        "same_wrong_choice": 13
+      },
+      "1": {
+        "questions": 26,
+        "both_correct": 10,
+        "one_correct": 8,
+        "both_wrong": 8,
+        "paired_accuracy": 0.38461538461538464,
+        "original_correct": 13,
+        "rotated_correct": 15,
+        "correct_responses": 28,
+        "same_letter": 8,
+        "same_choice": 16,
+        "same_wrong_choice": 6
+      },
+      "2": {
+        "questions": 12,
+        "both_correct": 11,
+        "one_correct": 1,
+        "both_wrong": 0,
+        "paired_accuracy": 0.9166666666666666,
+        "original_correct": 12,
+        "rotated_correct": 11,
+        "correct_responses": 23,
+        "same_letter": 1,
+        "same_choice": 11,
+        "same_wrong_choice": 0
+      }
     }
   },
   "position_counts": {
@@ -576,6 +838,23 @@
         "gold": 38,
         "picked": 33,
         "correct": 17
+      }
+    },
+    "replication": {
+      "A": {
+        "gold": 35,
+        "picked": 39,
+        "correct": 14
+      },
+      "B": {
+        "gold": 47,
+        "picked": 44,
+        "correct": 23
+      },
+      "C": {
+        "gold": 38,
+        "picked": 37,
+        "correct": 18
       }
     }
   },
@@ -618,6 +897,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
       }
     },
     {
@@ -644,6 +939,22 @@
         "same_choice": true
       },
       "retest": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "replication": {
         "letters": [
           "C",
           "C"
@@ -698,6 +1009,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
       }
     },
     {
@@ -724,6 +1051,22 @@
         "same_choice": true
       },
       "retest": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "C",
           "A"
@@ -778,6 +1121,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -818,6 +1177,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -858,6 +1233,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
       }
     },
     {
@@ -897,6 +1288,22 @@
           false
         ],
         "n_correct": 0,
+        "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
         "same_choice": true
       }
     },
@@ -938,6 +1345,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
       }
     },
     {
@@ -964,6 +1387,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "C",
           "A"
@@ -1018,6 +1457,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -1044,6 +1499,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "A",
           "B"
@@ -1098,6 +1569,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -1138,6 +1625,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -1164,6 +1667,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "A",
           "B"
@@ -1218,6 +1737,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -1257,6 +1792,22 @@
           true
         ],
         "n_correct": 1,
+        "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
         "same_choice": false
       }
     },
@@ -1298,6 +1849,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -1324,6 +1891,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "replication": {
         "letters": [
           "B",
           "A"
@@ -1378,6 +1961,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -1418,6 +2017,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
       }
     },
     {
@@ -1444,6 +2059,22 @@
         "same_choice": true
       },
       "retest": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "C",
           "A"
@@ -1498,6 +2129,22 @@
         ],
         "n_correct": 2,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
       }
     },
     {
@@ -1538,6 +2185,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -1564,6 +2227,22 @@
         "same_choice": true
       },
       "retest": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "B",
           "C"
@@ -1618,6 +2297,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
       }
     },
     {
@@ -1644,6 +2339,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "A",
           "B"
@@ -1698,6 +2409,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -1738,6 +2465,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
       }
     },
     {
@@ -1764,6 +2507,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "A",
           "B"
@@ -1818,6 +2577,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -1844,6 +2619,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "replication": {
         "letters": [
           "A",
           "C"
@@ -1898,6 +2689,22 @@
         ],
         "n_correct": 0,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
       }
     },
     {
@@ -1924,6 +2731,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "A",
           "B"
@@ -1978,6 +2801,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
       }
     },
     {
@@ -2018,6 +2857,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
       }
     },
     {
@@ -2044,6 +2899,22 @@
         "same_choice": true
       },
       "retest": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "B",
           "C"
@@ -2098,6 +2969,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -2124,6 +3011,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "replication": {
         "letters": [
           "A",
           "A"
@@ -2178,6 +3081,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
       }
     },
     {
@@ -2204,6 +3123,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "B",
           "C"
@@ -2258,6 +3193,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -2295,6 +3246,22 @@
         "correct": [
           true,
           false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
         ],
         "n_correct": 1,
         "same_choice": false
@@ -2338,6 +3305,22 @@
         ],
         "n_correct": 0,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
       }
     },
     {
@@ -2378,6 +3361,22 @@
         ],
         "n_correct": 2,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
       }
     },
     {
@@ -2418,6 +3417,22 @@
         ],
         "n_correct": 2,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
       }
     },
     {
@@ -2444,6 +3459,22 @@
         "same_choice": false
       },
       "retest": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "replication": {
         "letters": [
           "A",
           "C"
@@ -2498,6 +3529,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
       }
     },
     {
@@ -2524,6 +3571,22 @@
         "same_choice": true
       },
       "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "A",
           "B"
@@ -2578,6 +3641,22 @@
         ],
         "n_correct": 2,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
       }
     },
     {
@@ -2618,6 +3697,22 @@
         ],
         "n_correct": 2,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
       }
     },
     {
@@ -2644,6 +3739,22 @@
         "same_choice": true
       },
       "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "A",
           "B"
@@ -2698,6 +3809,22 @@
         ],
         "n_correct": 2,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
       }
     },
     {
@@ -2724,6 +3851,22 @@
         "same_choice": true
       },
       "retest": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "B",
           "C"
@@ -2778,6 +3921,22 @@
         ],
         "n_correct": 2,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
       }
     },
     {
@@ -2804,6 +3963,22 @@
         "same_choice": true
       },
       "retest": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "B",
           "C"
@@ -2858,6 +4033,22 @@
         ],
         "n_correct": 2,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
       }
     },
     {
@@ -2898,6 +4089,22 @@
         ],
         "n_correct": 1,
         "same_choice": false
+      },
+      "replication": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
       }
     },
     {
@@ -2924,6 +4131,22 @@
         "same_choice": true
       },
       "retest": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "replication": {
         "letters": [
           "C",
           "A"
@@ -2978,9 +4201,51 @@
         ],
         "n_correct": 2,
         "same_choice": true
+      },
+      "replication": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
       }
     }
   ],
+  "length_diagnostics": {
+    "questions": 60,
+    "median_prefix_characters": 397.0,
+    "all_equal": 15,
+    "any_tie": 29,
+    "iid_uniform_expected_passes": 6.666666666666667,
+    "shared_uniform_expected_passes": 20.0,
+    "shortest": {
+      "unique": 35,
+      "correct_when_unique": 13,
+      "expected_passes_independent_ties": 17.166666666666668,
+      "expected_passes_shared_ties": 23.0
+    },
+    "middle": {
+      "unique": 31,
+      "correct_when_unique": 13,
+      "expected_passes_independent_ties": 18.166666666666668,
+      "expected_passes_shared_ties": 25.0
+    },
+    "longest": {
+      "unique": 41,
+      "correct_when_unique": 5,
+      "expected_passes_independent_ties": 7.666666666666667,
+      "expected_passes_shared_ties": 12.0
+    }
+  },
   "cohorts": {
     "shared50": {
       "screen": {
@@ -3008,6 +4273,19 @@
         "same_letter": 13,
         "same_choice": 28,
         "same_wrong_choice": 17
+      },
+      "replication": {
+        "questions": 50,
+        "both_correct": 12,
+        "one_correct": 12,
+        "both_wrong": 26,
+        "paired_accuracy": 0.24,
+        "original_correct": 16,
+        "rotated_correct": 20,
+        "correct_responses": 36,
+        "same_letter": 12,
+        "same_choice": 31,
+        "same_wrong_choice": 19
       }
     },
     "added10": {
@@ -3032,6 +4310,19 @@
         "paired_accuracy": 0.9,
         "original_correct": 9,
         "rotated_correct": 10,
+        "correct_responses": 19,
+        "same_letter": 1,
+        "same_choice": 9,
+        "same_wrong_choice": 0
+      },
+      "replication": {
+        "questions": 10,
+        "both_correct": 9,
+        "one_correct": 1,
+        "both_wrong": 0,
+        "paired_accuracy": 0.9,
+        "original_correct": 10,
+        "rotated_correct": 9,
         "correct_responses": 19,
         "same_letter": 1,
         "same_choice": 9,
@@ -3072,6 +4363,42 @@
       "lc_r15_g2805_reciprocal_projection",
       "lc_r08_h0_transversal_products",
       "lc_r11_g4341_quotient_orientation",
+      "lc_r20_t1541_half_circle_partition"
+    ]
+  },
+  "replication_on_full60": {
+    "rows": "correct responses at first retest (0, 1, 2)",
+    "columns": "correct responses at second retest (0, 1, 2)",
+    "matrix": [
+      [
+        14,
+        4,
+        1
+      ],
+      [
+        11,
+        7,
+        3
+      ],
+      [
+        1,
+        2,
+        17
+      ]
+    ],
+    "passed_both_runs": 17,
+    "lost_pass": 3,
+    "gained_pass": 4,
+    "same_distractor_four_times": [
+      "lc_r10_g3779_cyclic_reversal_search",
+      "lc_r20_t1723_relative_pair_cost",
+      "lc_r17_t434_triangle_root_ratio",
+      "lc_r23_m145_annihilator_substitution_steps",
+      "lc_r15_g2693_cyclic_engel_weights",
+      "lc_r10_g3679_second_omission",
+      "lc_r14_p35_partner_sampling",
+      "lc_r08_h0_transversal_products",
+      "lc_r05_g473_shifted_digit_cycles",
       "lc_r20_t1541_half_circle_partition"
     ]
   }

@@ -1,6 +1,6 @@
 # MathTasteBench
 
-MathTasteBench 测试模型在数学证明中选择下一步策略的能力。模型看到原题、截至分叉点的完整推理和两到三条候选策略。每题分别按原顺序和换序作答，**两次都答对才计为通过**。
+MathTasteBench 测试模型在数学证明中选择下一步策略的能力。模型看到原题、当前证明进度和两到三条候选策略。旧题集保留分叉前的推理，新 Lean 实验把进度压缩成自足的数学状态。每题分别按原顺序和换序作答，**两次都答对才计为通过**。
 
 | 题集 | 用途 | 题数 | GPT-5.6-Sol 双顺序通过率 |
 |---|---|---:|---:|
@@ -11,18 +11,26 @@ MathTasteBench 测试模型在数学证明中选择下一步策略的能力。�
 
 [造题方法](docs/benchmark.md) · [复算成绩](#复算成绩) · [本地盲测](#本地盲测) · [克隆与同步](#本地与服务器同步)
 
-[Lean 数学策略新实验](docs/lean_strategy.md)保存新题、盲测和复盘，单独统计，未改动上述两份冻结清单。
+## Lean 数学策略 60 题
 
-## 当前进度与发现
+[题册和解析](docs/lean_strategy_60.md) · [冻结题库](outputs/lean_strategy/challenge60/questions.jsonl) · [逐题作答对照](docs/lean_strategy_results.md) · [主复测原始作答](outputs/lean_strategy/challenge60/eval/results/responses.jsonl) · [独立重复原始作答](outputs/lean_strategy/challenge60/replication/results/responses.jsonl) · [研究记录与复算说明](docs/lean_strategy.md)
 
-截至 2026-12-16，Lean 题全部留在尝试题集。当前集中探索 [Goedel-Prover-V3](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train) 和 [Leanstral 1.5](https://huggingface.co/datasets/yidannwang/Leanstral-1-5-results)，目标是形成 **50–100 道高质量策略选择题**，GPT-5.6-Sol medium 子智能体的双顺序通过率约为 **30%**。
+2026-12-17，GPT-5.6-Sol medium 在同一套 60 道三选一题上**独立主复测通过 20/60（33.3%），独立重复通过 21/60（35.0%）**。两轮共同通过 17 题。另有 10 题四次都选了同一条错误策略。入选题的历史筛选成绩为 12/60（20%）。本实验单独统计，保留正式 250 题和尝试 264 题两份清单。
+
+共从 [Goedel-Prover-V3](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train) 和 [Leanstral 1.5](https://huggingface.co/datasets/yidannwang/Leanstral-1-5-results) 的 155 个源题筛选 171 个版本，进行 23 轮盲测。首套 50 题独立复测 11/50。为增加不等式以外的题目，保留全部 50 题，补入 10 道筛选通过的 Leanstral 题，重新冻结并整套盲测。60 题中 Goedel 40 题、Leanstral 20 题。该通过率描述经筛选的题库，不能直接推断未筛选轨迹的难度。
+
+每题给出可追溯的证明进度、具体局部目标和三条人工设计的策略，题解列出优选依据与竞争项失效的情形。例如 [Q04](docs/lean_strategy_60.md#q04) 比较三种局部搜索，判断何种操作不会停在次优环排列。[Q25](docs/lean_strategy_60.md#q25) 比较计数时保留哪些集合，[Q55](docs/lean_strategy_60.md#q55) 要求贪心删除时任意打破平局仍能留下足够多的顶点。
+
+双顺序成绩也受策略选择一致性的影响。事后发现仅选字符数居中的选项、并列时独立均匀抽取，也能期望通过约 18.17 题。建议结合[长度对照、单次正确率和误判实例](docs/lean_strategy.md#长度和猜测基线)解读。
+
+## 早期实验与发现
 
 - **长前缀尚未达到难度目标。** 两来源首轮共 60 题，通过 53 题（88.3%）。[新试作](outputs/lean_detour/late15/questions.jsonl)保留证明代码、工具调用和反馈，前缀中位数从 20,319 增至 98,494 字符。4 道真实 Detour 和 2 道人工竞争题均通过双顺序盲测。两批源题不同，无法据此判断前缀长度的独立作用。
 - **数学决策可能早于 Lean 报错。** 复核时发现两题在首次采用受阻路线前已写过修复思路，需要把切点前移。4 道真实 Detour 仅 Goedel 2952 能在后半程截题。它有 22 万字符的前缀，但对照多项式中可用的正项就能区分两种配对。
 - **同题失败尝试可以提供竞争思路。** Leanstral FATE-M_053 用第 4 次尝试构造前缀，从第 3 次尝试提取两个想法，合成用顶点 0 的像和循环型判断置换的策略。模 6 的半周旋转和一个反射具有相同的两项信息。这个反例为人工竞争项提供了判优依据，原始尝试未完整采用该组合。
 - **HLE 的优选方向取决于具体分叉。** 后续 50 道 Revision 中，28 题优选原解，22 题优选修订解。25 道同源题的五种题面通过数为 19–22 题。[消融记录](docs/hle_revision_study.md)
 
-[Lean 逐题记录与来源](docs/lean_proof_trajectories.md) · [最新批次的双顺序作答](outputs/lean_detour/late15/eval/results/responses.jsonl)
+[Lean 逐题记录与来源](docs/lean_proof_trajectories.md) · [长前缀批次的双顺序作答](outputs/lean_detour/late15/eval/results/responses.jsonl)
 
 ## 正式 benchmark
 
@@ -62,7 +70,14 @@ HLE-Verified 提供同题的原解和修订解。Revision 从两份解答各取�
 
 ## 复算成绩
 
-从仓库根目录运行，使用 Python 3.8+ 标准库。以下命令离线读取历史作答，不调用模型，也不需要安装 Lean。
+Lean 60 题及全部 23 轮筛选可用以下命令离线核分。详细的[上游比对和独立复测步骤](docs/lean_strategy.md#来源和回放)另列。
+
+```bash
+python -X utf8 scripts/check_lean_strategy.py
+python -X utf8 scripts/report_lean_strategy.py
+```
+
+以下为正式题集和尝试题集的离线核分。所有命令均从仓库根目录运行，使用 Python 3.8+ 标准库，不调用模型，也不需要安装 Lean。
 
 ```bash
 python -X utf8 scripts/blind_batch.py summary --questions outputs/official.json

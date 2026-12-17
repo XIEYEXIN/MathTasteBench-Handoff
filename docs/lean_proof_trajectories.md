@@ -1,6 +1,8 @@
 # 可挖掘数学策略分叉的 Lean 证明轨迹
 
-核查日期为 2026-12-12。首选 daVinci-Prover 的 RL 数据，其次是 Goedel-Prover-V3。前者已经找到一个有具体反例、后续修正和通过记录的数学分叉，后者提供数万 token 的研究级证明历史。Leanstral 的公开评测归档同时保存通过和未通过的尝试，适合继续考察 Parallel。
+2026-12-17 的[后续实验](lean_strategy.md)从 Goedel-Prover-V3 与 Leanstral 1.5 的真实轨迹提取数学状态，再人工构造竞争策略。[60 题题册](lean_strategy_60.md)和[独立主复测](../outputs/lean_strategy/challenge60/eval/results/summary.json)单独发布。下文保留早期调研、98 道旧题与长前缀尝试的记录。
+
+早期核查日期为 2026-12-12。首选 daVinci-Prover 的 RL 数据，其次是 Goedel-Prover-V3。前者已经找到一个有具体反例、后续修正和通过记录的数学分叉，后者提供数万 token 的研究级证明历史。Leanstral 的公开评测归档同时保存通过和未通过的尝试，适合继续考察 Parallel。
 
 ## 三个可直接取样的数据集
 

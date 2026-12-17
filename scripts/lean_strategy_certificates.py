@@ -35,6 +35,17 @@ def check():
     v = a**3+b**3+c**3
     positive("g1779", 4*q*s**3*v**2-r*sum(i**4*(j+k)**2 for i, j, k in cycle(*ordered)), 72)
 
+    # g1779. Compare the order-two terms at (1,1,1+h).
+    h = symbols("h")
+    t = cycle(1,1,1+h)
+    for weight,expected in [(lambda a,b,c:a*a*(b+c),Rational(5,24)),
+                            (lambda a,b,c:a**3,Rational(-1,6)),
+                            (lambda a,b,c:a*(b+c)*(a+2*b+2*c),Rational(-19,600))]:
+        num = sum(Rational(1)*weight(a,b,c)*a/(b+c) for a,b,c in t)
+        den = sum(weight(a,b,c)**2 for a,b,c in t)
+        gap = num*num/den+27*(1+h)/(4*(3+h)**3)-(2+(1+h)**2)/(3+2*h)
+        assert gap.series(h,0,3).removeO() == expected*h*h
+
     for chart in (ordered, opposite):
         h = sum(chart)
         triples = cycle(*chart)
@@ -629,6 +640,39 @@ def check_round19():
             verify("g3046",G,*profile)
 
 
+def check_round20():
+    from fractions import Fraction as Q
+    from math import comb
+
+    assert [comb(2*d,d) % 17 for d in (1,4,8)] == [2,2,1]
+    assert pow(10,13,53) == 1
+    residues = {a*a % 17 for a in range(1,17)}
+    for sign in (-1,0,1):
+        assert len({(d*((2 if d in residues else 9)+sign)) % 17 for d in range(17)}) == 17
+
+    def energy(seq, weights):
+        return sum(sum(w*v for w,v in zip(weights,seq[i:]+seq[:i]))**2 for i in range(5))
+
+    for w,values in [((-1,-2,0,2,1),(38,46)),((-2,-1,0,2,1),(42,44))]:
+        assert (energy([-1,0,0,0,2],w),energy([1,-1,0,0,1],w)) == values
+    for seq,values in [((1,5,7,12),[Q(73,60),Q(121,84),Q(101,84)]),
+                       ((1,6,8,15),[Q(164,161),Q(76,63),Q(57,56)])]:
+        a,b,c,d = seq
+        def cost(u,v):
+            return Q(v-u,v if a+b == 6 else v+u)
+        assert [cost(a,b)+cost(c,d),cost(a,c)+cost(b,d),cost(a,d)+cost(b,c)] == values
+        assert min(values) == values[2]
+        assert d*d+c*c-a*a-b*b < (c+d-a-b)**2
+
+    for seq in ([1,2,3,2],[1,3,1,3,1,3]):
+        assert all(sum((seq+seq)[i:i+k]) != len(seq)
+                   for i in range(len(seq)) for k in range(1,len(seq)+1))
+    for p,A,counts in [(29,[1,4,5,6,7],[2]*5),(53,[8,45,7,15,21,32,38,46],[5,5]+[7]*6)]:
+        ts = [i*i if p==29 else i*(i+1)//2 for i in range(1,(p+1)//2)]
+        assert [sum(p < 3*(t*x % p) < 2*p for t in ts) for x in A] == counts
+    print("Round 20 finite examples verified")
+
+
 def check_round21():
     from sympy.polys.rings import ring
     from sympy import QQ
@@ -798,6 +842,86 @@ def check_round21():
     print('Rational bounds verified before clearing denominators')
 
 
+def check_round22():
+    from fractions import Fraction as Q
+    from sympy import discriminant, QQ
+    from sympy.polys.rings import ring
+
+    u,v,w = symbols("u v w")
+    x,y = w+u+v,w+u
+    H = u*u+u*v+v*v
+    F = x*y*w*H-(4*y*w-(w-v)**2)*u*v*(u+v)
+    expected = 4*u*v*(u+v)*H*(u**3-3*u*u*v-6*u*v*v-v**3)*(u**3+u*u*v-2*u*v*v-v**3)**2
+    assert (discriminant(F,w)-expected).expand() == 0
+    assert discriminant(F.subs({v:2,w:3}),u) == 559054704
+    assert discriminant(F.subs({u:1,w:1}),v) == 788
+
+    def projected(a,b,c,index):
+        s,q,r = a+b+c,a*b+b*c+c*a,a*b*c
+        P,E = [],[]
+        for x,y,z in cycle(a,b,c):
+            n,d = [(4*x*x+2*x*(y+z)+2*y*z,2*x+y+z),(4*x*(y+z)+2*y*z,2*x+y+z),
+                   (3*x*x+2*y*z,y+z)][index]
+            P.append(2*x*(n*n-y*z*d*d)+2*y*z*n*d)
+            E.append(n*n+y*z*d*d)
+        m = sum(u*v*w for u,(_,v,w) in zip(P,cycle(*E)))
+        return m,q*s*s*m*m-(5*s*q-12*r)**2*prod(E)**2
+
+    _,i,j,k = ring("i,j,k",QQ)
+    M,G = projected(i+j+k,j+k,k,0)
+    assert (len(M),min(M.values()),len(G),min(G.values())) == (101,32,476,1024)
+    assert projected(3,3,1,1)[1] == -68289891437514105815040
+    assert projected(2,1,1,2)[1] == -20633001144320
+
+    def gap(index):
+        value = 0
+        for a,b,c in cycle(2,1,1):
+            L = [a+b,Q(a+b+2*c,2),Q(4*a*b,a+b)][index]
+            B = c*(a+b)
+            value += Q(a*b*(L*L-B)+2*L*B,L*L+B)
+        return 12+4*value-40
+
+    assert [gap(j) for j in range(3)] == [0,Q(-232,481),Q(-76,91)]
+    points = [(1,0),(0,1),(1,1)]
+    for _ in range(8):
+        points = [(b,t*(b-a)) for a,b in points for t in (Q(5,11),Q(3,5))]
+    assert max(max(abs(a),abs(b),abs(a-b)) for a,b in points) == Q(11016,75625)
+    assert Q(11016,75625)**10 * 10**8 < 1
+    for word,value in [("RRRRR",Q(1143,3125)),("RRRRRRLRRR",Q(213192,1953125))]:
+        a,b = 0,1
+        for letter in word:
+            a,b = b,(Q(5,11) if letter=="L" else Q(3,5))*(b-a)
+        assert max(abs(a),abs(b),abs(a-b)) == value
+        assert value**10 * 10**len(word) > 1
+    rest = [-1]*673 + [Q(1,2)]*1345 + [Q(-1,2)]
+    assert len(rest) == 2019 and sum(rest) == -1
+    assert 1+sum(x*x for x in rest) == Q(2021,2)
+    assert Q(2021,2020) < Q(2020,2019)
+    print("Round 22 exact comparisons verified")
+
+
+def check_round23():
+    import sympy as S
+    (u, v, t) = S.symbols('u v t')
+
+    def E(x, y, z):
+        return x * x * y * (x - y) + y * y * z * (y - z) + z * z * x * (z - x)
+    (x, y, z) = (t + v, t + v + u, t + u + v + v)
+    assert S.expand(E(x, y, z) - t * t * (u * u + u * v + v * v) - t * (u ** 3 + 2 * u * u * v + 3 * u * v * v + 3 * v ** 3) - 2 * u * v ** 3 - 2 * v ** 4) == 0
+    assert S.expand(E(x, z, y) - E(x, y, z) - u * v * (u + v) * (3 * t + 2 * u + 4 * v)) == 0
+    assert [E(*p) for p in [(2, 6, 7), (3, 7, 7), (3, 6, 6)]] == [142, 336, 162]
+    for (board, i, j, c, d) in [('010101 111000 101001 010011 001110 100110', 1, 2, 1, 5), ('0011 1100 1010 0101', 1, 0, 1, 3)]:
+        b = board.split()
+        assert all((r.count('1') == len(b) // 2 for r in b + list(zip(*b))))
+        assert b[j][c] + b[j][d] == '01'
+        assert [h for (h, r) in enumerate(b) if r[c] + r[d] == '10'] == [i]
+    X = S.symbols('X')
+    P = X ** 2 + X
+    for (prime, Y) in [(2, P - (X ** 2 + 3 * X + 2)), (3, (P + 1) ** 2 - (2 * P + 2) ** 2)]:
+        assert S.Poly(Y, X, modulus=prime).is_zero
+    print('All symbolic and finite checks passed.')
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O to keep certificate assertions active")
@@ -809,4 +933,7 @@ if __name__ == "__main__":
     check_round17()
     check_round18()
     check_round19()
+    check_round20()
     check_round21()
+    check_round22()
+    check_round23()

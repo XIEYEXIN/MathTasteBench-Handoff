@@ -70,7 +70,7 @@ def upstream(qs, args):
             verify_source(q, read(d / "vibe_stream.jsonl"))
 
 
-def check(folder, agents):
+def check(folder, agents, run_name="eval"):
     path = folder / "questions.jsonl"
     if not path.exists():
         path = folder / "questions.json"
@@ -82,7 +82,7 @@ def check(folder, agents):
                 and q["gold"] in q["options"] and "".join(q["options"]) in ("AB", "ABC")
                 and len(set(q["options"].values())) == len(q["options"]) and q["preference_evidence"],
                 q["id"] + " question fields")
-    run = folder / "eval"
+    run = folder / run_name
     manifest = json.loads((run / "freeze.json").read_bytes())
     require(digest(path) == manifest["questions_sha256"] and digest(PROMPT) == manifest["prompt_sha256"],
             str(folder) + " changed after freezing")
@@ -132,7 +132,8 @@ def check(folder, agents):
             exactly_one_correct_both_parsed=once, both_wrong_both_parsed=parsed-once-passed,
             pairs_with_parse_failure=total-parsed, pass_rate=passed/total,
             questions_sha256=digest(path), prompt_sha256=digest(PROMPT)), "Summary mismatch")
-    print(f"{folder.name}: {passed}/{total} both, {once} split, {parsed-passed-once} both wrong, "
+    label = folder.name if run_name == "eval" else f"{folder.name}/{run_name}"
+    print(f"{label}: {passed}/{total} both, {once} split, {parsed-passed-once} both wrong, "
           f"{total-parsed} unparsed, {len(assigned)} packet IDs")
     return qs
 
@@ -149,7 +150,11 @@ if __name__ == "__main__":
     require(runs, "No scored batches")
     agents, unique = set(), {}
     for folder in runs:
-        for q in check(folder, agents):
-            require(unique.setdefault(q["id"], q) == q, "Question ID reused with different content")
+        stages = ["eval"]
+        if (folder / "replication/results/summary.json").is_file():
+            stages.append("replication")
+        for stage in stages:
+            for q in check(folder, agents, stage):
+                require(unique.setdefault(q["id"], q) == q, "Question ID reused with different content")
     upstream(unique.values(), args)
     print(f"Checked {len(unique)} distinct items and {len(agents)} evaluator IDs.")

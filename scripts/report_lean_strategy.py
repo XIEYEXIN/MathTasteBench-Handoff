@@ -9,6 +9,7 @@ from evaluate import ROOT, read
 from evaluate_paired import rotate
 
 BASE = ROOT / "outputs" / "lean_strategy"
+BOOKS = {"challenge": "lean_strategy_questions.md", "challenge60": "lean_strategy_60.md"}
 
 
 def require(ok, message):
@@ -45,11 +46,11 @@ def summarize(items, stage):
     )
 
 
-def booklet(questions):
+def booklet(questions, release):
     """GitHub-readable student view. This file contains solutions and is never an evaluator input."""
     names = {"inequalities": "不等式", "combinatorics": "组合", "algebra": "代数",
              "number theory": "数论", "topology": "拓扑", "analysis": "分析",
-             "commutative algebra": "交换代数"}
+             "commutative algebra": "交换代数", "group theory": "群论", "linear algebra": "线性代数"}
 
     def prose(value):
         return escape(value, quote=False).replace("_", r"\_").replace("*", r"\*")
@@ -74,7 +75,7 @@ def booklet(questions):
         body.extend([f"[{source['repository']}]({url}) · `{label}` · `{q['id']}`", "</details>"])
     intro = [f"# Lean 证明策略选择题 · {len(questions)} 题",
              "每题从一段证明进度出发，在三条策略中选出能满足局部目标的一条。"
-             "题面和选项保留英文原文，顺序与[冻结题库](../outputs/lean_strategy/challenge/questions.jsonl)一致。"
+             f"题面和选项保留英文原文，顺序与[冻结题库](../outputs/lean_strategy/{release}/questions.jsonl)一致。"
              "作答后可以展开解析。模型盲测请按[实验说明](lean_strategy.md)单独生成匿名包。",
              "题目改编自 Goedel 和 Leanstral 轨迹。[数据来源、署名与许可](lean_strategy.md#来源和回放)"]
     intro += [f"**{name}**　" + " · ".join(links) for name, links in contents.items()]
@@ -94,13 +95,20 @@ def load_stage(d):
 def compare(release):
     directory = BASE / release
     current = load_stage(directory)
+    prior = []
+    if release == "challenge60":
+        prior = load_stage(BASE / "challenge")
+        require(len(current) == 60 and len(prior) == 50, "Wrong cohort size")
+        require([q for q, _ in prior] == [q for q, _ in current[:50]], "Changed original 50")
+        require((directory / "questions.jsonl").read_bytes().startswith(
+                (BASE / "challenge/questions.jsonl").read_bytes()), "Original 50 bytes changed")
     screened, versions = {}, []
     prompts = set()
     evaluators = set()
     # Later screens must never change the denominator of a published run.
     batches = [BASE / f"r{i:02d}" for i in range(1, 24)]
-    for d in batches + [directory]:
-        if d != directory:
+    for d in batches + ([BASE / "challenge"] if prior else []) + [directory]:
+        if d in batches:
             for q, pair in load_stage(d):
                 require(q["id"] not in screened, "Repeated screen ID")
                 screened[q["id"]] = (q, pair)
@@ -144,30 +152,50 @@ def compare(release):
                 hits[label] += int(q[stage]["correct"][pos])
                 picks[q[stage]["letters"][pos]] += 1
         by_position[stage] = {k: dict(gold=counts[k], picked=picks[k], correct=hits[k]) for k in "ABC"}
-    return dict(
+    report = dict(
         questions_sha256=digest(directory / "questions.jsonl"), prompt_sha256=next(iter(prompts)),
         screening_batches=len(batches), screened_problems=len({q["problem_id"] for q, _ in screened.values()}),
         all_screened_versions=summarize(versions, "screen"), selected=comparison(items),
         groups=strata, position_counts=by_position, items=items,
     )
+    if prior:
+        shared, added = items[:len(prior)], items[len(prior):]
+        require(all(r["screen"]["n_correct"] == 2 and r["source"] == "leanstral"
+                    and r["subject"] != "inequalities" for r in added), "Unexpected additional item")
+        report["cohorts"] = dict(shared50=comparison(shared), added10=comparison(added))
+        matrix = [[0] * 3 for _ in range(3)]
+        stable_errors = []
+        for (q, first), second in zip(prior, shared):
+            last = second["retest"]
+            matrix[first["n_correct"]][last["n_correct"]] += 1
+            if first["n_correct"] == 0 and len(set(first["original_labels"] + last["original_labels"])) == 1:
+                stable_errors.append(q["id"])
+        report["replication_on_shared50"] = dict(
+            rows="correct responses at first retest (0, 1, 2)",
+            columns="correct responses at second retest (0, 1, 2)",
+            matrix=matrix, passed_both_runs=matrix[2][2], lost_pass=sum(matrix[2][:2]),
+            gained_pass=matrix[0][2] + matrix[1][2], same_distractor_four_times=stable_errors,
+        )
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--release", default="challenge", choices=["challenge"])
+    parser.add_argument("--release", choices=list(BOOKS), help="Default checks both releases")
     parser.add_argument("--write", action="store_true", help="Rebuild comparison.json and the question booklet")
     args = parser.parse_args()
-    report = compare(args.release)
-    path = BASE / args.release / "comparison.json"
-    book = ROOT / "docs/lean_strategy_questions.md"
-    content = booklet(read(BASE / args.release / "questions.jsonl"))
-    if args.write:
-        path.write_bytes((json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf8"))
-        book.write_bytes(content.encode("utf8"))
-    else:
-        require(report == json.loads(path.read_bytes()), "Stale comparison")
-        require(content == book.read_text(encoding="utf8"), "Stale question booklet")
-    print(json.dumps(report["selected"], indent=2))
+    for release in [args.release] if args.release else BOOKS:
+        report = compare(release)
+        path = BASE / release / "comparison.json"
+        book = ROOT / "docs" / BOOKS[release]
+        content = booklet(read(BASE / release / "questions.jsonl"), release)
+        if args.write:
+            path.write_bytes((json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf8"))
+            book.write_bytes(content.encode("utf8"))
+        else:
+            require(report == json.loads(path.read_bytes()), "Stale comparison")
+            require(content == book.read_text(encoding="utf8"), "Stale question booklet")
+        print(release, json.dumps(report["selected"], indent=2))
 
 
 if __name__ == "__main__":

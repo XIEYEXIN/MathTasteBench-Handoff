@@ -1,4 +1,4 @@
-"""Exact finite checks for the algebraic certificates in rounds 4 and 11. Requires SymPy."""
+"""Exact finite checks for the algebraic certificates in the Lean strategy batches. Requires SymPy."""
 from itertools import permutations
 from math import prod
 
@@ -128,6 +128,274 @@ def check_more():
     positive("g2302", f, 21)
 
 
+def check_round13():
+    from sympy.polys.rings import ring
+    from sympy import QQ
+    _, i, j, k, l = ring("i,j,k,l", QQ)
+    for chart in (ordered, opposite):
+        p, q = sum(chart), sum(a*b for a,b,c in cycle(*chart))
+        den = [3*p*p*q*(2*a+b) + c*(a*p-q)**2 for a,b,c in cycle(*chart)]
+        positive("g3217", prod(den)-3*p*q*q*sum(a*b for a,b,c in cycle(*den)), 123)
+        num = cost = 0
+        for a,b,c in cycle(*chart):
+            u = 3*a*a+b*b+2*c*c
+            v = 2*a*a+3*b*b+c*c
+            num += 2*a*a*u + a*b*v
+            cost += (b*b+c*c+a*c)**2*(2*u*u+v*v)
+        positive("g1973", num*num-cost, 42)
+    for n, (power, count, least) in enumerate(((0,196,154),(6,695,5),(5,581,5),(0,205,5))):
+        vals = [i+j+k+l, j+k+l, k+l, l]
+        h = vals.pop(n)
+        for a,b,c in (vals, (vals[1], vals[0], vals[2])):
+            v = 48*h*h-5*h*sum(vals)-5*sum(t*t for t in vals)
+            weights = cost = 0
+            for u,w,t in cycle(a,b,c):
+                z = u*u+w*w
+                weights += z
+                cost += z*z*(h*(w+t)**2+4*u*w*t)
+            f = (48*h**5*weights**2-v*cost)*(i+j+k)**power
+            assert (len(f),min(f.values())) == (count,least)
+        print("g1092", n, count, least)
+    m = cost = 0
+    for a,b,c in cycle(*ordered):
+        w = a*(2*a*(b+c)+(b+c)**2+4*b*c)
+        m += w*a
+        cost += (a*a+b*c)*w*w
+    d = prod(a+b for a,b,c in cycle(*ordered))
+    positive("g2589", d*m*m+(sum(a**3 for a in ordered)+9*prod(ordered)-3*d)*cost, 63)
+    r, t, z = symbols("r t z")
+    a = (1-2*r)*(1+r*r*t*t)+4*r*r*t
+    b = (1+(1-2*r)*t+r*r*t*t)**2
+    u = ((8*b-a*(4+t)**2)/(1-4*r)).cancel()
+    v = ((b-a*(1+t)**2)/r).cancel()
+    for poly, scale, coeffs in ((u,8,[57600,268800,470848,366480,106807]),
+                                (v,2,[57600,187648,204000,74768,841])):
+        expr = poly.subs(t,4/(5*(1+r))).subs(r,z/(4+4*z))
+        res = (625*(5*z+4)**4*expr/scale).cancel()
+        assert Poly(res,z).all_coeffs()[::-1] == coeffs
+    print("g2545 threshold polynomials verified")
+    d = symbols("d")
+    gap = 79*d/84 - d*d/4 - Rational(4,27)
+    assert all(gap.subs(d,j) > 0 for j in (Rational(1,6),Rational(2,3)))
+    assert Rational(4,9)-Rational(11,28) >= Rational(1,24)
+    print("g272 endpoint comparisons verified")
+
+
+def check_round15():
+    from fractions import Fraction as Q
+    from sympy import QQ
+    from sympy.polys.rings import ring
+
+    def cycle(a,b,c,f):
+        return [f(a,b,c),f(b,c,a),f(c,a,b)]
+
+    def gap(i,a,b,c,t):
+        u,v,w=t
+        S=a+b+c
+        A,B,C=cycle(a,b,c,lambda x,y,z:u*x+v*y+w*z)
+        if i==2693:
+            return 2*S*(a*A+b*B+c*C)**2-3*(a*(3*b*b+c*S)*A*A+b*(3*c*c+a*S)*B*B+c*(3*a*a+b*S)*C*C)
+        if i==2805:
+            D,E,F=a*a+b*b,b*b+c*c,c*c+a*a
+            L,M,N=A*b*c,B*a*c,C*a*b
+            return 4*S*(b*L+c*M+a*N)**2*D*E*F-(45*D*E*F-18*(a*a*E*F+b*b*D*F+c*c*D*E))*(a*D*L*L+b*E*M*M+c*F*N*N)
+        if i==3499:
+            return ((a**4+b*b*c*c)*A+(b**4+c*c*a*a)*B+(c**4+a*a*b*b)*C)**2-2*S*(a**5*(b*b+c*c)*A*A+b**5*(c*c+a*a)*B*B+c**5*(a*a+b*b)*C*C)
+        if i==1622:
+            h=sum(t)
+            def pair(x,y,z):
+                L=u*x+v*y+w*z
+                return h*L*(x*x+y*z)**2,x*x*(2*L*L+h*h*(y*y+z*z))
+            (U,D),(V,E),(W,F)=cycle(a,b,c,pair)
+            return U*E*F+V*D*F+W*D*E-S*D*E*F
+        if i==1471:
+            def pair(x,y,z):
+                L=u*x+v*y+w*z+y+z
+                M=(x+x+y+z)*L-(y-z)**2
+                return x*M*M,4*(x+y)*L*L
+            (U,D),(V,E),(W,F)=cycle(a,b,c,pair)
+            return (S*S-a*b-b*c-c*a)*D*E*F-U*E*F-V*D*F-W*D*E
+        raise ValueError(i)
+
+    def projection968(x,y,u,v,w):
+        """Return p,q for the cross-multiplied gap p+q sqrt(2)."""
+        t=(x+y)/(1+x*y)
+        r=y*t
+        U,V,W=[1+h*(1-r) for h in (u,v,w)]
+        p=2*x*x*U*U+(y*V+t*W)**2
+        q=2*x*(U*(y*V+t*W)-r*(2*U*U+V*V+W*W))
+        return p,q
+
+    def gap2922(u,v,t,a,b):
+        y=t+2*u
+        X=t+2*b*v
+        Z=y+2*v+2*a*u
+        return X**2*Z**2*y**2-(X**2-2*u*(u+v))*(Z**2-2*v*(u+v))*(y**2+2*u*v)
+
+    def gap3049(a,b,c,r,m,h,n):
+        S=a+b+c
+        d=n+h*r+m*r*r
+        D,E,F=cycle(a,b,c,lambda x,y,z:S+(2*r-1)*x)
+        U,V,W=cycle(a,b,c,lambda x,y,z:r*S+(1-r)*x)
+        A,B,C=cycle(D,E,F,lambda x,y,z:(d+n)*y+(d-n)*z)
+        return d*(2*r+1)*(A*B+B*C+C*A)*U*V*W-r*(U*V+V*W+W*U)*A*B*C
+
+    def charts():
+        _,p,q,r,t=ring('p,q,r,t',QQ)
+        return ((p+q+r,q+r,r,t),(q+r,p+q+r,r,t))
+
+    m=Q(14,3)
+    cases={
+     1471: ((m,0,0),((72,Q(12544,9)),(71,1344)),[
+        ((0,m,0),(7,2,3),Q(-514662400000,9)),((0,0,m),(2,1,1),Q(-58496000,243))]),
+     1622: ((10,2,3),((92,170100),(92,724050)),[
+        ((10,1,4),(187,4,3),-4490607309457174438668333),((7,2,1),(6,1,1),-70481250000)]),
+     2693: ((3,3,6),((18,18),(18,18)),[
+        ((3,1,8),(5,3,1),-6192),((3,4,5),(580,1,282),-3249149820)]),
+     2805: ((5,2,3),((123,16),(120,16)),[
+        ((7,3,2),(5,2,3),-7445125000),((5,3,1),(5,1,2),-422885600)]),
+     3499: ((4,3,8),((63,16),(63,16)),[
+        ((3,1,8),(13,12,5),-24545203020),((7,6,10),(3,2,3),-376160)])
+    }
+    for i,(t,profiles,tests) in cases.items():
+        for (a,b,c,_),profile in zip(charts(),profiles):
+            F=gap(i,a,b,c,t)
+            assert (len(F),min(F.values()))==profile,(i,len(F),min(F.values()))
+        for w,pt,expected in tests:
+            assert gap(i,*pt,w)==expected<0,(i,w,gap(i,*pt,w))
+        print(i,'OK')
+
+    _,h=ring('h',QQ)
+    U,V,W=1+4*h,1+h,1+2*h
+    assert 4*(1+h)*U**2*(V+W)**2-(2*U**2+V**2+W**2)**2==576*h**5+263*h**4+104*h**3+72*h**2+16*h
+    for x,y,u,v,w in [(Q(1,2),Q(2,3),Q(7,2),Q(1,2),0),(Q(3,2),Q(1,2),0,Q(7,2),Q(1,2))]:
+        p,q=projection968(x,y,u,v,w)
+        assert p>0 and q<0 and p*p<2*q*q
+        print(968,'OK',p,q)
+
+    _,u,v,x=ring('u,v,x',QQ)
+    y=x+2*u
+    z=y+2*v
+    Z=z+2*u
+    X=x+v
+    assert (u+v)*(y*y+2*u*v)-u*z*z==v*(x*x-2*u*(u+v))
+    K=(Z*Z-2*v*(u+v))*z*z-4*v*(z+u)*X*X
+    assert len(K)==14 and min(K.values())==1
+    for k,a,b,expected in [(47,Q(3,5),Q(2,3),-1822233921996497760),(16,Q(3,2),Q(5,12),-3033804314164450)]:
+        assert gap2922(10,20*k*k-11,20*k,a,b)==expected<0
+    print(2922,'OK')
+
+    for j,(a,b,c,t) in enumerate(charts()):
+        F=gap3049(a,b,c,t+1,2,0,3)
+        assert len(F)==231 and min(v for v in F.values() if v>0)==32
+        neg={k:v for k,v in F.items() if v<0}
+        assert neg==({(2,3,0,10):-128} if j==0 else {})
+        if j==0:
+            assert F[(1,4,0,10)]==160 and F[(3,2,0,10)]==32 and 128**2<4*160*32
+    for pars in [(1,2,2),(2,2,5)]:
+        F=gap3049(200,100,1,100,*pars)
+        assert F<0
+        print(3049,'OK',F)
+    print("Round 15 exact comparisons verified")
+
+
+def check_round16():
+    from sympy.polys.rings import ring
+    from sympy import QQ
+    from fractions import Fraction as Q
+    from itertools import permutations
+
+    def weights(v,t):
+        return [sum(p*x for p,x in zip(t,v[i:]+v[:i])) for i in range(len(v))]
+
+    def F158(v,t):
+        L=weights(v,t)
+        S=sum(v)
+        h=sum(t)//4
+        return 2*h*S*sum(x*y for x,y in zip(v,L))-sum(x*y**2 for x,y in zip(v[1:]+v[:1],L))-h*h*S**3
+
+    def F122(v,t):
+        L=weights(v,t)
+        S=sum(v)
+        return 2*sum(x*y for x,y in zip(v,L))**2-3*sum(x*(S-x)*y**2 for x,y in zip(v,L))
+
+    def charts(n):
+        _,*u=ring(' '.join('abcd'[:n]),QQ)
+        for seq in permutations(range(1,n)):
+            vals=[sum(u[:n-i]) for i in range(n)]
+            v=[0]*n
+            for i,x in zip((0,)+seq,vals):
+                v[i]=x
+            yield seq,v
+
+    def profiles(n,t):
+        for seq,v in charts(n):
+            F=(F158 if n==4 else F122)(v,t)
+            yield len(F),min(F.values())
+
+    def F124(s,t):
+        u,v,w,z=t
+        return 2*(1+u*s)*(1+v*s)*(1+w*s)*(1+z*s)-s*((u+w-v-z)+(u*w-v*z)*s)**2
+
+    def F110(s,t):
+        p,q,r=t
+        X=2+(p+1)*s+q*s*s
+        Y=2+p*s+r*s*s
+        return 16*(1+s)*X*Y-(8+4*s-s*s)*(X*X+(1+s)*Y*Y)
+
+    import sympy as s
+    r=s.symbols('r')
+    def test15(t,J):
+        w=((t+Q(1,2))**2,2*(t+Q(1,2))*(Q(1,2)-t),(Q(1,2)-t)**2)
+        return 4*sum(a*x*(20-x)*s.prod(10-y*t for j,y in enumerate(J) if j!=i) for i,(a,x) in enumerate(zip(w,J)))
+    assert s.expand(test15(r,(17,-3,13)))==95472*r**4-226352*r**3+105432*r**2+7560*r+400
+    assert test15(Q(-1,8),(15,-3,15))==Q(-7125,256)
+    assert test15(Q(-1,5),(13,-3,16))==Q(-8946,25)
+    assert 7560**2<4*105432*400 and 95472//4-226352//2+105432==16124
+    assert all(s.isprime(k) for k in [211,223,229])
+    assert pow(2,70,211)==196 and pow(68,3,223)==pow(52,3,229)==2
+    assert s.expand(F110(r,(2,6,4))-r**3*(16*r**4+4*r**3+56*r**2-3*r+4))==0
+    assert F110(Q(1,4),(2,6,3))==Q(-35,16384) and F110(1,(2,5,5))==-2
+    assert list(profiles(3,(3,5,8)))==[(12,9),(12,18)]
+    assert F122([30,6,1],(2,6,8))==-1689184 and F122([30,10,1],(3,4,9))==-317092
+    H=s.expand(F124(r,(11,10,7,2)))
+    assert H==3080*r**4-681*r**3-58*r**2+24*r+2
+    def coeffs(f):
+        return s.Poly(s.cancel(f),r).all_coeffs()[::-1]
+    assert coeffs((1+r)**4*H.subs(r,r/(4*(1+r))))==[2,14,Q(211,8),Q(519,64),Q(369,64)]
+    assert coeffs(H.subs(r,r+Q(1,4)))==[Q(369,64),Q(957,16),Q(2345,4),2399,3080]
+    x,y=Q(1,4),Q(1,400)
+    for u,v,w,z,value in [(12,7,6,3,Q(-1231924776137,1024000000000)),(11,8,6,2,Q(-28719050499,20480000000))]:
+        A=(1+u*x)*(1+w*x)*(1+v*y)*(1+z*y)
+        B=(1+u*y)*(1+w*y)*(1+v*x)*(1+z*x)
+        assert 2*(x+y)*A*B-(A-B)**2==value<0
+    def D(n,i,j):
+        v=[1+(n-1)*Q(u,20) for u in (0,i,j,20)]
+        return n*Q(191,504)-sum((b-a)*(1/a+1/b)/2 for a,b in zip(v,v[1:]))
+    assert D(2,3,13)==Q(70453,1275120) and D(3,3,13)==Q(13,19320)
+    assert D(3,4,7)==D(3,7,16)==Q(-1,2856)
+    n=r+4
+    assert coeffs(D(n,3,13)*2520*n*(3*n+17)*(13*n+7))==[948679,2089942,1493801,376328,29874]
+    assert list(profiles(4,(9,6,2,3)))==[(16,k) for k in [29,24,29,29,24,29]]
+    assert F158([9,3,10,1],(8,7,2,3))==-70 and F158([2,2,1,1],(10,7,2,1))==-30
+    def endpoint(t,A,B):
+        a,b=[sum(k*t**i for i,k in enumerate(v)) for v in (A,B)]
+        return 2*(a+t*t*b)**2-(1+t)*(1+t*t)*(a*a+t*b*b)
+    H=4*r**6+4*r**5+17*r**4-6*r**3-10*r**2-10*r+9
+    assert s.expand(endpoint(r,(3,5,2),(7,1,2))-(1-r)**2*H)==0
+    for u,v in [(0,Q(2,3)),(Q(2,3),1)]:
+        c=coeffs((1+r)**6*H.subs(r,(u+v*r)/(1+r)))
+        assert len(c)==7 and min(c)==Q(253,729)
+    assert endpoint(Q(1,2),(2,7,1),(6,3,1))==Q(-27,256)
+    assert endpoint(Q(5,7),(2,2,6),(4,2,4))==Q(-7776,5764801)
+    print("Round 16 exact comparisons verified")
+
+
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run without -O to keep certificate assertions active")
     check()
     check_more()
+    check_round13()
+    check_round15()
+    check_round16()

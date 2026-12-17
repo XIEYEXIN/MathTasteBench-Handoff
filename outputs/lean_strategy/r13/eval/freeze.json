@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "3763c1f843997884b3d4a2e8196fdb8e4c4fce7ce1dab2043029c94f1d6b37fd",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "7d6267ceb2c3a852f4df9cc217908bd7576090059f5233079a00243112e31f32",
+    "packet-0002.jsonl": "a0bbe4a951b92198f76fd94824162cee420163d132f6453c5a1f935dcf2f34d0"
+  },
+  "keys": {
+    "32133aeef220af243e9b5249286483cc": {
+      "id": "ls_r13_g2589_projected_complements",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "0a0f1f0675676882dc399fceb78c376e": {
+      "id": "ls_r13_g1092_reciprocal_cost",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "c993ad1f33c0b385d68d95a535bae0ff": {
+      "id": "ls_r13_g3217_denominator_curvature",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "b31f1438144e5201c849354d8e3911ac": {
+      "id": "ls_r13_g272_fourth_moment_split",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "280bf285aa8eefc3cf2eb2d2c90a53ad": {
+      "id": "ls_r13_g2545_pair_concentration",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "edee63ba5592a18ebed1e0c899ed67c0": {
+      "id": "ls_r13_g1973_paired_square_weights",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "5adc55d87486bdfdb3c1b4e5945c4ddd": {
+      "id": "ls_r13_g272_fourth_moment_split",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "425ba2c0f8c99719616196e942c9a8f1": {
+      "id": "ls_r13_g1092_reciprocal_cost",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "c37651c11ea725e333cc1eb4a8339b64": {
+      "id": "ls_r13_g2589_projected_complements",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "b6f47f87682bb425222333101e6cbb57": {
+      "id": "ls_r13_g3217_denominator_curvature",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "ba3d68751b6dd2042f7225901b416574": {
+      "id": "ls_r13_g2545_pair_concentration",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "cea9a53d104c5583bb36af2c3725a69b": {
+      "id": "ls_r13_g1973_paired_square_weights",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

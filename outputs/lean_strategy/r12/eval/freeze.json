@@ -1,0 +1,130 @@
+{
+  "questions_sha256": "30d8ce97522ccb230b8311d36146d9df78fe18d48501f109611843e5b5ace8bf",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "b8c426e804f347b7dab0ebe877baab854e27668b36d6d605f3b43c9020893c80",
+    "packet-0002.jsonl": "023ab90d97ec6013830a07efe478b65d4009f55e396737748ff6d4456259c6db"
+  },
+  "keys": {
+    "122976d411843f6d65a84e09504bd63f": {
+      "id": "ls_r12_g397_return_landing",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "b4f29d4f9539405d3b4189329438fabb": {
+      "id": "ls_r12_g114_moving_denominator",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "9c9a3e482f8ab26a860236cbf692bede": {
+      "id": "ls_r12_g176_rectangle_growth",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "c16e4c53a6fb86587cb2b64c8a07e117": {
+      "id": "ls_r12_g3_alternating_decimal_blocks",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "2bc00d14bc9e936cd27501cbd7cb0a9c": {
+      "id": "ls_r12_g337_frozen_angles",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "8e91eee4e1dac24c0f44861df57b2d89": {
+      "id": "ls_r12_g216_rook_pivot",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "e1b0d368a48bfbf28e59a8f5d4af962a": {
+      "id": "ls_r12_g220_quarter_probe",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "4b22762862c60386c2a226e986b435ea": {
+      "id": "ls_r12_g306_division_runs",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "6d234e922cefdd85fe1d9f0d071786ba": {
+      "id": "ls_r12_g388_edge_relaxation",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "9f4ef9ae71376eb9952a96bc51d03ca8": {
+      "id": "ls_r12_g424_cyclic_shear",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "be2f547074b7ab12ea5427a14dbdfc23": {
+      "id": "ls_r12_g114_moving_denominator",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "8228059c37491b39e881114286cb260c": {
+      "id": "ls_r12_g306_division_runs",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "a912807d2752477d8d84f4b72489ad70": {
+      "id": "ls_r12_g388_edge_relaxation",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "63d9a38830fca759d8d71f69e3970e77": {
+      "id": "ls_r12_g176_rectangle_growth",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "b2ca324632d07331e3f82048422e28d1": {
+      "id": "ls_r12_g220_quarter_probe",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "9b7e03c7796183c9e39f53fcc0455cc7": {
+      "id": "ls_r12_g337_frozen_angles",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "455996b1cc6ba112052c6059d8f05c88": {
+      "id": "ls_r12_g424_cyclic_shear",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "c403975723da03e0ad2125ae06d7dce0": {
+      "id": "ls_r12_g216_rook_pivot",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "a9a1678a9f8067b4ecff83482cdbfd87": {
+      "id": "ls_r12_g397_return_landing",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "a4f1166a819b71e0131654d70caefde6": {
+      "id": "ls_r12_g3_alternating_decimal_blocks",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

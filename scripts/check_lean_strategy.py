@@ -33,14 +33,16 @@ def verify_source(q, messages):
 
 
 def upstream(qs, args):
-    if args.goedel:
+    for config, parquet in (("iter2", args.goedel), ("iter1", args.goedel_iter1)):
+        if parquet is None:
+            continue
         import pyarrow.parquet as pq
         wanted = collections.defaultdict(list)
         for q in qs:
-            if q["source"] == "goedel":
+            if q["source"] == "goedel" and q["source_record"]["config"] == config:
                 wanted[q["source_record"]["row"]].append(q)
         i = 0
-        for batch in pq.ParquetFile(args.goedel).iter_batches(batch_size=64):
+        for batch in pq.ParquetFile(parquet).iter_batches(batch_size=64):
             for row in [n for n in wanted if i <= n < i + len(batch)]:
                 r = batch.slice(row-i, 1).to_pylist()[0]
                 for q in wanted.pop(row):
@@ -52,7 +54,7 @@ def upstream(qs, args):
             i += len(batch)
             if not wanted:
                 break
-        require(not wanted, "Missing Goedel rows")
+        require(not wanted, f"Missing Goedel {config} rows")
     if args.leanstral:
         for q in qs:
             if q["source"] != "leanstral":
@@ -138,6 +140,7 @@ def check(folder, agents):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--goedel", type=Path, help="Path to the pinned iter2/train.parquet (needs PyArrow)")
+    parser.add_argument("--goedel-iter1", type=Path, help="Path to the pinned iter1/train.parquet (needs PyArrow)")
     parser.add_argument("--leanstral", type=Path, help="Root of the pinned Leanstral repository")
     parser.add_argument("runs", nargs="*", help="Batch names, default all scored batches")
     args = parser.parse_args()

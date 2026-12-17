@@ -1,0 +1,118 @@
+{
+  "questions_sha256": "570a62ce1611ecfbd76215e47b93adc87a39b51dbfeae501cc2107bc37cea43b",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "0cf275d1c555d81bb106a35856e90ffe673ada5944e528c59876da6521109e71",
+    "packet-0002.jsonl": "acee316b4ede7c94df5a6922fcddbbb6d6b015e388291b50c0326ba12f6e6443"
+  },
+  "keys": {
+    "e3063c7bd21522642b843c34b10405ff": {
+      "id": "ls_r14_p233_cyclic_translation_blocks",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "65e87436dc8e0a7ce4d77d2691d19a18": {
+      "id": "ls_r14_p35_partner_sampling",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "2c8e61831e1562c8f824a0e0ddd65d37": {
+      "id": "ls_r14_p130_coprime_conflict_peeling",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "bf49fb66b684fa77bac3cd0109c38e80": {
+      "id": "ls_r14_p180_row_charging",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "23345be9699b4f5817cbac5e8fac626c": {
+      "id": "ls_r14_p199_convex_product_residual",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "14614c78d8ba0a7a239ec45633911b2b": {
+      "id": "ls_r14_p292_nilpotent_images",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "f8654aad0c02e7be83b31554598fdfde": {
+      "id": "ls_r14_p212_denominator_reallocation",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "c1e01b5ee458555b3e424e3bf6190928": {
+      "id": "ls_r14_p55_oscillator_action",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "c9521f87d4b874d52d5d01928230a071": {
+      "id": "ls_r14_p205_compress_ratio_pairs",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "25ca06efb85f40b9f5df2bba745a92fe": {
+      "id": "ls_r14_p233_cyclic_translation_blocks",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "d99df39dbe2ef230b7296780083df719": {
+      "id": "ls_r14_p55_oscillator_action",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "36a1ae98b5ff03323e31b7c28855291a": {
+      "id": "ls_r14_p212_denominator_reallocation",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "4784af33b58d5024169b66cd462aa0ff": {
+      "id": "ls_r14_p130_coprime_conflict_peeling",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "a850921774b5442b937c682051775bca": {
+      "id": "ls_r14_p205_compress_ratio_pairs",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "021d357b5fffbbf4dead16ca13df2283": {
+      "id": "ls_r14_p180_row_charging",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "19ff8d9fee97983743505987ad6b39aa": {
+      "id": "ls_r14_p35_partner_sampling",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "a9cb55641e6eeebd1f43dd39618b6784": {
+      "id": "ls_r14_p199_convex_product_residual",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "59729ca51f8aa2e44b4f1105ddae1e0e": {
+      "id": "ls_r14_p292_nilpotent_images",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

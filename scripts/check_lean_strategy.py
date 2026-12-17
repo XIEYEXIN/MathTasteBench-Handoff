@@ -1,0 +1,152 @@
+"""Replay anonymized packets and scores, optionally checking the upstream Lean archives."""
+import argparse
+import collections
+import hashlib
+import json
+from pathlib import Path
+
+from blind_batch import digest
+from evaluate import ROOT, answer, read
+from evaluate_paired import pair_result, rotate
+from lean_detour_source import render
+
+BASE = ROOT / "outputs" / "lean_strategy"
+PROMPT = ROOT / "prompts" / "eval_lean_detour.md"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def sha(s):
+    return hashlib.sha256(s.encode("utf8")).hexdigest()
+
+
+def verify_source(q, messages):
+    trace = render(messages)
+    ref, anchor = q["source_record"], q["anchor"]
+    a, b = anchor["start"], anchor["end"]
+    require(0 <= a < b <= len(trace) and trace[a:b] == anchor["quote"]
+            and sha(trace) == ref["trajectory_sha256"] and sha(trace[:b]) == ref["prefix_sha256"]
+            and trace[:a].count("\n── message ") - 1 == ref["message"], q["id"] + " upstream mismatch")
+
+
+def upstream(qs, args):
+    if args.goedel:
+        import pyarrow.parquet as pq
+        wanted = collections.defaultdict(list)
+        for q in qs:
+            if q["source"] == "goedel":
+                wanted[q["source_record"]["row"]].append(q)
+        i = 0
+        for batch in pq.ParquetFile(args.goedel).iter_batches(batch_size=64):
+            for row in [n for n in wanted if i <= n < i + len(batch)]:
+                r = batch.slice(row-i, 1).to_pylist()[0]
+                for q in wanted.pop(row):
+                    require(r["segments"] == 1 and all(
+                        r[k] == q["source_record"][k] for k in
+                        ("key", "task_id", "run", "copy", "segment", "group_id")
+                    ), q["id"] + " source mismatch")
+                    verify_source(q, r["messages"])
+            i += len(batch)
+            if not wanted:
+                break
+        require(not wanted, "Missing Goedel rows")
+    if args.leanstral:
+        for q in qs:
+            if q["source"] != "leanstral":
+                continue
+            ref = q["source_record"]
+            d = args.leanstral / ref["path"]
+            for name, expected in ref["sha256"].items():
+                require(digest(d / name) == expected, q["id"] + " " + name)
+            meta = json.loads((d / "metadata.json").read_bytes())
+            require(meta["compile_ok"] and meta["verdict"] == "PASS"
+                    and meta["token_budget"] == ref["budget"] and meta["attempt"] == ref["attempt"],
+                    q["id"] + " verdict mismatch")
+            verify_source(q, read(d / "vibe_stream.jsonl"))
+
+
+def check(folder, agents):
+    path = folder / "questions.jsonl"
+    if not path.exists():
+        path = folder / "questions.json"
+    qs = read(path)
+    by_id = {q["id"]: q for q in qs}
+    require(len(qs) == len(by_id) == len({q["problem_id"] for q in qs}) > 0, "Duplicate or missing questions")
+    for q in qs:
+        require(q["prefix"] == q["state"] + "\n\n" + q["local_goal"]
+                and q["gold"] in q["options"] and "".join(q["options"]) in ("AB", "ABC")
+                and len(set(q["options"].values())) == len(q["options"]) and q["preference_evidence"],
+                q["id"] + " question fields")
+    run = folder / "eval"
+    manifest = json.loads((run / "freeze.json").read_bytes())
+    require(digest(path) == manifest["questions_sha256"] and digest(PROMPT) == manifest["prompt_sha256"],
+            str(folder) + " changed after freezing")
+    pub = collections.defaultdict(str)
+    template = PROMPT.read_text(encoding="utf8")
+    seen = {}
+    packet_agents = {}
+    results = run / "results"
+    rows = read(results / "responses.jsonl")
+    require(len(rows) == len(manifest["keys"]) == 2*len(qs), "Missing responses")
+    require(set(r["key"] for r in rows) == set(manifest["keys"]), "Unknown key")
+    for r in rows:
+        key = r["key"]
+        meta = manifest["keys"][key]
+        q = by_id[r["id"]]
+        require(r["order"] in ("original", "rotated"), "Bad order")
+        v = q if r["order"] == "original" else rotate(q)
+        pair = (r["id"], r["order"])
+        packet = r["packet"]
+        labels = "".join(v["options"])
+        prompt = template.format(problem=q["problem"], prefix=q["prefix"], option_labels=labels,
+                                 options_text="\n\n".join(k + ". " + s for k, s in v["options"].items()))
+        pub[packet] += json.dumps(dict(key=key, prompt=prompt), ensure_ascii=False) + "\n"
+        require(pair not in seen and all(r[k] == meta[k] for k in ("id", "order", "packet", "gold"))
+                and r["model"] == "gpt-5.6-sol" and r["effort"] == "medium" and r["status"] == "success"
+                and r["gold"] == v["gold"] and answer(r["raw"], labels) == r["prediction"]
+                and r["correct"] == (r["prediction"] == v["gold"]), "Invalid response " + key)
+        seen[pair] = r
+        require(r["agent"] and packet_agents.setdefault(packet, r["agent"]) == r["agent"], "Mixed packet")
+    require({p: sha(s) for p, s in pub.items()} == manifest["packets"], "Packet digest mismatch")
+    assigned = set(packet_agents.values())
+    require(len(assigned) == len(pub) and not agents.intersection(assigned), "Reused evaluator ID")
+    agents.update(assigned)
+    pairs = []
+    for q in qs:
+        a, b = (seen[q["id"], order] for order in ("original", "rotated"))
+        require(a["packet"] != b["packet"], "Both orders in one packet")
+        pairs.append(pair_result(q, a, b))
+    require(pairs == read(results / "paired_predictions.jsonl"), "Scores changed")
+    total = len(qs)
+    passed = sum(r["both_correct"] for r in pairs)
+    once = sum(r["both_parsed"] and r["first_correct"] != r["second_correct"] for r in pairs)
+    parsed = sum(r["both_parsed"] for r in pairs)
+    summary = json.loads((results / "summary.json").read_bytes())
+    require(summary == dict(questions=total, original_and_rotated_responses=2*total,
+            model="gpt-5.6-sol", effort="medium", both_correct=passed,
+            exactly_one_correct_both_parsed=once, both_wrong_both_parsed=parsed-once-passed,
+            pairs_with_parse_failure=total-parsed, pass_rate=passed/total,
+            questions_sha256=digest(path), prompt_sha256=digest(PROMPT)), "Summary mismatch")
+    print(f"{folder.name}: {passed}/{total} both, {once} split, {parsed-passed-once} both wrong, "
+          f"{total-parsed} unparsed, {len(assigned)} packet IDs")
+    return qs
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--goedel", type=Path, help="Path to the pinned iter2/train.parquet (needs PyArrow)")
+    parser.add_argument("--leanstral", type=Path, help="Root of the pinned Leanstral repository")
+    parser.add_argument("runs", nargs="*", help="Batch names, default all scored batches")
+    args = parser.parse_args()
+    runs = [BASE / r for r in args.runs] if args.runs else sorted(
+        p.parent.parent.parent for p in BASE.glob("*/eval/results/summary.json"))
+    require(runs, "No scored batches")
+    agents, unique = set(), {}
+    for folder in runs:
+        for q in check(folder, agents):
+            require(unique.setdefault(q["id"], q) == q, "Question ID reused with different content")
+    upstream(unique.values(), args)
+    print(f"Checked {len(unique)} distinct items and {len(agents)} evaluator IDs.")

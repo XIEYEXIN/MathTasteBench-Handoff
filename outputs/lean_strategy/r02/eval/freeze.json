@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "62f20dd51420179d7b2800717d24aa101d0fc4508e2bbf90b720d9972efa736f",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "f09d9ec0101ac1710e954032f17a66d633c566a5fe604935b38db7707e123531",
+    "packet-0002.jsonl": "d7027f25997cf673fdd889d042b75f72e65a50712fe85272863e12515113e87f"
+  },
+  "keys": {
+    "06250ddbff0674b7554c6495f59c5c3f": {
+      "id": "ls_r02_p236_squaring-error-stencil",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "b66881273ac9fd706b74af815a46dc9e": {
+      "id": "ls_r02_p179_quartic-odd-stability",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "a476b45ce657ca830948e15ec8e3a975": {
+      "id": "ls_r02_p254_oblique-lattice-slices",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "2c54ea92a5311740787ace09dd1d5e5b": {
+      "id": "ls_r02_p282_reciprocal-coefficient-transfer",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "fe06f7f65755b6974525f692cd37f696": {
+      "id": "ls_r02_p232_circle-hyperbola-stability",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "73987349a9aba49dbc980f4a6e225504": {
+      "id": "ls_r02_p190_complex-squares-pivot",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "8654eb933d471a66872c4972225fc21a": {
+      "id": "ls_r02_p236_squaring-error-stencil",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "d2e3b2ccb422310cf069895ebc8df66f": {
+      "id": "ls_r02_p179_quartic-odd-stability",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "9a7de388f79565e6370135e90af0eb1b": {
+      "id": "ls_r02_p282_reciprocal-coefficient-transfer",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "20be8f44e01b148a3ec24323edda8bd4": {
+      "id": "ls_r02_p232_circle-hyperbola-stability",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "5ac916824868b0f57d9962c6292e1851": {
+      "id": "ls_r02_p254_oblique-lattice-slices",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "9615931e763e0e7a77cd0c423a40f077": {
+      "id": "ls_r02_p190_complex-squares-pivot",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

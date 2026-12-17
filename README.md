@@ -11,6 +11,8 @@ MathTasteBench 测试模型在数学证明中选择下一步策略的能力。�
 
 [造题方法](docs/benchmark.md) · [复算成绩](#复算成绩) · [本地盲测](#本地盲测) · [克隆与同步](#本地与服务器同步)
 
+[Lean 数学策略新实验](docs/lean_strategy.md)保存新题、盲测和复盘，单独统计，未改动上述两份冻结清单。
+
 ## 当前进度与发现
 
 截至 2026-12-16，Lean 题全部留在尝试题集。当前集中探索 [Goedel-Prover-V3](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train) 和 [Leanstral 1.5](https://huggingface.co/datasets/yidannwang/Leanstral-1-5-results)，目标是形成 **50–100 道高质量策略选择题**，GPT-5.6-Sol medium 子智能体的双顺序通过率约为 **30%**。

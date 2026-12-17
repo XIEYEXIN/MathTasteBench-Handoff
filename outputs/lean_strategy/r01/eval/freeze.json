@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "1fd5e2d53ede374fd171a732c2f1e3e09720ca1b7a73c6793cce693492c2608d",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "ed630be7d6782526319ab456563b2de7e756c2b55c4cd7bf44b15c76a34ed3e7",
+    "packet-0002.jsonl": "25ede8545477c88a6b2c17b9ec4c0dc7f6e239b20af0094976198196fa401297"
+  },
+  "keys": {
+    "209ff73707620ab9b2420994064624ef": {
+      "id": "ls_r01_g82_cubic-envelope",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "42d065a6b468097a8b9858d952770355": {
+      "id": "ls_r01_p353_course-orbits",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "466ee37b0880ffc777e758b7443d4cfb": {
+      "id": "ls_r01_g20_descent",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "1eecaa67dc470db3ad49de5d358700b2": {
+      "id": "ls_r01_p51_sieve",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "e3bd2452f730da9adeb4e0db44c2e70b": {
+      "id": "ls_r01_g1702_trigonometric-filter",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "baf8c640736b4a07f96da1e8210dfb8c": {
+      "id": "ls_r01_p15_evaluation",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "834e77c2ee5748c50f774e53d0be3ec4": {
+      "id": "ls_r01_g20_descent",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "68ed6da956b225d94ecd0fa750cf841b": {
+      "id": "ls_r01_p353_course-orbits",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "c428bca706bea973e603e9623222b5b0": {
+      "id": "ls_r01_p15_evaluation",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "570a97daaf1256830adf028cf327fa7d": {
+      "id": "ls_r01_g82_cubic-envelope",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "002023c868ba46e7c029b3744e95b5d8": {
+      "id": "ls_r01_g1702_trigonometric-filter",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "764ae4da1b9773f437df0f19ecd6bbc9": {
+      "id": "ls_r01_p51_sieve",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "questions_sha256": "1bcac31011f31a8e8a9d26ea42b8c8a08c66fee42adfdd2a0388961f7c452b83",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "9efa01515e8784127fa812c531ef836e5f7a75690edf112ee2ea490430d75413",
+    "packet-0002.jsonl": "dc6104ed2512cb42bcc268e97ebc02c7e1f88826ce51648fdf86e5c8d853947a"
+  },
+  "keys": {
+    "af57f927883cb79a43e7d73431e0549b": {
+      "id": "ls_r25_p196_cosh_envelope",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "462206cdedb23d81564a8ef09607586d": {
+      "id": "ls_r25_p168_merge_energy",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "2e42269ec7a81f1a13eda90ee1c935d0": {
+      "id": "ls_r25_p304_reverse_chains",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "0c695107a948d375f3b6a0dd213ac6ad": {
+      "id": "ls_r25_p299_mixed_word_kernel",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "0f1d8d1019831b23a38ef0c85f4cfc75": {
+      "id": "ls_r25_p315_paired_digit_encoding",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "6b342f1cd25133607bbb212882662438": {
+      "id": "ls_r25_p48_locality_plateaus",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "97d4928a9ad96e9f74e58510f63596ef": {
+      "id": "ls_r25_p255_mutation_growth",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "8afbbc9bcde9d602765caefedf9096d1": {
+      "id": "ls_r25_p27_cyclic_completion",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "e01c7b569aed1b39be5ef5c44d1f5e77": {
+      "id": "ls_r25_p393_middle_square_polynomials",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "2043585c4eaa62964e5303411f6ef6a6": {
+      "id": "ls_r25_p8_ray_interpolation",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "089ad2eb64d1831a87aebfd70f0fff9b": {
+      "id": "ls_r25_p75_third_translate",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "419727b0d0ecc987739efd4cae985273": {
+      "id": "ls_r25_p244_fixed_vectors",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "1f5b9d6ac6b22b3fa21275c8c964d1fc": {
+      "id": "ls_r25_p315_paired_digit_encoding",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "fe77b61556752b0f020604057ecfb5cf": {
+      "id": "ls_r25_p75_third_translate",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "b2e02d965d73f3ec7f8ec6f12e2a2aa5": {
+      "id": "ls_r25_p27_cyclic_completion",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "148cd989d8612d770d59c44676f6413f": {
+      "id": "ls_r25_p168_merge_energy",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "2d9bf2a278fc008efc5b429ef6f50c55": {
+      "id": "ls_r25_p255_mutation_growth",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "64350a75e851992ea56d9fc32a9d24fe": {
+      "id": "ls_r25_p8_ray_interpolation",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "4491620616b8f53032a6a26611ad85ed": {
+      "id": "ls_r25_p299_mixed_word_kernel",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "f49418d83ab416e9623042fc66b8556d": {
+      "id": "ls_r25_p393_middle_square_polynomials",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "4ff35194e450f7022faf93321c4fc28a": {
+      "id": "ls_r25_p244_fixed_vectors",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "3259ba98f39d7e27d6e782c8080f1b7d": {
+      "id": "ls_r25_p196_cosh_envelope",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "55ca94b992cf845fe1862cf660515441": {
+      "id": "ls_r25_p304_reverse_chains",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "a02fb16e73063dde18de725db1706169": {
+      "id": "ls_r25_p48_locality_plateaus",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

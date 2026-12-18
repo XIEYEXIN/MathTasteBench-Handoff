@@ -1,0 +1,154 @@
+{
+  "questions_sha256": "57edec5cb65ce4ae966858d5dcda5b2f588804b333130f4227d17a07f74b6be8",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "69ab4fdba474120d76859d9ea7a0c4076174294ead72350844e75f76857483ae",
+    "packet-0002.jsonl": "f0d7b11d0e3867da60e7f0e52ffeddcec22b55c7bd1ceba5537215e3be595cba"
+  },
+  "keys": {
+    "54facd2c16df984b57d19901a0bda9c4": {
+      "id": "ls_r26_r24_reflected_norms",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "bddc98bc9da23c0f7480f796416a7c2d": {
+      "id": "ls_r26_h33_radical_cycle",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "ff221a7727ebac246ec397ba63ffeef7": {
+      "id": "ls_r26_r27_tent_extension",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "fb9747bfbb29923ea266a8b239f46520": {
+      "id": "ls_r26_r155_quotient_bridges",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "713b030e4c04bbae5e0b5040f2422d0e": {
+      "id": "ls_r26_r95_square_root_orbits",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "1a45742f7a2e6fce955b1563712a22cd": {
+      "id": "ls_r26_r86_corrected_lifts",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "535a3035c788e9efe600692723384098": {
+      "id": "ls_r26_h6_subnormal_centralizer",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "27aba1f8c98c72650cacf5308d19d7b1": {
+      "id": "ls_r26_h13_alternating_blocks",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "6ae7b0510a6a015e2cc0fcc5a852149c": {
+      "id": "ls_r26_m119_commutator_windows",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "0246f7b7b4845a8ade49fd6dd2b6ede7": {
+      "id": "ls_r26_r21_oscillating_block_means",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "c2c12fa88ea8b53804933e9941aefd08": {
+      "id": "ls_r26_m111_left_inverse_defect",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "3da5ba0c612676c5c77e2481a3b08560": {
+      "id": "ls_r26_h95_cyclotomic_elimination",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "f76838d743e768f8625fe3d7f1146688": {
+      "id": "ls_r26_h6_subnormal_centralizer",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "955c1641c21210c64b752ff171fb0d55": {
+      "id": "ls_r26_m111_left_inverse_defect",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "1a3f85d4bec3440c1b951e23ba87dc2c": {
+      "id": "ls_r26_r95_square_root_orbits",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "73ca24755439e766a1f4be79ad15ba70": {
+      "id": "ls_r26_m119_commutator_windows",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "42359b970ed7064877480bc6fb9df8f6": {
+      "id": "ls_r26_r24_reflected_norms",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "7a7b7316d19692599fd6cecbe50f4e09": {
+      "id": "ls_r26_h95_cyclotomic_elimination",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "9c16174c1eeab4242227ba7578dc5b27": {
+      "id": "ls_r26_h13_alternating_blocks",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "d6304f699e9bbd35ed7b381ce1405f12": {
+      "id": "ls_r26_r21_oscillating_block_means",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "4213c088cfb818d58aa97ed69f6d2407": {
+      "id": "ls_r26_h33_radical_cycle",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "ff663c3a464ad0fe84e1d0c35c02f3c3": {
+      "id": "ls_r26_r86_corrected_lifts",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "be2d6006e1698bd9b73e6402bc3d0537": {
+      "id": "ls_r26_r27_tent_extension",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "e9eec38e6914ed437676abed613f37da": {
+      "id": "ls_r26_r155_quotient_bridges",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

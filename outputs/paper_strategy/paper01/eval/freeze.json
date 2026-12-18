@@ -1,0 +1,70 @@
+{
+  "questions_sha256": "31782842ceec9f709398c13db5dae52a866178da5b6b4404f21731bc895e0a43",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "ceb835ff70529919e682209f79ba6353ec6e3946496c9c3d34e58bc0f12da2e8",
+    "packet-0002.jsonl": "f5849ee0e172f9d5dfc0cdf40bf47526dbb4e72ca4421a3c645fcf6e9d987c83"
+  },
+  "keys": {
+    "1083fef4c71e51fc8e008fc38a4cb6db": {
+      "id": "ps_paper01_overlap_budget",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "7259eba0509b2526b58e2e38b90d56bf": {
+      "id": "ps_paper01_seam_endpoints",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "f634c1b6027c6022e442b6463a0f81fe": {
+      "id": "ps_paper01_near_coloring",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "b471c5a0d97f6f9e1e3926e8c135c026": {
+      "id": "ps_paper01_merger_count",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "3cf83f6cd46401fd0b304734b7c63894": {
+      "id": "ps_paper01_reflection_pairing",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "004a3af5a9b643baa944def2262c0634": {
+      "id": "ps_paper01_near_coloring",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "20d3da4960312ff309c414c3f78b8ab8": {
+      "id": "ps_paper01_merger_count",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "91b54753ebb828dcfee84e3d0e8a2f60": {
+      "id": "ps_paper01_reflection_pairing",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "896d3c222144d4ef199ad7a6368c6186": {
+      "id": "ps_paper01_overlap_budget",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e34c4c2fdc64f168b39f7f7903b7b96d": {
+      "id": "ps_paper01_seam_endpoints",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

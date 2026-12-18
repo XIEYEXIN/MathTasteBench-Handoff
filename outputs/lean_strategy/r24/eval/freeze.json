@@ -1,0 +1,106 @@
+{
+  "questions_sha256": "3d0858a5c434ca337390f56178641a38442027d882d799884de01ea7b9444061",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "07a118f929c4a00ab4d25002d55c5591f6c34e16e79f4b0b78a717b2316f77fe",
+    "packet-0002.jsonl": "973fd2df4824fae80e731cf917cb1992984398c0820cc66c633513d844463cb1"
+  },
+  "keys": {
+    "b722b129924e5f1d5bd5c405653693a5": {
+      "id": "ls_r24_g2684_cubic_pair_cost",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "55d57b2648d428e84d1a51df5971eb13": {
+      "id": "ls_r24_g223_split_mixed_denominators",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "59159c9155b1b971c38aa9cae47bcb48": {
+      "id": "ls_r24_g565_median_area_budget",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "63395a4227140af02ac770dc815babc5": {
+      "id": "ls_r24_g1956_median_altitude_weights",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "c493befa74560f4d026cde75d7ad80d9": {
+      "id": "ls_r24_g3967_power_sorted_projection",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "d21a2659c72425f5a96508898bf8dace": {
+      "id": "ls_r24_g1965_reciprocal_radical",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "a0e2dd0325ca091d823dc092e62b5eaa": {
+      "id": "ls_r24_t1170_cyclic_root_bridge",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "01f12427351d9bb6c54f046b4b14be79": {
+      "id": "ls_r24_g3207_nesbitt_endpoint",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "322608f02bc1437b9b0186d7ee5190c8": {
+      "id": "ls_r24_g2684_cubic_pair_cost",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "6099a0ea4b3f5a0d085a4a5c668fb3cd": {
+      "id": "ls_r24_g1965_reciprocal_radical",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "d1d096bf49d93b28a373e0dc9154f93a": {
+      "id": "ls_r24_t1170_cyclic_root_bridge",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "9731e8d5db399a3144c854ea3b4e9c87": {
+      "id": "ls_r24_g565_median_area_budget",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "d60efb78a309924e25c7e52dcc841346": {
+      "id": "ls_r24_g1956_median_altitude_weights",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "63ad9c25f0f308ff6f08f5b4cbfe64a1": {
+      "id": "ls_r24_g223_split_mixed_denominators",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e215bcaf3443c9f0ce9dc877b4647fde": {
+      "id": "ls_r24_g3207_nesbitt_endpoint",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "19f6935b48b4e48a2a31a6e3409ce3e8": {
+      "id": "ls_r24_g3967_power_sorted_projection",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

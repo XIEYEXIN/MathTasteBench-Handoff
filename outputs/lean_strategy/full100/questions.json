@@ -1,0 +1,22 @@
+{
+  "category": "lean_strategy_primary",
+  "count": 100,
+  "question_files": [
+    {
+      "file": "../challenge60/questions.jsonl",
+      "sha256": "2df7735f8e588cf8516ece41013b1c6770fdef2ca589b3557d65da484fd63b2a",
+      "count": 60,
+      "gpt_5_6_sol_results": [
+        "../challenge60/eval/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "../extension40/questions.jsonl",
+      "sha256": "d7d37f76357952e83f2fbd1d9edac5d9011b46a53a33a47b1aaef6665fc84ede",
+      "count": 40,
+      "gpt_5_6_sol_results": [
+        "../extension40/eval/results/paired_predictions.jsonl"
+      ]
+    }
+  ]
+}

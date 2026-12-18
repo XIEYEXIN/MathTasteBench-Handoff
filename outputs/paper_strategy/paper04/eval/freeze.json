@@ -1,0 +1,46 @@
+{
+  "questions_sha256": "6b632f47ed59f747ef9152954fff7567569d4a62762eb106e4b68527f7e40af0",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "2ee8a13a707ce4bf2fdbf36423f9d5c0dd99535f253fe6ede245da170418cb93",
+    "packet-0002.jsonl": "5f7c071581e613dc166759e8c28f14145a880ee009439df053b1c3014c128440"
+  },
+  "keys": {
+    "d237e33a3ee35d637c84ba80405e5aa4": {
+      "id": "ps_paper04_seam_feasibility",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "12d3fb49984e43e1820db2b06b5c6ad5": {
+      "id": "ps_paper04_equitable_schedule",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "9016cfdafceb207e8dbd06ab61f362a5": {
+      "id": "ps_paper04_overlap_preconditioning",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "8162b81e7b1887221b146eceef897e0b": {
+      "id": "ps_paper04_seam_feasibility",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "016e9e4e7be5b9a2b6273ed4af49f0f2": {
+      "id": "ps_paper04_equitable_schedule",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "5c8f2b8729d0721539227f450e9a281e": {
+      "id": "ps_paper04_overlap_preconditioning",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "questions_sha256": "8e3cb85df16093d0ee48ef8cc8c4d33fd37b00aa3d592210ed86a6d3e864f2b1",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "91b03f51be9be145351c23422c421bf4a83d2020967c620ce081d126b6299f52",
+    "packet-0002.jsonl": "9abc09c5a2b093d678b0bb3b265ed610cddd67e983cb8d4c7fd9ef2ce5d2848c"
+  },
+  "keys": {
+    "8a7466a040ea1ada115776ae36655f14": {
+      "id": "ps_paper05_crossing_test",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "59ceda63e572a060dfe442eabb5f6cfe": {
+      "id": "ps_paper05_signed_scalar",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "0478ca412aaabef366ff77ddd192a43f": {
+      "id": "ps_paper05_trial_density",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "fe5c78bf88b4784c7eeb2a6e22456fdb": {
+      "id": "ps_paper05_active_slacks",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "605e246a83ae2630f4551c1cfcd43bcb": {
+      "id": "ps_paper05_centered_body",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "08e3b3884d2f46edb6cda38bbb097fdc": {
+      "id": "ps_paper05_crossing_test",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "709be7f7359c889a8e49f4da37bbe3c0": {
+      "id": "ps_paper05_active_slacks",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "47a02c00644642ddf6bd6e9ba709e0a6": {
+      "id": "ps_paper05_centered_body",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "e64e0d73ec4b9d33de932c11a8e98bd7": {
+      "id": "ps_paper05_signed_scalar",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "fc62e32c44a2c0fa180e0bbe18501a10": {
+      "id": "ps_paper05_trial_density",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

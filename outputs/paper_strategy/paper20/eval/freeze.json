@@ -1,0 +1,252 @@
+{
+  "questions_sha256": "7aec63d9e780e227e474964a22afff850030e5523e7e27db4213c7ecfd141c19",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "84e2b52bb1b3351209aede91fb3a9f613e7d50bbb50ec0e85b1ba9acd49f11a1",
+    "packet-0002.jsonl": "b87329b815abbabb1e308c95ee6d57b711ed4c9db4790a5445bc4a6a36175e4a",
+    "packet-0003.jsonl": "75b5494214a74055caa4d2ebcc533d04571949cd08151039ba131c8a4f26837b",
+    "packet-0004.jsonl": "8a683fcd90398d1c4468df0b71af69052a1a37c2f674b82b6e245011c704a1e6"
+  },
+  "keys": {
+    "22f58711ceece98694e8f9c15acf67ba": {
+      "id": "pc_paper05_trial_density",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "9c698bca87237159c354df30e0cad208": {
+      "id": "pc_paper05_signed_scalar",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "4aba846f501b68e04787c80a8b1ae826": {
+      "id": "pc_paper02_shell_grouping",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "0d5d01dc564046c45ecb6547dbff7858": {
+      "id": "pc_paper01_merger_count",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "a9a4134b3cee4bd80078c4762060dac2": {
+      "id": "pc_paper03_prescribed_splices",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "66edc857fa8a697cd0d6c2062e89b102": {
+      "id": "pc_paper04_seam_feasibility",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "3408945a3b47afce5af2838f52b6b5f8": {
+      "id": "pc_paper03_tournament_sampling",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "8b9a728a606ab8c9980c6cfbdc093326": {
+      "id": "pc_paper05_active_slacks",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "d54ba72a396f536e0084e6333928d784": {
+      "id": "pc_paper03_completion_slices",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "fed4494d804011899d299217a60cfda8": {
+      "id": "pc_paper05_centered_body",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "aed33a9e7c56b87ac866553a78ff4dd0": {
+      "id": "pc_paper04_equitable_schedule",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "ddbfeca3fb8dbd30ad55996c7b40a431": {
+      "id": "pc_paper02_opposite_edges",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "6944b81c40071a92ed250529bee22050": {
+      "id": "pc_paper04_overlap_preconditioning",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "53e69fb7d6c593e79bc856fcf6e5c597": {
+      "id": "pc_paper02_padded_binary_block",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "742ef6a9c3c46dacb34bb4944ec9d66d": {
+      "id": "pc_paper03_redirected_pairs",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e728be2c36293baf12adb959f637147a": {
+      "id": "pc_paper02_singular_grid",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "d27f4c6948855c913f57c84b828f7a8f": {
+      "id": "pc_paper01_reflection_pairing",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "e089c8be0b6e30777307a2325318dd48": {
+      "id": "pc_paper02_quantile_supports",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "6ef7d9404b8abe197ac29bf768d9cba3": {
+      "id": "pc_paper05_crossing_test",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "49dd3bfda6ef66ad5f28bc59c203eea4": {
+      "id": "pc_paper02_pooled_walk_states",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "a2b438495c8b4889a1d9e0e91b99452c": {
+      "id": "pc_paper01_merger_count",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "225bf677c2ba35b0a977dcbb6e0bba47": {
+      "id": "pc_paper03_redirected_pairs",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "1dff0c55937b0564286aa2483910861d": {
+      "id": "pc_paper02_singular_grid",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "88e4738896956aa55608536bda5032df": {
+      "id": "pc_paper02_opposite_edges",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "d26b27c53593e8365503a50ec97e5598": {
+      "id": "pc_paper02_pooled_walk_states",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "bc1e2a4a3252ae7c8e3b2d3cd7b03069": {
+      "id": "pc_paper04_seam_feasibility",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "0f9f4c5e3a55814e0f67070c5e0d98cc": {
+      "id": "pc_paper02_shell_grouping",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "d0b5be1fcd1cd91fa8940abc441ea5ee": {
+      "id": "pc_paper02_quantile_supports",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "1fc69a278672a09d7d9ec7d4957419b0": {
+      "id": "pc_paper05_crossing_test",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0003.jsonl"
+    },
+    "9f09d3285dbbfeec1ea9832c106bc4c4": {
+      "id": "pc_paper04_equitable_schedule",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "b2cd87af73e1988b8ab9190e3f932b53": {
+      "id": "pc_paper05_trial_density",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0004.jsonl"
+    },
+    "ae937b8d2f5fe79418a4e5ad68b228c4": {
+      "id": "pc_paper04_overlap_preconditioning",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "8e0f12c327d5a616d1973744d4da5902": {
+      "id": "pc_paper05_signed_scalar",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "328f3aedc429a2138facaf18161960a3": {
+      "id": "pc_paper03_tournament_sampling",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0004.jsonl"
+    },
+    "27dbf2ccd46bd5c96738fa8b08c9c6ba": {
+      "id": "pc_paper03_completion_slices",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "2936c4cca2e1931dfd1917e61a3afd2b": {
+      "id": "pc_paper05_centered_body",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0004.jsonl"
+    },
+    "8fe1b7f0d64b2257a3dd45a71b87eefa": {
+      "id": "pc_paper05_active_slacks",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "5eed5bb2e40ddded1cc9c56792b633e5": {
+      "id": "pc_paper01_reflection_pairing",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0004.jsonl"
+    },
+    "63558a261ded270f76baa90fd9fc93eb": {
+      "id": "pc_paper03_prescribed_splices",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    },
+    "f75a2ee9ad9227de90ac50ea85c43e0f": {
+      "id": "pc_paper02_padded_binary_block",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0004.jsonl"
+    }
+  }
+}

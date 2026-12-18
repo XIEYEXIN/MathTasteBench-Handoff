@@ -1,9 +1,9 @@
 """Replay exact polynomial certificates for the Lean extension and finite paper checks.
 
 Use the same variables, term orders and denominators as each preference_evidence.
-All expansions are over Z. This is a check of the computations, not a Lean kernel check.
+The computations use exact integers and rationals. Lean kernel checking is separate.
 """
-from itertools import permutations, product
+from itertools import combinations, combinations_with_replacement, permutations, product
 from math import comb, prod
 
 from sympy import Matrix, Rational, ZZ, symbols
@@ -246,6 +246,84 @@ def triangle_checks():
     print("Verified four additional triangle tests in r31")
 
 
+def lean_discrete_checks():
+    # Q12 in the 40-item booklet. The 256 positive sets must be intersecting.
+    def score(mask, k):
+        x = [2*((mask >> j) & 1)-1 for j in range(9)]*2
+        return sum(x[i]*(4+x[i+1]*(x[i+2]+x[i+k])) for i in range(9))
+
+    for k in (3,4,5):
+        chosen = [m for m in range(512) if score(m,k) > 0]
+        assert len(chosen) == 256
+        assert all(x & y for x in chosen for y in chosen) == (k == 3)
+
+    # Q15. Direct digit transitions independently reproduce the recurrence.
+    for assignment in [(1,3,5),(1,3,7),(1,5,7)]:
+        required = [assignment[0],assignment[1],assignment[1],assignment[2]]
+        state = [[0]*8 for _ in range(4)]
+        state[0][0] = 1
+        for _ in range(9):
+            row = [[0]*8 for _ in range(4)]
+            for j,k,w in product(range(4),range(8),range(1,10)):
+                nxt = j+int(w == required[j])
+                if nxt < 4:
+                    row[nxt][(k+w)%8] += state[j][k]
+            state = row
+        if assignment == (1,3,7):
+            assert all(c%8 == 0 for r in state for c in r)
+        else:
+            assert [sum(col)%8 for col in zip(*state)] == [0,0,0,4]*2
+
+    # Q23. After stripping and the deletion argument, only 3431 words remain.
+    def excess(word, costs):
+        return sum(4-(costs[j-i-2] if 2 <= j-i <= 9 else 0)
+                   for i,x in enumerate(word) if x == "0"
+                   for j,y in enumerate(word) if j > i and y == "1")
+
+    tested = 0
+    for a,b in product(range(1,8), repeat=2):
+        for zeros in combinations(range(1,a+b-1),a-1):
+            word = "0"+"".join("01"[i not in zeros] for i in range(1,a+b-1))+"1"
+            assert excess(word,(2,3,0,2,8,4,3,8)) >= 0
+            tested += 1
+    assert tested == 3431
+    assert excess("0011100011",(2,8,3,2,3,0,8,4)) == -2
+    assert excess("0000011111",(3,2,2,8,4,8,0,3)) == -3
+
+    # Q25. Count the changes in a monotone majority substitution.
+    def upward(x, offsets):
+        return sum(1-x[i] for i in range(9)
+                   if sum(x[(i+j)%9] for j in (1+i%3,3+offsets[i%3],7)) >= 2)
+
+    counts = [upward(word,(2,3,1)) for word in product((0,1),repeat=9)]
+    assert [counts.count(i) for i in range(5)] == [27,84,186,164,51]
+    assert upward(list(map(int,"101100100")),(1,2,3)) == 5
+    assert upward(list(map(int,"011011000")),(1,3,2)) == 5
+
+    # Q32. Use integer lifts over all residues, including wraparound.
+    p = 2203
+    assert all(p % d for d in range(2,48))
+    for t, left, right, num, den in [(713,(21,800,1035),(35,68,921),-437,832),
+                                      (43,(368,671,876),(97,294,717),432,807)]:
+        f = [96-192*((t*i)%p)//p for i in range(p)]
+        twice = f+f
+        defects = {twice[i+j]-x-y for i,x in enumerate(f) for j,y in enumerate(f)}
+        assert defects == {-97,-96,95,96}
+        assert sum(f[i] for i in left)-sum(f[i] for i in right) == num
+        assert sum(left)-sum(right) == den < 2*abs(num)
+
+    # Q37. Connected components after contracting the retained P-Q-R chains.
+    H = {0,1,2,3,4,5,6,9}
+    for shift, cut in [(3,set()), (7,{3,8,12,15}), (2,{0,3,5,8,10,12,15})]:
+        edges = [{i,(i+5)%16} for i in H]+[{(i+shift)%16,(i+shift+7)%16} for i in H]
+        component = {0}
+        for _ in range(16):
+            component.update(*[e for e in edges if e & component])
+        assert (len(component) == 16) == (shift == 3)
+        assert not any(e & cut and e-cut for e in edges)
+    print("Verified 40-item booklet Q12, Q15, Q23, Q25, Q32 and Q37")
+
+
 def paper_checks():
     trees = set()
     for z,v,a in product("rav", "zra", "vr"):
@@ -385,6 +463,78 @@ def paper_discrete_checks():
     print("Verified three revised paper obstacles, tournament moments and splice recursion")
 
 
+def paper_graph_checks():
+    # Q12. Enumerate multisets of V-classes and every independent choice of Y-Q colors.
+    X = set("123")
+    splits = ["1YP", "1YZ", "12P"]
+    failed = set()
+    for n in range(6):
+        pairs = list(combinations(range(n),2))
+        triples = list(combinations(range(n),3))
+        for V in combinations_with_replacement("123YPQZ", n):
+            fixed, free = {}, []
+            for i,j in pairs:
+                s = {V[i],V[j]}
+                if s == {"Q","Y"}:
+                    free.append((i,j))
+                else:
+                    fixed[i,j] = (s <= X or s <= set("1Y") or s == {"Q"} or s == {"2","Z"}
+                                  or s == {"P","Q"} or bool((s & set("PQ")) and (s & set("23Z"))))
+            for colors in product((False,True), repeat=len(free)):
+                red = dict(fixed)
+                red.update(zip(free,colors))
+                if any({V[i],V[j],V[k]} != X and red[i,j] == red[i,k] == red[j,k]
+                       for i,j,k in triples):
+                    continue
+                assert n < 5
+                for C in splits:
+                    side = [x in C for x in V]
+                    for b,d,e in product(range(3),repeat=3):
+                        if b+d+e+n != 6 or (b == 2 and any(side)) or (d == 2 and e):
+                            continue
+                        if e == 2 and not all(side):
+                            continue
+                        # Within C a red pair uses B, within A a red pair uses D.
+                        if not any(side[i] == side[j] and (b if red[i,j] == side[i] else d)
+                                   for i,j in pairs):
+                            failed.add(C)
+    assert failed == {"1YZ","12P"}
+
+    # Q13. The XOR difference is feasible exactly when two cycles realize it.
+    def edges(word):
+        return frozenset(tuple(sorted(p)) for p in zip(word, word[1:]+word[:1]))
+
+    cycles = {edges("0"+"".join(p)) for p in permutations("12345678")}
+    assert len(cycles) == 20160
+    triples = "036 045 347 024 125 257 156".split()
+    for fixed in ("024","045","257"):
+        diff = frozenset()
+        for triple in triples:
+            if triple != fixed:
+                diff ^= edges(triple)
+        assert any((cycle ^ diff) in cycles for cycle in cycles) == (fixed != "024")
+    print("Verified hypergraph redirections and all 20160 undirected 9-cycles")
+
+
+def paper_cube_check():
+    # Q08. Construct orthogonal image vectors of squared lengths 2 and 1.
+    r = Rational(1,100000)
+    alpha, beta = (1+2*r-r*r)/(1+r*r), (1-2*r-r*r)/(1+r*r)
+    for a,b in ((62,22),(54,30),(69,17)):
+        u,v = Rational(a,100), Rational(b,100)
+        if (a,b) == (54,30):
+            assert (1+u)*(1+v) > 2
+            continue
+        t = (v+(1-u)/(1+u))/2
+        co, si = (1-t*t)/(1+t*t), 2*t/(1+t*t)
+        base, direction = Matrix([alpha*si,alpha*co,beta]), Matrix([co,-si,0])
+        assert (base.dot(base), direction.dot(direction), base.dot(direction)) == (2,1,0)
+        corners = [Matrix.zeros(3,1), v*direction, base, base+u*direction]
+        for row in zip(*corners):
+            assert max(row)-min(row) < 1
+    print("Verified rational cube placements for both feasible pairs")
+
+
 def paper_analysis_checks():
     base = [(1,-1,2),(1,-1,-2),(1,2,0),(2,-1,0),(0,1,-2)]
     for v, det, idx, value in [((2,1,1),2280,0,Rational(1,19)),
@@ -461,6 +611,9 @@ if __name__ == "__main__":
     three_variable_checks()
     higher_dimensional_checks()
     triangle_checks()
+    lean_discrete_checks()
     paper_checks()
     paper_discrete_checks()
+    paper_graph_checks()
+    paper_cube_check()
     paper_analysis_checks()

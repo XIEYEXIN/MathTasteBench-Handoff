@@ -1,4 +1,4 @@
-"""Compare a locked Lean strategy set to its own screening records, by item."""
+"""Compare locked Lean and paper strategy sets with their own screening records."""
 import argparse
 from collections import Counter
 from fractions import Fraction
@@ -11,7 +11,13 @@ from evaluate import ROOT, read
 from evaluate_paired import rotate
 
 BASE = ROOT / "outputs" / "lean_strategy"
-BOOKS = {"challenge": "lean_strategy_questions.md", "challenge60": "lean_strategy_60.md"}
+BOOKS = {"challenge": "lean_strategy_questions.md", "challenge60": "lean_strategy_60.md",
+         "extension40": "lean_strategy_40.md", "paper20": "paper_strategy_questions.md"}
+
+
+def location(release):
+    base = BASE.parent / "paper_strategy" if release == "paper20" else BASE
+    return base / release
 
 
 def require(ok, message):
@@ -52,13 +58,18 @@ def booklet(questions, release):
     """GitHub-readable student view. This file contains solutions and is never an evaluator input."""
     names = {"inequalities": "不等式", "combinatorics": "组合", "algebra": "代数",
              "number theory": "数论", "topology": "拓扑", "analysis": "分析",
-             "commutative algebra": "交换代数", "group theory": "群论", "linear algebra": "线性代数"}
+             "commutative algebra": "交换代数", "group theory": "群论", "linear algebra": "线性代数",
+             "geometry": "几何", "real analysis": "实分析", "graph theory": "图论",
+             "probability": "概率", "harmonic analysis": "调和分析", "extremal combinatorics": "极值组合",
+             "algebraic combinatorics": "代数组合", "probabilistic combinatorics": "概率组合"}
 
     def prose(value):
         return escape(value, quote=False).replace("_", r"\_").replace("*", r"\*")
 
     contents, body = {}, []
     for i, q in enumerate(questions, 1):
+        if release == "paper20" and i == 21:
+            body.append("## 补充试验 · 四篇独立来源")
         title = f"Q{i:02d}"
         field = names[q["subject"]]
         contents.setdefault(field, []).append(f"[{title}](#{title.lower()})")
@@ -67,11 +78,20 @@ def booklet(questions, release):
                      "**下一步**　" + prose(q["local_goal"])])
         body += [f"**{letter}.** {prose(text)}" for letter, text in q["options"].items()]
         source = q["source_record"]
-        url = "https://huggingface.co/datasets/" + source["repository"] + "/tree/" + source["revision"]
-        label = f"{source['config']} · row {source['row']}" if q["source"] == "goedel" else q["problem_id"]
         body.extend(["<details>\n<summary>查看优选、证明和反例</summary>",
                      f"**{q['gold']}**　" + prose(q["options"][q["gold"]]),
                      prose(q["preference_evidence"])])
+        if q["source"] == "arxiv":
+            category = "原文明示障碍" if q["method"] == "paper_obstruction" else "证明节点改编"
+            pages = ", ".join(str(n) for n in source["pages"])
+            body.extend([f"**{category}**　" + prose(source["paper_evidence"]),
+                         "**本题改编**　" + prose(source["adaptation"]),
+                         f"[{prose(source['title'])}]({source['url']}) · {prose(', '.join(source['authors']))}",
+                         f"arXiv `{source['arxiv']}` · PDF pp. {pages} · {prose(source['locator'])} · `{q['id']}`",
+                         "</details>"])
+            continue
+        url = "https://huggingface.co/datasets/" + source["repository"] + "/tree/" + source["revision"]
+        label = f"{source['config']} · row {source['row']}" if q["source"] == "goedel" else q["problem_id"]
         if q["scope"] == "restricted_family":
             body.append("本题比较给定策略族内的保证。原命题还可能有更直接的证法。")
         body.extend([f"[{source['repository']}]({url}) · `{label}` · `{q['id']}`", "</details>"])
@@ -80,12 +100,20 @@ def booklet(questions, release):
              f"题面和选项保留英文原文，顺序与[冻结题库](../outputs/lean_strategy/{release}/questions.jsonl)一致。"
              "作答后可以展开解析。模型盲测请按[实验说明](lean_strategy.md)单独生成匿名包。",
              "题目改编自 Goedel 和 Leanstral 轨迹。[数据来源、署名与许可](lean_strategy.md#来源和回放)"]
+    if release == "paper20":
+        intro = [f"# 论文证明中的策略选择 · {len(questions)} 题",
+                 "根据题面中的已知进度和局部目标选出一条策略。展开解析可查看证据、论文位置和改编范围。"
+                 "选项由本项目设计，不能据此推断作者实际尝试过哪些方法。",
+                 "[试验与复盘](paper_strategy.md) · [Q01–Q20 主题库](../outputs/paper_strategy/paper20/questions.jsonl)"
+                 " · [Q21–Q24 补充试验](../outputs/paper_strategy/paper06/questions.jsonl)"]
     intro += [f"**{name}**　" + " · ".join(links) for name, links in contents.items()]
     return "\n\n".join(intro + body) + "\n"
 
 
 def load_stage(d, run="eval"):
     path = d / "questions.jsonl"
+    if not path.exists():
+        path = d / "questions.json"
     pairs = {r["id"]: r for r in read(d / run / "results/paired_predictions.jsonl")}
     qs = read(path)
     require(len(qs) == len(pairs) and set(pairs) == {q["id"] for q in qs}, str(d))
@@ -138,7 +166,7 @@ def length_diagnostics(questions):
 
 
 def compare(release):
-    directory = BASE / release
+    directory = location(release)
     current = load_stage(directory)
     prior, replicate = [], []
     stages = ["screen", "retest"]
@@ -154,7 +182,11 @@ def compare(release):
     prompts = set()
     evaluators = set()
     # Later screens must never change the denominator of a published run.
-    batches = [BASE / f"r{i:02d}" for i in range(1, 24)]
+    if release == "paper20":
+        batches = [directory.parent / f"paper{i:02d}" for i in range(1, 6)]
+    else:
+        numbers = range(24, 32) if release == "extension40" else range(1, 24)
+        batches = [BASE / f"r{i:02d}" for i in numbers]
     all_runs = [d / "eval" for d in batches + ([BASE / "challenge"] if prior else []) + [directory]]
     if prior:
         all_runs.append(directory / "replication")
@@ -180,7 +212,8 @@ def compare(release):
         s, screen = screened[q["screen_id"]]
         for field in ("problem_id", "problem", "prefix", "state", "local_goal", "gold",
                       "options", "method", "source", "source_record", "anchor"):
-            require(s[field] == q[field], f"{q['id']} changed {field}")
+            if field != "anchor" or q["source"] != "arxiv":
+                require(s[field] == q[field], f"{q['id']} changed {field}")
         require(list(s["options"]) == list(q["options"]) == list("ABC"), "Order changed")
         require((s["preference_evidence"] != q["preference_evidence"]) == bool(q.get("evidence_revision")),
                 "Undocumented evidence revision")
@@ -191,6 +224,14 @@ def compare(release):
             require(q == copy, "Replication used different content")
             items[-1]["replication"] = repeated
     require(len(items) == len({q["problem_id"] for q, _ in current}), "Duplicate source problem")
+    if release == "paper20":
+        latest = {q["problem_id"]: q["id"] for q, _ in screened.values()}
+        require([item["screen_id"] for item in items] == list(latest.values()),
+                "Expected the latest version for each paper in first-seen order")
+    if release == "extension40":
+        chosen = {item["screen_id"] for item in items}
+        require(len(chosen) == 40 and all(pair["n_correct"] == 2 or key in chosen
+                for key, (_, pair) in screened.items()), "Extension selection changed")
 
     def comparison(group):
         return {key: summarize(group, key) for key in stages}
@@ -221,9 +262,10 @@ def compare(release):
         all_screened_versions=summarize(versions, "screen"), selected=comparison(items),
         groups=strata, position_counts=by_position, items=items,
     )
+    if prior or release in ("extension40", "paper20"):
+        report["length_diagnostics"] = length_diagnostics([q for q, _ in current])
     if prior:
         shared, added = items[:len(prior)], items[len(prior):]
-        report["length_diagnostics"] = length_diagnostics([q for q, _ in current])
         require(all(r["screen"]["n_correct"] == 2 and r["source"] == "leanstral"
                     and r["subject"] != "inequalities" for r in added), "Unexpected additional item")
         report["cohorts"] = dict(shared50=comparison(shared), added10=comparison(added))
@@ -232,19 +274,71 @@ def compare(release):
     return report
 
 
+def full_comparison():
+    """Keep the two historical primary tests separate from the mixed 100-item test."""
+    folder = BASE / "full100"
+    current = load_stage(folder)
+    primary = load_stage(BASE / "challenge60") + load_stage(BASE / "extension40")
+    questions = [q for q, _ in current]
+    require(len(current) == len({q["problem_id"] for q in questions}) == 100, "Wrong Lean cohort")
+    require(questions == [q for q, _ in primary], "Changed split cohort")
+    require(read(BASE.parent / "official.json")[250:350] == questions, "Changed official ordering")
+    first, extra = compare("challenge60"), compare("extension40")
+    parts = first["items"] + extra["items"]
+    freeze = json.loads((folder / "eval/freeze.json").read_bytes())
+    require(freeze["prompt_sha256"] == first["prompt_sha256"] == extra["prompt_sha256"],
+            "Changed mixed-run template")
+    items = []
+    for (q, paired), part in zip(current, parts):
+        require(q["id"] == part["id"], "Misaligned cohort")
+        item = {k: part[k] for k in ("id", "screen_id", "source", "subject", "scope", "gold", "screen")}
+        item.update(primary=part["retest"], mixed=paired)
+        items.append(item)
+
+    def comparison(group):
+        return {key: summarize(group, key) for key in ("screen", "primary", "mixed")}
+
+    groups = {field: {v: comparison([q for q in items if q[field] == v])
+                      for v in sorted({q[field] for q in items})}
+              for field in ("source", "subject", "scope", "gold")}
+
+    def screening_class(item):
+        pair = item["screen"]
+        if pair["n_correct"]:
+            return "both_correct" if pair["n_correct"] == 2 else "one_correct"
+        return "same_distractor" if pair["same_choice"] else "different_distractors"
+
+    groups["screen_pattern"] = {}
+    for label in sorted({screening_class(q) for q in items}):
+        cohort = [q for q in items if screening_class(q) == label]
+        groups["screen_pattern"][label] = dict(
+            **comparison(cohort),
+            four_errors=sum(q["primary"]["n_correct"] == q["mixed"]["n_correct"] == 0 for q in cohort))
+    return dict(questions_sha256=digest(folder / "questions.json"), prompt_sha256=freeze["prompt_sha256"],
+                selected=comparison(items), groups=groups, original60=comparison(items[:60]),
+                extension40=comparison(items[60:]), primary_to_mixed=stability(primary, items, "mixed"),
+                length_diagnostics=length_diagnostics(questions), items=items)
+
+
 def choice_table(report):
-    """Use original option labels throughout to expose repeated distractors."""
+    """Show original option labels for the two orders, including earlier tests if available."""
     initial = {q["id"]: pair for q, pair in load_stage(BASE / "challenge")}
+    repeat = {q["id"]: pair for q, pair in load_stage(BASE / "challenge60", "replication")}
     lines = [
-        "# Lean 60 题逐题作答对照", "",
-        "每格依次列出原顺序和轮换后的选择。两次都按[题册](lean_strategy_60.md)的原始位置标记，"
-        "例如 AB 表示先选原题 A，换序后选了原题 B。**粗体**表示双顺序均对。"
-        "横线表示该题未进入首套 50 题。点击题号可查看题目、证明和反例。", "",
-        "[方法与复盘](lean_strategy.md) · [含原始字母的逐题统计](../outputs/lean_strategy/challenge60/comparison.json)"
-        " · [主复测原始记录](../outputs/lean_strategy/challenge60/eval/results/responses.jsonl)"
-        " · [独立重复原始记录](../outputs/lean_strategy/challenge60/replication/results/responses.jsonl)", "",
-        "| 题号 | 来源 | 优选 | 历史筛选 | 首套 50 题 | 60 题主复测 | 60 题独立重复 |",
-        "|---|---|:---:|:---:|:---:|:---:|:---:|",
+        "# Lean 100 题逐题作答对照", "",
+        "点击题号可查看题目和解析。每格依次列出原顺序和轮换后的选择，均换回题册的原始位置。"
+        "例如 AB 表示先选原题 A，换序后选了原题 B。**粗体**表示两次均对，横线表示该轮未收录。",
+        "",
+        "分批主复测是原 60 题和新增 40 题各自第一次独立复测，正式清单沿用这一列。"
+        "整套复测把 100 题混合后重新分包，用 20 个新上下文完成。旧 50 题与旧 60 题的额外测试单列。",
+        "",
+        "[方法与复盘](lean_strategy.md) · [100 题统计](../outputs/lean_strategy/full100/comparison.json)"
+        " · [60 题主复测](../outputs/lean_strategy/challenge60/eval/results/responses.jsonl)"
+        " · [60 题独立重复](../outputs/lean_strategy/challenge60/replication/results/responses.jsonl)"
+        " · [40 题主复测](../outputs/lean_strategy/extension40/eval/results/responses.jsonl)"
+        " · [整套复测](../outputs/lean_strategy/full100/eval/results/responses.jsonl)", "",
+        "| 题号 | 来源 | 优选 | 历史筛选 | 首套 50 | 分批主复测 | 60 题重复 | 整套复测 |",
+        "|---|---|:---:|:---:|:---:|:---:|:---:|:---:|",
     ]
 
     def cell(result):
@@ -254,28 +348,36 @@ def choice_table(report):
         return f"**{labels}**" if result["n_correct"] == 2 else labels
 
     for i, item in enumerate(report["items"], 1):
-        title = f"Q{i:02d}"
+        book, anchor = ("60", i) if i <= 60 else ("40", i-60)
         source = "Goedel" if item["source"] == "goedel" else "Leanstral"
-        fields = [f"[{title}](lean_strategy_60.md#{title.lower()})", source, item["gold"],
-                  cell(item["screen"]), cell(initial.get(item["id"])), cell(item["retest"]),
-                  cell(item["replication"])]
+        fields = [f"[Q{i:02d}](lean_strategy_{book}.md#q{anchor:02d})", source, item["gold"],
+                  cell(item["screen"]), cell(initial.get(item["id"])), cell(item["primary"]),
+                  cell(repeat.get(item["id"])), cell(item["mixed"])]
         lines.append("| " + " | ".join(fields) + " |")
     return "\n".join(lines) + "\n"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--release", choices=list(BOOKS), help="Default checks both releases")
+    releases = [*BOOKS, "full100"]
+    parser.add_argument("--release", choices=releases, help="Default checks all releases")
     parser.add_argument("--write", action="store_true", help="Rebuild comparison.json and the question booklet")
     args = parser.parse_args()
-    for release in [args.release] if args.release else BOOKS:
-        report = compare(release)
-        path = BASE / release / "comparison.json"
-        book = ROOT / "docs" / BOOKS[release]
-        content = booklet(read(BASE / release / "questions.jsonl"), release)
-        documents = {book: content}
-        if release == "challenge60":
-            documents[ROOT / "docs/lean_strategy_results.md"] = choice_table(report)
+    for release in [args.release] if args.release else releases:
+        path = location(release) / "comparison.json"
+        if release == "full100":
+            report = full_comparison()
+            documents = {ROOT / "docs/lean_strategy_results.md": choice_table(report)}
+        else:
+            report = compare(release)
+            book = ROOT / "docs" / BOOKS[release]
+            items = read(location(release) / "questions.jsonl")
+            if release == "paper20":
+                extra = read(location(release).parent / "paper06/questions.jsonl")
+                require(len(items) == 20 and len(extra) == 4 and
+                        len({q["problem_id"] for q in items + extra}) == 24, "Paper sources changed")
+                items += extra
+            documents = {book: booklet(items, release)}
         if args.write:
             path.write_bytes((json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf8"))
         else:

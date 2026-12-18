@@ -15,11 +15,17 @@ MathTasteBench 测试模型在数学证明中选择下一步策略的能力。�
 
 [100 题清单](outputs/lean_strategy/full100/questions.json) · [前 60 题与解析](docs/lean_strategy_60.md) · [新增 40 题与解析](docs/lean_strategy_40.md) · [逐题作答对照](docs/lean_strategy_results.md) · [研究与复算](docs/lean_strategy.md)
 
-2026-12-18，Lean 策略题扩充到 **100 题**，在正式集依次排第 251–350 题。保留原 60 题的题面、顺序和主复测成绩。GPT-5.6-Sol medium 分批独立主复测通过 **36/100**，单次正确 108/200。入选题历史筛选为 19/100。前 60 题另一次独立重复通过 [21/60](outputs/lean_strategy/challenge60/replication/results/responses.jsonl)。
+2026-12-18，Lean 策略题扩充到 **100 题**，在正式集依次排第 251–350 题。保留原 60 题的题面、顺序和主复测成绩。GPT-5.6-Sol medium 分批独立主复测通过 **36/100**，单次正确 108/200。同一套题重新混排的[整套独立复测](outputs/lean_strategy/full100/eval/results/responses.jsonl)通过 **44/100**，单次正确 114/200。两轮有 29 题共同通过，9 题四次都选中同一干扰项。入选题历史筛选为 19/100。前 60 题另一次独立重复通过 [21/60](outputs/lean_strategy/challenge60/replication/results/responses.jsonl)。
 
 [Goedel-Prover-V3](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train) 贡献 69 题，[Leanstral 1.5](https://huggingface.co/datasets/yidannwang/Leanstral-1-5-results) 贡献 31 题。31 轮共筛选 202 个源题、246 个版本。100 个入选源题互异。成绩描述经筛选的题库，无法直接推断未筛选轨迹的难度。
 
 三选一题给出一段可追溯的数学进度和一个具体局部目标。例如[前 60 题 Q04](docs/lean_strategy_60.md#q04)问哪种局部操作不会停在次优环排列，[新增 Q12](docs/lean_strategy_40.md#q12)比较循环评分能否构造极大相交族，[新增 Q37](docs/lean_strategy_40.md#q37)比较保留哪些点能确保商映射下的原像连通。双顺序分数也受选择一致性影响，建议结合[长度对照与误判实例](docs/lean_strategy.md#新增题的数学复盘)解读。
+
+## 论文策略试验
+
+[24 题与逐题出处](docs/paper_strategy_questions.md) · [检索方法、改编与复测](docs/paper_strategy.md) · [20 题独立复测](outputs/paper_strategy/paper20/eval/results/responses.jsonl) · [补充 4 题独立重复](outputs/paper_strategy/paper06/replication/results/responses.jsonl)
+
+从 24 篇近期 arXiv 数学预印本构造 24 道三选一题。前 20 题筛选和独立复测各通过 16/20。复测中，原文明示障碍的 7 题通过 7 题，证明节点人工改编的 13 题通过 9 题。后加 4 题两轮均为 4/4。已将论文中的论证与人工竞争项逐题分开标注。这组题暂不计入正式或初步题库。
 
 ## 早期实验与发现
 
@@ -70,7 +76,7 @@ HLE-Verified 提供同题的原解和修订解。Revision 从两份解答各取�
 
 ## 复算成绩
 
-Lean 100 题及全部 31 轮筛选可用以下命令离线核分。详细的[上游比对和独立复测步骤](docs/lean_strategy.md#来源和回放)另列。
+Lean 100 题、31 轮筛选和论文试验可用以下命令离线核分。详细的[上游比对和独立复测步骤](docs/lean_strategy.md#来源和回放)另列。
 
 ```bash
 python -X utf8 scripts/check_lean_strategy.py

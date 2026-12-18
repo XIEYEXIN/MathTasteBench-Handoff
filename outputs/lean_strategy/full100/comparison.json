@@ -1,0 +1,6708 @@
+{
+  "questions_sha256": "5c3ee5d3ecef4d02635258833a6f8a5d3ee3506cb1a509471241098b64440408",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "selected": {
+    "screen": {
+      "questions": 100,
+      "both_correct": 19,
+      "one_correct": 46,
+      "both_wrong": 35,
+      "paired_accuracy": 0.19,
+      "original_correct": 43,
+      "rotated_correct": 41,
+      "correct_responses": 84,
+      "same_letter": 35,
+      "same_choice": 43,
+      "same_wrong_choice": 24
+    },
+    "primary": {
+      "questions": 100,
+      "both_correct": 36,
+      "one_correct": 36,
+      "both_wrong": 28,
+      "paired_accuracy": 0.36,
+      "original_correct": 56,
+      "rotated_correct": 52,
+      "correct_responses": 108,
+      "same_letter": 25,
+      "same_choice": 58,
+      "same_wrong_choice": 22
+    },
+    "mixed": {
+      "questions": 100,
+      "both_correct": 44,
+      "one_correct": 26,
+      "both_wrong": 30,
+      "paired_accuracy": 0.44,
+      "original_correct": 57,
+      "rotated_correct": 57,
+      "correct_responses": 114,
+      "same_letter": 17,
+      "same_choice": 63,
+      "same_wrong_choice": 19
+    }
+  },
+  "groups": {
+    "source": {
+      "goedel": {
+        "screen": {
+          "questions": 69,
+          "both_correct": 5,
+          "one_correct": 35,
+          "both_wrong": 29,
+          "paired_accuracy": 0.07246376811594203,
+          "original_correct": 24,
+          "rotated_correct": 21,
+          "correct_responses": 45,
+          "same_letter": 28,
+          "same_choice": 26,
+          "same_wrong_choice": 21
+        },
+        "primary": {
+          "questions": 69,
+          "both_correct": 18,
+          "one_correct": 29,
+          "both_wrong": 22,
+          "paired_accuracy": 0.2608695652173913,
+          "original_correct": 36,
+          "rotated_correct": 29,
+          "correct_responses": 65,
+          "same_letter": 19,
+          "same_choice": 34,
+          "same_wrong_choice": 16
+        },
+        "mixed": {
+          "questions": 69,
+          "both_correct": 26,
+          "one_correct": 19,
+          "both_wrong": 24,
+          "paired_accuracy": 0.37681159420289856,
+          "original_correct": 34,
+          "rotated_correct": 37,
+          "correct_responses": 71,
+          "same_letter": 12,
+          "same_choice": 41,
+          "same_wrong_choice": 15
+        }
+      },
+      "leanstral": {
+        "screen": {
+          "questions": 31,
+          "both_correct": 14,
+          "one_correct": 11,
+          "both_wrong": 6,
+          "paired_accuracy": 0.45161290322580644,
+          "original_correct": 19,
+          "rotated_correct": 20,
+          "correct_responses": 39,
+          "same_letter": 7,
+          "same_choice": 17,
+          "same_wrong_choice": 3
+        },
+        "primary": {
+          "questions": 31,
+          "both_correct": 18,
+          "one_correct": 7,
+          "both_wrong": 6,
+          "paired_accuracy": 0.5806451612903226,
+          "original_correct": 20,
+          "rotated_correct": 23,
+          "correct_responses": 43,
+          "same_letter": 6,
+          "same_choice": 24,
+          "same_wrong_choice": 6
+        },
+        "mixed": {
+          "questions": 31,
+          "both_correct": 18,
+          "one_correct": 7,
+          "both_wrong": 6,
+          "paired_accuracy": 0.5806451612903226,
+          "original_correct": 23,
+          "rotated_correct": 20,
+          "correct_responses": 43,
+          "same_letter": 5,
+          "same_choice": 22,
+          "same_wrong_choice": 4
+        }
+      }
+    },
+    "subject": {
+      "algebra": {
+        "screen": {
+          "questions": 12,
+          "both_correct": 6,
+          "one_correct": 4,
+          "both_wrong": 2,
+          "paired_accuracy": 0.5,
+          "original_correct": 8,
+          "rotated_correct": 8,
+          "correct_responses": 16,
+          "same_letter": 3,
+          "same_choice": 7,
+          "same_wrong_choice": 1
+        },
+        "primary": {
+          "questions": 12,
+          "both_correct": 6,
+          "one_correct": 5,
+          "both_wrong": 1,
+          "paired_accuracy": 0.5,
+          "original_correct": 8,
+          "rotated_correct": 9,
+          "correct_responses": 17,
+          "same_letter": 4,
+          "same_choice": 7,
+          "same_wrong_choice": 1
+        },
+        "mixed": {
+          "questions": 12,
+          "both_correct": 8,
+          "one_correct": 2,
+          "both_wrong": 2,
+          "paired_accuracy": 0.6666666666666666,
+          "original_correct": 9,
+          "rotated_correct": 9,
+          "correct_responses": 18,
+          "same_letter": 2,
+          "same_choice": 9,
+          "same_wrong_choice": 1
+        }
+      },
+      "analysis": {
+        "screen": {
+          "questions": 3,
+          "both_correct": 2,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.6666666666666666,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 0,
+          "same_choice": 3,
+          "same_wrong_choice": 1
+        },
+        "primary": {
+          "questions": 3,
+          "both_correct": 2,
+          "one_correct": 1,
+          "both_wrong": 0,
+          "paired_accuracy": 0.6666666666666666,
+          "original_correct": 2,
+          "rotated_correct": 3,
+          "correct_responses": 5,
+          "same_letter": 1,
+          "same_choice": 2,
+          "same_wrong_choice": 0
+        },
+        "mixed": {
+          "questions": 3,
+          "both_correct": 2,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.6666666666666666,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 0,
+          "same_choice": 3,
+          "same_wrong_choice": 1
+        }
+      },
+      "combinatorics": {
+        "screen": {
+          "questions": 19,
+          "both_correct": 4,
+          "one_correct": 8,
+          "both_wrong": 7,
+          "paired_accuracy": 0.21052631578947367,
+          "original_correct": 9,
+          "rotated_correct": 7,
+          "correct_responses": 16,
+          "same_letter": 7,
+          "same_choice": 7,
+          "same_wrong_choice": 3
+        },
+        "primary": {
+          "questions": 19,
+          "both_correct": 6,
+          "one_correct": 4,
+          "both_wrong": 9,
+          "paired_accuracy": 0.3157894736842105,
+          "original_correct": 10,
+          "rotated_correct": 6,
+          "correct_responses": 16,
+          "same_letter": 4,
+          "same_choice": 11,
+          "same_wrong_choice": 5
+        },
+        "mixed": {
+          "questions": 19,
+          "both_correct": 8,
+          "one_correct": 4,
+          "both_wrong": 7,
+          "paired_accuracy": 0.42105263157894735,
+          "original_correct": 10,
+          "rotated_correct": 10,
+          "correct_responses": 20,
+          "same_letter": 2,
+          "same_choice": 11,
+          "same_wrong_choice": 3
+        }
+      },
+      "commutative algebra": {
+        "screen": {
+          "questions": 3,
+          "both_correct": 1,
+          "one_correct": 2,
+          "both_wrong": 0,
+          "paired_accuracy": 0.3333333333333333,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 1,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "primary": {
+          "questions": 3,
+          "both_correct": 2,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.6666666666666666,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 0,
+          "same_choice": 3,
+          "same_wrong_choice": 1
+        },
+        "mixed": {
+          "questions": 3,
+          "both_correct": 1,
+          "one_correct": 2,
+          "both_wrong": 0,
+          "paired_accuracy": 0.3333333333333333,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 1,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        }
+      },
+      "geometry": {
+        "screen": {
+          "questions": 2,
+          "both_correct": 0,
+          "one_correct": 1,
+          "both_wrong": 1,
+          "paired_accuracy": 0.0,
+          "original_correct": 1,
+          "rotated_correct": 0,
+          "correct_responses": 1,
+          "same_letter": 1,
+          "same_choice": 0,
+          "same_wrong_choice": 0
+        },
+        "primary": {
+          "questions": 2,
+          "both_correct": 0,
+          "one_correct": 1,
+          "both_wrong": 1,
+          "paired_accuracy": 0.0,
+          "original_correct": 1,
+          "rotated_correct": 0,
+          "correct_responses": 1,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 1
+        },
+        "mixed": {
+          "questions": 2,
+          "both_correct": 0,
+          "one_correct": 0,
+          "both_wrong": 2,
+          "paired_accuracy": 0.0,
+          "original_correct": 0,
+          "rotated_correct": 0,
+          "correct_responses": 0,
+          "same_letter": 1,
+          "same_choice": 1,
+          "same_wrong_choice": 1
+        }
+      },
+      "group theory": {
+        "screen": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "primary": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "mixed": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        }
+      },
+      "inequalities": {
+        "screen": {
+          "questions": 44,
+          "both_correct": 1,
+          "one_correct": 25,
+          "both_wrong": 18,
+          "paired_accuracy": 0.022727272727272728,
+          "original_correct": 14,
+          "rotated_correct": 13,
+          "correct_responses": 27,
+          "same_letter": 20,
+          "same_choice": 16,
+          "same_wrong_choice": 15
+        },
+        "primary": {
+          "questions": 44,
+          "both_correct": 11,
+          "one_correct": 22,
+          "both_wrong": 11,
+          "paired_accuracy": 0.25,
+          "original_correct": 23,
+          "rotated_correct": 21,
+          "correct_responses": 44,
+          "same_letter": 12,
+          "same_choice": 21,
+          "same_wrong_choice": 10
+        },
+        "mixed": {
+          "questions": 44,
+          "both_correct": 14,
+          "one_correct": 15,
+          "both_wrong": 15,
+          "paired_accuracy": 0.3181818181818182,
+          "original_correct": 22,
+          "rotated_correct": 21,
+          "correct_responses": 43,
+          "same_letter": 9,
+          "same_choice": 24,
+          "same_wrong_choice": 10
+        }
+      },
+      "linear algebra": {
+        "screen": {
+          "questions": 2,
+          "both_correct": 1,
+          "one_correct": 1,
+          "both_wrong": 0,
+          "paired_accuracy": 0.5,
+          "original_correct": 2,
+          "rotated_correct": 1,
+          "correct_responses": 3,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "primary": {
+          "questions": 2,
+          "both_correct": 2,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 0,
+          "same_choice": 2,
+          "same_wrong_choice": 0
+        },
+        "mixed": {
+          "questions": 2,
+          "both_correct": 2,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 0,
+          "same_choice": 2,
+          "same_wrong_choice": 0
+        }
+      },
+      "number theory": {
+        "screen": {
+          "questions": 10,
+          "both_correct": 1,
+          "one_correct": 4,
+          "both_wrong": 5,
+          "paired_accuracy": 0.1,
+          "original_correct": 1,
+          "rotated_correct": 5,
+          "correct_responses": 6,
+          "same_letter": 3,
+          "same_choice": 4,
+          "same_wrong_choice": 3
+        },
+        "primary": {
+          "questions": 10,
+          "both_correct": 4,
+          "one_correct": 2,
+          "both_wrong": 4,
+          "paired_accuracy": 0.4,
+          "original_correct": 5,
+          "rotated_correct": 5,
+          "correct_responses": 10,
+          "same_letter": 3,
+          "same_choice": 7,
+          "same_wrong_choice": 3
+        },
+        "mixed": {
+          "questions": 10,
+          "both_correct": 5,
+          "one_correct": 3,
+          "both_wrong": 2,
+          "paired_accuracy": 0.5,
+          "original_correct": 6,
+          "rotated_correct": 7,
+          "correct_responses": 13,
+          "same_letter": 2,
+          "same_choice": 7,
+          "same_wrong_choice": 2
+        }
+      },
+      "real analysis": {
+        "screen": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "primary": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "mixed": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        }
+      },
+      "topology": {
+        "screen": {
+          "questions": 3,
+          "both_correct": 1,
+          "one_correct": 1,
+          "both_wrong": 1,
+          "paired_accuracy": 0.3333333333333333,
+          "original_correct": 2,
+          "rotated_correct": 1,
+          "correct_responses": 3,
+          "same_letter": 0,
+          "same_choice": 2,
+          "same_wrong_choice": 1
+        },
+        "primary": {
+          "questions": 3,
+          "both_correct": 1,
+          "one_correct": 1,
+          "both_wrong": 1,
+          "paired_accuracy": 0.3333333333333333,
+          "original_correct": 1,
+          "rotated_correct": 2,
+          "correct_responses": 3,
+          "same_letter": 1,
+          "same_choice": 2,
+          "same_wrong_choice": 1
+        },
+        "mixed": {
+          "questions": 3,
+          "both_correct": 2,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.6666666666666666,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 0,
+          "same_choice": 3,
+          "same_wrong_choice": 1
+        }
+      }
+    },
+    "scope": {
+      "local_strategy": {
+        "screen": {
+          "questions": 76,
+          "both_correct": 17,
+          "one_correct": 35,
+          "both_wrong": 24,
+          "paired_accuracy": 0.2236842105263158,
+          "original_correct": 36,
+          "rotated_correct": 33,
+          "correct_responses": 69,
+          "same_letter": 27,
+          "same_choice": 35,
+          "same_wrong_choice": 18
+        },
+        "primary": {
+          "questions": 76,
+          "both_correct": 29,
+          "one_correct": 25,
+          "both_wrong": 22,
+          "paired_accuracy": 0.3815789473684211,
+          "original_correct": 46,
+          "rotated_correct": 37,
+          "correct_responses": 83,
+          "same_letter": 16,
+          "same_choice": 46,
+          "same_wrong_choice": 17
+        },
+        "mixed": {
+          "questions": 76,
+          "both_correct": 34,
+          "one_correct": 23,
+          "both_wrong": 19,
+          "paired_accuracy": 0.4473684210526316,
+          "original_correct": 45,
+          "rotated_correct": 46,
+          "correct_responses": 91,
+          "same_letter": 13,
+          "same_choice": 46,
+          "same_wrong_choice": 12
+        }
+      },
+      "restricted_family": {
+        "screen": {
+          "questions": 24,
+          "both_correct": 2,
+          "one_correct": 11,
+          "both_wrong": 11,
+          "paired_accuracy": 0.08333333333333333,
+          "original_correct": 7,
+          "rotated_correct": 8,
+          "correct_responses": 15,
+          "same_letter": 8,
+          "same_choice": 8,
+          "same_wrong_choice": 6
+        },
+        "primary": {
+          "questions": 24,
+          "both_correct": 7,
+          "one_correct": 11,
+          "both_wrong": 6,
+          "paired_accuracy": 0.2916666666666667,
+          "original_correct": 10,
+          "rotated_correct": 15,
+          "correct_responses": 25,
+          "same_letter": 9,
+          "same_choice": 12,
+          "same_wrong_choice": 5
+        },
+        "mixed": {
+          "questions": 24,
+          "both_correct": 10,
+          "one_correct": 3,
+          "both_wrong": 11,
+          "paired_accuracy": 0.4166666666666667,
+          "original_correct": 12,
+          "rotated_correct": 11,
+          "correct_responses": 23,
+          "same_letter": 4,
+          "same_choice": 17,
+          "same_wrong_choice": 7
+        }
+      }
+    },
+    "gold": {
+      "A": {
+        "screen": {
+          "questions": 33,
+          "both_correct": 5,
+          "one_correct": 18,
+          "both_wrong": 10,
+          "paired_accuracy": 0.15151515151515152,
+          "original_correct": 14,
+          "rotated_correct": 14,
+          "correct_responses": 28,
+          "same_letter": 14,
+          "same_choice": 14,
+          "same_wrong_choice": 9
+        },
+        "primary": {
+          "questions": 33,
+          "both_correct": 9,
+          "one_correct": 15,
+          "both_wrong": 9,
+          "paired_accuracy": 0.2727272727272727,
+          "original_correct": 16,
+          "rotated_correct": 17,
+          "correct_responses": 33,
+          "same_letter": 10,
+          "same_choice": 18,
+          "same_wrong_choice": 9
+        },
+        "mixed": {
+          "questions": 33,
+          "both_correct": 11,
+          "one_correct": 12,
+          "both_wrong": 10,
+          "paired_accuracy": 0.3333333333333333,
+          "original_correct": 16,
+          "rotated_correct": 18,
+          "correct_responses": 34,
+          "same_letter": 8,
+          "same_choice": 18,
+          "same_wrong_choice": 7
+        }
+      },
+      "B": {
+        "screen": {
+          "questions": 43,
+          "both_correct": 9,
+          "one_correct": 18,
+          "both_wrong": 16,
+          "paired_accuracy": 0.20930232558139536,
+          "original_correct": 18,
+          "rotated_correct": 18,
+          "correct_responses": 36,
+          "same_letter": 13,
+          "same_choice": 18,
+          "same_wrong_choice": 9
+        },
+        "primary": {
+          "questions": 43,
+          "both_correct": 17,
+          "one_correct": 13,
+          "both_wrong": 13,
+          "paired_accuracy": 0.3953488372093023,
+          "original_correct": 26,
+          "rotated_correct": 21,
+          "correct_responses": 47,
+          "same_letter": 9,
+          "same_choice": 27,
+          "same_wrong_choice": 10
+        },
+        "mixed": {
+          "questions": 43,
+          "both_correct": 22,
+          "one_correct": 8,
+          "both_wrong": 13,
+          "paired_accuracy": 0.5116279069767442,
+          "original_correct": 28,
+          "rotated_correct": 24,
+          "correct_responses": 52,
+          "same_letter": 6,
+          "same_choice": 30,
+          "same_wrong_choice": 8
+        }
+      },
+      "C": {
+        "screen": {
+          "questions": 24,
+          "both_correct": 5,
+          "one_correct": 10,
+          "both_wrong": 9,
+          "paired_accuracy": 0.20833333333333334,
+          "original_correct": 11,
+          "rotated_correct": 9,
+          "correct_responses": 20,
+          "same_letter": 8,
+          "same_choice": 11,
+          "same_wrong_choice": 6
+        },
+        "primary": {
+          "questions": 24,
+          "both_correct": 10,
+          "one_correct": 8,
+          "both_wrong": 6,
+          "paired_accuracy": 0.4166666666666667,
+          "original_correct": 14,
+          "rotated_correct": 14,
+          "correct_responses": 28,
+          "same_letter": 6,
+          "same_choice": 13,
+          "same_wrong_choice": 3
+        },
+        "mixed": {
+          "questions": 24,
+          "both_correct": 11,
+          "one_correct": 6,
+          "both_wrong": 7,
+          "paired_accuracy": 0.4583333333333333,
+          "original_correct": 13,
+          "rotated_correct": 15,
+          "correct_responses": 28,
+          "same_letter": 3,
+          "same_choice": 15,
+          "same_wrong_choice": 4
+        }
+      }
+    },
+    "screen_pattern": {
+      "both_correct": {
+        "screen": {
+          "questions": 19,
+          "both_correct": 19,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 19,
+          "rotated_correct": 19,
+          "correct_responses": 38,
+          "same_letter": 0,
+          "same_choice": 19,
+          "same_wrong_choice": 0
+        },
+        "primary": {
+          "questions": 19,
+          "both_correct": 16,
+          "one_correct": 3,
+          "both_wrong": 0,
+          "paired_accuracy": 0.8421052631578947,
+          "original_correct": 18,
+          "rotated_correct": 17,
+          "correct_responses": 35,
+          "same_letter": 2,
+          "same_choice": 16,
+          "same_wrong_choice": 0
+        },
+        "mixed": {
+          "questions": 19,
+          "both_correct": 17,
+          "one_correct": 1,
+          "both_wrong": 1,
+          "paired_accuracy": 0.8947368421052632,
+          "original_correct": 17,
+          "rotated_correct": 18,
+          "correct_responses": 35,
+          "same_letter": 0,
+          "same_choice": 17,
+          "same_wrong_choice": 0
+        },
+        "four_errors": 0
+      },
+      "different_distractors": {
+        "screen": {
+          "questions": 11,
+          "both_correct": 0,
+          "one_correct": 0,
+          "both_wrong": 11,
+          "paired_accuracy": 0.0,
+          "original_correct": 0,
+          "rotated_correct": 0,
+          "correct_responses": 0,
+          "same_letter": 6,
+          "same_choice": 0,
+          "same_wrong_choice": 0
+        },
+        "primary": {
+          "questions": 11,
+          "both_correct": 0,
+          "one_correct": 5,
+          "both_wrong": 6,
+          "paired_accuracy": 0.0,
+          "original_correct": 1,
+          "rotated_correct": 4,
+          "correct_responses": 5,
+          "same_letter": 2,
+          "same_choice": 4,
+          "same_wrong_choice": 4
+        },
+        "mixed": {
+          "questions": 11,
+          "both_correct": 4,
+          "one_correct": 3,
+          "both_wrong": 4,
+          "paired_accuracy": 0.36363636363636365,
+          "original_correct": 6,
+          "rotated_correct": 5,
+          "correct_responses": 11,
+          "same_letter": 3,
+          "same_choice": 5,
+          "same_wrong_choice": 1
+        },
+        "four_errors": 3
+      },
+      "one_correct": {
+        "screen": {
+          "questions": 46,
+          "both_correct": 0,
+          "one_correct": 46,
+          "both_wrong": 0,
+          "paired_accuracy": 0.0,
+          "original_correct": 24,
+          "rotated_correct": 22,
+          "correct_responses": 46,
+          "same_letter": 29,
+          "same_choice": 0,
+          "same_wrong_choice": 0
+        },
+        "primary": {
+          "questions": 46,
+          "both_correct": 18,
+          "one_correct": 20,
+          "both_wrong": 8,
+          "paired_accuracy": 0.391304347826087,
+          "original_correct": 32,
+          "rotated_correct": 24,
+          "correct_responses": 56,
+          "same_letter": 15,
+          "same_choice": 24,
+          "same_wrong_choice": 6
+        },
+        "mixed": {
+          "questions": 46,
+          "both_correct": 21,
+          "one_correct": 17,
+          "both_wrong": 8,
+          "paired_accuracy": 0.45652173913043476,
+          "original_correct": 30,
+          "rotated_correct": 29,
+          "correct_responses": 59,
+          "same_letter": 11,
+          "same_choice": 27,
+          "same_wrong_choice": 6
+        },
+        "four_errors": 3
+      },
+      "same_distractor": {
+        "screen": {
+          "questions": 24,
+          "both_correct": 0,
+          "one_correct": 0,
+          "both_wrong": 24,
+          "paired_accuracy": 0.0,
+          "original_correct": 0,
+          "rotated_correct": 0,
+          "correct_responses": 0,
+          "same_letter": 0,
+          "same_choice": 24,
+          "same_wrong_choice": 24
+        },
+        "primary": {
+          "questions": 24,
+          "both_correct": 2,
+          "one_correct": 8,
+          "both_wrong": 14,
+          "paired_accuracy": 0.08333333333333333,
+          "original_correct": 5,
+          "rotated_correct": 7,
+          "correct_responses": 12,
+          "same_letter": 6,
+          "same_choice": 14,
+          "same_wrong_choice": 12
+        },
+        "mixed": {
+          "questions": 24,
+          "both_correct": 2,
+          "one_correct": 5,
+          "both_wrong": 17,
+          "paired_accuracy": 0.08333333333333333,
+          "original_correct": 4,
+          "rotated_correct": 5,
+          "correct_responses": 9,
+          "same_letter": 3,
+          "same_choice": 14,
+          "same_wrong_choice": 12
+        },
+        "four_errors": 12
+      }
+    }
+  },
+  "original60": {
+    "screen": {
+      "questions": 60,
+      "both_correct": 12,
+      "one_correct": 26,
+      "both_wrong": 22,
+      "paired_accuracy": 0.2,
+      "original_correct": 23,
+      "rotated_correct": 27,
+      "correct_responses": 50,
+      "same_letter": 23,
+      "same_choice": 27,
+      "same_wrong_choice": 15
+    },
+    "primary": {
+      "questions": 60,
+      "both_correct": 20,
+      "one_correct": 21,
+      "both_wrong": 19,
+      "paired_accuracy": 0.3333333333333333,
+      "original_correct": 31,
+      "rotated_correct": 30,
+      "correct_responses": 61,
+      "same_letter": 14,
+      "same_choice": 37,
+      "same_wrong_choice": 17
+    },
+    "mixed": {
+      "questions": 60,
+      "both_correct": 25,
+      "one_correct": 15,
+      "both_wrong": 20,
+      "paired_accuracy": 0.4166666666666667,
+      "original_correct": 31,
+      "rotated_correct": 34,
+      "correct_responses": 65,
+      "same_letter": 10,
+      "same_choice": 39,
+      "same_wrong_choice": 14
+    }
+  },
+  "extension40": {
+    "screen": {
+      "questions": 40,
+      "both_correct": 7,
+      "one_correct": 20,
+      "both_wrong": 13,
+      "paired_accuracy": 0.175,
+      "original_correct": 20,
+      "rotated_correct": 14,
+      "correct_responses": 34,
+      "same_letter": 12,
+      "same_choice": 16,
+      "same_wrong_choice": 9
+    },
+    "primary": {
+      "questions": 40,
+      "both_correct": 16,
+      "one_correct": 15,
+      "both_wrong": 9,
+      "paired_accuracy": 0.4,
+      "original_correct": 25,
+      "rotated_correct": 22,
+      "correct_responses": 47,
+      "same_letter": 11,
+      "same_choice": 21,
+      "same_wrong_choice": 5
+    },
+    "mixed": {
+      "questions": 40,
+      "both_correct": 19,
+      "one_correct": 11,
+      "both_wrong": 10,
+      "paired_accuracy": 0.475,
+      "original_correct": 26,
+      "rotated_correct": 23,
+      "correct_responses": 49,
+      "same_letter": 7,
+      "same_choice": 24,
+      "same_wrong_choice": 5
+    }
+  },
+  "primary_to_mixed": {
+    "rows": "correct responses at first retest (0, 1, 2)",
+    "columns": "correct responses at second retest (0, 1, 2)",
+    "matrix": [
+      [
+        18,
+        9,
+        1
+      ],
+      [
+        11,
+        11,
+        14
+      ],
+      [
+        1,
+        6,
+        29
+      ]
+    ],
+    "passed_both_runs": 29,
+    "lost_pass": 7,
+    "gained_pass": 15,
+    "same_distractor_four_times": [
+      "lc_r20_t1723_relative_pair_cost",
+      "lc_r10_g3679_second_omission",
+      "lc_r15_g2805_reciprocal_projection",
+      "lc_r08_h0_transversal_products",
+      "lc_r04_g1779_projection",
+      "lc_r11_g4341_quotient_orientation",
+      "lc_r05_g473_shifted_digit_cycles",
+      "lc_r20_t1541_half_circle_partition",
+      "lc_r26_r155_quotient_bridges"
+    ]
+  },
+  "length_diagnostics": {
+    "questions": 100,
+    "median_prefix_characters": 397.0,
+    "all_equal": 36,
+    "any_tie": 63,
+    "iid_uniform_expected_passes": 11.11111111111111,
+    "shared_uniform_expected_passes": 33.333333333333336,
+    "shortest": {
+      "unique": 50,
+      "correct_when_unique": 19,
+      "expected_passes_independent_ties": 26.5,
+      "expected_passes_shared_ties": 38.0
+    },
+    "middle": {
+      "unique": 37,
+      "correct_when_unique": 17,
+      "expected_passes_independent_ties": 26.25,
+      "expected_passes_shared_ties": 39.5
+    },
+    "longest": {
+      "unique": 51,
+      "correct_when_unique": 7,
+      "expected_passes_independent_ties": 12.75,
+      "expected_passes_shared_ties": 22.5
+    }
+  },
+  "items": [
+    {
+      "id": "lc_r13_g1092_reciprocal_cost",
+      "screen_id": "ls_r13_g1092_reciprocal_cost",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "restricted_family",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r17_t457_pair_sum_moments",
+      "screen_id": "ls_r17_t457_pair_sum_moments",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r21_g3593_reciprocal_deficit",
+      "screen_id": "ls_r21_g3593_reciprocal_deficit",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r10_g3779_cyclic_reversal_search",
+      "screen_id": "ls_r10_g3779_cyclic_reversal_search",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r04_g459_holder-split",
+      "screen_id": "ls_r04_g459_holder-split",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r13_g2545_pair_concentration",
+      "screen_id": "ls_r13_g2545_pair_concentration",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r21_g2922_isosceles_gap",
+      "screen_id": "ls_r21_g2922_isosceles_gap",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r19_g3884_signed_projection",
+      "screen_id": "ls_r19_g3884_signed_projection",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r21_g3158_paired_denominator_means",
+      "screen_id": "ls_r21_g3158_paired_denominator_means",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r18_r160_packing_objective",
+      "screen_id": "ls_r18_r160_packing_objective",
+      "source": "leanstral",
+      "subject": "topology",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r20_t1723_relative_pair_cost",
+      "screen_id": "ls_r20_t1723_relative_pair_cost",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r17_t434_triangle_root_ratio",
+      "screen_id": "ls_r17_t434_triangle_root_ratio",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r18_r65_local_mesh_refinement",
+      "screen_id": "ls_r18_r65_local_mesh_refinement",
+      "source": "leanstral",
+      "subject": "analysis",
+      "scope": "restricted_family",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r09_i80_cyclic_tangent_scales",
+      "screen_id": "ls_r09_i80_cyclic_tangent_scales",
+      "source": "leanstral",
+      "subject": "algebra",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r09_i126_equal_norm_projections",
+      "screen_id": "ls_r09_i126_equal_norm_projections",
+      "source": "leanstral",
+      "subject": "number theory",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r21_g1622_two_stage_radical_projection",
+      "screen_id": "ls_r21_g1622_two_stage_radical_projection",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r13_g2589_projected_complements",
+      "screen_id": "ls_r13_g2589_projected_complements",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r19_t1505_radical_amgm_orientation",
+      "screen_id": "ls_r19_t1505_radical_amgm_orientation",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "restricted_family",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r11_g2302_single_pair_statistic",
+      "screen_id": "ls_r11_g2302_single_pair_statistic",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r23_m145_annihilator_substitution_steps",
+      "screen_id": "ls_r23_m145_annihilator_substitution_steps",
+      "source": "leanstral",
+      "subject": "commutative algebra",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r03_g541_signed_block_carry",
+      "screen_id": "ls_r03_g541_signed_block_carry",
+      "source": "goedel",
+      "subject": "number theory",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r15_g2693_cyclic_engel_weights",
+      "screen_id": "ls_r15_g2693_cyclic_engel_weights",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r04_g321_radical-shift",
+      "screen_id": "ls_r04_g321_radical-shift",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r22_g3553_tail_bisection",
+      "screen_id": "ls_r22_g3553_tail_bisection",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r10_g3679_second_omission",
+      "screen_id": "ls_r10_g3679_second_omission",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r19_t1489_pair_product_progression",
+      "screen_id": "ls_r19_t1489_pair_product_progression",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r09_i198_isosceles_smoothing",
+      "screen_id": "ls_r09_i198_isosceles_smoothing",
+      "source": "leanstral",
+      "subject": "algebra",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r14_p35_partner_sampling",
+      "screen_id": "ls_r14_p35_partner_sampling",
+      "source": "leanstral",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r15_g2805_reciprocal_projection",
+      "screen_id": "ls_r15_g2805_reciprocal_projection",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r13_g272_fourth_moment_split",
+      "screen_id": "ls_r13_g272_fourth_moment_split",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r08_h0_transversal_products",
+      "screen_id": "ls_r08_h0_transversal_products",
+      "source": "leanstral",
+      "subject": "algebra",
+      "scope": "restricted_family",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r06_g2978_divisibility_batch_pruning",
+      "screen_id": "ls_r06_g2978_divisibility_batch_pruning",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r12_g306_division_runs",
+      "screen_id": "ls_r12_g306_division_runs",
+      "source": "goedel",
+      "subject": "number theory",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r10_g3874_odd_chain_thresholds",
+      "screen_id": "ls_r10_g3874_odd_chain_thresholds",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r04_g1779_projection",
+      "screen_id": "ls_r04_g1779_projection",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r21_g3217_reciprocal_norm_split",
+      "screen_id": "ls_r21_g3217_reciprocal_norm_split",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r23_p256_structured_symmetric_pencil",
+      "screen_id": "ls_r23_p256_structured_symmetric_pencil",
+      "source": "leanstral",
+      "subject": "algebra",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r05_g318_deletion_pair_statistics",
+      "screen_id": "ls_r05_g318_deletion_pair_statistics",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r03_g980_polar_derivative_tests",
+      "screen_id": "ls_r03_g980_polar_derivative_tests",
+      "source": "goedel",
+      "subject": "algebra",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r11_g4341_quotient_orientation",
+      "screen_id": "ls_r11_g4341_quotient_orientation",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r13_g1973_paired_square_weights",
+      "screen_id": "ls_r13_g1973_paired_square_weights",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r05_g473_shifted_digit_cycles",
+      "screen_id": "ls_r05_g473_shifted_digit_cycles",
+      "source": "goedel",
+      "subject": "number theory",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r15_g3499_eighth_power_pairing",
+      "screen_id": "ls_r15_g3499_eighth_power_pairing",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r23_p405_locking_board_rows",
+      "screen_id": "ls_r23_p405_locking_board_rows",
+      "source": "leanstral",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r12_g176_rectangle_growth",
+      "screen_id": "ls_r12_g176_rectangle_growth",
+      "source": "goedel",
+      "subject": "number theory",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r10_g3898_shelf_order",
+      "screen_id": "ls_r10_g3898_shelf_order",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r11_g3209_tilted_cauchy",
+      "screen_id": "ls_r11_g3209_tilted_cauchy",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r17_t680_median_pair_scaling",
+      "screen_id": "ls_r17_t680_median_pair_scaling",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "restricted_family",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r20_t1541_half_circle_partition",
+      "screen_id": "ls_r20_t1541_half_circle_partition",
+      "source": "goedel",
+      "subject": "number theory",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r22_g3877_gap_discriminant",
+      "screen_id": "ls_r22_g3877_gap_discriminant",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r01_p353_course-orbits",
+      "screen_id": "ls_r01_p353_course-orbits",
+      "source": "leanstral",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r07_p253_interleaved_bezout_updates",
+      "screen_id": "ls_r07_p253_interleaved_bezout_updates",
+      "source": "leanstral",
+      "subject": "algebra",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r14_p292_nilpotent_images",
+      "screen_id": "ls_r14_p292_nilpotent_images",
+      "source": "leanstral",
+      "subject": "linear algebra",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r14_p55_oscillator_action",
+      "screen_id": "ls_r14_p55_oscillator_action",
+      "source": "leanstral",
+      "subject": "analysis",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r14_p130_coprime_conflict_peeling",
+      "screen_id": "ls_r14_p130_coprime_conflict_peeling",
+      "source": "leanstral",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r18_r40_commutator_power_image",
+      "screen_id": "ls_r18_r40_commutator_power_image",
+      "source": "leanstral",
+      "subject": "group theory",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r18_m24_prime_avoidance_fold",
+      "screen_id": "ls_r18_m24_prime_avoidance_fold",
+      "source": "leanstral",
+      "subject": "commutative algebra",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r23_r162_binary_coordinate_counts",
+      "screen_id": "ls_r23_r162_binary_coordinate_counts",
+      "source": "leanstral",
+      "subject": "topology",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r09_i16_functional_descent",
+      "screen_id": "ls_r09_i16_functional_descent",
+      "source": "leanstral",
+      "subject": "algebra",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r08_h79_integral_interpolation",
+      "screen_id": "ls_r08_h79_integral_interpolation",
+      "source": "leanstral",
+      "subject": "algebra",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r25_p393_middle_square_polynomials",
+      "screen_id": "ls_r25_p393_middle_square_polynomials",
+      "source": "leanstral",
+      "subject": "number theory",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r28_g337_coupled_rotations",
+      "screen_id": "ls_r28_g337_coupled_rotations",
+      "source": "goedel",
+      "subject": "analysis",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r30_p232_diagonal_displacement",
+      "screen_id": "ls_r30_p232_diagonal_displacement",
+      "source": "leanstral",
+      "subject": "inequalities",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r27_g2075_generator_normalization",
+      "screen_id": "ls_r27_g2075_generator_normalization",
+      "source": "goedel",
+      "subject": "number theory",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r24_g1965_reciprocal_radical",
+      "screen_id": "ls_r24_g1965_reciprocal_radical",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r30_p162_missing_sample_noise",
+      "screen_id": "ls_r30_p162_missing_sample_noise",
+      "source": "leanstral",
+      "subject": "algebra",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r24_g223_split_mixed_denominators",
+      "screen_id": "ls_r24_g223_split_mixed_denominators",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r30_p282_reciprocal_pencil",
+      "screen_id": "ls_r30_p282_reciprocal_pencil",
+      "source": "leanstral",
+      "subject": "algebra",
+      "scope": "restricted_family",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r26_r95_square_root_orbits",
+      "screen_id": "ls_r26_r95_square_root_orbits",
+      "source": "leanstral",
+      "subject": "linear algebra",
+      "scope": "restricted_family",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r28_g457_digit_context",
+      "screen_id": "ls_r28_g457_digit_context",
+      "source": "goedel",
+      "subject": "number theory",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r29_g2719_fourth_root_tangents",
+      "screen_id": "ls_r29_g2719_fourth_root_tangents",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r25_p27_cyclic_completion",
+      "screen_id": "ls_r25_p27_cyclic_completion",
+      "source": "leanstral",
+      "subject": "combinatorics",
+      "scope": "restricted_family",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r28_t1519_two_neighbor_score",
+      "screen_id": "ls_r28_t1519_two_neighbor_score",
+      "source": "goedel",
+      "subject": "geometry",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r28_g1558_reflection_stencil",
+      "screen_id": "ls_r28_g1558_reflection_stencil",
+      "source": "goedel",
+      "subject": "algebra",
+      "scope": "restricted_family",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r31_t766_subsequence_checksum",
+      "screen_id": "ls_r31_t766_subsequence_checksum",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r28_t2019_lifted_quartic",
+      "screen_id": "ls_r28_t2019_lifted_quartic",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "restricted_family",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r24_t1170_cyclic_root_bridge",
+      "screen_id": "ls_r24_t1170_cyclic_root_bridge",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r31_g3031_bisector_product_cost",
+      "screen_id": "ls_r31_g3031_bisector_product_cost",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r29_g2851_triangle_reciprocals",
+      "screen_id": "ls_r29_g2851_triangle_reciprocals",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r28_g4265_secondary_cut_energy",
+      "screen_id": "ls_r28_g4265_secondary_cut_energy",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r26_r24_reflected_norms",
+      "screen_id": "ls_r26_r24_reflected_norms",
+      "source": "leanstral",
+      "subject": "real analysis",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r27_g1803_wrap_quadrature",
+      "screen_id": "ls_r27_g1803_wrap_quadrature",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "restricted_family",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r30_p180_weighted_inversions",
+      "screen_id": "ls_r30_p180_weighted_inversions",
+      "source": "leanstral",
+      "subject": "inequalities",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r27_g1654_excursion_charges",
+      "screen_id": "ls_r27_g1654_excursion_charges",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r27_g1583_majority_substitutions",
+      "screen_id": "ls_r27_g1583_majority_substitutions",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r29_g4342_product_to_cyclic_sum",
+      "screen_id": "ls_r29_g4342_product_to_cyclic_sum",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r24_g3967_power_sorted_projection",
+      "screen_id": "ls_r24_g3967_power_sorted_projection",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r29_g853_symmetric_root_majorant",
+      "screen_id": "ls_r29_g853_symmetric_root_majorant",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r27_g1620_adjacent_sweeps",
+      "screen_id": "ls_r27_g1620_adjacent_sweeps",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r24_g3207_nesbitt_endpoint",
+      "screen_id": "ls_r24_g3207_nesbitt_endpoint",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r29_g1418_fifth_root_support",
+      "screen_id": "ls_r29_g1418_fifth_root_support",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r27_g215_lifted_slope_estimator",
+      "screen_id": "ls_r27_g215_lifted_slope_estimator",
+      "source": "goedel",
+      "subject": "number theory",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r24_g1956_median_altitude_weights",
+      "screen_id": "ls_r24_g1956_median_altitude_weights",
+      "source": "goedel",
+      "subject": "geometry",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r29_g1357_fourth_power_cauchy",
+      "screen_id": "ls_r29_g1357_fourth_power_cauchy",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r31_g3210_median_comparison",
+      "screen_id": "ls_r31_g3210_median_comparison",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r26_h95_cyclotomic_elimination",
+      "screen_id": "ls_r26_h95_cyclotomic_elimination",
+      "source": "leanstral",
+      "subject": "commutative algebra",
+      "scope": "restricted_family",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "C"
+        ],
+        "original_labels": [
+          "C",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r26_r155_quotient_bridges",
+      "screen_id": "ls_r26_r155_quotient_bridges",
+      "source": "leanstral",
+      "subject": "topology",
+      "scope": "restricted_family",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r29_g2734_square_root_denominator",
+      "screen_id": "ls_r29_g2734_square_root_denominator",
+      "source": "goedel",
+      "subject": "inequalities",
+      "scope": "local_strategy",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "lc_r30_p179_derivative_pair_stability",
+      "screen_id": "ls_r30_p179_derivative_pair_stability",
+      "source": "leanstral",
+      "subject": "algebra",
+      "scope": "restricted_family",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "primary": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "mixed": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "lc_r27_g3105_dyadic_matching",
+      "screen_id": "ls_r27_g3105_dyadic_matching",
+      "source": "goedel",
+      "subject": "combinatorics",
+      "scope": "local_strategy",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "primary": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "mixed": {
+        "letters": [
+          "C",
+          "B"
+        ],
+        "original_labels": [
+          "C",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    }
+  ]
+}

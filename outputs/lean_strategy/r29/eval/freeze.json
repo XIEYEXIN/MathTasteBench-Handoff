@@ -1,0 +1,94 @@
+{
+  "questions_sha256": "025d3b19cf92a916f8d80be3b5c545edb26fff1c40a445f2aaa9cdcab5ece720",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "9691f98d6744efeb073fe5b92522306a2ad0ddfc340d8d20dd0884a2985ba562",
+    "packet-0002.jsonl": "e148565d10a199b1b0e5791d10922b382147f36901bfc0a1eb5e8c0cb307efb0"
+  },
+  "keys": {
+    "0463518d30bcf35adce8c0c9213e7fbf": {
+      "id": "ls_r29_g1418_fifth_root_support",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "53d4404168a70439998e6e492e7ece3b": {
+      "id": "ls_r29_g2734_square_root_denominator",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "cbd54781b838b8fece2bde96a5f34fe0": {
+      "id": "ls_r29_g2851_triangle_reciprocals",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "9d107d3a7ada997c403d6a5ee8c64ca7": {
+      "id": "ls_r29_g1357_fourth_power_cauchy",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "92a115cbc16fb2c6b545577cc8fb361b": {
+      "id": "ls_r29_g4342_product_to_cyclic_sum",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "f51db12bdbb673453cc946ef6830febb": {
+      "id": "ls_r29_g853_symmetric_root_majorant",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "85e781d13338e145da81020482fda7d9": {
+      "id": "ls_r29_g2719_fourth_root_tangents",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "622cc4059f61af52b5618d739a2841ed": {
+      "id": "ls_r29_g2851_triangle_reciprocals",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "d43d6986334889ab2337a3a3095bec5d": {
+      "id": "ls_r29_g2734_square_root_denominator",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "fb903b5a8b9ec0bd4b52eb5b9c509523": {
+      "id": "ls_r29_g853_symmetric_root_majorant",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "658751b72ba060403248ce451fdb2398": {
+      "id": "ls_r29_g2719_fourth_root_tangents",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "aac3f7f46e4476cb6e67da10ca25e45b": {
+      "id": "ls_r29_g1357_fourth_power_cauchy",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e1e7f5bf5ad4adef02487f09cfcd523a": {
+      "id": "ls_r29_g1418_fifth_root_support",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "511c9a5ca5215c5235586761a9eff286": {
+      "id": "ls_r29_g4342_product_to_cyclic_sum",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

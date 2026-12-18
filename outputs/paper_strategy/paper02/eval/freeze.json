@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "347f52e11c79536e0b5f299c3b399a28ddc38c584b8f1c6f4cb41282dd871154",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "32b8f615e4742d480c6294583abc0f810e76b5ef8b71bc0b9cb0a9b746849bd3",
+    "packet-0002.jsonl": "bc29359859016a6e3c759be16b37b3506b09d572a50fe5b4fa4750a4f18645e8"
+  },
+  "keys": {
+    "f059aaf8eeb63f8018a6e9b6e860cfec": {
+      "id": "ps_paper02_opposite_edges",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "c15f8ed175c2330939f1aa8373af6f79": {
+      "id": "ps_paper02_padded_binary_block",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "987052da5332dfdeb3a50d3d92dad6ca": {
+      "id": "ps_paper02_shell_grouping",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "30a51a645bae8339a08383f4399e865b": {
+      "id": "ps_paper02_singular_grid",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "6defe9e38be8c76b1c4d67c9302675cd": {
+      "id": "ps_paper02_pooled_walk_states",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "cbcee1338871c5d1acbc598cb2dfdfe6": {
+      "id": "ps_paper02_quantile_supports",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "e84a69de2ad09d5f19e01589ed1459c9": {
+      "id": "ps_paper02_opposite_edges",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "2a531528c4c32953dc4156caee9cd46f": {
+      "id": "ps_paper02_singular_grid",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "320e31d7c83ca21ef8baa03ee3c6ff9a": {
+      "id": "ps_paper02_shell_grouping",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "b6465529b6d8bf17054671b5a55da253": {
+      "id": "ps_paper02_padded_binary_block",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "473760ae747ce7cf9504dbaf2dcea1f7": {
+      "id": "ps_paper02_pooled_walk_states",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "e578795bd7fb5c0b3fc82dbd29bb4e2a": {
+      "id": "ps_paper02_quantile_supports",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

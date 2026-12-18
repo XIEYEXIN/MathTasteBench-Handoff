@@ -1,0 +1,130 @@
+{
+  "questions_sha256": "026caa00043c6f8efe8bccfc449218f943c864020fefc24f80c0ae3cb3336ff1",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "968d80d56d287f50f003147359d515e4857f3267844ef23afe30bd7a751f413a",
+    "packet-0002.jsonl": "b842fdc3a6bc24a9eb7e8e7f7d1f9741fe66a1642f96e721f83ab732a084489d"
+  },
+  "keys": {
+    "1fa096ab06f414fcaa15168a518dfacd": {
+      "id": "ls_r28_g1558_reflection_stencil",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "b4cd12f0eca2ef32965b8e9c6223cd26": {
+      "id": "ls_r28_t2019_lifted_quartic",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "80cfd2dddbe860f35fc22c2ab8a64a62": {
+      "id": "ls_r28_g172_signed_block_selection",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "2e78b952a1391a42ee7b5e2fbd717fec": {
+      "id": "ls_r28_g337_coupled_rotations",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "194091113115808c9df08a38bf4cdd2b": {
+      "id": "ls_r28_g4265_secondary_cut_energy",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "9b0a45b4005018470fb8260f88cf3cde": {
+      "id": "ls_r28_t2090_quadratic_digit_pairing",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "1a85528a610c05656a7d4d838e6877c4": {
+      "id": "ls_r28_t1945_projective_sampling",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "31919e8ae55c68ddc21cc7eaaa076d8e": {
+      "id": "ls_r28_g3863_high_power_pins",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "696eb7e0259851393d2f41e026f24aa4": {
+      "id": "ls_r28_t1519_two_neighbor_score",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "86fe9f3c38a90c9c98ddd79cbbfaec8b": {
+      "id": "ls_r28_g457_digit_context",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "ad4abde1ad3465bd71054a2495d93afe": {
+      "id": "ls_r28_g457_digit_context",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "a05ff32bcc7ec058dadd82662ad2175d": {
+      "id": "ls_r28_t1945_projective_sampling",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "eba738b9fe7cb46388b94a33f3625c3e": {
+      "id": "ls_r28_t2090_quadratic_digit_pairing",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "f027abf45f0a9cd12aa6cf170294afa1": {
+      "id": "ls_r28_g4265_secondary_cut_energy",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "854bf09c6f71ff42403d39e254906938": {
+      "id": "ls_r28_g1558_reflection_stencil",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "7f80e7cc62737c001759c7d132843ad9": {
+      "id": "ls_r28_t1519_two_neighbor_score",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "d147a447e79494e5698b5909fce20dbc": {
+      "id": "ls_r28_t2019_lifted_quartic",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "ce5ec76cca489077e71a5f1fbc62fc6f": {
+      "id": "ls_r28_g172_signed_block_selection",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "a7c3e07b943aff2509e8b96c3439d35f": {
+      "id": "ls_r28_g3863_high_power_pins",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "f1d709865ad3dfb8a7c53f4ff288df81": {
+      "id": "ls_r28_g337_coupled_rotations",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

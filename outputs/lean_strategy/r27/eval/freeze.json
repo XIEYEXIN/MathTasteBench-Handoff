@@ -1,0 +1,130 @@
+{
+  "questions_sha256": "663d1fd3edbfa2f0b3faa1be0b1ed8e57724db731cf10bb6ead0b48dd2097bb7",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "811d077a05b139761fc2e8fe9203e38f3f2a017311a197f8d55821317f682537",
+    "packet-0002.jsonl": "4a876f8e8e1da2cfd476466476699c174c2b76abbd14ad75e48afd68cee31d74"
+  },
+  "keys": {
+    "fdfbc5ccbac472c566474154d7ab009d": {
+      "id": "ls_r27_g216_rook_orbits",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "a9772f7b669f6a90dd403ab3568dd657": {
+      "id": "ls_r27_g3105_dyadic_matching",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "dd86323d580f0568e2ed3cb4171b2ebc": {
+      "id": "ls_r27_g1654_excursion_charges",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "6dd10df40ea9558d3b9db2647e79c86f": {
+      "id": "ls_r27_g1803_wrap_quadrature",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "8dfa4b7ef8fa96908315c875018d1b18": {
+      "id": "ls_r27_g322_mixed_decimal_blocks",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "b37e5123400bc619466f8e239677ebdd": {
+      "id": "ls_r27_g1583_majority_substitutions",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "5f281bebaf9a1fc97868b1fd5f236e1d": {
+      "id": "ls_r27_g2075_generator_normalization",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "11295ddf0bb953c4370e828a7b70a6da": {
+      "id": "ls_r27_g1937_incidence_caps",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "abda0da832811d739427243ccf4e0790": {
+      "id": "ls_r27_g215_lifted_slope_estimator",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "430ee86b977d6325e99dacd8f8181912": {
+      "id": "ls_r27_g1620_adjacent_sweeps",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "f937315f3124f754751454c7ef727927": {
+      "id": "ls_r27_g1654_excursion_charges",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "d54a1a243cc21d887dd4f5cbe8dd19fc": {
+      "id": "ls_r27_g2075_generator_normalization",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "7ede70c30ff345ba9021cdf377925488": {
+      "id": "ls_r27_g1620_adjacent_sweeps",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "07da647c361ab79cdf8a516e0308ffb2": {
+      "id": "ls_r27_g1803_wrap_quadrature",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "5d4d65b39556654e079fdaac5859eb7c": {
+      "id": "ls_r27_g216_rook_orbits",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "f615345571a7585faeca4058d9d7397c": {
+      "id": "ls_r27_g322_mixed_decimal_blocks",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "4470d6de2784847d9c14360d8c6c310c": {
+      "id": "ls_r27_g1937_incidence_caps",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "36e506f7c9af3325d66ebdee97dce1a8": {
+      "id": "ls_r27_g215_lifted_slope_estimator",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "6de5cafdfafc2d3bb61c761a5fd535fa": {
+      "id": "ls_r27_g1583_majority_substitutions",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "d667f235a5a62e8160ec2794df51551d": {
+      "id": "ls_r27_g3105_dyadic_matching",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

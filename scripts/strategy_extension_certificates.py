@@ -4,7 +4,7 @@ Use the same variables, term orders and denominators as each preference_evidence
 All expansions are over Z. This is a check of the computations, not a Lean kernel check.
 """
 from itertools import permutations, product
-from math import prod
+from math import comb, prod
 
 from sympy import Matrix, Rational, ZZ, symbols
 from sympy.polys.rings import ring
@@ -385,6 +385,76 @@ def paper_discrete_checks():
     print("Verified three revised paper obstacles, tournament moments and splice recursion")
 
 
+def paper_analysis_checks():
+    base = [(1,-1,2),(1,-1,-2),(1,2,0),(2,-1,0),(0,1,-2)]
+    for v, det, idx, value in [((2,1,1),2280,0,Rational(1,19)),
+                               ((1,-2,1),-1880,5,-Rational(3,47)),
+                               ((1,0,-2),640,4,-Rational(3,16))]:
+        M = Matrix([(a*a,a*b,a*c,b*b,b*c,c*c) for a,b,c in base+[v]]).T
+        solution = M.inv()*Matrix([1,0,0,1,0,1])
+        assert M.det() == det and solution[idx] == value
+        assert (min(solution) > 0) == (idx == 0)
+
+    # Extract the second-order loss on four points using exact arithmetic.
+    t, x, u = symbols("t x u")
+    a = Rational(1,2)
+    pairs = [(a,0),(-a,0),(a+3*t*t,t)]
+    signs = list(product((-1,1), repeat=2))
+    B = [[1+s*X+v*Y for X,Y in signs] for s,v in pairs]
+    k = [sum(1/b for b in row)/4 for row in B]
+    K = k[0]
+    harmonic = 2/(1/K+1/k[2])
+    assert K == Rational(4,3) and k[2].diff(t,2).subs(t,0)/2 == Rational(256,27)
+    for h,j,z,target in [
+        (Rational(3,5),-Rational(1,3),-Rational(37,12),(-Rational(181,900),-Rational(17,300))),
+        (Rational(2,3),-Rational(1,4),-Rational(13,4),(Rational(5,144),-Rational(17,48))),
+        (Rational(3,5),Rational(1,4),-Rational(31,12),(-Rational(1439,3600),Rational(161,3600))),
+    ]:
+        g = [1-h*t*Y+j*t*X*Y+z*t*t*X for X,Y in signs]
+        gaps = [(c*sum(v*v*b for v,b in zip(g,row))/4-harmonic)/K for c,row in zip(k,B)]
+        assert all(f.subs(t,0) == f.diff(t).subs(t,0) == 0 for f in gaps)
+        terms = [f.diff(t,2).subs(t,0)/2 for f in gaps]
+        assert terms[0] < terms[1] and tuple(terms[1:]) == target
+
+    def test(counts):
+        return sum(comb(11,j)*x**j*(1-x)**(11-j) for j in counts)
+
+    f = test([0,2,4,7,9,11])
+    derivative = f.diff(x).subs(x,(1+2*u)/(2+2*u))
+    assert (f-f.subs(x,1-x)).expand() == 0
+    assert (derivative*128*(1+u)**10/11).cancel().expand() == (
+        128*u**10+1008*u**5+1680*u**4+1080*u**3+315*u**2+35*u)
+    for S,i,diff in [([0,2,3,8,9,11],1,495170830),([0,3,4,7,8,11],2,9773676000)]:
+        f = test(S)
+        assert (f.subs(x,Rational(i+1,10))-f.subs(x,Rational(i,10)))*10**11 == diff
+
+    def gap(h,c,d,sign):
+        return ((3+h*x+Rational(3*d,2)*x*x)*(1+2*x**6-3*sign*x**4)
+                - 3*(1+c*x+d*x*x)*(1-sign*x**3)**2)
+
+    same = gap(Rational(121,10),3,3,1)
+    assert (same-x*(x-1)**2*(152*x**4+199*x**3+63*x**2+17*x+31)/10).expand() == 0
+    other = gap(Rational(121,10),3,3,-1)
+    low = (640*(1+u)**7*other.subs(x,u/(2+2*u))).cancel().expand()
+    high = (640*other.subs(x,u+a)/(2*u+1)).cancel().expand()
+    assert low == (u*(39*u**6+249*u**5+4086*u**4+10360*u**3+10800*u*u+5232*u+992)).expand()
+    assert high == 4864*u**6+19872*u**5+37296*u**4+34192*u**3+13704*u*u-30*u+39
+    assert 30**2 < 4*13704*39
+    assert gap(Rational(104,25),1,1,-1).subs(x,Rational(7,15)) == -Rational(26923631,4271484375)
+    assert gap(Rational(243,25),2,4,-1).subs(x,Rational(8,15)) == -Rational(6685576,1423828125)
+
+    h = [1,7,10,11,11,10,4]
+    for widths, moment in [([4,10,13,12,11,7,2],0), ([4,10,13,13,10,7,2],-128),
+                           ([4,10,12,13,11,7,2],113)]:
+        assert sum(widths) == 59 and min(widths) > 0
+        assert all(2*b >= a+c for a,b,c in zip(widths,widths[1:],widths[2:]))
+        total = 0
+        for i,(v,w,y,z) in enumerate(zip(h,h[1:],widths,widths[1:]),-3):
+            total += ((i+t)*(v+(w-v)*t)*(y+(z-y)*t)).integrate((t,0,1))
+        assert 12*total == moment
+    print("Verified five analytic and geometric decisions in paper05")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O to keep certificate assertions active")
@@ -393,3 +463,4 @@ if __name__ == "__main__":
     triangle_checks()
     paper_checks()
     paper_discrete_checks()
+    paper_analysis_checks()

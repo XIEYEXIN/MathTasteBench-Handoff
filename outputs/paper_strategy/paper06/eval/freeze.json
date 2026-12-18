@@ -1,0 +1,58 @@
+{
+  "questions_sha256": "bd9cba543a6282c90d4910c8d78b159432db86153a577c146964de1b81ad60e1",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "c42980015a94538d7c8795de6513e79d91caade2f5397b1346fa1fff85fa0e4c",
+    "packet-0002.jsonl": "559ece8bb43ecb1c14276a0a8ce606c7ea04af2da9a9479965a87056c86857fa"
+  },
+  "keys": {
+    "9b43196e75c157607e37b4d5da8da7d7": {
+      "id": "ps_paper06_hierarchy_summary",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "20848f0d6c1bd4ead701023b0845d2eb": {
+      "id": "ps_paper06_dyadic_floor",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "2a3b74096776abf31cbe4a57799afb38": {
+      "id": "ps_paper06_axis_corrections",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "ec8d69eab0dc77f9ad28b956c73e8dd3": {
+      "id": "ps_paper06_merger_budgets",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "68bc81285ae9e726d3950ad053a6a6ae": {
+      "id": "ps_paper06_merger_budgets",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "d10bc44619b51bf3b239178a3bb265fd": {
+      "id": "ps_paper06_axis_corrections",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "331811f3f77fd72454180c30828de048": {
+      "id": "ps_paper06_dyadic_floor",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "74d87824f979a0d1f331b2a9994e4ba5": {
+      "id": "ps_paper06_hierarchy_summary",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

@@ -1,0 +1,1438 @@
+{
+  "questions_sha256": "7aec63d9e780e227e474964a22afff850030e5523e7e27db4213c7ecfd141c19",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "screening_batches": 5,
+  "screened_problems": 20,
+  "all_screened_versions": {
+    "questions": 23,
+    "both_correct": 18,
+    "one_correct": 3,
+    "both_wrong": 2,
+    "paired_accuracy": 0.782608695652174,
+    "original_correct": 19,
+    "rotated_correct": 20,
+    "correct_responses": 39,
+    "same_letter": 1,
+    "same_choice": 20,
+    "same_wrong_choice": 2
+  },
+  "selected": {
+    "screen": {
+      "questions": 20,
+      "both_correct": 16,
+      "one_correct": 2,
+      "both_wrong": 2,
+      "paired_accuracy": 0.8,
+      "original_correct": 17,
+      "rotated_correct": 17,
+      "correct_responses": 34,
+      "same_letter": 1,
+      "same_choice": 18,
+      "same_wrong_choice": 2
+    },
+    "retest": {
+      "questions": 20,
+      "both_correct": 16,
+      "one_correct": 3,
+      "both_wrong": 1,
+      "paired_accuracy": 0.8,
+      "original_correct": 17,
+      "rotated_correct": 18,
+      "correct_responses": 35,
+      "same_letter": 1,
+      "same_choice": 17,
+      "same_wrong_choice": 1
+    }
+  },
+  "groups": {
+    "source": {
+      "arxiv": {
+        "screen": {
+          "questions": 20,
+          "both_correct": 16,
+          "one_correct": 2,
+          "both_wrong": 2,
+          "paired_accuracy": 0.8,
+          "original_correct": 17,
+          "rotated_correct": 17,
+          "correct_responses": 34,
+          "same_letter": 1,
+          "same_choice": 18,
+          "same_wrong_choice": 2
+        },
+        "retest": {
+          "questions": 20,
+          "both_correct": 16,
+          "one_correct": 3,
+          "both_wrong": 1,
+          "paired_accuracy": 0.8,
+          "original_correct": 17,
+          "rotated_correct": 18,
+          "correct_responses": 35,
+          "same_letter": 1,
+          "same_choice": 17,
+          "same_wrong_choice": 1
+        }
+      }
+    },
+    "subject": {
+      "algebraic combinatorics": {
+        "screen": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        }
+      },
+      "analysis": {
+        "screen": {
+          "questions": 3,
+          "both_correct": 3,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 3,
+          "rotated_correct": 3,
+          "correct_responses": 6,
+          "same_letter": 0,
+          "same_choice": 3,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 3,
+          "both_correct": 3,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 3,
+          "rotated_correct": 3,
+          "correct_responses": 6,
+          "same_letter": 0,
+          "same_choice": 3,
+          "same_wrong_choice": 0
+        }
+      },
+      "combinatorics": {
+        "screen": {
+          "questions": 2,
+          "both_correct": 2,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 0,
+          "same_choice": 2,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 2,
+          "both_correct": 2,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 2,
+          "rotated_correct": 2,
+          "correct_responses": 4,
+          "same_letter": 0,
+          "same_choice": 2,
+          "same_wrong_choice": 0
+        }
+      },
+      "extremal combinatorics": {
+        "screen": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 1,
+          "both_correct": 0,
+          "one_correct": 1,
+          "both_wrong": 0,
+          "paired_accuracy": 0.0,
+          "original_correct": 0,
+          "rotated_correct": 1,
+          "correct_responses": 1,
+          "same_letter": 1,
+          "same_choice": 0,
+          "same_wrong_choice": 0
+        }
+      },
+      "geometry": {
+        "screen": {
+          "questions": 2,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.5,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 2,
+          "same_wrong_choice": 1
+        },
+        "retest": {
+          "questions": 2,
+          "both_correct": 1,
+          "one_correct": 1,
+          "both_wrong": 0,
+          "paired_accuracy": 0.5,
+          "original_correct": 2,
+          "rotated_correct": 1,
+          "correct_responses": 3,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        }
+      },
+      "graph theory": {
+        "screen": {
+          "questions": 2,
+          "both_correct": 1,
+          "one_correct": 1,
+          "both_wrong": 0,
+          "paired_accuracy": 0.5,
+          "original_correct": 1,
+          "rotated_correct": 2,
+          "correct_responses": 3,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 2,
+          "both_correct": 1,
+          "one_correct": 1,
+          "both_wrong": 0,
+          "paired_accuracy": 0.5,
+          "original_correct": 1,
+          "rotated_correct": 2,
+          "correct_responses": 3,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        }
+      },
+      "harmonic analysis": {
+        "screen": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        }
+      },
+      "linear algebra": {
+        "screen": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        }
+      },
+      "probabilistic combinatorics": {
+        "screen": {
+          "questions": 1,
+          "both_correct": 0,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.0,
+          "original_correct": 0,
+          "rotated_correct": 0,
+          "correct_responses": 0,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 1
+        },
+        "retest": {
+          "questions": 1,
+          "both_correct": 0,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.0,
+          "original_correct": 0,
+          "rotated_correct": 0,
+          "correct_responses": 0,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 1
+        }
+      },
+      "probability": {
+        "screen": {
+          "questions": 5,
+          "both_correct": 5,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 5,
+          "rotated_correct": 5,
+          "correct_responses": 10,
+          "same_letter": 0,
+          "same_choice": 5,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 5,
+          "both_correct": 5,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 5,
+          "rotated_correct": 5,
+          "correct_responses": 10,
+          "same_letter": 0,
+          "same_choice": 5,
+          "same_wrong_choice": 0
+        }
+      },
+      "real analysis": {
+        "screen": {
+          "questions": 1,
+          "both_correct": 0,
+          "one_correct": 1,
+          "both_wrong": 0,
+          "paired_accuracy": 0.0,
+          "original_correct": 1,
+          "rotated_correct": 0,
+          "correct_responses": 1,
+          "same_letter": 1,
+          "same_choice": 0,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 1,
+          "both_correct": 1,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 1,
+          "rotated_correct": 1,
+          "correct_responses": 2,
+          "same_letter": 0,
+          "same_choice": 1,
+          "same_wrong_choice": 0
+        }
+      }
+    },
+    "scope": {
+      "paper_node_constructed": {
+        "screen": {
+          "questions": 13,
+          "both_correct": 9,
+          "one_correct": 2,
+          "both_wrong": 2,
+          "paired_accuracy": 0.6923076923076923,
+          "original_correct": 10,
+          "rotated_correct": 10,
+          "correct_responses": 20,
+          "same_letter": 1,
+          "same_choice": 11,
+          "same_wrong_choice": 2
+        },
+        "retest": {
+          "questions": 13,
+          "both_correct": 9,
+          "one_correct": 3,
+          "both_wrong": 1,
+          "paired_accuracy": 0.6923076923076923,
+          "original_correct": 10,
+          "rotated_correct": 11,
+          "correct_responses": 21,
+          "same_letter": 1,
+          "same_choice": 10,
+          "same_wrong_choice": 1
+        }
+      },
+      "paper_obstruction": {
+        "screen": {
+          "questions": 7,
+          "both_correct": 7,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 7,
+          "rotated_correct": 7,
+          "correct_responses": 14,
+          "same_letter": 0,
+          "same_choice": 7,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 7,
+          "both_correct": 7,
+          "one_correct": 0,
+          "both_wrong": 0,
+          "paired_accuracy": 1.0,
+          "original_correct": 7,
+          "rotated_correct": 7,
+          "correct_responses": 14,
+          "same_letter": 0,
+          "same_choice": 7,
+          "same_wrong_choice": 0
+        }
+      }
+    },
+    "gold": {
+      "A": {
+        "screen": {
+          "questions": 9,
+          "both_correct": 8,
+          "one_correct": 1,
+          "both_wrong": 0,
+          "paired_accuracy": 0.8888888888888888,
+          "original_correct": 9,
+          "rotated_correct": 8,
+          "correct_responses": 17,
+          "same_letter": 1,
+          "same_choice": 8,
+          "same_wrong_choice": 0
+        },
+        "retest": {
+          "questions": 9,
+          "both_correct": 8,
+          "one_correct": 1,
+          "both_wrong": 0,
+          "paired_accuracy": 0.8888888888888888,
+          "original_correct": 8,
+          "rotated_correct": 9,
+          "correct_responses": 17,
+          "same_letter": 1,
+          "same_choice": 8,
+          "same_wrong_choice": 0
+        }
+      },
+      "B": {
+        "screen": {
+          "questions": 5,
+          "both_correct": 3,
+          "one_correct": 1,
+          "both_wrong": 1,
+          "paired_accuracy": 0.6,
+          "original_correct": 3,
+          "rotated_correct": 4,
+          "correct_responses": 7,
+          "same_letter": 0,
+          "same_choice": 4,
+          "same_wrong_choice": 1
+        },
+        "retest": {
+          "questions": 5,
+          "both_correct": 3,
+          "one_correct": 2,
+          "both_wrong": 0,
+          "paired_accuracy": 0.6,
+          "original_correct": 4,
+          "rotated_correct": 4,
+          "correct_responses": 8,
+          "same_letter": 0,
+          "same_choice": 3,
+          "same_wrong_choice": 0
+        }
+      },
+      "C": {
+        "screen": {
+          "questions": 6,
+          "both_correct": 5,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.8333333333333334,
+          "original_correct": 5,
+          "rotated_correct": 5,
+          "correct_responses": 10,
+          "same_letter": 0,
+          "same_choice": 6,
+          "same_wrong_choice": 1
+        },
+        "retest": {
+          "questions": 6,
+          "both_correct": 5,
+          "one_correct": 0,
+          "both_wrong": 1,
+          "paired_accuracy": 0.8333333333333334,
+          "original_correct": 5,
+          "rotated_correct": 5,
+          "correct_responses": 10,
+          "same_letter": 0,
+          "same_choice": 6,
+          "same_wrong_choice": 1
+        }
+      }
+    },
+    "screen_correct": {
+      "0": {
+        "questions": 2,
+        "both_correct": 0,
+        "one_correct": 1,
+        "both_wrong": 1,
+        "paired_accuracy": 0.0,
+        "original_correct": 1,
+        "rotated_correct": 0,
+        "correct_responses": 1,
+        "same_letter": 0,
+        "same_choice": 1,
+        "same_wrong_choice": 1
+      },
+      "1": {
+        "questions": 2,
+        "both_correct": 1,
+        "one_correct": 1,
+        "both_wrong": 0,
+        "paired_accuracy": 0.5,
+        "original_correct": 1,
+        "rotated_correct": 2,
+        "correct_responses": 3,
+        "same_letter": 0,
+        "same_choice": 1,
+        "same_wrong_choice": 0
+      },
+      "2": {
+        "questions": 16,
+        "both_correct": 15,
+        "one_correct": 1,
+        "both_wrong": 0,
+        "paired_accuracy": 0.9375,
+        "original_correct": 15,
+        "rotated_correct": 16,
+        "correct_responses": 31,
+        "same_letter": 1,
+        "same_choice": 15,
+        "same_wrong_choice": 0
+      }
+    }
+  },
+  "position_counts": {
+    "screen": {
+      "A": {
+        "gold": 15,
+        "picked": 18,
+        "correct": 14
+      },
+      "B": {
+        "gold": 14,
+        "picked": 12,
+        "correct": 11
+      },
+      "C": {
+        "gold": 11,
+        "picked": 10,
+        "correct": 9
+      }
+    },
+    "retest": {
+      "A": {
+        "gold": 15,
+        "picked": 16,
+        "correct": 13
+      },
+      "B": {
+        "gold": 14,
+        "picked": 15,
+        "correct": 13
+      },
+      "C": {
+        "gold": 11,
+        "picked": 9,
+        "correct": 9
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "pc_paper04_seam_feasibility",
+      "screen_id": "ps_paper04_seam_feasibility",
+      "source": "arxiv",
+      "subject": "combinatorics",
+      "scope": "paper_obstruction",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper04_equitable_schedule",
+      "screen_id": "ps_paper04_equitable_schedule",
+      "source": "arxiv",
+      "subject": "graph theory",
+      "scope": "paper_obstruction",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper04_overlap_preconditioning",
+      "screen_id": "ps_paper04_overlap_preconditioning",
+      "source": "arxiv",
+      "subject": "probability",
+      "scope": "paper_obstruction",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper01_merger_count",
+      "screen_id": "ps_paper01_merger_count",
+      "source": "arxiv",
+      "subject": "probability",
+      "scope": "paper_obstruction",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper01_reflection_pairing",
+      "screen_id": "ps_paper01_reflection_pairing",
+      "source": "arxiv",
+      "subject": "harmonic analysis",
+      "scope": "paper_obstruction",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper02_pooled_walk_states",
+      "screen_id": "ps_paper02_pooled_walk_states",
+      "source": "arxiv",
+      "subject": "probability",
+      "scope": "paper_node_constructed",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper02_padded_binary_block",
+      "screen_id": "ps_paper02_padded_binary_block",
+      "source": "arxiv",
+      "subject": "combinatorics",
+      "scope": "paper_node_constructed",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper02_opposite_edges",
+      "screen_id": "ps_paper02_opposite_edges",
+      "source": "arxiv",
+      "subject": "geometry",
+      "scope": "paper_node_constructed",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "B",
+          "A"
+        ],
+        "original_labels": [
+          "B",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "pc_paper02_quantile_supports",
+      "screen_id": "ps_paper02_quantile_supports",
+      "source": "arxiv",
+      "subject": "probability",
+      "scope": "paper_node_constructed",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper02_singular_grid",
+      "screen_id": "ps_paper02_singular_grid",
+      "source": "arxiv",
+      "subject": "analysis",
+      "scope": "paper_obstruction",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper02_shell_grouping",
+      "screen_id": "ps_paper02_shell_grouping",
+      "source": "arxiv",
+      "subject": "analysis",
+      "scope": "paper_obstruction",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper03_redirected_pairs",
+      "screen_id": "ps_paper03_redirected_pairs",
+      "source": "arxiv",
+      "subject": "extremal combinatorics",
+      "scope": "paper_node_constructed",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "B",
+          "B"
+        ],
+        "original_labels": [
+          "B",
+          "A"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "pc_paper03_completion_slices",
+      "screen_id": "ps_paper03_completion_slices",
+      "source": "arxiv",
+      "subject": "algebraic combinatorics",
+      "scope": "paper_node_constructed",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper03_tournament_sampling",
+      "screen_id": "ps_paper03_tournament_sampling",
+      "source": "arxiv",
+      "subject": "probabilistic combinatorics",
+      "scope": "paper_node_constructed",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          false,
+          false
+        ],
+        "n_correct": 0,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper03_prescribed_splices",
+      "screen_id": "ps_paper03_prescribed_splices",
+      "source": "arxiv",
+      "subject": "graph theory",
+      "scope": "paper_node_constructed",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "retest": {
+        "letters": [
+          "A",
+          "C"
+        ],
+        "original_labels": [
+          "A",
+          "B"
+        ],
+        "correct": [
+          false,
+          true
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      }
+    },
+    {
+      "id": "pc_paper05_active_slacks",
+      "screen_id": "ps_paper05_active_slacks",
+      "source": "arxiv",
+      "subject": "linear algebra",
+      "scope": "paper_node_constructed",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper05_trial_density",
+      "screen_id": "ps_paper05_trial_density",
+      "source": "arxiv",
+      "subject": "analysis",
+      "scope": "paper_node_constructed",
+      "gold": "C",
+      "screen": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "C",
+          "A"
+        ],
+        "original_labels": [
+          "C",
+          "C"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper05_crossing_test",
+      "screen_id": "ps_paper05_crossing_test",
+      "source": "arxiv",
+      "subject": "probability",
+      "scope": "paper_node_constructed",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper05_signed_scalar",
+      "screen_id": "ps_paper05_signed_scalar",
+      "source": "arxiv",
+      "subject": "real analysis",
+      "scope": "paper_node_constructed",
+      "gold": "A",
+      "screen": {
+        "letters": [
+          "A",
+          "A"
+        ],
+        "original_labels": [
+          "A",
+          "C"
+        ],
+        "correct": [
+          true,
+          false
+        ],
+        "n_correct": 1,
+        "same_choice": false
+      },
+      "retest": {
+        "letters": [
+          "A",
+          "B"
+        ],
+        "original_labels": [
+          "A",
+          "A"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    },
+    {
+      "id": "pc_paper05_centered_body",
+      "screen_id": "ps_paper05_centered_body",
+      "source": "arxiv",
+      "subject": "geometry",
+      "scope": "paper_node_constructed",
+      "gold": "B",
+      "screen": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      },
+      "retest": {
+        "letters": [
+          "B",
+          "C"
+        ],
+        "original_labels": [
+          "B",
+          "B"
+        ],
+        "correct": [
+          true,
+          true
+        ],
+        "n_correct": 2,
+        "same_choice": true
+      }
+    }
+  ],
+  "length_diagnostics": {
+    "questions": 20,
+    "median_prefix_characters": 373.0,
+    "all_equal": 13,
+    "any_tie": 19,
+    "iid_uniform_expected_passes": 2.2222222222222223,
+    "shared_uniform_expected_passes": 6.666666666666667,
+    "shortest": {
+      "unique": 4,
+      "correct_when_unique": 3,
+      "expected_passes_independent_ties": 4.694444444444445,
+      "expected_passes_shared_ties": 7.833333333333333
+    },
+    "middle": {
+      "unique": 1,
+      "correct_when_unique": 0,
+      "expected_passes_independent_ties": 1.9444444444444444,
+      "expected_passes_shared_ties": 5.333333333333333
+    },
+    "longest": {
+      "unique": 4,
+      "correct_when_unique": 2,
+      "expected_passes_independent_ties": 3.6944444444444446,
+      "expected_passes_shared_ties": 6.833333333333333
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "questions_sha256": "32d19eb9c3c365863db78f6d0329225f6861bbef86b6b39deb3039bab020aa5c",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "3dd0a938fcbafc7653853c957fc51647ce223f1d1a608eba9182a4b56214b35d",
+    "packet-0002.jsonl": "e8897263062909279f714a4b703f6b94f2b2c2f761d39c1c1b55bacb7d5d7794"
+  },
+  "keys": {
+    "064b624c360cc0ace5f3fc767cefc788": {
+      "id": "ls_r31_t766_subsequence_checksum",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "bc46d706d2cc9c2fcc7125b4059f88ad": {
+      "id": "ls_r31_t1107_floor_jump_reserve",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "9ca38afdd89d9e4b09ced8b0054bcabe": {
+      "id": "ls_r31_t1942_fourth_binomial_moments",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "3715a706a495ce58227b1f2df7809780": {
+      "id": "ls_r31_t2275_cyclic_zero_intervals",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "66f61da55515a5c3555ac117888ab1dd": {
+      "id": "ls_r31_g2230_acute_square_weights",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "3a75b39606dd2d0963e32bd5d591ed84": {
+      "id": "ls_r31_g572_inradius_bisectors",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "e7ebe13c247f03931fc41e6ab8326b67": {
+      "id": "ls_r31_g3031_bisector_product_cost",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "7423d71b1b64394964c88a7a4bf1601f": {
+      "id": "ls_r31_g3210_median_comparison",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "07af3a8835e00cc49730f0e148b56459": {
+      "id": "ls_r31_t2275_cyclic_zero_intervals",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "fe961b4a7cc0b1ec31197429cd4cb414": {
+      "id": "ls_r31_t1107_floor_jump_reserve",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "63a64699bcdbed9363519481b89d8f40": {
+      "id": "ls_r31_t1942_fourth_binomial_moments",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "217aa684349dd212337c9dcb13d3d8a7": {
+      "id": "ls_r31_g572_inradius_bisectors",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "b584f16e3f2eb467ec7d60facc5478d5": {
+      "id": "ls_r31_g3031_bisector_product_cost",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "2efb79bd3bc14b5e98902ebe901cc6ab": {
+      "id": "ls_r31_g3210_median_comparison",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "dd573e91e82988584e6e5ff8321c9966": {
+      "id": "ls_r31_t766_subsequence_checksum",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "3a857fc7918bf48cc03ff9812be2767a": {
+      "id": "ls_r31_g2230_acute_square_weights",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

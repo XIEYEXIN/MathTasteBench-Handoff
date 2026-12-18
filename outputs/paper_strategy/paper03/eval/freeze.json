@@ -1,0 +1,58 @@
+{
+  "questions_sha256": "df33dd9b2d2d37bee0fdaaf5db4739221147da3b71e51507c59ff5aa7784716b",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "64011167a1f9b57cb9d2b5bf73bad9b455d949060e190076484c6e6fdc291fd6",
+    "packet-0002.jsonl": "63cf829df17144e7e68ecfcb82a7550dd7615daf8c1682ba78806c1b456d3e13"
+  },
+  "keys": {
+    "eb1e0e3a881058dc155ea28004260259": {
+      "id": "ps_paper03_prescribed_splices",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "62e8a6d52ac08c902422b968e5f4d476": {
+      "id": "ps_paper03_completion_slices",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "4061a69f364d2719da109838aebfca11": {
+      "id": "ps_paper03_redirected_pairs",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "30fa1c9a2b13743c8b257208a51fd19c": {
+      "id": "ps_paper03_tournament_sampling",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "cc20b49b4e633537a85e24178d7d9571": {
+      "id": "ps_paper03_redirected_pairs",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "c1b7711bc0db09d58393c85d59584e21": {
+      "id": "ps_paper03_prescribed_splices",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "24f61dc50b19df282dde2c8f4bfc0406": {
+      "id": "ps_paper03_tournament_sampling",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "a46f1538c7f1be586b3dff9720c91e92": {
+      "id": "ps_paper03_completion_slices",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

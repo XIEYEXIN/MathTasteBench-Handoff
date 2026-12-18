@@ -1,8 +1,9 @@
-"""Replay anonymized packets and scores, optionally checking the upstream Lean archives."""
+"""Replay anonymized packets and scores, optionally checking the upstream Lean archives and paper PDFs."""
 import argparse
 import collections
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from blind_batch import digest
@@ -55,6 +56,23 @@ def upstream(qs, args):
             if not wanted:
                 break
         require(not wanted, f"Missing Goedel {config} rows")
+    for q in qs:
+        if q["source"] != "arxiv":
+            continue
+        ref = q["source_record"]
+        version = ref["arxiv"]
+        require(re.fullmatch(r"\d{4}\.\d{4,5}v[1-9]\d*", version)
+                and q["problem_id"] == "arxiv/" + version.split("v")[0]
+                and q["method"] in {"paper_obstruction", "paper_node_constructed"}
+                and ref["title"] and ref["authors"] and ref["pages"] and min(ref["pages"]) >= 1
+                and ref["locator"] and ref["paper_evidence"] and ref["adaptation"]
+                and ref["url"] == f"https://arxiv.org/pdf/{version}#page={ref['pages'][0]}"
+                and re.fullmatch(r"[0-9a-f]{64}", ref["pdf_sha256"]), q["id"] + " paper metadata")
+        if args.paper_pdfs:
+            pdf = args.paper_pdfs / (version + ".pdf")
+            if not pdf.exists():
+                pdf = args.paper_pdfs / (version.split("v")[0] + ".pdf")
+            require(digest(pdf) == ref["pdf_sha256"], f"{pdf}: source PDF mismatch")
     if args.leanstral:
         for q in qs:
             if q["source"] != "leanstral":
@@ -143,10 +161,12 @@ if __name__ == "__main__":
     parser.add_argument("--goedel", type=Path, help="Path to the pinned iter2/train.parquet (needs PyArrow)")
     parser.add_argument("--goedel-iter1", type=Path, help="Path to the pinned iter1/train.parquet (needs PyArrow)")
     parser.add_argument("--leanstral", type=Path, help="Root of the pinned Leanstral repository")
+    parser.add_argument("--paper-pdfs", type=Path, help="Directory of original arXiv PDFs named ID[vN].pdf")
     parser.add_argument("runs", nargs="*", help="Batch names, default all scored batches")
     args = parser.parse_args()
-    runs = [BASE / r for r in args.runs] if args.runs else sorted(
-        p.parent.parent.parent for p in BASE.glob("*/eval/results/summary.json"))
+    papers = BASE.parent / "paper_strategy"
+    runs = [(papers if r.startswith("paper") else BASE) / r for r in args.runs] if args.runs else sorted(
+        p.parent.parent.parent for root in (BASE, papers) for p in root.glob("*/eval/results/summary.json"))
     require(runs, "No scored batches")
     agents, unique = set(), {}
     for folder in runs:

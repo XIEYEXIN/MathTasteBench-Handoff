@@ -4,24 +4,22 @@ MathTasteBench 测试模型在数学证明中选择下一步策略的能力。�
 
 | 题集 | 用途 | 题数 | GPT-5.6-Sol 双顺序通过率 |
 |---|---|---:|---:|
-| [正式题集](outputs/official.json) | AoPS 长证明、HLE 难题精选与 Lean 数学策略 | 310 | 45.2%（140/310） |
+| [正式题集](outputs/official.json) | AoPS 长证明、HLE 难题精选与 Lean 数学策略 | 350 | 44.6%（156/350） |
 | [尝试题集](outputs/preliminary.json) | HLE 造题实验 166 题、Lean 证明轨迹实验 98 题 | 264 | 93.2%（246/264） |
 
-两份清单按改造题 ID 去重，保留同一源题的不同分叉。正式集沿用[原 250 题](https://github.com/XIEYEXIN/MathTasteBench-Handoff/blob/1336cf7/outputs/official.json)的历史成绩（120/250），加上 Lean 60 题的独立主复测（20/60）。整套 310 题尚未统一独立复测。
+两份清单按改造题 ID 去重，保留同一源题的不同分叉。正式集沿用[原 250 题](https://github.com/XIEYEXIN/MathTasteBench-Handoff/blob/1336cf7/outputs/official.json)的历史成绩（120/250），加上两批 Lean 题的独立主复测（20/60 和 16/40）。整套 350 题尚未统一独立复测。
 
 [造题方法](docs/benchmark.md) · [复算成绩](#复算成绩) · [本地盲测](#本地盲测) · [克隆与同步](#本地与服务器同步)
 
-## Lean 数学策略 60 题
+## Lean 数学策略 100 题
 
-[题册和解析](docs/lean_strategy_60.md) · [冻结题库](outputs/lean_strategy/challenge60/questions.jsonl) · [逐题作答对照](docs/lean_strategy_results.md) · [主复测原始作答](outputs/lean_strategy/challenge60/eval/results/responses.jsonl) · [独立重复原始作答](outputs/lean_strategy/challenge60/replication/results/responses.jsonl) · [研究记录与复算说明](docs/lean_strategy.md)
+[100 题清单](outputs/lean_strategy/full100/questions.json) · [前 60 题与解析](docs/lean_strategy_60.md) · [新增 40 题与解析](docs/lean_strategy_40.md) · [逐题作答对照](docs/lean_strategy_results.md) · [研究与复算](docs/lean_strategy.md)
 
-2026-12-17，GPT-5.6-Sol medium 在同一套 60 道三选一题上**独立主复测通过 20/60（33.3%），独立重复通过 21/60（35.0%）**。两轮共同通过 17 题。另有 10 题四次都选了同一条错误策略。入选题的历史筛选成绩为 12/60（20%）。这 60 题按题册顺序列为正式集第 251–310 题。独立重复成绩单列，尝试集仍为 264 题。
+2026-12-18，Lean 策略题扩充到 **100 题**，在正式集依次排第 251–350 题。保留原 60 题的题面、顺序和主复测成绩。GPT-5.6-Sol medium 分批独立主复测通过 **36/100**，单次正确 108/200。入选题历史筛选为 19/100。前 60 题另一次独立重复通过 [21/60](outputs/lean_strategy/challenge60/replication/results/responses.jsonl)。
 
-共从 [Goedel-Prover-V3](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train) 和 [Leanstral 1.5](https://huggingface.co/datasets/yidannwang/Leanstral-1-5-results) 的 155 个源题筛选 171 个版本，进行 23 轮盲测。首套 50 题独立复测 11/50。为增加不等式以外的题目，保留全部 50 题，补入 10 道筛选通过的 Leanstral 题，重新冻结并整套盲测。60 题中 Goedel 40 题、Leanstral 20 题。该通过率描述经筛选的题库，不能直接推断未筛选轨迹的难度。
+[Goedel-Prover-V3](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train) 贡献 69 题，[Leanstral 1.5](https://huggingface.co/datasets/yidannwang/Leanstral-1-5-results) 贡献 31 题。31 轮共筛选 202 个源题、246 个版本。100 个入选源题互异。成绩描述经筛选的题库，无法直接推断未筛选轨迹的难度。
 
-每题给出可追溯的证明进度、具体局部目标和三条人工设计的策略，题解列出优选依据与竞争项失效的情形。例如 [Q04](docs/lean_strategy_60.md#q04) 比较三种局部搜索，判断何种操作不会停在次优环排列。[Q25](docs/lean_strategy_60.md#q25) 比较计数时保留哪些集合，[Q55](docs/lean_strategy_60.md#q55) 要求贪心删除时任意打破平局仍能留下足够多的顶点。
-
-双顺序成绩也受策略选择一致性的影响。事后发现仅选字符数居中的选项、并列时独立均匀抽取，也能期望通过约 18.17 题。建议结合[长度对照、单次正确率和误判实例](docs/lean_strategy.md#长度和猜测基线)解读。
+三选一题给出一段可追溯的数学进度和一个具体局部目标。例如[前 60 题 Q04](docs/lean_strategy_60.md#q04)问哪种局部操作不会停在次优环排列，[新增 Q12](docs/lean_strategy_40.md#q12)比较循环评分能否构造极大相交族，[新增 Q37](docs/lean_strategy_40.md#q37)比较保留哪些点能确保商映射下的原像连通。双顺序分数也受选择一致性影响，建议结合[长度对照与误判实例](docs/lean_strategy.md#新增题的数学复盘)解读。
 
 ## 早期实验与发现
 
@@ -39,7 +37,8 @@ MathTasteBench 测试模型在数学证明中选择下一步策略的能力。�
 | [长证明 · Nemotron AoPS](outputs/detour/questions.json)（195 题） | Detour，同一轨迹中受阻的策略与后续修复配对 | 200 | [55.0%（110/200）](outputs/detour/eval/gpt_5_6_sol/paired_predictions.jsonl) |
 | [HLE · 难题精选](outputs/hle_challenge50/questions.json)（50 题） | 按历史成绩筛选，Verified 34 题、Prim 16 题 | 50 | [20.0%（10/50）](outputs/hle_challenge50/eval/paired_predictions.jsonl) |
 | [Lean · 数学策略](docs/lean_strategy_60.md)（60 题） | Goedel 40 题、Leanstral 20 题，从证明进度判断下一步策略 | 60 | [33.3%（20/60）](outputs/lean_strategy/challenge60/eval/results/paired_predictions.jsonl) |
-| **合计** | | **310** | **45.2%（140/310）** |
+| [Lean · 新增策略](docs/lean_strategy_40.md)（40 题） | Goedel 29 题、Leanstral 11 题，局部证明和指定策略族 | 40 | [40.0%（16/40）](outputs/lean_strategy/extension40/eval/results/paired_predictions.jsonl) |
+| **合计** | | **350** | **44.6%（156/350）** |
 
 AoPS 的 134 题由中转站评测，66 题由子智能体评测，另有 [DeepSeek v3.1 成绩](outputs/detour/eval/deepseek_v3_1) 31/54。HLE 精选的 34 道 Verified 和 16 道 Prim 各有 5 道两次都答对。
 
@@ -71,7 +70,7 @@ HLE-Verified 提供同题的原解和修订解。Revision 从两份解答各取�
 
 ## 复算成绩
 
-Lean 60 题及全部 23 轮筛选可用以下命令离线核分。详细的[上游比对和独立复测步骤](docs/lean_strategy.md#来源和回放)另列。
+Lean 100 题及全部 31 轮筛选可用以下命令离线核分。详细的[上游比对和独立复测步骤](docs/lean_strategy.md#来源和回放)另列。
 
 ```bash
 python -X utf8 scripts/check_lean_strategy.py

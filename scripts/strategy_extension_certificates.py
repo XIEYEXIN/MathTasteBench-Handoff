@@ -191,6 +191,61 @@ def higher_dimensional_checks():
     print("Verified g3967 and g4342")
 
 
+def triangle_checks():
+    """Check the four r31 substitutions, including both orientations."""
+    def residual(key, xyz, weights):
+        x, y, z = xyz
+        a, b, c = sides(x, y, z)
+        s, q, r = a+b+c, a*b+b*c+c*a, a*b*c
+        S = s*s-2*q
+        U, N, D, M = [], [], [], []
+        for i, j, k in cycle(a, b, c):
+            if key == "g3210":
+                basis = (i*i, j*j+k*k, i*(j+k), j*k)
+            elif key == "g572":
+                basis = (i*i, i*j, j*k, k*i)
+            else:
+                basis = (i, j, k)
+            u = sum(v*w for v,w in zip(basis, weights))
+            U.append(u*j*k if key == "g3031" else u)
+            M.append(2*j*j+2*k*k-i*i)
+            N.append(j*k*((j+k)**2-i*i))
+            D.append((j+k)**2)
+        if key == "g2230":
+            H = x*y+y*z+x*z
+            return (8*H**2*cross((a,b,c), xyz)*prod(U)
+                    - 3*r*x*y*z*sum(U)*cross((a,b,c), U))
+        if key == "g3031":
+            return (3*(2*q-S)*prod(D)*prod(U)
+                    - 2*sum(n*(v+w)*e*v*f*w for n,(_,e,f),(_,v,w)
+                            in zip(N, cycle(*D), cycle(*U))))
+        if key == "g572":
+            m = sum(n*u for n,u in zip(N,U))
+            w = sum(n*d*u*u for n,d,u in zip(N,D,U))
+            return (a+b)*(b+c)*(c+a)*m*m-2*r*s*s*w
+        assert key == "g3210"
+        return 2*S*s*s*prod(U)-s*sum(i*(B*w*w+C*v*v)*u for i,(u,v,w),(_,B,C)
+                                     in zip((a,b,c), cycle(*U), cycle(*M)))
+
+    examples = {
+        "g2230": ((0,3,1), (55,96), [
+            ((1,0,4),(1,1,27),-12183575040), ((0,4,1),(1,1,18),-7543316160)]),
+        "g3031": ((2,1,1), (162,48), [
+            ((3,1,1),(1,1,3),-1358954496), ((2,1,2),(1,13,3),-3005763820506316800)]),
+        "g572": ((1,0,1,0), (131,32), [
+            ((0,1,0,1),(1,2,2),-49766400), ((1,1,1,0),(1,2,2),-383940000)]),
+        "g3210": ((2,4,-1,2), (62,1000), [
+            ((1,5,-2,-2),(2,2,3),-16128000), ((0,4,-1,-2),(1,1,2),-345600)]),
+    }
+    _, i, j, h = ring("i,j,h", ZZ)
+    for key, (winner, target, failures) in examples.items():
+        for xyz in ((i+j+h,j+h,h), (j+h,i+j+h,h)):
+            assert stats(residual(key, xyz, winner)) == target, key
+        for plan, xyz, expected in failures:
+            assert residual(key, xyz, plan) == expected < 0, key
+    print("Verified four additional triangle tests in r31")
+
+
 def paper_checks():
     trees = set()
     for z,v,a in product("rav", "zra", "vr"):
@@ -238,9 +293,103 @@ def paper_checks():
     print("Verified the tree listing, overlap bounds, binary blocks and pooled recursions")
 
 
+def paper_discrete_checks():
+    # The two phases of the prescribed-start listing in paper04.
+    sides = [set(), set()]
+    for z, v, a, b in product("brv", "rz", "rv", "av"):
+        parent = dict(z=z, v=v, a=a, b=b, r="r")
+        if not all(parent[parent[parent[parent[t]]]] == "r" for t in "zvab"):
+            continue
+        t = "z"
+        chain = set()
+        while t != "r":
+            chain.add(t)
+            t = parent[t]
+        sides[int(v == "r" and "v" in chain)].add(z+v+a+b)
+    first, last = sides
+    path = "rzva rzvv rzrv rrrv rrvv rrva rrra rzra bzra brra vrra vrva brva brvv brrv vrrv vrvv".split()
+
+    def adjacent(x, y):
+        return sum(i != j for i, j in zip(x, y)) == 1
+
+    def endings(start, vertices):
+        active = {(frozenset([start]), start)}
+        for _ in range(len(vertices)-1):
+            active = {(seen | {y}, y) for seen,x in active for y in vertices-seen if adjacent(x,y)}
+        return {end for _,end in active}
+
+    assert set(path[:10]) == first and set(path[10:]) == last and len(first | last) == 17
+    assert all(adjacent(x, y) for x, y in zip(path,path[1:]))
+    assert endings("rzva", first) == set("rzvv rrrv brra rzra rrva".split())
+    assert not endings("vrrv", last)
+
+    def fits(parts, capacities):
+        if not parts:
+            return True
+        for i, size in enumerate(capacities):
+            if size >= parts[0]:
+                remaining = capacities[:i]+[size-parts[0]]+capacities[i+1:]
+                if fits(parts[1:], remaining):
+                    return True
+        return False
+
+    # A final equitable coloring must accommodate all remaining nonsingletons.
+    assert fits([21,11,1], [28,28,27]) and fits([17,17,13,3], [17,17,16])
+    for target in (13,17):
+        augmented = [x-int(x == target) for x in (21,18,17,13,11,3)]+[1]
+        for mask in range(1,128):
+            if mask == 64:  # Only the disposable singleton remains.
+                continue
+            parts = [x for i,x in enumerate(augmented) if mask & (1 << i)]
+            for k in range(3,len(parts)+1):
+                q, r = divmod(sum(parts), k)
+                assert not fits(parts, [q+1]*r+[q]*(k-r))
+
+    z = symbols("z")
+    a, g, t = z**4, z+z**2+z**3, Rational(128,253)
+    E = (1+a)*(1+a*g)
+    for k, lo, hi in [(4,87,88), (1,-575,-573), (2,-221,-219)]:
+        P = ((1-sum(z**i for i in {1,2,4}-{k}))*(1-z**k)).expand()
+        residual = (1-g-P*E).expand()
+        running, lower, loss = 0, 1, 0
+        for j in range(18):
+            running += P.coeff(z,j)*t**j
+            lower = min(lower, running)
+            loss += min(0,residual.coeff(z,j))*t**j
+        assert lo < 10000*(lower+loss) < hi
+
+    # paper03, tournament sampling and the three-state splice recursion.
+    K = Matrix([[0,3,1],[-5,0,1],[-5,-3,0]])/9
+    mu = Matrix([5,3,1])/9
+    d = K*Matrix.ones(3,1)
+    p, q = K*d, K**2*d
+    for density, value in [(K*q,0), (-d.multiply_elementwise(q),-2944), (p.multiply_elementwise(p),-640)]:
+        moment = mu.dot(d.multiply_elementwise(density))
+        assert moment == Rational(value,177147)
+        if value:
+            assert moment/2 < -Rational(3,9*301)
+
+    def advance(row, sets):
+        choices = [allowed & {x,(x-1)%5} for x,allowed in zip(row,sets)]
+        return {j for triple in product(*choices) if len(set(triple)) == 3
+                for j in range(5) if j not in triple}
+
+    for row in ((3,2,0),(2,3,0),(0,3,2)):
+        state = [set(range(5))]*3
+        for height in range(1,7):
+            previous = state
+            state = [advance(r, previous) for r in (row,(4,0,3),(4,4,1))]
+            if row == (3,2,0) and height >= 4:
+                assert state == previous and state[0] == {2,3,4}
+        assert bool(state[0]) == (row == (3,2,0))
+    print("Verified three revised paper obstacles, tournament moments and splice recursion")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O to keep certificate assertions active")
     three_variable_checks()
     higher_dimensional_checks()
+    triangle_checks()
     paper_checks()
+    paper_discrete_checks()

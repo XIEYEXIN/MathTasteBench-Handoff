@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "8be1a873ee69f0e7202c28e2e30c456eb81bc4fcbe1fcc2369bad19e06cf3db2",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "8124442f1d2774db5361adb89798139fb4de6969497040c60bee39135411ddc2",
+    "packet-0002.jsonl": "b983bdc241c5587b9a4fc0ba458d0235380dbd451a8fe09a6b77c56ff7ba8f97"
+  },
+  "keys": {
+    "f57ebfdc5b163a56cc8e7c24083a441b": {
+      "id": "ps_paper07a_eigenlines",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "5a2cd3f32572b29d49d2e1c837470b2f": {
+      "id": "ps_paper07a_quotients",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "63a034c1207b31dacd012ee65e7ccfda": {
+      "id": "ps_paper07a_winding",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "9b2786eea97f21f713892887c0748eee": {
+      "id": "ps_paper07a_fence",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "74d2a85a57d01445bf1f84328863c3c0": {
+      "id": "ps_paper07a_inversions",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "61f8548d2ae96fe69e78f3f4f8b4922a": {
+      "id": "ps_paper07a_join",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "d43595f77414fc86f2277148c404e7b8": {
+      "id": "ps_paper07a_inversions",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "cd7a1bf81ebac53f00eb1c596781acbb": {
+      "id": "ps_paper07a_join",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "3e53ab7b5e0b98a94b424b54fe4181de": {
+      "id": "ps_paper07a_fence",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "a150da0c0d784f312f2b3a8fbdb354c5": {
+      "id": "ps_paper07a_quotients",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "fe61af32b74d6de4acffa2d65216c1d7": {
+      "id": "ps_paper07a_winding",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "5d5b137aea85e6a88bf6e54f52d7bb43": {
+      "id": "ps_paper07a_eigenlines",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

@@ -77,8 +77,10 @@ MathTasteBench 考察模型在数学证明进行到一半时，能否判断**下
 
 ## 复算
 
+GPT-5.6-Sol 的统一补测正在进行，表格暂保留历史分数。以下命令只统计已成对归档的作答。
+
 ```bash
-python -X utf8 scripts/compare_sol.py
+python -X utf8 scripts/compare_sol.py --partial
 ```
 
 [题源与造题方法](docs/benchmark.md) · [数据格式、导出与盲测](docs/evaluation.md)

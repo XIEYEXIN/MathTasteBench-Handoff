@@ -17,6 +17,7 @@ from evaluate_paired import rotate
 STUDY = ROOT / "outputs/evaluations/sol_20261219"
 CONFIG = json.loads((STUDY / "protocol.json").read_bytes())
 EXT = json.loads((STUDY / "extension.json").read_bytes())
+REDO = json.loads((STUDY / "replication_56.json").read_bytes())
 MANIFEST = ROOT / CONFIG["benchmark"]
 QUESTIONS = dict(enumerate(read(MANIFEST), 1))
 RIVALS = read(STUDY / "paper_rivals.jsonl")
@@ -24,9 +25,11 @@ PARENTS = CONFIG["paper_experiment"]["parent_numbers"]
 PILOT = CONFIG["pilot"]
 REMAINDER = sorted(set(QUESTIONS) - set(PILOT))
 EXPECTED = {"main": QUESTIONS, "pilot": PILOT, "extension": REMAINDER,
-            "control": PARENTS, "manual": PARENTS, "control62": PARENTS, "manual62": PARENTS}
-MODELS = {arm: CONFIG["model" if arm in ("main", "control", "manual") else "pilot_model"]
-          for arm in EXPECTED}
+            "control": PARENTS, "manual": PARENTS, "control62": PARENTS, "manual62": PARENTS,
+            "main56": QUESTIONS, "control56": PARENTS, "manual56": PARENTS}
+MODELS = {**dict.fromkeys(("main", "control", "manual"), CONFIG["model"]),
+          **dict.fromkeys(("pilot", "extension", "control62", "manual62"), EXT["model"]),
+          **dict.fromkeys(("main56", "control56", "manual56"), REDO["model"])}
 TEMPLATES = {k: (ROOT / path).read_text(encoding="utf8") for k, path in CONFIG["templates"].items()}
 ORDERS = ("original", "rotated")
 
@@ -51,8 +54,12 @@ def verify_design():
     require(digest(STUDY / "protocol.json") == EXT["previous_protocol_sha256"] and
             digest(STUDY / "paper_rivals.jsonl") == EXT["rivals_sha256"], "Protocol changed")
     require(EXT["model"] == CONFIG["pilot_model"] and EXT["effort"] == CONFIG["effort"] and
-            {a: len(items)*2 for a, items in EXPECTED.items()} == EXT["expected_agents"],
-            "Inconsistent extension")
+            REDO["model"] == "gpt-5.6-sol" and REDO["effort"] == CONFIG["effort"],
+            "Model or reasoning effort changed")
+    require({a: len(items)*2 for a, items in EXPECTED.items()} ==
+            {**EXT["expected_agents"], **REDO["expected_agents"]}, "Inconsistent job counts")
+    require(REDO["same_prompts_as"] == {"main56": "main", "control56": "control", "manual56": "manual"},
+            "Unexpected replication arms")
     selected, used = [], set()
     for source, quota in CONFIG["pilot_quota"].items():
         ranked = sorted((hash_text("MTB-450-SOL-v1/" + q["id"]), i)
@@ -87,7 +94,7 @@ def verify_design():
 
 def variant(arm, i):
     q = QUESTIONS[i]
-    if arm in ("manual", "manual62"):
+    if arm.startswith("manual"):
         changes = RIVALS[PARENTS.index(i)]["replacements"]
         return dict(q, options={**q["options"], **changes})
     return q
@@ -108,15 +115,16 @@ def prompt_hash(manual, i, order):
     return hash_text(render(q, i, order))
 
 
-def verify_extension():
+def verify_prompts(plan, arms):
     jobs = {}
-    for arm, tag in (("extension", "s62"), ("control62", "r62"), ("manual62", "v62")):
+    for arm, tag in arms:
+        manual = arm.startswith("manual")
         for i in EXPECTED[arm]:
-            n = 451 + PARENTS.index(i) if tag == "v62" else i
+            n = 451 + PARENTS.index(i) if manual else i
             for j, order in enumerate(ORDERS):
-                jobs[f"{tag}_{n:03}_{j}"] = prompt_hash(tag == "v62", i, order)
+                jobs[f"{tag}_{n:03}_{j}"] = prompt_hash(manual, i, order)
     fingerprint = hash_text(json.dumps(jobs, sort_keys=True, separators=(",", ":")))
-    require(fingerprint == EXT["new_prompts_sha256"], "Extension prompt set changed")
+    require(fingerprint == plan["new_prompts_sha256"], plan["model"] + " prompt set changed")
 
 
 def restored(q, original, rotated):
@@ -147,7 +155,15 @@ def load_history():
 def collect(path, partial=False):
     verify_design()
     require(path.is_file(), f"Missing responses file {path}")
-    verify_extension()
+    verify_prompts(EXT, (("extension", "s62"), ("control62", "r62"), ("manual62", "v62")))
+    verify_prompts(REDO, (("main56", "s56"), ("control56", "r56"), ("manual56", "v56")))
+    # The published log is append-only. Custom inputs may have a different row order.
+    if path.resolve() == (STUDY / "responses.jsonl").resolve():
+        require(REDO["baseline_agents"] == sum(EXT["expected_agents"].values()), "Baseline size")
+        with path.open("rb") as stream:
+            previous = b"".join(stream.readline() for _ in range(REDO["baseline_agents"]))
+        require(hashlib.sha256(previous).hexdigest() == REDO["baseline_responses_sha256"],
+                "Previously published responses changed")
     agents, raw = set(), {}
     for row in read(path):
         arm, i, order = row["arm"], row["number"], row["order"]
@@ -235,8 +251,9 @@ def paper_breakdown(data):
 def report(results):
     hist = load_history()
     first, second = results["main"], {**results["pilot"], **results["extension"]}
-    models = [(MODELS["main"], first), (MODELS["pilot"], second)]
-    for name, data in [("historical", hist)] + models:
+    redo = results["main56"]
+    models = [(MODELS["main56"], redo), (MODELS["main"], first), (MODELS["pilot"], second)]
+    for name, data in [("historical 5.6", hist)] + models:
         stats(name, data, data)
         for fn in (group, stratum):
             for g in dict.fromkeys(map(fn, sorted(data))):
@@ -246,15 +263,24 @@ def report(results):
         if set(items) <= first.keys() & second.keys():
             if label != "all":
                 for name, data in models:
-                    stats(label + " " + name, data, items)
+                    if set(items) <= data.keys():
+                        stats(label + " " + name, data, items)
             compare(label + " 6 vs 6.2", first, second, items)
     if first.keys() == second.keys() == QUESTIONS.keys():
         failed = [i for i in first if max(hits(i, first[i]), hits(i, second[i])) < 2]
         print("Neither passed", failed)
-        print("Same non-gold choice in all six replies",
+        print("Same non-gold choice (historical 5.6, 6, 6.2)",
               [i for i in failed if "?" not in hist[i] + first[i] + second[i]
                and len(set(hist[i] + first[i] + second[i])) == 1])
-    for (name, main), suffix in zip(models, ("", "62")):
+        if redo.keys() == QUESTIONS.keys():
+            compare("historical vs rerun 5.6", hist, redo, QUESTIONS)
+            compare("5.6 vs 6", redo, first, QUESTIONS)
+            compare("5.6 vs 6.2", redo, second, QUESTIONS)
+            print("None of the three passed", [i for i in failed if hits(i, redo[i]) < 2])
+            print("Same non-gold choice (fresh 5.6, 6, 6.2)",
+                  [i for i in failed if "?" not in redo[i] + first[i] + second[i]
+                   and len(set(redo[i] + first[i] + second[i])) == 1])
+    for (name, main), suffix in zip(models, ("56", "", "62")):
         control, manual = results["control" + suffix], results["manual" + suffix]
         if len(control) != len(PARENTS) or len(manual) != len(PARENTS):
             continue

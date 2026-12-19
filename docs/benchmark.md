@@ -4,7 +4,7 @@
 
 [初步尝试题库](../outputs/preliminary.json) 收录 264 题，包含 HLE 166 题和 Lean 98 题。已入选正式集的同一改造题只计一次，同一原题的不同分叉分别保留。[分类与成绩](../README.md) · [证明 Detour 操作流程](../skills/proof-detour/SKILL.md)
 
-[论文策略试验](paper_strategy.md)另列 48 篇论文的 96 题。首批 [24 题](paper_strategy_questions.md)每篇一题。续作 [72 题](paper_strategy_switches.md)每篇一个分叉、三个条件，给不同答题者独立作答。对原文明示障碍的论文，从修复引理前回推自足前缀。对只给成功路线的论文，从后续依赖的性质构造竞争项。两者均注明原文证据与改编范围，暂未收入上述两份清单。
+[论文策略试验](paper_strategy.md)另列 52 篇论文的 [100 题](../outputs/paper_strategy/full100.json)。首批 [24 题](paper_strategy_questions.md)和[末批 4 题](paper_strategy_questions.md#q97)每篇一题。中间 [72 题](paper_strategy_switches.md)每篇一个分叉、三个条件，给不同答题者独立作答。对原文明示障碍的论文，从修复引理前回推自足前缀。对只给成功路线的论文，从后续依赖的性质构造竞争项。两者均注明原文证据与改编范围，暂未收入上述两份清单。
 
 借鉴 [The Tasteful Agent](https://arxiv.org/html/2609.25804v2)，我们想测的是：**给定数学题和已有推理，模型能否选出更值得继续的下一步策略。**
 

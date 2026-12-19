@@ -1,8 +1,8 @@
-# 论文证明中的策略选择 · 24 题
+# 论文证明中的策略选择 · Q01–Q24 与 Q97–Q100
 
 根据题面中的已知进度和局部目标选出一条策略。展开解析可查看证据、论文位置和改编范围。选项由本项目设计，不能据此推断作者实际尝试过哪些方法。
 
-[试验与复盘](paper_strategy.md) · [Q01–Q20 主题库](../outputs/paper_strategy/paper20/questions.jsonl) · [Q21–Q24 补充试验](../outputs/paper_strategy/paper06/questions.jsonl)
+[试验与复盘](paper_strategy.md) · [Q01–Q20 主题库](../outputs/paper_strategy/paper20/questions.jsonl) · [Q21–Q24 补充试验](../outputs/paper_strategy/paper06/questions.jsonl) · [Q25–Q96 三条件题册](paper_strategy_switches.md) · [Q97–Q100](../outputs/paper_strategy/paper12/questions.jsonl)
 
 **组合**　[Q01](#q01) · [Q07](#q07) · [Q22](#q22)
 
@@ -27,6 +27,14 @@
 **实分析**　[Q19](#q19)
 
 **交换代数**　[Q21](#q21)
+
+**群论**　[Q97](#q97)
+
+**表示论**　[Q98](#q98)
+
+**谱图论**　[Q99](#q99)
+
+**数值分析**　[Q100](#q100)
 
 ## Q01
 
@@ -821,5 +829,141 @@ Write (a,b) for the root and Δ for the sum of leaf heights. Telescoping gives t
 [Locality for modified two-neighbour bootstrap percolation](https://arxiv.org/pdf/2612.27602v1#page=18) · Ivailo Hartarsky, Christian Maura, Augusto Teixeira
 
 arXiv `2612.27602v1` · PDF pp. 18, 19, 20, 17 · §3.3.2, Definitions 3.14–3.16 and Lemma 3.18 · `ps_paper06_hierarchy_summary`
+
+</details>
+
+[Q25–Q96 三条件题册](paper_strategy_switches.md)
+
+## 末批四题 · 四个独立证明节点
+
+## Q97
+
+**群论**
+
+To obtain a faithful action by a virtual-endomorphism construction on G=ℤ², we need a family of maps H→G with no nonzero subgroup K⊆H carried into itself by every map. Here H=12ℤ². The construction also requires injectivity and equality of the domain and image indices in G.
+
+**已知进度**　One map is fixed, P=[[2,4],[−3/4,−2]]. The second has the form Q=[[a,b],[c,−a]]. Each proposed matrix, like P, squares to I and sends H into G with the required index. Each map separately preserves some nonzero subgroup inside H. Products may be formed on the rational vector space, even though the maps on H need not take values in H.
+
+**下一步**　Which second map rules out a common nonzero invariant subgroup inside H?
+
+**A.** Use (a,b,c)=(7/3,4/3,−10/3).
+
+**B.** Use (a,b,c)=(13/3,10/3,−16/3).
+
+**C.** Use (a,b,c)=(11/3,8/3,−14/3).
+
+<details>
+<summary>查看优选、证明和反例</summary>
+
+**B**　Use (a,b,c)=(13/3,10/3,−16/3).
+
+Put T=PQ. Its determinant is 1 and the three traces 4a+4c−3b/4 are −5, −13/2, −6. On an invariant subgroup both involutions act bijectively. Rank two would force integral trace in a lattice basis. In rank one the product acts by ±1, hence has trace ±2. This excludes both ranks for the middle map. For either integral trace, the lattice L=G+TG is stable under T and its inverse by Cayley–Hamilton. Then L+PL is stable under P and T since PTP=T⁻¹, hence under Q. Scaling by a common denominator times 12 puts it inside H.
+
+**证明节点改编**　The construction uses injective virtual endomorphisms with equal domain and image indices. Faithfulness is obtained from simplicity of the whole family.
+
+**本题改编**　Replace the general group by a rank-two lattice and choose between explicit rational involutions on a common domain. Only the simplicity test is requested.
+
+[Exact factorizations of groups](https://arxiv.org/pdf/2612.25561v1#page=3) · Dessislava H. Kochloukova
+
+arXiv `2612.25561v1` · PDF pp. 3, 4 · Definition of a simple family and Proposition 0.4 · `ps_paper12_lattice`
+
+</details>
+
+## Q98
+
+**表示论**
+
+A principal-minor search has reduced the sign problem to an invertible real matrix N commuting with the specified S₃ action by coordinate permutations on 106 indices. These are 15 free S₃-orbits, five natural three-point orbits and one fixed point. We want a smaller space W on which the sign of det(N restricted to W) certifies the sign of det N for every such N, with no positivity or symmetry assumption on N.
+
+**已知进度**　Let R act by a three-cycle and S by a transposition, with SRS=R⁻¹. We can cheaply build W as the kernel of (I−R)[aI+bR+(cI+dR)S]. All these kernels are N-invariant. On the real standard plane we may identify R with multiplication by exp(2πi/3) and S with complex conjugation.
+
+**下一步**　Which compression can we use without any further determinant-sign check?
+
+**A.** Take (a,b,c,d)=(16,3,17,8).
+
+**B.** Take (a,b,c,d)=(17,3,18,7).
+
+**C.** Take (a,b,c,d)=(19,4,20,8).
+
+<details>
+<summary>查看优选、证明和反例</summary>
+
+**C**　Take (a,b,c,d)=(19,4,20,8).
+
+All copies of the trivial and sign representations survive. On a standard plane I−R is invertible and the bracket is z↦αz+βz̄ with determinant |α|²−|β|². The two squared norms are (217,217), (247,247), (301,304). Only the last choice removes the entire standard part. On that part N acts by a real multiplicity matrix tensored with I₂, contributing a positive square. The first two choices keep a line in each standard copy. Acting by −I on just one standard copy and by I elsewhere then gives positive full determinant and negative restricted determinant.
+
+**证明节点改编**　Positive column scaling transfers the sign of a Bernstein principal minor to an integer determinant. The index set is a union of complete coordinate-permutation orbits.
+
+**本题改编**　Keep the real permutation representation on the 106 indices. Ask for a universal sign certificate under equivariant changes to the matrix. The three compression operators are new.
+
+[The bivariate Bernstein collocation matrix of degree $24$ is not a P-matrix](https://arxiv.org/pdf/2612.17718v1#page=2) · Jan Grošelj
+
+arXiv `2612.17718v1` · PDF pp. 2 · Section 2, equation (1), permutation orbits in (2) and Theorem 2.1 · `ps_paper12_orbit`
+
+</details>
+
+## Q99
+
+**谱图论**
+
+A tensor product of two connected bipartite graphs with positive degrees has two connected components. Let D and L be its degree matrix and Laplacian before edits. We add distinct labelled edges e=(u,v), f=(s,t) of weights x,y from the first component to the second, so u,s are in the first. Parallel edges are allowed. Let τ be the weighted spanning-tree polynomial. We need [xy]τ divided by [x]τ, where brackets extract exact monomials.
+
+**已知进度**　Set M=D⁻¹ᐟ² L D⁻¹ᐟ² and let J be the inverse of M on its range, zero on its kernel. For a vector h use E(h)=hᵀJh. With oriented incidence vectors bₑ=δᵤ−δᵥ and b\_f=δₛ−δₜ, put a=D⁻¹ᐟ²bₑ and b=D⁻¹ᐟ²b\_f. Their projections onto ker M agree. We have already computed J, and adding either edge alone has the same linear coefficient.
+
+**下一步**　Which reduction gives the required ratio for all such graphs and endpoint choices?
+
+**A.** Evaluate E(a)+E(b)−2aᵀJb.
+
+**B.** Evaluate E(a)+E(b)+2aᵀJb.
+
+**C.** Evaluate E(a)+E(b)−2√(E(a)E(b)).
+
+<details>
+<summary>查看优选、证明和反例</summary>
+
+**A**　Evaluate E(a)+E(b)−2aᵀJb.
+
+Contract e in trees using e. The coefficient ratio is the effective resistance between the endpoints of f after contraction with f absent, by the tree/forest identity. The components are joined at a single vertex, so the resistances u to s and v to t add. Their combined demand bₑ−b\_f has zero sum in each component. Solving the normalized equations yields E(a−b), giving the first expression. For K₂ tensor K₂, label its two disjoint unit edges us and vt. Then a=−b modulo ker M and E(a)=E(b)=1/2. The correct ratio is 2, while both alternatives give 0.
+
+**原文明示障碍**　The normalized congruence gives a cofactor formula with one null direction. For a tensor product of two connected bipartite graphs a second zero appears and the tree count vanishes.
+
+**本题改编**　Resolve the two-component case with two new labelled bridges. Compare mixed coefficients under three normalizations. This weighted extension is not claimed in the paper.
+
+[A Unified Spectral Approach to Spanning Trees of Tensor, Cartesian, and Strong Graph Products](https://arxiv.org/pdf/2612.25510v1#page=5) · M. A. Morsy
+
+arXiv `2612.25510v1` · PDF pp. 5, 7, 1 · Equation (4.1), Lemma 4.1 and the bipartite exception for the tensor product · `ps_paper12_bridges`
+
+</details>
+
+## Q100
+
+**数值分析**
+
+An initialization for a vector transport scheme has a free stencil P(z)=Σⱼ₌₀⁵ aⱼzʲ with real coefficients. Matching the physical amplitude at z=1 and suppressing a parasitic amplitude at z=−1 both matter. The local projector expansions have already reduced the order conditions to two Taylor matches.
+
+**已知进度**　A particular matching stencil has coefficients (2,1,5,4,1,3)/16 in increasing powers. The admissible P must agree with this stencil through derivative order two at 1 and through derivative order one at −1. An implementation choice fixes taps a₁ and a₄ now. The remaining four taps may be chosen freely afterwards. Each offered pair can be completed at either contact considered alone.
+
+**下一步**　Which commitment still permits one common completion meeting both contact conditions?
+
+**A.** Commit to (16a₁,16a₄)=(2,−3).
+
+**B.** Commit to (16a₁,16a₄)=(3,−1).
+
+**C.** Commit to (16a₁,16a₄)=(5,−2).
+
+<details>
+<summary>查看优选、证明和反例</summary>
+
+**B**　Commit to (16a₁,16a₄)=(3,−1).
+
+After scaling by 16, subtract the given particular stencil. The difference must be divisible by (z−1)³(z+1)², whose coefficients in ascending order are (−1,1,2,−2,−1,1). The degree cap allows only a scalar multiple. Thus the two committed numerators must sum to 2, and conversely a sum of 2 suffices. Only the middle pair qualifies, with multiplier 2. Each contact alone leaves enough freedom because the constant, quadratic and cubic monomials have independent jets through order two at 1 and the first two of them already have independent jets through order one at −1.
+
+**证明节点改编**　Local Fourier projectors determine leading amplitudes, and initialization must be compatible with the physical mode. A bound on eigenvalues alone does not specify the amplitudes.
+
+**本题改编**　Use two synthetic scalar contact conditions and a finite stencil. All required Taylor data are supplied. We ask only about completing the starter, without claiming stability of a new scheme.
+
+[A Lax convergence theorem and $\ell^p$ stability for linear explicit vectorial schemes](https://arxiv.org/pdf/2612.26976v1#page=12) · Thomas Bellotti
+
+arXiv `2612.26976v1` · PDF pp. 12, 1 · Projector expansion (38) and the initialization discussion in the abstract · `ps_paper12_starter`
 
 </details>

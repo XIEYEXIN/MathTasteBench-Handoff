@@ -21,11 +21,11 @@ MathTasteBench 测试模型在数学证明中选择下一步策略的能力。�
 
 三选一题给出一段可追溯的数学进度和一个具体局部目标。例如[前 60 题 Q04](docs/lean_strategy_60.md#q04)问哪种局部操作不会停在次优环排列，[新增 Q12](docs/lean_strategy_40.md#q12)比较循环评分能否构造极大相交族，[新增 Q37](docs/lean_strategy_40.md#q37)比较保留哪些点能确保商映射下的原像连通。双顺序分数也受选择一致性影响，建议结合[长度对照与误判实例](docs/lean_strategy.md#新增题的数学复盘)解读。
 
-## 论文策略试验
+## 论文策略试验 100 题
 
-[新增 72 题与两轮作答](docs/paper_strategy_switches.md) · [首批 24 题与逐题出处](docs/paper_strategy_questions.md) · [检索、改编与复测](docs/paper_strategy.md#switches) · [单篇对照](docs/paper_strategy.md#diagnosis)
+[100 题清单](outputs/paper_strategy/full100.json) · [Q01–Q24](docs/paper_strategy_questions.md) · [Q25–Q96](docs/paper_strategy_switches.md) · [Q97–Q100](docs/paper_strategy_questions.md#q97) · [检索、改编与复测](docs/paper_strategy.md) · [单篇对照](docs/paper_strategy.md#diagnosis)
 
-从 48 篇近期 arXiv 数学预印本改编 **96 道三选一题**。首批每篇一题，[前 20 题](outputs/paper_strategy/paper20/eval/results/responses.jsonl)筛选和独立复测各通过 16/20，[补充 4 题](outputs/paper_strategy/paper06/replication/results/responses.jsonl)两轮均为 4/4。每题单独注明论文证据与人工改编范围，论文题暂不计入正式集或尝试集。
+从 52 篇 arXiv 数学预印本改编 **100 道三选一题**。GPT-5.6-Sol medium 分批独立复测双顺序通过 **73/100**，未做整套统一混排复测。[前 20 题](outputs/paper_strategy/paper20/eval/results/responses.jsonl)筛选和独立复测各通过 16/20，[补充 4 题](outputs/paper_strategy/paper06/replication/results/responses.jsonl)与[末批 4 题](outputs/paper_strategy/paper12/replication/results/responses.jsonl)各自两轮均为 4/4。论文题暂不计入正式集或尝试集。
 
 12 月 19 日新增的 24 篇每篇取一个分叉，固定三个行动，只改变一个条件，使三个行动各赢一次。每种条件交给不同评测者。GPT-5.6-Sol medium 双顺序筛选通过 **53/72**，原题整批独立复测通过 **49/72**，其中 **12/24** 个分叉在复测的三个条件下全部通过。第三批要求选定起点后仍能延拓，两轮均为 8/18，共同通过 6/18。有限搜索与计数也影响结果，详见[一处改变就翻转答案的例子](docs/paper_strategy_switches.md#s23)。
 
@@ -85,6 +85,7 @@ python -X utf8 scripts/check_lean_strategy.py
 python -X utf8 scripts/report_lean_strategy.py
 python -X utf8 scripts/report_paper_switch.py
 python -X utf8 scripts/paper_switch_certificates.py
+python -X utf8 scripts/blind_batch.py summary --questions outputs/paper_strategy/full100.json
 ```
 
 以下为正式题集和尝试题集的离线核分。所有命令均从仓库根目录运行，使用 Python 3.8+ 标准库，不调用模型，也不需要安装 Lean。

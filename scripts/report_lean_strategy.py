@@ -61,7 +61,9 @@ def booklet(questions, release):
              "commutative algebra": "交换代数", "group theory": "群论", "linear algebra": "线性代数",
              "geometry": "几何", "real analysis": "实分析", "graph theory": "图论",
              "probability": "概率", "harmonic analysis": "调和分析", "extremal combinatorics": "极值组合",
-             "algebraic combinatorics": "代数组合", "probabilistic combinatorics": "概率组合"}
+             "algebraic combinatorics": "代数组合", "probabilistic combinatorics": "概率组合",
+             "Representation theory": "表示论", "Spectral graph theory": "谱图论",
+             "Group theory": "群论", "Numerical analysis": "数值分析"}
 
     def prose(value):
         return escape(value, quote=False).replace("_", r"\_").replace("*", r"\*")
@@ -70,7 +72,10 @@ def booklet(questions, release):
     for i, q in enumerate(questions, 1):
         if release == "paper20" and i == 21:
             body.append("## 补充试验 · 四篇独立来源")
-        title = f"Q{i:02d}"
+        if release == "paper20" and i == 25:
+            body.extend(["[Q25–Q96 三条件题册](paper_strategy_switches.md)", "## 末批四题 · 四个独立证明节点"])
+        number = i + 72 if release == "paper20" and i >= 25 else i
+        title = f"Q{number:02d}"
         field = names[q["subject"]]
         contents.setdefault(field, []).append(f"[{title}](#{title.lower()})")
         body.extend([f"## {title}", f"**{field}**", prose(q["problem"]),
@@ -101,11 +106,12 @@ def booklet(questions, release):
              "作答后可以展开解析。模型盲测请按[实验说明](lean_strategy.md)单独生成匿名包。",
              "题目改编自 Goedel 和 Leanstral 轨迹。[数据来源、署名与许可](lean_strategy.md#来源和回放)"]
     if release == "paper20":
-        intro = [f"# 论文证明中的策略选择 · {len(questions)} 题",
+        intro = ["# 论文证明中的策略选择 · Q01–Q24 与 Q97–Q100",
                  "根据题面中的已知进度和局部目标选出一条策略。展开解析可查看证据、论文位置和改编范围。"
                  "选项由本项目设计，不能据此推断作者实际尝试过哪些方法。",
                  "[试验与复盘](paper_strategy.md) · [Q01–Q20 主题库](../outputs/paper_strategy/paper20/questions.jsonl)"
-                 " · [Q21–Q24 补充试验](../outputs/paper_strategy/paper06/questions.jsonl)"]
+                 " · [Q21–Q24 补充试验](../outputs/paper_strategy/paper06/questions.jsonl)"
+                 " · [Q25–Q96 三条件题册](paper_strategy_switches.md) · [Q97–Q100](../outputs/paper_strategy/paper12/questions.jsonl)"]
     intro += [f"**{name}**　" + " · ".join(links) for name, links in contents.items()]
     return "\n\n".join(intro + body) + "\n"
 
@@ -376,7 +382,9 @@ def main():
                 extra = read(location(release).parent / "paper06/questions.jsonl")
                 require(len(items) == 20 and len(extra) == 4 and
                         len({q["problem_id"] for q in items + extra}) == 24, "Paper sources changed")
-                items += extra
+                tail = read(location(release).parent / "paper12/questions.jsonl")
+                require(len(tail) == 4, "Missing final four paper items")
+                items += extra + tail
             documents = {book: booklet(items, release)}
         if args.write:
             path.write_bytes((json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf8"))

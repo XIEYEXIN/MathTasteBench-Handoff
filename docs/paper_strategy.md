@@ -2,7 +2,26 @@
 
 [12 月 19 日续作](#switches) · [72 道配对题与两轮作答](paper_strategy_switches.md) · [原 24 题](paper_strategy_questions.md)
 
-目前共 **48 篇论文、96 道策略题**。两次实验分开报告。新题把三种行动固定，只改变一个条件，观察模型能否相应改变下一步。新增 72 题的整批独立复测双顺序通过 **49/72**。[单篇诊断](#diagnosis)另行检验一个误选模式，未增加题库计数。所有题目均为研究试验，暂未并入正式集。
+目前共 **52 篇论文、100 道策略题**。[总清单](../outputs/paper_strategy/full100.json)按冻结文件与哈希引用各批原题。GPT-5.6-Sol medium 双顺序筛选合计 77/100，分批独立复测为 **73/100**（16+4+49+4）。各批按前轮反馈迭代，同源三题有相关性，尚未统一重测。[单篇诊断](#diagnosis)与早期改写稿不计入 100 题。论文试验单列，未并入正式集。
+
+清单顺序为前 24 题、07–10 各批的 a、b、c 问卷、末批 4 题。中间 72 题的题册按来源合并展示，可用每道题的 ID 对照清单。复测时须按各批分包，避免同一答题者看到同一分叉的多个条件。以下命令回放清单中的独立复测。
+
+```bash
+python -X utf8 scripts/blind_batch.py summary --questions outputs/paper_strategy/full100.json
+```
+
+## Q97–Q100 · 末批四篇
+
+从本轮检索的 80 份全文中再取四篇，均与前 96 题的来源互异。保留判优需要的中间结构，减少逐项枚举。独立审题后明确 Q98 的置换群为指定的 S₃。随后[同时冻结两轮](https://github.com/XIEYEXIN/MathTasteBench-Handoff/commit/ee669b2)，每轮用两个全新上下文，每包四题。下表将两种顺序的作答还原为原选项字母。
+
+| 题目 | 下一步判断 | [筛选](../outputs/paper_strategy/paper12/eval/results/responses.jsonl) | [独立复测](../outputs/paper_strategy/paper12/replication/results/responses.jsonl) |
+|---|---|:---:|:---:|
+| [Q97](paper_strategy_questions.md#q97) | 两个单独都保留子群的对合，配对后能否排除公共不变子群 | BB | BB |
+| [Q98](paper_strategy_questions.md#q98) | 压缩等变矩阵时能否保留行列式符号 | CC | CC |
+| [Q99](paper_strategy_questions.md#q99) | 两条边接通分支后，如何用归一化逆矩阵恢复混合项 | AA | AA |
+| [Q100](paper_strategy_questions.md#q100) | 固定两个系数后，两个频点的展开能否同时补全 | BB | BB |
+
+四题共 16 次全对。Q98 已给出标准平面的复数表示，Q100 已知一组特解，因而可直接转入二维行列式和多项式整除。缩短计算并未保留预期难度。四篇均按原计划收录，不能用这四题估计整个领域的难度。复核用 `scripts/check_lean_strategy.py paper12`，有限判据见 `scripts/paper_switch_certificates.py`。两者都不能替代对证明的人工复核。
 
 ## 12 月 18 日首批试验
 

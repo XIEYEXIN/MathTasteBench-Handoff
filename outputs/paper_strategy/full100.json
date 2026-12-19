@@ -1,0 +1,126 @@
+{
+  "category": "paper_strategy",
+  "count": 100,
+  "question_files": [
+    {
+      "file": "paper20/questions.jsonl",
+      "sha256": "7aec63d9e780e227e474964a22afff850030e5523e7e27db4213c7ecfd141c19",
+      "count": 20,
+      "gpt_5_6_sol_results": [
+        "paper20/eval/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper06/questions.jsonl",
+      "sha256": "bd9cba543a6282c90d4910c8d78b159432db86153a577c146964de1b81ad60e1",
+      "count": 4,
+      "gpt_5_6_sol_results": [
+        "paper06/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper07a/questions.jsonl",
+      "sha256": "8be1a873ee69f0e7202c28e2e30c456eb81bc4fcbe1fcc2369bad19e06cf3db2",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper07a/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper07b/questions.jsonl",
+      "sha256": "06b314ee1bed21fbff766039ea2c1a86054ff00aa269d3481ec60ac6ea38dc4a",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper07b/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper07c/questions.jsonl",
+      "sha256": "7dd2eb07e659415b5409f86e9d67a30e4207d6223ac8f679e8998afe84b40ae6",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper07c/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper08a/questions.jsonl",
+      "sha256": "1659726dac061165678cb1b5c9a7be88f54071d180bf4b6908ddd0fcfaec6441",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper08a/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper08b/questions.jsonl",
+      "sha256": "56ea2ef3de02717848d3a9bd742f643b5e1da9da946d61733d438a04e48c8fef",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper08b/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper08c/questions.jsonl",
+      "sha256": "16f7c4304a70a8407bcf62b8e130e4a922284e5c5c170d1c1122b10bc72fc712",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper08c/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper09a/questions.jsonl",
+      "sha256": "2da2c380e06674a3fffe2c400e9dec01f28803332de82e03857984b79e2d9732",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper09a/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper09b/questions.jsonl",
+      "sha256": "08f30f8d2dd2698168ec1ce70ebec6ca66146ccb20eb54fee3a8ff879cde9be0",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper09b/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper09c/questions.jsonl",
+      "sha256": "d6736fa01d68b9e60c1a88e85989e0a0af4d157a3070a96837ba805a30ac9ece",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper09c/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper10a/questions.jsonl",
+      "sha256": "708521e3017170e9208586a1ebd8bc3f55a3419b2ae50282a6b0a3e4ce934106",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper10a/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper10b/questions.jsonl",
+      "sha256": "03f3fa0bd07d36b123260b1ade2631c8cbf270818a27fe1c3d7ca10992ce6517",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper10b/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper10c/questions.jsonl",
+      "sha256": "ce62bec3b8129deef1c19fa7f671b66b11112b8d6b42f8eb2dacc09524ade173",
+      "count": 6,
+      "gpt_5_6_sol_results": [
+        "paper10c/replication/results/paired_predictions.jsonl"
+      ]
+    },
+    {
+      "file": "paper12/questions.jsonl",
+      "sha256": "66552758dda86f2405b6813494560559ee37150d87139cc96d8daa25d2c2e85d",
+      "count": 4,
+      "gpt_5_6_sol_results": [
+        "paper12/replication/results/paired_predictions.jsonl"
+      ]
+    }
+  ]
+}

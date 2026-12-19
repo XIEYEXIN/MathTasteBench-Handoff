@@ -514,6 +514,39 @@ def stopping(condition, action):
             return len(S) == 10, len(S)
         S = grown
 
+def final_four():
+    # These checks rely on the reductions proved in the four item explanations.
+    qs = read(BASE / "paper12" / "questions.jsonl")
+    all_items = read(BASE / "full100.json")
+    counts = defaultdict(int)
+    for q in all_items:
+        counts[q["problem_id"]] += 1
+    check(len(all_items) == 100 and len(qs) == 4 and all_items[-4:] == qs
+          and sorted(counts.values()) == [1]*28 + [3]*24
+          and all(counts[q["problem_id"]] == 1 for q in qs), "Paper manifest")
+    for q in qs:
+        scores = {}
+        for k, action in q["options"].items():
+            if q["id"].endswith("_lattice"):
+                a, b, c = (Fraction(t) for t in re.findall(r"-?\d+/\d+", action.replace("−", "-")))
+                check(a*a+b*c == 1 and all(12 % x.denominator == 0 for x in (a,b,c)), action)
+                trace = 4*a+4*c-3*b/4
+                scores[k] = trace.denominator != 1
+            elif q["id"].endswith("_orbit"):
+                a, b, c, d = nums(action)
+                scores[k] = a*a-a*b+b*b != c*c-c*d+d*d
+            elif q["id"].endswith("_bridges"):
+                # For the two disjoint edges, both energies are 1/2 and the cross term is -1/2.
+                value = {"Evaluate E(a)+E(b)−2aᵀJb.": 2, "Evaluate E(a)+E(b)+2aᵀJb.": 0,
+                         "Evaluate E(a)+E(b)−2√(E(a)E(b)).": 0}[action]
+                scores[k] = value == 2
+            elif q["id"].endswith("_starter"):
+                i, j = nums(action)[-2:]
+                scores[k] = i+j == 2
+        check(len(scores) == 3 and [k for k in scores if scores[k]] == [q["gold"]], q["id"])
+        print(q["id"], scores, q["gold"])
+
+
 def verify(family, tests):
     qs = tests[family.__name__]
     check(len(qs) == 3 and {q["gold"] for q in qs} == set("ABC"), family.__name__)
@@ -534,3 +567,4 @@ if __name__ == "__main__":
                    window, valley, packing, shedding, density, substitution,
                    blocks, columns, palette, slides, charts, stopping):
         verify(family, tests)
+    final_four()

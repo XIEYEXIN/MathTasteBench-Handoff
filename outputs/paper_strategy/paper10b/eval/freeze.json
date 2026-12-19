@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "03f3fa0bd07d36b123260b1ade2631c8cbf270818a27fe1c3d7ca10992ce6517",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "87b477b870c8f9ec08472dd946d365d461bb91a99c1505d6fa2d1298e5d89835",
+    "packet-0002.jsonl": "8a4be246df0c20e2b7332852fdce3b437ad823424c6d675e8a12aab3777abd96"
+  },
+  "keys": {
+    "3dc9a5687719b05a20667b07e7dede97": {
+      "id": "ps_paper10b_columns",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "4b0e48365d0fe1c6a57a6956be98101b": {
+      "id": "ps_paper10b_blocks",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "b69c601985c7b663e60ab4c9222d57e6": {
+      "id": "ps_paper10b_slides",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "8260f07360c7aac3fa548e2a94705f65": {
+      "id": "ps_paper10b_charts",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "65265b910aa14b3fdf6717f18ceda400": {
+      "id": "ps_paper10b_stopping",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "440bed75cfd51ec0e0eb6b5cc932c4bd": {
+      "id": "ps_paper10b_palette",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "080893e05a2a7835831622fef39c79ba": {
+      "id": "ps_paper10b_columns",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "a72667628404ba757d9d7f87f75f2691": {
+      "id": "ps_paper10b_stopping",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "d0a23dfbdf64cd03a22ac36cf150530d": {
+      "id": "ps_paper10b_charts",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "b70685c59deb62b333bbc2ce87fb2b40": {
+      "id": "ps_paper10b_slides",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "b0af434a78f457ba44785e0f295ddc37": {
+      "id": "ps_paper10b_palette",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "8097d7c43a95850e61be1ab8f62d3662": {
+      "id": "ps_paper10b_blocks",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

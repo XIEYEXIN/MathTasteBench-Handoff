@@ -94,7 +94,15 @@ def check(folder, agents, run_name="eval"):
         path = folder / "questions.json"
     qs = read(path)
     by_id = {q["id"]: q for q in qs}
-    require(len(qs) == len(by_id) == len({q["problem_id"] for q in qs}) > 0, "Duplicate or missing questions")
+    require(len(qs) == len(by_id) > 0, "Duplicate or missing questions")
+    diagnostic = folder.name == "paper11" and folder.parent.name == "paper_strategy"
+    if diagnostic:
+        cells = {(f"ps_paper09{suffix}_valley", arm) for suffix in "abc"
+                 for arm in ("control", "hidden", "counts", "near")}
+        require(len(qs) == len(cells) and {(q["diagnostic_of"], q["probe"]) for q in qs} == cells
+                and {q["problem_id"] for q in qs} == {"arxiv/2612.20699"}, "Incomplete diagnostic")
+    else:
+        require(len(qs) == len({q["problem_id"] for q in qs}), "Duplicate source")
     for q in qs:
         require(q["prefix"] == q["state"] + "\n\n" + q["local_goal"]
                 and q["gold"] in q["options"] and "".join(q["options"]) in ("AB", "ABC")
@@ -131,6 +139,8 @@ def check(folder, agents, run_name="eval"):
         seen[pair] = r
         require(r["agent"] and packet_agents.setdefault(packet, r["agent"]) == r["agent"], "Mixed packet")
     require({p: sha(s) for p, s in pub.items()} == manifest["packets"], "Packet digest mismatch")
+    if diagnostic:
+        require(len(pub) == len(rows), "A diagnostic evaluator saw more than one question")
     assigned = set(packet_agents.values())
     require(len(assigned) == len(pub) and not agents.intersection(assigned), "Reused evaluator ID")
     agents.update(assigned)

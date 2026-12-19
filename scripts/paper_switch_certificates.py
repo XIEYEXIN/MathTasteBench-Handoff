@@ -134,7 +134,7 @@ def le(a, b):
 
 
 @lru_cache(None)
-def columns(x, y):
+def time_columns(x, y):
     paths = [(x,)]
     for t in range(6):
         paths = [p+(z,) for p in paths for z in range(8)
@@ -146,7 +146,7 @@ def fence(condition, action):
     a, b = (list(map(int, s)) for s in (condition, re.search("[0-7]{16}", action)[0]))
     for w in (a, b):
         check(all(le(w[j], w[i]) for j in range(0, 16, 2) for i in (j-1, j+1) if i >= 0), "endpoint")
-    choices = [columns(x, y) for x, y in zip(a, b)]
+    choices = [time_columns(x, y) for x, y in zip(a, b)]
     check(all(choices), "impossible column")
     prev = choices[0]
     for j, candidates in enumerate(choices[1:], 1):
@@ -215,7 +215,7 @@ def splitting(condition, action):
 
 
 def bernstein(coeffs, n):
-    """Minimum Bernstein coefficient on the 2n subintervals of [-1,1]."""
+    """Bernstein coefficients on the 2n subintervals of [-1,1]."""
     for k in range(-n, n):
         a = Fraction(k, n)
         power = [sum(coeffs[h]*comb(h, i)*a**(h-i) for h in range(i, 5)) / n**i for i in range(5)]
@@ -237,10 +237,10 @@ def support(condition, action):
         for i in range(-n, n+1):
             x = Fraction(i, n)
             if value(x) < 0:
-                return False, x
+                return False, ('witness', x)
         lower = min(bernstein(p, n))
         if lower > 0:
-            return True, lower
+            return True, ('lower bound', lower)
     raise ValueError("inconclusive enclosure")
 
 
@@ -281,7 +281,7 @@ def window(condition, action):
         valid = sorted(set(range(length)) - different)
         if length == 7:
             check(not valid, "shorter window")
-    return require_past in valid, valid
+    return require_past in valid, (require_past, valid)
 
 
 def valley(condition, action):
@@ -365,12 +365,13 @@ def density_maximum(condition):
             scores.append((f*f/x, "".join(word)))
     scores.sort(reverse=True)
     check(len(scores) == 1365 and scores[0][0] > scores[1][0], "tie or missing word")
-    return scores[:2]
+    return scores
 
 
 def density(condition, action):
-    best, second = density_maximum(condition)
-    return best[1].startswith(str(nums(action)[0])), (best[1], best[0], second[0])
+    scores = density_maximum(condition)
+    winner = next(item for item in scores if item[1].startswith(str(nums(action)[0])))
+    return winner == scores[0], winner
 
 
 def substitution(condition, action):
@@ -391,6 +392,126 @@ def substitution(condition, action):
     error = max(abs(psi[i]+w-psi[j]) for i, j, w in arcs)
     return not error, error
 
+
+def blocks(condition, action):
+    start = [(int(condition), 4), nums(action)]
+    tail = [(26, 4), (10, 25), (19, 28), (21, 2), (7, 29), (22, 14), (10, 10), (30, 19), (30, 5),
+            (1, 11), (17, 14), (4, 9), (29, 7), (12, 4), (17, 23), (4, 5), (24, 7), (5, 4)]
+
+    def count(n):
+        return sum(all(bin(a & b).count("1") % 2 == 0
+                       for (a, _), (_, b) in combinations(start+list(extra), 2))
+                   for extra in combinations(tail, n))
+
+    short, long = count(3), count(4)
+    check(short >= 2, "short block extension")
+    return long > 0, (short, long)
+
+
+def determinant(A):
+    if not A:
+        return 1
+    return sum((-1)**i * a * determinant([r[:i]+r[i+1:] for r in A[1:]])
+               for i, a in enumerate(A[0]) if a)
+
+
+def columns(condition, action):
+    def vector(s):
+        return tuple({"0": 0, "+": 1, "−": -1}[x] for x in s)
+
+    pool = "0+−++ 0++++ +−0+− +0+−− +0−−+ +0−−− +0++− ++−0− ++0+−".split()
+    start = [vector(condition), vector(action.split()[1][:-1])]
+    wins = volume = 0
+    for extra in combinations(map(vector, pool), 3):
+        cols = start+list(extra)
+        M = [[10*sum(x*y for x, y in zip(u, v))-9*(i == j) for j, v in enumerate(cols)]
+             for i, u in enumerate(cols)]
+        wins += all(determinant([r[:k] for r in M[:k]]) > 0 for k in range(1, 6))
+        volume = max(volume, abs(determinant(cols)))
+    check(volume > 0, "no basis")
+    return wins > 0, (wins, volume)
+
+
+def palette(condition, action):
+    reserve = ((4, 11), (2, 10), (3, 10), (6, 7), (1, 9), (2, 9), (6, 8))
+
+    def value(S, pairs, moves):
+        if not moves:
+            return len(S)
+        return max(min(value(S | {(x+d) % 23 for x in S}, pairs-{p}, moves-1) for d in p)
+                   for p in pairs)
+
+    S = set(nums(condition))
+    replies = [value(S | {(x+d) % 23 for x in S}, set(reserve), 3) for d in nums(action)]
+    return min(replies) == 23, replies
+
+
+def slides(condition, action):
+    twist = dict(zip("abcd", "bcda"))
+
+    def costs(word, allowed):
+        for i, letter in enumerate(word):
+            u = letter.lower()
+            if u not in allowed:
+                continue
+            j = word.lower().find(u, i+1)
+            if j < 0:
+                continue
+            w = list(word)
+            for k in range(j, i+1, -1):
+                a, b = w[k-1], w[k]
+                if twist[a.lower()] == b.lower():
+                    a = a.swapcase()
+                elif twist[b.lower()] == a.lower():
+                    b = b.swapcase()
+                w[k-1], w[k] = b, a
+            if w[i] == w[i+1].swapcase():
+                yield j-i-1+optimum("".join(w[:i]+w[i+2:]))
+
+    @lru_cache(None)
+    def optimum(word):
+        return min(costs(word, "abcd"), default=float("inf")) if word else 0
+
+    cost = min(costs(condition, action.rstrip(".")[-1]))
+    return cost <= 6, cost
+
+
+def charts(condition, action):
+    x, y = ("xyz".index(s) for s in action.rstrip(".").split()[1::2])
+    a, b, c, p, q, r = nums(condition)
+    M = ((a, r, q), (r, b, p), (q, p, c))
+
+    def child(A, u, v):
+        B = [list(row) for row in A]
+        for i in range(3):
+            B[i][v] += B[i][u]
+        for i in range(3):
+            B[v][i] += B[u][i]
+        return tuple(map(tuple, B))
+
+    @lru_cache(None)
+    def prove(A, n):
+        if min(map(min, A)) >= 0:
+            return True
+        return n > 0 and any(both(A, i, j, n) for i, j in combinations(range(3), 2))
+
+    def both(A, i, j, n):
+        return prove(child(A, i, j), n-1) and prove(child(A, j, i), n-1)
+
+    cost = next(n for n in range(1, 6) if both(M, x, y, n))
+    check(cost > 1, "trivial comparison")
+    return cost <= 4, cost
+
+
+def stopping(condition, action):
+    rows = "69/67 23/37 35/59 47/48 09/18 39/69 05/34 34/45 47/12 16/25".split()
+    S = {condition, str(nums(action)[0])}
+    while True:
+        grown = S | {str(i) for i, row in enumerate(rows) if all(S & set(p) for p in row.split("/"))}
+        if grown == S:
+            return len(S) == 10, len(S)
+        S = grown
+
 def verify(family, tests):
     qs = tests[family.__name__]
     check(len(qs) == 3 and {q["gold"] for q in qs} == set("ABC"), family.__name__)
@@ -408,5 +529,6 @@ if __name__ == "__main__":
     check(longest("136 167 127 129 128 189 689 239 369 238 237 378 678".split()) == 6, "unrepaired")
     for family in (quotients, join, winding, inversions, eigenlines, fence,
                    symmetry, correction, reveal, splitting, support, junction,
-                   window, valley, packing, shedding, density, substitution):
+                   window, valley, packing, shedding, density, substitution,
+                   blocks, columns, palette, slides, charts, stopping):
         verify(family, tests)

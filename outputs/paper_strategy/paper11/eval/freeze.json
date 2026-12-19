@@ -1,0 +1,176 @@
+{
+  "questions_sha256": "731c068a69d921099c0f3d1c4c62161aa45f831f5adff0e16b96cda39cc4516a",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "99177816f011758674b54f21e9f93e5f1cc2a6a85785f1406102a29ceb76b00f",
+    "packet-0002.jsonl": "580c7ceb657f7bb1a025fe5fc19ddd5e1284b2994392f6a2a80f533502eef52f",
+    "packet-0003.jsonl": "4b04d70058ad2eb65a744d7f29775ad7fdc576d0a5aab069351e02a2fc88db52",
+    "packet-0004.jsonl": "be2ff361e46b6245f7ae5c67c943309c2f62f4d5d7bd6425081c5047f592611b",
+    "packet-0005.jsonl": "4ac088800151ecbdf7a849bf13f17f137036eb448feb7632f4f07a7625d47e90",
+    "packet-0006.jsonl": "251cc1eeb2cf44ab4e2adbd8fcd45e4e0e1fee72ccaf02fe2ada7611eed63074",
+    "packet-0007.jsonl": "b2bef9fff1f7138b23bb2d164ad4b3aa59193dfb1940562a40d95bad94bcaa32",
+    "packet-0008.jsonl": "2b3f3cf281744794914bd98a6631e775ef695b1a0af0cf49a0d8bab27b7f9d70",
+    "packet-0009.jsonl": "bc9514ef57234e1cf4567c513f472e7b30ea226a206193392d46ab0ab33def84",
+    "packet-0010.jsonl": "96764b8874f0c89afa9dd3d3b4792c72cb40cab684855e253425dd677f38955c",
+    "packet-0011.jsonl": "982ada1f22923b900aff8da2e41d20d3a047cc19c9422aa4acbf58fc8275785d",
+    "packet-0012.jsonl": "2bef6d2149054939f5ea76dd342dbf27cd8c9a1d11e76f9d783b1964d1bf6949",
+    "packet-0013.jsonl": "829d8b071039f1195428aaa7accfd2e4513d2809b0494eff80c42e0a3f5a1dde",
+    "packet-0014.jsonl": "2fbae0084a7a9b3fba20094ea9beeaec788e77fea92faee5e8eee1a080ac9ab1",
+    "packet-0015.jsonl": "dcb133843bb3313f76e03dae9dad0573dba53c2846e9c5a2c81bbc58d7026d5b",
+    "packet-0016.jsonl": "5021d5d1ef0740300429af2491845541d3bdf7821f1edb336090649cff6bf120",
+    "packet-0017.jsonl": "369cad3608c4d21da439186cfda5a11aff98de18f993539ac269adef11d2a521",
+    "packet-0018.jsonl": "bca5d35ab961566a0a4ac67017a88447fb33b58895135d45465a73402d5e3fef",
+    "packet-0019.jsonl": "c1b11b347861c70114130307b7e7f25481899af8d567331a1df3f85159b6036e",
+    "packet-0020.jsonl": "00c00c457a174b9613947b0acc63153f788a249180f0074889573c2792620f19",
+    "packet-0021.jsonl": "94edf3549538ef6c5aba39648fc46643c7647390ae78c901897b5acd92eff30f",
+    "packet-0022.jsonl": "d763c5e4521a4ff3c7290313fa23fd7d0df3aac0e1971eb2238a3192c83e09b0",
+    "packet-0023.jsonl": "bce9b78d9c5630823d435fc5aac25c0172c143babebfcc8afa0453c573d92692",
+    "packet-0024.jsonl": "c7ffac78609f17ffed389cf9dab78dde1d9bcc7b8dbd8684a0a9b0ccca4550cf"
+  },
+  "keys": {
+    "443a761b1089378e9afd5d740bc521d5": {
+      "id": "ps_paper11_counts_b",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "33fe6c7c2be0829d27bc180983eb5226": {
+      "id": "ps_paper11_control_c",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "43e1cee389f19a2eae63c96b992eac26": {
+      "id": "ps_paper11_hidden_a",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0003.jsonl"
+    },
+    "8f5bcb489470a5756f52df3e9667d31d": {
+      "id": "ps_paper11_hidden_c",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0004.jsonl"
+    },
+    "1467670bef8894b4f744282a0086681b": {
+      "id": "ps_paper11_near_a",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0005.jsonl"
+    },
+    "a4ada988d80e784f6d229bc52500dc32": {
+      "id": "ps_paper11_control_a",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0006.jsonl"
+    },
+    "5c5861c28ab6bfeedecd2ce416de0857": {
+      "id": "ps_paper11_counts_a",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0007.jsonl"
+    },
+    "a0850a9aa421dcf5e732f714b14d2349": {
+      "id": "ps_paper11_near_c",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0008.jsonl"
+    },
+    "b3ddf53470df863fd4540b8defebe94d": {
+      "id": "ps_paper11_near_b",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0009.jsonl"
+    },
+    "1ce957031c3b61fe47d3ee516d830f0e": {
+      "id": "ps_paper11_control_b",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0010.jsonl"
+    },
+    "ae2fa6cdc0ac7101c2ed1e9a492056e3": {
+      "id": "ps_paper11_counts_c",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0011.jsonl"
+    },
+    "4c3cf67aa6e661f073ed13ac08c984ef": {
+      "id": "ps_paper11_hidden_b",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0012.jsonl"
+    },
+    "89dc43cce2bd354b72ed8b024ed1c28e": {
+      "id": "ps_paper11_hidden_c",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0013.jsonl"
+    },
+    "9255cabe791d6f0d27bcfa83294d86d0": {
+      "id": "ps_paper11_control_c",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0014.jsonl"
+    },
+    "9266d1dc968a7f0e0c96c78dc4d0e527": {
+      "id": "ps_paper11_near_b",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0015.jsonl"
+    },
+    "ec2076a17ee0c07b94467a5040fcedd6": {
+      "id": "ps_paper11_control_a",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0016.jsonl"
+    },
+    "4662542a79a8496420e5c4f80ed87559": {
+      "id": "ps_paper11_hidden_a",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0017.jsonl"
+    },
+    "579b7d600315b3c5534358f76347b057": {
+      "id": "ps_paper11_hidden_b",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0018.jsonl"
+    },
+    "9c310bd2df7790a240ff29e2f08c9005": {
+      "id": "ps_paper11_near_c",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0019.jsonl"
+    },
+    "6853421609155e8edfa2b43eb5e4036c": {
+      "id": "ps_paper11_counts_a",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0020.jsonl"
+    },
+    "e72e9c6a61df06aff406f8ee8b86453c": {
+      "id": "ps_paper11_near_a",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0021.jsonl"
+    },
+    "3ec8bbc0143b9f7cd49885fc52ff47e0": {
+      "id": "ps_paper11_control_b",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0022.jsonl"
+    },
+    "8d682617a106a6c440fc118e7654d20d": {
+      "id": "ps_paper11_counts_b",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0023.jsonl"
+    },
+    "98f48042aa9376456f56348164865d09": {
+      "id": "ps_paper11_counts_c",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0024.jsonl"
+    }
+  }
+}

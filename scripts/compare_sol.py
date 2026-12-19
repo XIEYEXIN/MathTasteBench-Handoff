@@ -227,6 +227,9 @@ def paper_breakdown(data):
         triples = Counter(x for x, n in counts if n == 3)
         print(g, f"mean by paper {mean:.1%} ({len(groups)} papers)",
               "triples with 0/1/2/3 passes", [triples[i] for i in range(4)])
+        for items, (passed, n) in zip(groups, counts):
+            if n == 3 and passed == 0:
+                print("No condition passed", QUESTIONS[items[0]]["family"], items)
 
 
 def report(results):
@@ -245,6 +248,12 @@ def report(results):
                 for name, data in models:
                     stats(label + " " + name, data, items)
             compare(label + " 6 vs 6.2", first, second, items)
+    if first.keys() == second.keys() == QUESTIONS.keys():
+        failed = [i for i in first if max(hits(i, first[i]), hits(i, second[i])) < 2]
+        print("Neither passed", failed)
+        print("Same non-gold choice in all six replies",
+              [i for i in failed if "?" not in hist[i] + first[i] + second[i]
+               and len(set(hist[i] + first[i] + second[i])) == 1])
     for (name, main), suffix in zip(models, ("", "62")):
         control, manual = results["control" + suffix], results["manual" + suffix]
         if len(control) != len(PARENTS) or len(manual) != len(PARENTS):

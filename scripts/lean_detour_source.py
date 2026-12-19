@@ -206,8 +206,8 @@ def main():
     )
     args = parser.parse_args()
     checked = 0
-    for file in sorted((ROOT / "outputs" / "lean_detour").glob("*/questions.jsonl")):
-        for line in file.read_text().splitlines():
+    for file in sorted((ROOT / "outputs" / "extras" / "lean_detour").glob("*/questions.jsonl")):
+        for line in file.read_text(encoding="utf8").splitlines():
             q = json.loads(line)
             if args.id and q["id"] != args.id:
                 continue

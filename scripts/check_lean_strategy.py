@@ -11,8 +11,10 @@ from evaluate import ROOT, answer, read
 from evaluate_paired import pair_result, rotate
 from lean_detour_source import render
 
-BASE = ROOT / "outputs" / "lean_strategy"
-PROMPT = ROOT / "prompts" / "eval_lean_detour.md"
+OFFICIAL = ROOT / "outputs" / "official"
+EXTRAS = ROOT / "outputs" / "extras"
+BATCHES = (OFFICIAL / "lean", OFFICIAL / "papers", EXTRAS / "lean_strategy", EXTRAS / "paper_strategy")
+PROMPT = ROOT / "prompts" / "trajectory.md"
 
 
 def require(condition, message):
@@ -174,9 +176,11 @@ if __name__ == "__main__":
     parser.add_argument("--paper-pdfs", type=Path, help="Directory of original arXiv PDFs named ID[vN].pdf")
     parser.add_argument("runs", nargs="*", help="Batch names, default all scored batches")
     args = parser.parse_args()
-    papers = BASE.parent / "paper_strategy"
-    runs = [(papers if r.startswith("paper") else BASE) / r for r in args.runs] if args.runs else sorted(
-        p.parent.parent.parent for root in (BASE, papers) for p in root.glob("*/eval/results/summary.json"))
+    indexed = {p.parent.parent.parent.name: p.parent.parent.parent
+               for root in BATCHES for p in root.glob("*/eval/results/summary.json")}
+    if set(args.runs) - indexed.keys():
+        parser.error("Unknown batch name")
+    runs = [indexed[name] for name in (args.runs or sorted(indexed))]
     require(runs, "No scored batches")
     agents, unique = set(), {}
     for folder in runs:

@@ -1,6 +1,7 @@
 """Create isolated public question packets and score completed blind answers offline."""
 import argparse
 import hashlib
+from decimal import Decimal, ROUND_HALF_UP
 import json
 import random
 import secrets
@@ -48,11 +49,23 @@ def prepare(args):
     packets.mkdir()
     (args.run / "replies").mkdir()
     manifest = {"questions_sha256": digest(args.questions), "prompt_sha256": digest(args.prompt), "packets": {}, "keys": {}}
+    origins = {q["id"]: q.get("problem_id") or q["id"] for q in qs}
     for group in groups:
         rng.shuffle(group)
-        for offset in range(0, len(group), args.batch_size):
+        # Keep alternative decision points from the same problem in separate contexts.
+        buckets = []
+        for item in group:
+            origin = origins[item[1]["id"]]
+            for batch, sources in buckets:
+                if len(batch) < args.batch_size and origin not in sources:
+                    break
+            else:
+                batch, sources = [], set()
+                buckets.append((batch, sources))
+            batch.append(item)
+            sources.add(origin)
+        for batch, _ in buckets:
             name = "packet-%04d.jsonl" % (len(manifest["packets"]) + 1)
-            batch = group[offset:offset + args.batch_size]
             json_lines(packets / name, (pub for pub, _ in batch))
             manifest["packets"][name] = digest(packets / name)
             for pub, private in batch:
@@ -112,6 +125,7 @@ def summary(args):
     path = args.questions
     manifest = json.loads(path.read_text(encoding="utf-8"))
     questions = {q["id"]: q for q in read(path)}
+    totals, details = {}, {}
     passed = 0
     for part in manifest["question_files"]:
         excluded = set(part.get("exclude_ids", []))
@@ -133,26 +147,50 @@ def summary(args):
                 ):
                     raise ValueError(f"{result}: score mismatch for {key}")
                 correct += first and second
+                label = q.get("source", "aops")
+                if label == "arxiv":
+                    label = q["method"]
+                wins, size = details.get(label, (0, 0))
+                details[label] = wins + (first and second), size + 1
         if expected:
             raise ValueError(f"{part['file']}: missing answers for {sorted(expected)}")
-        print(f"{part['file']}: {correct}/{part['count']}")
+        group = part.get("group", part["file"])
+        wins, size = totals.get(group, (0, 0))
+        totals[group] = wins+correct, size+part["count"]
         passed += correct
+    for group, (wins, size) in (details if args.details else totals).items():
+        percent = (Decimal(100*wins)/size).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+        print(f"{group}: {wins}/{size} ({percent}%)")
     print(f"{manifest['category']} GPT-5.6-Sol: {passed}/{len(questions)} ({passed/len(questions):.1%})")
+
+
+def export_items(args):
+    questions = read(args.questions)
+    if not questions:
+        raise ValueError("Empty or missing question set")
+    with args.output.open("x", encoding="utf8", newline="\n") as out:
+        for q in questions:
+            out.write(json.dumps(q, ensure_ascii=False) + "\n")
+    print(f"Exported {len(questions)} items with answers. Do not use as a blind packet.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     p = actions.add_parser("prepare")
-    p.add_argument("--prompt", required=True, type=Path)
+    p.add_argument("--prompt", type=Path, default=Path(__file__).resolve().parents[1]/"prompts/strategy.md")
     p.add_argument("--batch-size", default=1, type=int)
     s = actions.add_parser("score")
     s.add_argument("--model", required=True)
     s.add_argument("--effort", default="unknown")
     report = actions.add_parser("summary", help="Verify archived GPT-5.6-Sol results")
     report.add_argument("--questions", required=True, type=Path)
+    report.add_argument("--details", action="store_true", help="Break down the score by source/method")
+    export = actions.add_parser("export", help="Write verified questions including gold and provenance")
+    export.add_argument("--questions", required=True, type=Path)
+    export.add_argument("--output", required=True, type=Path)
     for command in (p, s):
         command.add_argument("--questions", required=True, type=Path)
         command.add_argument("--run", required=True, type=Path)
     args = parser.parse_args()
-    {"prepare": prepare, "score": score, "summary": summary}[args.action](args)
+    {"prepare": prepare, "score": score, "summary": summary, "export": export_items}[args.action](args)

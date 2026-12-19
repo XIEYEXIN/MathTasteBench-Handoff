@@ -1,4 +1,4 @@
-"""Evaluate the frozen HARP choices using the relay's Chat Completions API."""
+"""Evaluate MathTasteBench using the relay's Chat Completions API."""
 import argparse, asyncio, collections, hashlib, json, os, re, time
 from pathlib import Path
 
@@ -7,7 +7,7 @@ def read(path):
     if not path.exists():
         return []
     if path.suffix == '.json':
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf8"))
         if isinstance(data, dict) and 'question_files' in data:
             rows = []
             for part in data['question_files']:
@@ -26,7 +26,7 @@ def read(path):
         if not isinstance(rows, list):
             raise ValueError(f'{path}: expected a question list or an object containing questions')
         return rows
-    return [json.loads(s) for s in path.read_text().splitlines() if s.strip()]
+    return [json.loads(s) for s in path.read_text(encoding="utf8").splitlines() if s.strip()]
 
 def question_type(q):
     if q.get('variant'):
@@ -52,13 +52,13 @@ async def main():
     p.add_argument('--limit',type=int,default=0)
     p.add_argument('--concurrency',type=int,default=3)
     p.add_argument('--max-tokens',type=int,default=4096)
-    p.add_argument('--output',default='outputs/detour/eval/api')
-    p.add_argument('--questions',default='outputs/detour/questions.json')
-    p.add_argument('--prompt',default='prompts/eval_variable_choice.md')
+    p.add_argument('--output',default='runs/api')
+    p.add_argument('--questions',default='outputs/official.json')
+    p.add_argument('--prompt',default='prompts/strategy.md')
     a=p.parse_args()
     if a.concurrency<1 or a.max_tokens<1 or a.limit<0: p.error('Invalid numeric argument')
     load_dotenv(ROOT/'.env')
-    template=(ROOT/a.prompt).read_text()
+    template=(ROOT/a.prompt).read_text(encoding="utf8")
     qs=read(ROOT/a.questions)
     if not qs: raise ValueError('Benchmark is empty or missing')
     if a.limit: qs=qs[:a.limit]
@@ -73,7 +73,7 @@ async def main():
     path=out/'predictions.jsonl'; logs=out/'api_debug.log'
     base=os.environ['API_BASE'].rstrip('/')
     def append(path,row):
-        with path.open('a') as f:f.write(json.dumps(row,ensure_ascii=False)+'\n')
+        with path.open('a',encoding='utf8') as f:f.write(json.dumps(row,ensure_ascii=False)+'\n')
     async with httpx.AsyncClient(timeout=240,trust_env=False,headers={'Authorization':'Bearer '+os.environ['API_KEY']}) as client:
         sem=asyncio.Semaphore(a.concurrency)
         for model in a.models:
@@ -128,6 +128,6 @@ async def main():
                     success=[r for r in group if r['status']=='success']
                     groups[dimension][name]={'total':len(group),'completed':len(success),'errors':len(group)-len(success),'unparsed':sum(r['prediction'] is None for r in success),'correct':sum(r['correct'] for r in success),'incorrect':sum(r['prediction'] is not None and not r['correct'] for r in success),'accuracy_completed':sum(r['correct'] for r in success)/len(success) if success else None}
             summaries=read(out/'summary.jsonl');summaries=[r for r in summaries if r['model']!=model]+[{'model':model,'signature':sig,'groups':groups}]
-            (out/'summary.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in summaries))
+            (out/'summary.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in summaries), encoding="utf8")
             print(json.dumps(summaries[-1],ensure_ascii=False),flush=True)
 if __name__=='__main__':asyncio.run(main())

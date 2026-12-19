@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 *.lock
 data/raw/nemotron_proofs_v3/*.jsonl
+runs/
+/math_taste_450.jsonl

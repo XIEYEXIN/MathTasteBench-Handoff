@@ -3,7 +3,7 @@
   "count": 264,
   "question_files": [
     {
-      "file": "hle/questions.json",
+      "file": "extras/hle/questions.json",
       "sha256": "41cf8e6c091b71a2093702a49f6a83456a15efb39ce18df1ff62b2346c3e96f1",
       "exclude_ids": [
         "hlefork_7db057c49",
@@ -26,14 +26,15 @@
       ],
       "count": 103,
       "gpt_5_6_sol_results": [
-        "hle_pilot/eval/paired_predictions.jsonl",
-        "hle_adaptive/revision1/paired_predictions.jsonl",
-        "hle_adaptive/revision2/paired_predictions.jsonl",
-        "hle_adaptive/prim/paired_predictions.jsonl"
-      ]
+        "extras/hle_pilot/eval/paired_predictions.jsonl",
+        "extras/hle_adaptive/revision1/paired_predictions.jsonl",
+        "extras/hle_adaptive/revision2/paired_predictions.jsonl",
+        "extras/hle_adaptive/prim/paired_predictions.jsonl"
+      ],
+      "group": "hle"
     },
     {
-      "file": "hle_revision_study/revision50/questions.json",
+      "file": "extras/hle_revision_study/revision50/questions.json",
       "sha256": "e90e67ff6ecb2c92a28655c8112d077aa2d1e7f6c3cc8154883fd7d66a8d4b31",
       "exclude_ids": [
         "revision_50_519",
@@ -44,19 +45,21 @@
       ],
       "count": 45,
       "gpt_5_6_sol_results": [
-        "hle_revision_study/revision50/eval/results/paired_predictions.jsonl"
-      ]
+        "extras/hle_revision_study/revision50/eval/results/paired_predictions.jsonl"
+      ],
+      "group": "hle"
     },
     {
-      "file": "hle_revision_study/prim8/questions.json",
+      "file": "extras/hle_revision_study/prim8/questions.json",
       "sha256": "3859d8fccf9bfa6ba185d667e3e30632ec8d5ccf3311eb2ee71afcffba860131",
       "count": 8,
       "gpt_5_6_sol_results": [
-        "hle_revision_study/prim8/eval/results/paired_predictions.jsonl"
-      ]
+        "extras/hle_revision_study/prim8/eval/results/paired_predictions.jsonl"
+      ],
+      "group": "hle"
     },
     {
-      "file": "hle_revision_study/prim12/questions.json",
+      "file": "extras/hle_revision_study/prim12/questions.json",
       "sha256": "99c8cf235a025a804d191b5ede896608e27f1b207e319ac7a27deda4d0b81972",
       "exclude_ids": [
         "prim_near_50",
@@ -64,48 +67,54 @@
       ],
       "count": 10,
       "gpt_5_6_sol_results": [
-        "hle_revision_study/prim12/eval/results/paired_predictions.jsonl"
-      ]
+        "extras/hle_revision_study/prim12/eval/results/paired_predictions.jsonl"
+      ],
+      "group": "hle"
     },
     {
-      "file": "lean_detour/goedel/questions.jsonl",
+      "file": "extras/lean_detour/goedel/questions.jsonl",
       "sha256": "809f04bc1830a38b91d22191533516c2dd4ec3fd01199b91f7e5a2e44cbfaa9a",
       "count": 30,
       "gpt_5_6_sol_results": [
-        "lean_detour/goedel/eval/results/paired_predictions.jsonl"
-      ]
+        "extras/lean_detour/goedel/eval/results/paired_predictions.jsonl"
+      ],
+      "group": "lean"
     },
     {
-      "file": "lean_detour/davinci/questions.jsonl",
+      "file": "extras/lean_detour/davinci/questions.jsonl",
       "sha256": "f8f70fe739be33f6386f84e738b60ea7a6e1edea35c5973ee423ea29ba9c54b5",
       "count": 30,
       "gpt_5_6_sol_results": [
-        "lean_detour/davinci/eval/results/paired_predictions.jsonl"
-      ]
+        "extras/lean_detour/davinci/eval/results/paired_predictions.jsonl"
+      ],
+      "group": "lean"
     },
     {
-      "file": "lean_detour/leanstral/questions.jsonl",
+      "file": "extras/lean_detour/leanstral/questions.jsonl",
       "sha256": "5feab4dd83721ec6b93bbbca95c49d04e7cb976e3a64ac4bee03ef8511bc6d47",
       "count": 30,
       "gpt_5_6_sol_results": [
-        "lean_detour/leanstral/eval/results/paired_predictions.jsonl"
-      ]
+        "extras/lean_detour/leanstral/eval/results/paired_predictions.jsonl"
+      ],
+      "group": "lean"
     },
     {
-      "file": "lean_detour/blueprint/questions.jsonl",
+      "file": "extras/lean_detour/blueprint/questions.jsonl",
       "sha256": "7c8b594bd21ce8f428289a7b69b7963226eb9d94a43f225148bad8c857ef8757",
       "count": 2,
       "gpt_5_6_sol_results": [
-        "lean_detour/blueprint/eval/results/paired_predictions.jsonl"
-      ]
+        "extras/lean_detour/blueprint/eval/results/paired_predictions.jsonl"
+      ],
+      "group": "lean"
     },
     {
-      "file": "lean_detour/late15/questions.jsonl",
+      "file": "extras/lean_detour/late15/questions.jsonl",
       "sha256": "76ea19c328f8af5021fee60a08e8d542602cb02e7257285edf8743a3d4c0a585",
       "count": 6,
       "gpt_5_6_sol_results": [
-        "lean_detour/late15/eval/results/paired_predictions.jsonl"
-      ]
+        "extras/lean_detour/late15/eval/results/paired_predictions.jsonl"
+      ],
+      "group": "lean"
     }
   ]
 }

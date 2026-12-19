@@ -4,7 +4,7 @@
 
 # 造题方法依据
 
-开始造题前先阅读 `docs/benchmark.md`，以其中的策略定义、候选标准及四种构造流程（含Detour与Parallel）为统一依据。
+开始造题前先阅读 `docs/benchmark.md`，以其中的策略定义、候选标准和各题源的构造流程为统一依据。
 
 方法文档只写核心想法、定义和主流程，保持简短直白。涉及用户意图的关键选择拿不准时，用简短选择题确认。
 
@@ -12,4 +12,4 @@
 
 # 交接工作流
 
-接手时先读根目录 README.md 的“Antigravity 的职责”。HLE 开始新批次前读 docs/hle_adaptive.md。Revision 的选题与复核遵循 skills/hle-revision/SKILL.md，消融结果见 docs/hle_revision_study.md。主智能体分配挖掘与独立复核，冻结后用未参与对应题目的新子智能体进行双顺序盲测。
+接手时先读 README.md 和 docs/evaluation.md。正式与尝试题分别以 outputs/official.json 和 outputs/preliminary.json 为准。Revision 的选题与复核遵循 skills/hle-revision/SKILL.md。主智能体分配挖掘与独立复核，冻结后用未参与对应题目的新子智能体进行双顺序盲测。

@@ -201,8 +201,11 @@ def compare(label, a, b, indices):
     note = ""
     if len({QUESTIONS[i]["problem_id"] for i in indices}) == len(indices):
         n = x + y
-        p = min(1, 2 * sum(comb(n, k) for k in range(min(x, y) + 1)) / (2**n))
-        note = "exact two-sided p=%.4g" % p
+        if n:
+            p = min(1, 2 * sum(comb(n, k) for k in range(min(x, y) + 1)) / (2**n))
+            note = "exact two-sided p=%.4g" % p
+        else:
+            note = "no discordant pairs"
     print(label, "both / only left / only right / neither", counts[True, True],
           x, y, counts[False, False], note)
 

@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "1659726dac061165678cb1b5c9a7be88f54071d180bf4b6908ddd0fcfaec6441",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "3fb93c699b254897228931d33413e8888b1f47d08bd2947c2cc4b6653a00ac63",
+    "packet-0002.jsonl": "5149ff1a8ec52958861b8333bedb79effc422a7d076fa4012e07cf475b2e2331"
+  },
+  "keys": {
+    "8eb734004195a3309c76edbdb5ef0e10": {
+      "id": "ps_paper08a_reveal",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "3e5b96abf20ba409ee4b757e9a683453": {
+      "id": "ps_paper08a_splitting",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "208e6e49569ee3617f5dbe72f5dad9d6": {
+      "id": "ps_paper08a_correction",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "7d3e26ba51c4cd8fd2ab5cbd3ce9751f": {
+      "id": "ps_paper08a_symmetry",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "6d3812720d10fa2ef52834bbf7ab2d8f": {
+      "id": "ps_paper08a_support",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "06aa8a4273101e3729cd4c18ea59c88f": {
+      "id": "ps_paper08a_junction",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "e454249742e55ded34b674224e97ebb7": {
+      "id": "ps_paper08a_correction",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "f6518d0820c7acdcf22aa414011238dd": {
+      "id": "ps_paper08a_junction",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "68b3db2d2528ba9e0f826fe134b954c3": {
+      "id": "ps_paper08a_reveal",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "bba7f3ff49a1eb04e99557be28b9d616": {
+      "id": "ps_paper08a_splitting",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "403cfc30a9fb3f2aec9631443eddded3": {
+      "id": "ps_paper08a_symmetry",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "983b21bc114d164c97ecc98c18879c29": {
+      "id": "ps_paper08a_support",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

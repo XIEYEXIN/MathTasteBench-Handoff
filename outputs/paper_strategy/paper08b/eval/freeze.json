@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "56ea2ef3de02717848d3a9bd742f643b5e1da9da946d61733d438a04e48c8fef",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "d073b8175ec3bd93637d0b46c5996206fbd021fd932c7f013a85bcb744854585",
+    "packet-0002.jsonl": "06d9646d5c79c0f8923d7c35d638f62ca991a4244396aa4ecc156aa8f2852444"
+  },
+  "keys": {
+    "c8b8153fd61d3428207ae9562ef5d9ec": {
+      "id": "ps_paper08b_junction",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "cb5e3223b52d9ec3c8bc1b7e0c4f6018": {
+      "id": "ps_paper08b_splitting",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "cbf6fa22cbf194905d06ccb21ef09eea": {
+      "id": "ps_paper08b_symmetry",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "1cf689d951ff81ea3f32e0e49d7e24a5": {
+      "id": "ps_paper08b_reveal",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "d6de41c90a305f76b2b2996e4e41ddb8": {
+      "id": "ps_paper08b_support",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "d9782b1c2b4a888e9196199f4de5adde": {
+      "id": "ps_paper08b_correction",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "337b9b0df252cd07752e0a11692ef737": {
+      "id": "ps_paper08b_correction",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "dd4cab9a84b4225ead532a63391367fc": {
+      "id": "ps_paper08b_reveal",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "f134ff405d90587c072ea04a7e5cd1e5": {
+      "id": "ps_paper08b_symmetry",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "9234d8e6ecb58e88c70da1c3c985ab76": {
+      "id": "ps_paper08b_junction",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "8df7b9224c34f9ca06d74b1c5de1435f": {
+      "id": "ps_paper08b_splitting",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "4ea2bf8b4b03c2c6fd01c7baf9c6c718": {
+      "id": "ps_paper08b_support",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

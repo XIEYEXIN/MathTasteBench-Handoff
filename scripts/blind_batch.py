@@ -15,6 +15,22 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def original_manifest_digest(path):
+    """Restore the identity of an existing question manifest after a results-only update."""
+    if path.suffix != ".json":
+        return digest(path)
+    doc = json.loads(path.read_bytes())
+    if not isinstance(doc, dict) or "evaluation" not in doc:
+        return digest(path)
+    doc.pop("evaluation")
+    doc["question_files"] = [
+        {("gpt_5_6_sol_results" if k == "historical_gpt_5_6_sol_results" else k): v
+         for k, v in part.items()} for part in doc["question_files"]
+    ]
+    original = (json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode("utf8")
+    return hashlib.sha256(original).hexdigest()
+
+
 def json_file(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -76,7 +92,8 @@ def prepare(args):
 
 def score(args):
     manifest = json.loads((args.run / "freeze.json").read_text(encoding="utf-8"))
-    if digest(args.questions) != manifest["questions_sha256"]:
+    if (digest(args.questions) != manifest["questions_sha256"] and
+            original_manifest_digest(args.questions) != manifest["questions_sha256"]):
         raise ValueError("Frozen question file changed")
     qs = read(args.questions)
     by_id = {q["id"]: q for q in qs}
@@ -121,9 +138,12 @@ def score(args):
 
 
 def summary(args):
-    """Recompute archived GPT-5.6-Sol results for one question manifest."""
+    """Default to unified Codex results and retain the older source-level scores."""
     path = args.questions
     manifest = json.loads(path.read_text(encoding="utf-8"))
+    if "evaluation" in manifest and not args.historical:
+        from compare_sol import report_official
+        return report_official(path, args.details)
     questions = {q["id"]: q for q in read(path)}
     totals, details = {}, {}
     passed = 0
@@ -131,7 +151,8 @@ def summary(args):
         excluded = set(part.get("exclude_ids", []))
         expected = {q["id"] for q in read(path.parent / part["file"])} - excluded
         correct = 0
-        for result in part["gpt_5_6_sol_results"]:
+        files = part.get("historical_gpt_5_6_sol_results", part.get("gpt_5_6_sol_results", []))
+        for result in files:
             for row in read(path.parent / result):
                 key = row["id"]
                 if key in excluded:
@@ -161,7 +182,7 @@ def summary(args):
     for group, (wins, size) in (details if args.details else totals).items():
         percent = (Decimal(100*wins)/size).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
         print(f"{group}: {wins}/{size} ({percent}%)")
-    print(f"{manifest['category']} GPT-5.6-Sol: {passed}/{len(questions)} ({passed/len(questions):.1%})")
+    print(f"{manifest['category']} historical GPT-5.6-Sol: {passed}/{len(questions)} ({passed/len(questions):.1%})")
 
 
 def export_items(args):
@@ -183,8 +204,9 @@ if __name__ == "__main__":
     s = actions.add_parser("score")
     s.add_argument("--model", required=True)
     s.add_argument("--effort", default="unknown")
-    report = actions.add_parser("summary", help="Verify archived GPT-5.6-Sol results")
+    report = actions.add_parser("summary", help="Verify Codex results or archived historical scores")
     report.add_argument("--questions", required=True, type=Path)
+    report.add_argument("--historical", action="store_true", help="Use the original GPT-5.6-Sol batches")
     report.add_argument("--details", action="store_true", help="Break down the score by source/method")
     export = actions.add_parser("export", help="Write verified questions including gold and provenance")
     export.add_argument("--questions", required=True, type=Path)

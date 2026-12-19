@@ -8,7 +8,7 @@ from math import comb
 from pathlib import Path
 
 from audit_studies import require
-from blind_batch import digest
+from blind_batch import digest, original_manifest_digest
 from checks import paper_switch_certificates
 from evaluate import ROOT, answer, read
 from evaluate_paired import rotate
@@ -19,6 +19,7 @@ CONFIG = json.loads((STUDY / "protocol.json").read_bytes())
 EXT = json.loads((STUDY / "extension.json").read_bytes())
 REDO = json.loads((STUDY / "replication_56.json").read_bytes())
 MANIFEST = ROOT / CONFIG["benchmark"]
+OFFICIAL = json.loads(MANIFEST.read_bytes())["evaluation"]
 QUESTIONS = dict(enumerate(read(MANIFEST), 1))
 RIVALS = read(STUDY / "paper_rivals.jsonl")
 PARENTS = CONFIG["paper_experiment"]["parent_numbers"]
@@ -48,8 +49,14 @@ def stratum(i):
 
 
 def verify_design():
-    require(digest(MANIFEST) == "1cd13e76f80754fc8e5f4e1b6e7d544f48fcf17101f77c79cdee559dcb0120bf",
+    require(original_manifest_digest(MANIFEST) == "1cd13e76f80754fc8e5f4e1b6e7d544f48fcf17101f77c79cdee559dcb0120bf",
             "Manifest changed since the experiment")
+    require(OFFICIAL["channel"] == "Codex CLI subagent" and OFFICIAL["effort"] == CONFIG["effort"]
+            and OFFICIAL["models"] == {REDO["model"]: ["main56"], CONFIG["model"]: ["main"],
+                                        EXT["model"]: ["pilot", "extension"]},
+            "Invalid official model or comparison arm")
+    require((MANIFEST.parent / OFFICIAL["responses"]).resolve() ==
+            (STUDY / "responses.jsonl").resolve(), "Unexpected official response path")
     require(len(QUESTIONS) == CONFIG["questions"] == 450, "Unexpected manifest size")
     require(digest(STUDY / "protocol.json") == EXT["previous_protocol_sha256"] and
             digest(STUDY / "paper_rivals.jsonl") == EXT["rivals_sha256"], "Protocol changed")
@@ -139,7 +146,7 @@ def load_history():
     index = {q["id"]: i for i, q in QUESTIONS.items()}
     pairs = {}
     for part in doc["question_files"]:
-        for file in part["gpt_5_6_sol_results"]:
+        for file in part["historical_gpt_5_6_sol_results"]:
             for row in read(MANIFEST.parent / file):
                 if row["id"] in part.get("exclude_ids", []):
                     continue
@@ -159,6 +166,7 @@ def collect(path, partial=False):
     verify_prompts(REDO, (("main56", "s56"), ("control56", "r56"), ("manual56", "v56")))
     # The published log is append-only. Custom inputs may have a different row order.
     if path.resolve() == (STUDY / "responses.jsonl").resolve():
+        require(digest(path) == OFFICIAL["sha256"], "Official response log changed")
         require(REDO["baseline_agents"] == sum(EXT["expected_agents"].values()), "Baseline size")
         with path.open("rb") as stream:
             previous = b"".join(stream.readline() for _ in range(REDO["baseline_agents"]))
@@ -248,12 +256,51 @@ def paper_breakdown(data):
                 print("No condition passed", QUESTIONS[items[0]]["family"], items)
 
 
+def report_official(path, details=False):
+    """Score only the 450 official items from the three Codex medium runs."""
+    require(digest(path) == digest(MANIFEST), "Expected the official question manifest")
+    results = collect(path.parent / OFFICIAL["responses"])
+    classify = stratum if details else group
+    for model, arms in OFFICIAL["models"].items():
+        data = {i: pair for arm in arms for i, pair in results[arm].items()}
+        require(data.keys() == QUESTIONS.keys() and sum(len(results[a]) for a in arms) == 450,
+                "Missing or overlapping official pairs for " + model)
+        print(OFFICIAL["channel"], model, OFFICIAL["effort"])
+        groups = defaultdict(list)
+        for i in QUESTIONS:
+            groups[classify(i)].append(i)
+        for label, indices in groups.items():
+            stats(label, data, indices)
+        stats("official " + model, data, QUESTIONS)
+
+
+def historical_channels(hist, redo):
+    """Match each AoPS item to its original evaluation channel, keeping that split fixed."""
+    parts = json.loads(MANIFEST.read_bytes())["question_files"]
+    index = {q["id"]: i for i, q in QUESTIONS.items() if group(i) == "AoPS"}
+    groups = defaultdict(list)
+    for part in parts:
+        if part.get("group") == "aops":
+            for file in part["historical_gpt_5_6_sol_results"]:
+                for row in read(MANIFEST.parent / file):
+                    groups[row["channel"]].append(index[row["id"]])
+    require(sorted(i for ids in groups.values() for i in ids) == sorted(index.values()),
+            "Incomplete AoPS channel split")
+    for channel, ids in sorted(groups.items()):
+        old = sum(hits(i, hist[i]) == 2 for i in ids)
+        new = sum(hits(i, redo[i]) == 2 for i in ids)
+        print(f"AoPS originally via {channel}: {old}/{len(ids)} historical, {new}/{len(ids)} rerun")
+
+
 def report(results):
     hist = load_history()
     first, second = results["main"], {**results["pilot"], **results["extension"]}
     redo = results["main56"]
     models = [(MODELS["main56"], redo), (MODELS["main"], first), (MODELS["pilot"], second)]
-    for name, data in [("historical 5.6", hist)] + models:
+    print("Official runs:", OFFICIAL["channel"], OFFICIAL["effort"])
+    for name, data in models + [("historical 5.6", hist)]:
+        if data is hist:
+            print("Historical comparison only (mixed channels and batch sizes)")
         stats(name, data, data)
         for fn in (group, stratum):
             for g in dict.fromkeys(map(fn, sorted(data))):
@@ -274,6 +321,7 @@ def report(results):
                and len(set(hist[i] + first[i] + second[i])) == 1])
         if redo.keys() == QUESTIONS.keys():
             compare("historical vs rerun 5.6", hist, redo, QUESTIONS)
+            historical_channels(hist, redo)
             compare("5.6 vs 6", redo, first, QUESTIONS)
             compare("5.6 vs 6.2", redo, second, QUESTIONS)
             print("None of the three passed", [i for i in failed if hits(i, redo[i]) < 2])

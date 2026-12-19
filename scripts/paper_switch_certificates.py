@@ -6,7 +6,8 @@ fields for the reductions that justify each finite calculation.
 from collections import defaultdict
 from functools import lru_cache
 from itertools import combinations, permutations
-from math import isqrt
+from fractions import Fraction
+from math import comb, isqrt
 import re
 
 from evaluate import ROOT, read
@@ -20,7 +21,7 @@ def check(ok, message):
 
 
 def nums(text):
-    return tuple(map(int, re.findall(r"[0-9]+", text)))
+    return tuple(map(int, re.findall(r"-?[0-9]+", text.replace("−", "-"))))
 
 
 def longest(triples):
@@ -155,6 +156,112 @@ def fence(condition, action):
             return False, j
     return True, "ok"
 
+
+def symmetry(condition, action):
+    # A four-cycle distinguishes its two diagonals. Count their six relabelled images.
+    cycle = condition.strip("()")
+    edges = list(combinations("1234", 2))
+    counts = {e: 0 for e in edges}
+    for move in ["", "12 34", "123", "132"] + re.findall(r"[1-4]{2}", action):
+        image = {i: i for i in "1234"}
+        for perm in move.split():
+            image.update(zip(perm, perm[1:]+perm[0]))
+        for i in range(2):
+            counts[tuple(sorted((image[cycle[i]], image[cycle[i+2]])))] += 1
+    return set(counts.values()) == {2}, tuple(counts.values())
+
+
+def correction(condition, action):
+    n = next(i for i, word in enumerate(("first", "second", "third"), 1) if word in action)
+    word = "ab"*n + "aaaa" + "ab"*(3-n)
+    axes = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+    x, y, z = axes
+    v = [0]*3
+    for letter in word:
+        if letter == "a":
+            x, y, z = x, z, tuple(-i for i in y)
+            step = (x, z)
+        else:
+            x, y, z = tuple(-i for i in z), y, x
+            step = (x, y)
+        v = [sum(col) for col in zip(v, *step)]
+    check([x, y, z] == axes, "constant word")
+    w = nums(condition)
+    return all(v[i]*w[j] == v[j]*w[i] for i, j in combinations(range(3), 2)), v
+
+
+def reveal(condition, action):
+    words = "begijkm afgkl bcdefghil defklm bcghk cfgik abcehj".split()
+    order = action.split()[-1].rstrip(".")
+    check(sorted(order) == list("abcdefghijklm"), "reveal order")
+    coeff = dict.fromkeys(order, 0)
+    terms = {frozenset(): 1}
+    for word, sign in zip(words, condition):
+        terms.update({s ^ frozenset(word): c*(1 if sign == "+" else -1) for s, c in terms.items()})
+    check(len(terms) == 128, "dependent selectors")
+    for s, c in terms.items():
+        if s:
+            # The omitted sign is common to the coefficient at each fixed latest letter.
+            coeff[max(s, key=order.index)] += c
+    variance = Fraction(sum(x*x for x in coeff.values()), 128**2)
+    return variance >= Fraction(1, 256), variance
+
+
+def splitting(condition, action):
+    b, w = nums(condition), nums(action)
+    dots = [sum(x*y for x, y in zip(b[-k:]+b[:-k], w)) for k in range(6)]
+    check(dots[:2] == [0, 0], "low-order obstruction")
+    return dots == [0, 0, 0, 0, 0, -240], (dots[2], dots[5])
+
+
+def bernstein(coeffs, n):
+    """Minimum Bernstein coefficient on the 2n subintervals of [-1,1]."""
+    for k in range(-n, n):
+        a = Fraction(k, n)
+        power = [sum(coeffs[h]*comb(h, i)*a**(h-i) for h in range(i, 5)) / n**i for i in range(5)]
+        for j in range(5):
+            yield sum(power[i]*comb(j, i)/comb(4, i) for i in range(j+1))
+
+
+def support(condition, action):
+    h, g = nums(condition), nums(action)
+    for data in (h, g):
+        check(sum((i+2)*abs(x) for i, x in enumerate(data)) < 1024, "monotonicity")
+    p = [x+y for x, y in zip(h, g)]
+
+    def value(x):
+        return sum(c*x**i for i, c in enumerate(p))
+
+    check(all(value(Fraction(i, 2)) > 0 for i in range(-2, 3)), "local/coarse test")
+    for n in (1, 2, 4, 8):
+        for i in range(-n, n+1):
+            x = Fraction(i, n)
+            if value(x) < 0:
+                return False, x
+        lower = min(bernstein(p, n))
+        if lower > 0:
+            return True, lower
+    raise ValueError("inconclusive enclosure")
+
+
+def junction(condition, action):
+    tau, = nums(condition)
+    a, b, d = nums(action)
+    B = tau + b
+    # Compute the discriminant sign from p^3 - q^2 rather than using a series for p^(3/2).
+    p = [1, 2*a, B]
+    q = [1, 3*a, Fraction(3*(B+a*a), 2), Fraction(a*(3*B-a*a), 2), Fraction(6*tau*tau+d, 8)]
+    gap = [0]*9
+    for i, x in enumerate(p):
+        for j, y in enumerate(p):
+            for k, z in enumerate(p):
+                gap[i+j+k] += x*y*z
+    for i, x in enumerate(q):
+        for j, y in enumerate(q):
+            gap[i+j] -= x*y
+    check(not any(gap[:4]) and gap[4], "exceptional series")
+    return gap[4] > 0, 4*gap[4]
+
 def verify(family, tests):
     qs = tests[family.__name__]
     check(len(qs) == 3 and {q["gold"] for q in qs} == set("ABC"), family.__name__)
@@ -170,5 +277,6 @@ if __name__ == "__main__":
         for q in read(folder / "questions.jsonl"):
             tests[q["family"]].append(q)
     check(longest("136 167 127 129 128 189 689 239 369 238 237 378 678".split()) == 6, "unrepaired")
-    for family in (quotients, join, winding, inversions, eigenlines, fence):
+    for family in (quotients, join, winding, inversions, eigenlines, fence,
+                   symmetry, correction, reveal, splitting, support, junction):
         verify(family, tests)

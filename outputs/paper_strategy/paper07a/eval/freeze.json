@@ -1,0 +1,82 @@
+{
+  "questions_sha256": "8be1a873ee69f0e7202c28e2e30c456eb81bc4fcbe1fcc2369bad19e06cf3db2",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa",
+  "packets": {
+    "packet-0001.jsonl": "75b7642d28a9b6e635de6f6820e01738d3f4882683d3a0c435ca1456dd9aeee4",
+    "packet-0002.jsonl": "936564483f1ff7e40075e72258f7f591ca574ea580a940fba3faa982c69cbf91"
+  },
+  "keys": {
+    "2e1ed6ee87683ed714eeecf3dc685793": {
+      "id": "ps_paper07a_join",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "a60f3e8d6de579c1294f4570754c063d": {
+      "id": "ps_paper07a_eigenlines",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "8a3db2152b5d085d952feafd1c5f7b94": {
+      "id": "ps_paper07a_quotients",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "030b4e80b2b7e7dbcbf6b67b0e4d3a09": {
+      "id": "ps_paper07a_inversions",
+      "order": "original",
+      "gold": "A",
+      "packet": "packet-0001.jsonl"
+    },
+    "7c415add08d1d7c31e4b9d629e426205": {
+      "id": "ps_paper07a_winding",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0001.jsonl"
+    },
+    "a056204f970277584f5d8a0d0e9f90de": {
+      "id": "ps_paper07a_fence",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0001.jsonl"
+    },
+    "ec17d378f1cb309d53a613306fb0e6b1": {
+      "id": "ps_paper07a_join",
+      "order": "original",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "bceed566418b4562fbd2e6a0ef6b6bb5": {
+      "id": "ps_paper07a_quotients",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "73da4f6094bb28a9e8fea66d83c2a0ca": {
+      "id": "ps_paper07a_fence",
+      "order": "rotated",
+      "gold": "C",
+      "packet": "packet-0002.jsonl"
+    },
+    "7ad6c1b44ec981b0e437a3b5800e0514": {
+      "id": "ps_paper07a_winding",
+      "order": "original",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    },
+    "705132010c2f8be8bd526085470f0416": {
+      "id": "ps_paper07a_eigenlines",
+      "order": "rotated",
+      "gold": "A",
+      "packet": "packet-0002.jsonl"
+    },
+    "1f667c72e90f4ae98a6230d767a61148": {
+      "id": "ps_paper07a_inversions",
+      "order": "rotated",
+      "gold": "B",
+      "packet": "packet-0002.jsonl"
+    }
+  }
+}

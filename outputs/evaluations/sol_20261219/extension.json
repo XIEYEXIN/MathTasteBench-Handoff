@@ -1,0 +1,22 @@
+{
+  "previous_protocol_sha256": "27e87f26744733995fefeb43b2f52790172489b62d5516b137ce31862b2eeee9",
+  "rivals_sha256": "1d42617eab84d3dddef7207dbb1d8bbe4723c4c62b270f41baeed7df37858fa8",
+  "original_pilot_commit": "011a69e",
+  "stage": "After the 36-item comparison, the user requested full coverage of gpt-6.2-sol. At extension time the separate paper comparison had not been scored.",
+  "changes": "Retain the initial pilot replies in arm pilot. Add arm extension for each other official question, in both orders. The full gpt-6.2-sol score is the union of the two disjoint sets. Show the 414-question complement separately.",
+  "paper_replication": "Repeat the frozen 16 original and 16 edited paper questions with gpt-6.2-sol, one new agent per order. Label the new arms control62 and manual62. Use the same substitutions and keep all controls outside the official denominator.",
+  "contexts": "Use the original templates, agent settings, and scoring. The 36 pilot items are never sampled again as part of the benchmark. Interleave models on remaining items.",
+  "expected_agents": {
+    "main": 900,
+    "pilot": 72,
+    "extension": 828,
+    "control": 32,
+    "manual": 32,
+    "control62": 32,
+    "manual62": 32
+  },
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "new_prompts_sha256": "7b56e8a71f5476ceb2071524ac22410c494581fde5286a490a7a217fd171bd56",
+  "prompt_digest_rule": "SHA256 of compact sorted-key JSON mapping each added job to the SHA256 of its UTF-8 prompt. Keys are <s62|r62|v62>_<NNN>_<0|1>. Use official numbers for s62 and r62, and 451 to 466 in frozen parent order for v62."
+}

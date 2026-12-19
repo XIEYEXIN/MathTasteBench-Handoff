@@ -1,0 +1,13 @@
+{
+  "questions": 12,
+  "original_and_rotated_responses": 24,
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "both_correct": 8,
+  "exactly_one_correct_both_parsed": 2,
+  "both_wrong_both_parsed": 2,
+  "pairs_with_parse_failure": 0,
+  "pass_rate": 0.6666666666666666,
+  "questions_sha256": "731c068a69d921099c0f3d1c4c62161aa45f831f5adff0e16b96cda39cc4516a",
+  "prompt_sha256": "cdf49b98a105b108e37e9d91d7bd302a01595a7ffb87bc29d30b07920bbbf0aa"
+}

@@ -498,9 +498,11 @@ def charts(condition, action):
     def both(A, i, j, n):
         return prove(child(A, i, j), n-1) and prove(child(A, j, i), n-1)
 
-    cost = next(n for n in range(1, 6) if both(M, x, y, n))
+    remaining = tuple(next(n for n in range(5) if prove(child(M, u, v), n))
+                      for u, v in ((x, y), (y, x)))
+    cost = 1 + max(remaining)
     check(cost > 1, "trivial comparison")
-    return cost <= 4, cost
+    return cost <= 4, (cost, remaining)
 
 
 def stopping(condition, action):

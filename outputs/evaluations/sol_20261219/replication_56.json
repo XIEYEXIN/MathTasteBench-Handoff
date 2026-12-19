@@ -1,0 +1,22 @@
+{
+  "baseline_commit": "dd85dc77be0faa6b89d63d8dd8b235ef45f1990f",
+  "baseline_agents": 1928,
+  "baseline_responses_sha256": "fc545f57767d527d4b164852aa6f0939b74b4eae16209c6ff57f655d072ab9aa",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "expected_agents": {
+    "main56": 900,
+    "control56": 32,
+    "manual56": 32
+  },
+  "same_prompts_as": {
+    "main56": "main",
+    "control56": "control",
+    "manual56": "manual"
+  },
+  "design": "Run after the other models, using exactly their input strings, both orders and the same one-fresh-agent-per-presentation protocol. No previous responses or scores are shown. Keep all historical GPT-5.6-Sol scores separate. Official item selection is unchanged, including HLE and previously screened Lean items.",
+  "scope": "All 450 official items first. Repeat the fixed 16 original and 16 edited papers separately. No subgroup, order or alternate version is used to replace official responses.",
+  "schedule": "Ten blocks of 45 official items (20 AoPS, 5 HLE, 10 Lean, 10 papers), ranked within each source by SHA256(mtb56/source/+id), with item 173 first in its source to check long input. Block k takes zero-based ranks congruent to k modulo 10. The two orders use separate agents. Shuffle jobs in each block by SHA256(mtb56/job/+key) and put the two longest-item jobs first. Then shuffle the controls and replacements by the same rule.",
+  "jobs": "Keys are s56_NNN_0/1 for original/rotated, r56 for controls, v56 for manual replacements numbered 451-466 in parent order. Digest of compact sorted-key JSON from each key to the SHA256 of its UTF-8 prompt.",
+  "new_prompts_sha256": "88a15dbfd27d4ef57dc9eaec9e7c47d3669371a49da04b63c72ba766d6b81641"
+}

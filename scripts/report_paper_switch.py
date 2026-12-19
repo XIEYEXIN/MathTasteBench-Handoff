@@ -22,6 +22,12 @@ TITLES = {
     "splitting": "在多项式环上消去匹配块",
     "support": "水平变量变换与全局支撑线",
     "junction": "谱比值局部模型中的三条分支",
+    "window": "分配前后观察长度",
+    "valley": "保留 Hilbert 分子的严格凹口",
+    "packing": "矩形上的局部界与全局界",
+    "shedding": "递归分解的第一个顶点",
+    "density": "左区间密度最大值落在哪一支",
+    "substitution": "从整块守恒到任意前缀有界",
 }
 
 

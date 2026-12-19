@@ -71,17 +71,35 @@ REPAIR = re.compile(
     r"we (?:replace|modify|refine|introduce|strengthen|split|decompose)|the key (?:is|idea))\b", re.I)
 
 
-def candidates(pages):
+# Also look for the loss of a hypothesis and for an author explaining what
+# prompted a different construction. Preserve the original scan for comparisons.
+LOSS = re.compile(
+    BLOCK.pattern + r"|\b(?:an? difficulty in|(?:this|the) obstruction|"
+    r"(?:can|may) (?:destroy|invalidate)|(?:is|are) no longer (?:available|valid|true)|"
+    r"(?:gives?|yields?) no (?:information|control|bound)|"
+    r"(?:does|do) not (?:imply|control|guarantee)|"
+    r"(?:is|are) not (?:sign.definite|preserved|sufficient)|"
+    r"(?:a|the) natural (?:way|strategy)|cannot (?:be|in general) (?:applied|deduced|extended))\b", re.I)
+TURN = re.compile(
+    REPAIR.pattern + r"|\b(?:we (?:overcome|circumvent|remedy|resolve|bypass)|"
+    r"(?:the|our) [‘'“\"]?(?:solution|insight|remedy)[’'”\"]? (?:is|was)|"
+    r"this (?:suggests|leads us to|motivates)|let us look for|"
+    r"we (?:therefore|instead|next) (?:use|consider|introduce|estimate|construct|provide)|"
+    r"we (?:turn|pass|switch) to|to deal with this)\b", re.I)
+
+
+def candidates(pages, expanded=False):
+    blocks, repairs = (LOSS, TURN) if expanded else (BLOCK, REPAIR)
     hits = []
     for n, page in enumerate(pages, 1):
-        for match in BLOCK.finditer(page):
+        for match in blocks.finditer(page):
             if match[0].lower() == "counterexample" and re.search(
                     r"\b(minimum|minimal|smallest)\s+$", page[:match.start()], re.I):
                 continue  # A standard proof by contradiction gives many false alarms.
             # Search forward for a nearby repair, crossing at most one page.
             remaining = page[match.end():]
             next_page = pages[n] if n < len(pages) else ""
-            repair = REPAIR.search((remaining + " " + next_page)[:1800])
+            repair = repairs.search((remaining + " " + next_page)[:1800])
             later = ""
             if repair:
                 where = n + int(repair.start() > len(remaining))
@@ -91,7 +109,7 @@ def candidates(pages):
     return [row[-1] for row in sorted(hits)]
 
 
-def scan(path, limit):
+def scan(path, limit, expanded=False):
     raw = subprocess.run(["pdftotext", "-enc", "UTF-8", str(path.resolve()), "-"],
                          stdout=subprocess.PIPE, check=True).stdout.decode("utf8")
     pages = [" ".join(unicodedata.normalize("NFKC", s).replace("-\n", "").split())
@@ -100,7 +118,7 @@ def scan(path, limit):
         raise ValueError(f"No extractable text in {path}")
     match = re.search(r"arXiv:\s*(\d{4}\.\d{4,5}v\d+)", pages[0])
     name = match[1] if match else path.name
-    hits = candidates(pages)
+    hits = candidates(pages, expanded)
     print(name, hashlib.sha256(path.read_bytes()).hexdigest(), f"{len(hits)} matches", sep="\t")
     for hit in hits[:limit]:
         print(" ", hit)
@@ -110,6 +128,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="+", type=Path, help="Recent-list HTML, PDF or PDF directory")
     parser.add_argument("--limit", type=int, default=4, help="Max excerpts per PDF")
+    parser.add_argument("--turns", action="store_true",
+                        help="Include loss of hypotheses and indirect descriptions of repairs")
     args = parser.parse_args()
     if args.limit < 0:
         parser.error("Expected a nonnegative limit")
@@ -127,7 +147,7 @@ def main():
         parser.error("No HTML or PDF files")
     catalog(lists)
     for pdf in dict.fromkeys(pdfs):
-        scan(pdf, args.limit)
+        scan(pdf, args.limit, args.turns)
 
 
 if __name__ == "__main__":

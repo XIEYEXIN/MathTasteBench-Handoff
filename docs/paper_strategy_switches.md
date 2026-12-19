@@ -1,4 +1,4 @@
-# 论文策略选择题 · 12 个分叉，36 道题
+# 论文策略选择题 · 18 个分叉，54 道题
 
 同一组共用题干和三个选项。任选一个条件代入 **〔◆〕** 后独立作答。这份合并题册供阅读，模型盲测使用分开冻结的匿名题包。
 
@@ -27,6 +27,18 @@
 [S11](#s11)　水平变量变换与全局支撑线 · Optimization
 
 [S12](#s12)　谱比值局部模型中的三条分支 · Spectral geometry
+
+[S13](#s13)　分配前后观察长度 · Symbolic dynamics
+
+[S14](#s14)　保留 Hilbert 分子的严格凹口 · Commutative algebra
+
+[S15](#s15)　矩形上的局部界与全局界 · Harmonic analysis
+
+[S16](#s16)　递归分解的第一个顶点 · Algebraic combinatorics
+
+[S17](#s17)　左区间密度最大值落在哪一支 · Fractal geometry
+
+[S18](#s18)　从整块守恒到任意前缀有界 · Ergodic theory
 
 ## S01
 
@@ -541,5 +553,263 @@ At x=0 the level R=2 forces y=0. For x≠0 the equation is v³−3pv+2q=0. Both 
 [Topological obstructions that prevent us from hearing the shape of a triangular drum by three of its tones](https://arxiv.org/pdf/2612.19491v1#page=6) · Lorenzo Cavallina, Ryoki Endo, Xuefeng Liu
 
 arXiv `2612.19491v1` · PDF pp. 6, 2 · Definition 3.5 and Theorem 3.6 on level sets of eigenvalue ratios
+
+</details>
+
+## S13
+
+**分配前后观察长度**
+
+In a labelled directed graph each edge has a tag 0 or 1. We want to determine the tag of a designated edge of a walk. Vertices and edges may repeat. We observe its own label and seven other labels, m immediately before and 7−m immediately after. The start and end states of the walk are unknown.
+
+**已知进度**　The states are 0,…,8. In order of source state, with tag 0 then tag 1 at each state, the target-state pairs are 45 86 15 01 30 78 23 47 26. In exactly that order the emitted label pairs are 〔◆〕. Every state has distinct outgoing labels. No allocation of only six other observations works.
+
+- 甲　`EC EB AB CD AD AC BD CB AE`
+- 乙　`AD AB BE AD CD AE EC CB BC`
+- 丙　`BA EB DC CE AC CA BD BE AD`
+
+**下一步**　Which allocation guarantees recovery for every walk of length eight?
+
+**A.** Use five past labels and two future labels.
+
+**B.** Use two past labels and five future labels.
+
+**C.** Use six past labels and one future label.
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | A | AA | AA | [`ps_paper09a_window`](../outputs/paper_strategy/paper09a/questions.jsonl) |
+| 乙 | C | CC | CA | [`ps_paper09b_window`](../outputs/paper_strategy/paper09b/questions.jsonl) |
+| 丙 | B | BC | BB | [`ps_paper09c_window`](../outputs/paper_strategy/paper09c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+Form a directed graph on ordered state pairs. For each pair of same-label edges put an arc from their source pair to their target pair, marking it if the tags differ. Starting with L₀=R₀ all pairs, take Lᵢ₊₁ to be the successors of Lᵢ and Rᵢ₊₁ the predecessors of Rᵢ. The exact obstruction is a marked arc from Lₘ into R₇₋ₘ, since the corresponding past and future walks can be concatenated. Counting such arcs up to exchanging the walks, for m=0,…,7 and lists beginning BA, EC, AD respectively gives (3,1,0,1,1,1,1,1), (3,2,1,1,1,0,1,1), (2,3,4,2,1,1,0,1). For six other labels the corresponding counts are (4,1,1,2,2,2,2), (4,3,1,2,1,1,1), (3,4,4,3,1,1,1). Only zero certifies unambiguous recovery.
+
+**证明节点改编**　Equal-label edges give transitions in a product graph. A central pair with different tags obstructs recovery only if that same pair has the required past and future lengths.
+
+**改编范围**　Use a new nine-state graph. The task is to allocate a fixed observation budget between past and future. All plans can distinguish some central conflicts but must resolve them all.
+
+[Simultaneous state splitting and decoding-window certification for constrained coding, with applications to DNA data storage](https://arxiv.org/pdf/2612.29334v1#page=20) · Naghmeh Akhavan
+
+arXiv `2612.29334v1` · PDF pp. 20, 19 · Proposition 20 on tag windows and the label product graph of Theorem 19
+
+</details>
+
+## S14
+
+**保留 Hilbert 分子的严格凹口**
+
+We are varying a projective monomial curve to retain a strict dip in its Hilbert numerator. For an exponent set E use R=ℚ[u^(508−e)v^e : e∈E], grading each displayed generator by 1. Write its Hilbert series as (∑hᵢtⁱ)/(1−t)². The screening goal is h₂&gt;h₃&lt;h₄, with no symmetry requirement yet.
+
+**已知进度**　Start with E={0,1,2,4,6,8,10,12,13,14,16,23,25,26,28,36,38,40,43,46,49,52,53,55,56,58,59,61,62,65,111,114,124,126,508}. We have removed 〔◆〕. The three proposed replacements give the same h₀=1, h₁=33 and h₄=147. In degree n, distinct sums of n exponents, with repetitions allowed, index a basis.
+
+- 甲　`62`
+- 乙　`52`
+- 丙　`38`
+
+**下一步**　Which replacement preserves the strict dip?
+
+**A.** Insert exponent 39.
+
+**B.** Insert exponent 64.
+
+**C.** Insert exponent 51.
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | A | BB | BB | [`ps_paper09a_valley`](../outputs/paper_strategy/paper09a/questions.jsonl) |
+| 乙 | B | CC | CC | [`ps_paper09b_valley`](../outputs/paper_strategy/paper09b/questions.jsonl) |
+| 丙 | C | AA | AA | [`ps_paper09c_valley`](../outputs/paper_strategy/paper09c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+Set T₀={0} and Tₙ₊₁=⋃ₑ∈E (Tₙ+e) after each edit. Then hₙ=|Tₙ|−2|Tₙ₋₁|+|Tₙ₋₂|, taking negative indices empty. This computes the numerator directly without needing a regular-sequence assumption for the new rings. For deletions (52,38,62) and insertions (64,51,39) the pairs (h₂,h₃) are ((149,146),(147,147),(148,147)), ((148,147),(148,146),(148,147)), ((148,147),(146,146),(147,146)), respectively. In all cases h₄=147. In particular the edit 62→51 retains h₃&lt;h₄ but loses the strict first inequality. The unedited example starts (1,33,147,146,147).
+
+**证明节点改编**　The paper presents a degree-508 monomial curve, compares the Hilbert series before and after quotienting by the endpoint generators, and exhibits a strict dip in the middle of its symmetric numerator.
+
+**改编范围**　Start from the published exponents and change one generator. The experiment targets the dip alone. None of the nine edited rings is asserted to give another Gorenstein counterexample.
+
+[Counterexamples to the Unimodality Conjecture for $h$-Vectors of Standard Graded Gorenstein Domains](https://arxiv.org/pdf/2612.20699v2#page=3) · Takayuki Hibi, Sora Miyashita
+
+arXiv `2612.20699v2` · PDF pp. 3, 2 · Theorem 0.2 and the 508-degree projective monomial curve, with its quotient Hilbert series
+
+</details>
+
+## S15
+
+**矩形上的局部界与全局界**
+
+On an 8×8 grid with rows and columns 0,…,7, write (i,j,h,w) for a rectangle of h rows and w columns starting at (i,j). Charges are assigned to whole rectangles. We want the sum of charges of all rectangles contained in U to be at most twice the number of cells of U, for every subset U of the grid.
+
+**已知进度**　In order, the rectangles (2,0,1,8), (0,4,4,2), (1,0,1,8), (7,0,1,8), (4,4,2,4), (4,4,4,2) carry charges 12,9,14,11,14,10. There is also charge 12 on 〔◆〕. We must place one final charge 12. Every plan passes all single dyadic testing boxes (side lengths powers of two, starting indices multiples of those lengths). Any four or fewer charged rectangles also have total charge at most twice the size of their union.
+
+- 甲　`(0,2,8,1)`
+- 乙　`(6,0,1,8)`
+- 丙　`(0,0,8,1)`
+
+**下一步**　Which placement gives the bound for all U?
+
+**A.** Put it on (4,2,4,2).
+
+**B.** Put it on (4,0,4,2).
+
+**C.** Put it on (2,0,2,4).
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | B | BB | BB | [`ps_paper09a_packing`](../outputs/paper_strategy/paper09a/questions.jsonl) |
+| 乙 | C | CC | CC | [`ps_paper09b_packing`](../outputs/paper_strategy/paper09b/questions.jsonl) |
+| 丙 | A | AA | AA | [`ps_paper09c_packing`](../outputs/paper_strategy/paper09c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+It suffices to check all 256 subfamilies of charged rectangles. For a bad U take all charged rectangles inside it, whose union only reduces the cost. Conversely a bad subfamily certifies failure on its union. Number the fixed rectangles 1–6, the variable seventh and the placement eighth. In seventh-rectangle order ((6,0,1,8),(0,0,8,1),(0,2,8,1)) and placement order ((2,0,2,4),(4,2,4,2),(4,0,4,2)), maximizing the sum of selected charges minus twice their union size gives ((0,3,3),(2,0,3),(2,3,0)). The positive entries of size three are witnessed by rectangles 4–8 and those of size two by all eight. For example, the union size can be computed by setting bit 8r+c for each covered cell (r,c) and counting distinct set bits.
+
+**原文明示障碍**　The paper explains why controlling individual rectangles and summing bounds over maximal ones can overcount, and describes an embeddedness correction for the open-set bound.
+
+**改编范围**　Use a finite dyadic grid. Choose the support of the final charge. A union of at least five charged rectangles is needed to witness failure, even though every single dyadic testing box passes.
+
+[Phase-Preserving Projective Identities and a Sharp Carleson Threshold for the Wolff Primitive on the Bidisc](https://arxiv.org/pdf/2612.25849v1#page=26) · Farhad Jafari
+
+arXiv `2612.25849v1` · PDF pp. 26, 27 · Appendix A.1, strip obstruction, and Appendix A.2 on maximal rectangles and embeddedness
+
+</details>
+
+## S16
+
+**递归分解的第一个顶点**
+
+We are proving vertex decomposability of a graph. An edgeless graph closes a branch. Otherwise pick a vertex v. No independent set of G−N[v] may be maximal by inclusion in G−v, where N[v] consists of v and its neighbors. Then both G−v and G−N[v] must be certified recursively by the same rule. Later choices can differ on every branch.
+
+**已知进度**　The vertex names are 0,1,…,9,a. The simple undirected graph has edge list 01 05 07 08 0a 12 13 15 18 24 26 28 2a 36 39 45 47 4a 58 69 78 79 7a 8a before the edit. We now 〔◆〕. All three suggested first choices pass the independent-set condition on the edited graph.
+
+- 甲　`delete edge 12`
+- 乙　`delete edge 0a`
+- 丙　`add edge 34`
+
+**下一步**　Which start permits a complete certificate, allowing optimal later choices?
+
+**A.** Start at vertex 0.
+
+**B.** Start at vertex 1.
+
+**C.** Start at vertex a.
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | C | BB | CC | [`ps_paper09a_shedding`](../outputs/paper_strategy/paper09a/questions.jsonl) |
+| 乙 | B | BB | BB | [`ps_paper09b_shedding`](../outputs/paper_strategy/paper09b/questions.jsonl) |
+| 丙 | A | CB | CB | [`ps_paper09c_shedding`](../outputs/paper_strategy/paper09c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+Compute H(S) on induced vertex sets in increasing size. Give an edgeless S value ∞. For any other S try each v. A locally forbidden choice has score zero. Detect it by enumerating independent subsets of S∖N[v] and checking whether one dominates every neighbor of v in S, since such a set extends to a maximal independent set avoiding N[v]. Otherwise give v score 1+min(H(S∖{v}), H(S∖N[v])). Take H(S) to be the maximum score. Induction shows an infinite score is equivalent to a full certificate. With edits (+34,−0a,−12) and starts (0,1,a), the forced first scores are ((∞,4,4),(5,∞,5),(5,5,∞)). Thus local success several levels down does not guarantee completion.
+
+**证明节点改编**　The graph certificate has a local independent-set condition and two strictly smaller induced graphs to certify recursively. Vertex decomposability is one of the properties required of the construction.
+
+**改编范围**　Use three one-edge edits of an independent eleven-vertex example. All proposed starts meet the local condition. Requiring both descendant certificates distinguishes them.
+
+[Regularity jumps for powers of cover ideals of graphs](https://arxiv.org/pdf/2612.23619v1#page=4) · Trung Chau, Nguyen Thu Hang, Thanh Vu
+
+arXiv `2612.23619v1` · PDF pp. 4, 5, 2 · Definition 2.4, the shedding criterion, and the role of vertex decomposability in Theorem 1.2
+
+</details>
+
+## S17
+
+**左区间密度最大值落在哪一支**
+
+To maximize a left-interval density F(x)/√x for x&gt;0, let F be the distribution function of the self-similar probability measure on [0,1] with similarities Sⱼ(x)=bⱼ+pⱼ²x and masses p=(1,35,20,16,17,11)/100, indexed 1,…,6. Here b=(0,〔◆〕,1256,2536,3626,9879)/10000. The basic intervals are disjoint.
+
+**已知进度**　We have proved it suffices to test endpoints S\_{j₁}∘⋯∘S\_{jₗ}(1) for nondecreasing words on 2,3,4,5 of length at most 11, including the empty word. The leftmost symbol is the outermost map. Use F(1)=1 and F(Sⱼ(x))=∑ᵢ&lt;ⱼ pᵢ+pⱼF(x) on [0,1]. We must retain a branch containing a global maximizer, with its suffix still free.
+
+- 甲　`2`
+- 乙　`14`
+- 丙　`23`
+
+**下一步**　Which restriction on the first two symbols can we impose without lowering the maximum?
+
+**A.** Keep the prefix 23.
+
+**B.** Keep the prefix 22.
+
+**C.** Keep the prefix 25.
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | B | BC | AB | [`ps_paper09a_density`](../outputs/paper_strategy/paper09a/questions.jsonl) |
+| 乙 | A | AC | CC | [`ps_paper09b_density`](../outputs/paper_strategy/paper09b/questions.jsonl) |
+| 丙 | C | CC | CC | [`ps_paper09c_density`](../outputs/paper_strategy/paper09c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+For the stated reduction the depth bound follows from 0.35^11 &lt; 2(0.01)²(0.11). Indeed a maximizer with x≥p₁² maximizes F−λx by tangency to D√x, D the maximum density, with λ=F(x)/(2x)≤1/(2p₁²). Passing into branch j multiplies the slope by pⱼ. A slope below p₆ forces the last branch by comparison with 1, thereafter repeatedly. The ordered-word reduction is given in the question. Evaluate all 1365 words by starting at (x,f)=(1,1) and, from right to left, replacing it by (bⱼ+pⱼ²x,∑ᵢ&lt;ⱼpᵢ+pⱼf). Compare f²/x as rationals. With second offsets in ten-thousandths (2,14,23), the unique best reduced words are (22255,235,255) with scores (17360213900481/5855072936315,3932289/1870435,3967866081/1924180315). The runner-up scores are below 2.953, 2.102 and 2.057 respectively. For offset 14, stopping after 25 gives a higher score than stopping after 23, but 235 beats even 255.
+
+**证明节点改编**　The search for a maximal left-interval density reduces to a finite set of nondecreasing symbolic words. Removing initial copies of the leftmost similarity preserves density.
+
+**改编范围**　Use six separated similarities with rational masses, three positions of the second map, and a choice of prefix before optimizing the rest. A truncated search at depth two can prefer the wrong branch.
+
+[The Ayer-Strichartz Conjecture and Maximal Left Interval Densities of Linear Cantor Sets](https://arxiv.org/pdf/2612.24311v1#page=3) · Jin Chen
+
+arXiv `2612.24311v1` · PDF pp. 3, 5, 6, 7 · Theorem 1 and its proof via a supporting line and nondecreasing codes
+
+</details>
+
+## S18
+
+**从整块守恒到任意前缀有界**
+
+For a substitution σ on digits 0,…,9 consider the infinite fixed word obtained by iterating from 0. To control discrepancies we want a nonzero score h on the letters for which the sums on all finite prefixes are bounded in absolute value by one constant, independent of length.
+
+**已知进度**　The images σ(0),…,σ(9), in order, are 02580371469, 14681593702, 24702593681, 36815937024, 47159368024, 59258037146, 〔◆〕, 70246937158, 80371592468, 92469371580. Each image contains every digit once and its own digit once more. All three proposed scores sum to zero over the alphabet and therefore give total h(i) on every complete block σⁿ(i). Vectors list scores in digit order.
+
+- 甲　`69368471025`
+- 乙　`69368714025`
+- 丙　`68036147925`
+
+**下一步**　Which score can be used for the uniform prefix bound?
+
+**A.** Use (1,2,1,−1,−2,−3,−1,0,1,2).
+
+**B.** Use (−1,2,3,2,−1,−2,−1,−1,0,−1).
+
+**C.** Use (2,0,−2,−3,−1,1,2,1,−1,1).
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | C | CC | AC | [`ps_paper09a_substitution`](../outputs/paper_strategy/paper09a/questions.jsonl) |
+| 乙 | A | AC | AC | [`ps_paper09b_substitution`](../outputs/paper_strategy/paper09b/questions.jsonl) |
+| 丙 | B | BC | CC | [`ps_paper09c_substitution`](../outputs/paper_strategy/paper09c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+For each occurrence of j in σ(i) draw an arc i→j of weight the sum before that occurrence. Nested choices starting at 0 give exactly the proper prefix sums of σⁿ(0) as walk weights, because full blocks preserve scores. Every vertex is reachable from every other, so boundedness is equivalent to every cycle having zero weight. This is equivalent to weights ψ(j)−ψ(i): a nonzero cycle repeats without bound, while zero cycles give path independence by using a common return path. Set ψ(0)=0 and read ψ(j) from the first occurrence of j in σ(0). Check every occurrence. For images of 6 in order (69368471025,69368714025,68036147925) and scores by first entry (2,1,−1), the largest absolute errors in the potential equations are ((0,2,2),(1,0,1),(1,1,0)). Only the diagonal telescopes.
+
+**原文明示障碍**　A primitive binary substitution at the spectral boundary has unbounded imbalance. The paper tracks a digit contribution to prefix sums that can accumulate despite control of complete substitution blocks.
+
+**改编范围**　Use a new ten-letter substitution and a choice of zero-sum scores. All scores are preserved on each full substituted block. Only one has bounded sums on arbitrary prefixes. No claim about pointwise ergodic convergence is needed.
+
+[Pointwise ergodic theorems for balanced words](https://arxiv.org/pdf/2612.26487v1#page=15) · Tongjin Li
+
+arXiv `2612.26487v1` · PDF pp. 15, 16, 4 · Section 4.4, discrepancy at the unit eigenvalue, and Theorem 1.4
 
 </details>

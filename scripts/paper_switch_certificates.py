@@ -5,7 +5,7 @@ fields for the reductions that justify each finite calculation.
 """
 from collections import defaultdict
 from functools import lru_cache
-from itertools import combinations, permutations
+from itertools import combinations, combinations_with_replacement, permutations, product
 from fractions import Fraction
 from math import comb, isqrt
 import re
@@ -262,6 +262,135 @@ def junction(condition, action):
     check(not any(gap[:4]) and gap[4], "exceptional series")
     return gap[4] > 0, 4*gap[4]
 
+
+def window(condition, action):
+    # Independent of the proof's product graph. Directly group all length-7 and 8 walks.
+    targets = "458615013078234726"
+    labels = condition.replace(" ", "")
+    require_past = {"two": 2, "five": 5, "six": 6}[action.split()[1]]
+    paths = [(i, "", ()) for i in range(9)]
+    for length in range(1, 9):
+        paths = [(int(targets[2*i+t]), word+labels[2*i+t], tags+(t,))
+                 for i, word, tags in paths for t in range(2)]
+        if length < 7:
+            continue
+        seen, different = {}, set()
+        for _, word, tags in paths:
+            ref = seen.setdefault(word, tags)
+            different.update(i for i in range(length) if ref[i] != tags[i])
+        valid = sorted(set(range(length)) - different)
+        if length == 7:
+            check(not valid, "shorter window")
+    return require_past in valid, valid
+
+
+def valley(condition, action):
+    pool = {0, 1, 2, 4, 6, 8, 10, 12, 13, 14, 16, 23, 25, 26, 28, 36, 38, 40, 43, 46, 49, 52,
+            53, 55, 56, 58, 59, 61, 62, 65, 111, 114, 124, 126, 508}
+    pool.remove(int(condition))
+    pool.add(nums(action)[0])
+    sums, dims = {0}, [0, 0, 1]
+    for _ in range(4):
+        sums = {x+y for x in sums for y in pool}
+        dims.append(len(sums))
+    h = [c-2*b+a for a, b, c in zip(dims, dims[1:], dims[2:])]
+    check(h[:2] == [1, 33] and h[4] == 147, "Hilbert data")
+    return h[2] > h[3] < h[4], h
+
+
+def packing(condition, action):
+    def box(i, j, h, w):
+        return set(product(range(i, i+h), range(j, j+w)))
+
+    boxes = [box(2, 0, 1, 8), box(0, 4, 4, 2), box(1, 0, 1, 8), box(7, 0, 1, 8),
+             box(4, 4, 2, 4), box(4, 4, 4, 2), box(*nums(condition)), box(*nums(action))]
+    cost = [12, 9, 14, 11, 14, 10, 12, 12]
+    dyadic = [(i, h) for h in (1, 2, 4, 8) for i in range(0, 8, h)]
+    for (i, h), (j, w) in product(dyadic, repeat=2):
+        region = box(i, j, h, w)
+        check(sum(c for b, c in zip(boxes, cost) if b <= region) <= 2*h*w, "dyadic box")
+    excess = 0
+    for k in range(1, 9):
+        for group in combinations(range(8), k):
+            size = len(set().union(*(boxes[i] for i in group)))
+            excess = max(excess, sum(cost[i] for i in group)-2*size)
+        check(k > 4 or not excess, "small packing obstruction")
+    return not excess, excess
+
+
+def shedding(condition, action):
+    edges = set("01 05 07 08 0a 12 13 15 18 24 26 28 2a 36 39 45 47 4a 58 69 78 79 7a 8a".split())
+    edge = condition.split()[-1]
+    (edges.add if condition.startswith("add") else edges.remove)(edge)
+    vertices = frozenset("0123456789a")
+    neighbors = {v: {u for u in vertices if u != v and "".join(sorted([u, v])) in edges} for v in vertices}
+
+    @lru_cache(None)
+    def maximal(remaining):
+        if not remaining:
+            return [frozenset()]
+        u = min(remaining)
+        with_u = [s | {u} for s in maximal(remaining-neighbors[u]-{u})]
+        return with_u + [s for s in maximal(remaining-{u}) if s & neighbors[u]]
+
+    @lru_cache(None)
+    def depth(remaining):
+        if not any(neighbors[u] & remaining for u in remaining):
+            return float("inf")
+        return max(score(remaining, v) for v in remaining)
+
+    def score(remaining, v):
+        if any(not s & neighbors[v] for s in maximal(remaining-{v})):
+            return 0
+        return 1+min(depth(remaining-{v}), depth(remaining-{v}-neighbors[v]))
+
+    d = score(vertices, action.rstrip(".")[-1])
+    check(d >= 4, "shallow rejection")
+    return d == float("inf"), d
+
+
+@lru_cache(None)
+def density_maximum(condition):
+    p = [Fraction(x, 100) for x in (1, 35, 20, 16, 17, 11)]
+    b = [Fraction(x, 10000) for x in (0, int(condition), 1256, 2536, 3626, 9879)]
+    check(all(s+r*r < t for s, r, t in zip(b, p, b[1:])), "separation")
+    check(max(p)**11 < 2*p[0]**2*p[-1], "cutoff")
+    scores = []
+    for length in range(12):
+        for word in combinations_with_replacement("2345", length):
+            x = f = Fraction(1)
+            for letter in reversed(word):
+                j = int(letter)-1
+                x, f = b[j]+p[j]**2*x, sum(p[:j])+p[j]*f
+            scores.append((f*f/x, "".join(word)))
+    scores.sort(reverse=True)
+    check(len(scores) == 1365 and scores[0][0] > scores[1][0], "tie or missing word")
+    return scores[:2]
+
+
+def density(condition, action):
+    best, second = density_maximum(condition)
+    return best[1].startswith(str(nums(action)[0])), (best[1], best[0], second[0])
+
+
+def substitution(condition, action):
+    images = ("02580371469 14681593702 24702593681 36815937024 47159368024 59258037146 "
+              + condition + " 70246937158 80371592468 92469371580").split()
+    h = nums(action)
+    check(not sum(h) and len(h) == 10, "alphabet score")
+    arcs = []
+    for i, word in enumerate(images):
+        check(sorted(word) == sorted("0123456789"+str(i)), "substitution incidence")
+        total = 0
+        for letter in word:
+            j = int(letter)
+            arcs.append((i, j, total))
+            total += h[j]
+        check(total == h[i], "block sum")
+    psi = {j: s for i, j, s in arcs if not i}
+    error = max(abs(psi[i]+w-psi[j]) for i, j, w in arcs)
+    return not error, error
+
 def verify(family, tests):
     qs = tests[family.__name__]
     check(len(qs) == 3 and {q["gold"] for q in qs} == set("ABC"), family.__name__)
@@ -278,5 +407,6 @@ if __name__ == "__main__":
             tests[q["family"]].append(q)
     check(longest("136 167 127 129 128 189 689 239 369 238 237 378 678".split()) == 6, "unrepaired")
     for family in (quotients, join, winding, inversions, eigenlines, fence,
-                   symmetry, correction, reveal, splitting, support, junction):
+                   symmetry, correction, reveal, splitting, support, junction,
+                   window, valley, packing, shedding, density, substitution):
         verify(family, tests)

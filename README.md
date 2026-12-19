@@ -23,9 +23,11 @@ MathTasteBench 测试模型在数学证明中选择下一步策略的能力。�
 
 ## 论文策略试验
 
-[24 题与逐题出处](docs/paper_strategy_questions.md) · [检索方法、改编与复测](docs/paper_strategy.md) · [20 题独立复测](outputs/paper_strategy/paper20/eval/results/responses.jsonl) · [补充 4 题独立重复](outputs/paper_strategy/paper06/replication/results/responses.jsonl)
+[新增 72 题与两轮作答](docs/paper_strategy_switches.md) · [首批 24 题与逐题出处](docs/paper_strategy_questions.md) · [检索、改编与复测](docs/paper_strategy.md#switches) · [单篇对照](docs/paper_strategy.md#diagnosis)
 
-从 24 篇近期 arXiv 数学预印本构造 24 道三选一题。前 20 题筛选和独立复测各通过 16/20。复测中，原文明示障碍的 7 题通过 7 题，证明节点人工改编的 13 题通过 9 题。后加 4 题两轮均为 4/4。已将论文中的论证与人工竞争项逐题分开标注。这组题暂不计入正式或初步题库。
+从 48 篇近期 arXiv 数学预印本改编 **96 道三选一题**。首批每篇一题，[前 20 题](outputs/paper_strategy/paper20/eval/results/responses.jsonl)筛选和独立复测各通过 16/20，[补充 4 题](outputs/paper_strategy/paper06/replication/results/responses.jsonl)两轮均为 4/4。每题单独注明论文证据与人工改编范围，论文题暂不计入正式集或尝试集。
+
+12 月 19 日新增的 24 篇每篇取一个分叉，固定三个行动，只改变一个条件，使三个行动各赢一次。每种条件交给不同评测者。GPT-5.6-Sol medium 双顺序筛选通过 **53/72**，原题整批独立复测通过 **49/72**，其中 **12/24** 个分叉在复测的三个条件下全部通过。第三批要求选定起点后仍能延拓，两轮均为 8/18，共同通过 6/18。有限搜索与计数也影响结果，详见[一处改变就翻转答案的例子](docs/paper_strategy_switches.md#s23)。
 
 ## 早期实验与发现
 
@@ -81,6 +83,8 @@ Lean 100 题、31 轮筛选和论文试验可用以下命令离线核分。详�
 ```bash
 python -X utf8 scripts/check_lean_strategy.py
 python -X utf8 scripts/report_lean_strategy.py
+python -X utf8 scripts/report_paper_switch.py
+python -X utf8 scripts/paper_switch_certificates.py
 ```
 
 以下为正式题集和尝试题集的离线核分。所有命令均从仓库根目录运行，使用 Python 3.8+ 标准库，不调用模型，也不需要安装 Lean。

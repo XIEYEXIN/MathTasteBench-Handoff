@@ -1,8 +1,8 @@
-# 论文策略选择题 · 18 个分叉，54 道题
+# 论文策略选择题 · 24 个分叉，72 道题
 
 同一组共用题干和三个选项。任选一个条件代入 **〔◆〕** 后独立作答。这份合并题册供阅读，模型盲测使用分开冻结的匿名题包。
 
-[实验设计与结果](paper_strategy.md) · [复算脚本](../scripts/paper_switch_certificates.py)
+[实验设计与结果](paper_strategy.md#switches) · [复算脚本](../scripts/paper_switch_certificates.py)
 
 [S01](#s01)　更换单项式生成元 · Commutative algebra
 
@@ -39,6 +39,18 @@
 [S17](#s17)　左区间密度最大值落在哪一支 · Fractal geometry
 
 [S18](#s18)　从整块守恒到任意前缀有界 · Ergodic theory
+
+[S19](#s19)　保留下调尾块的齐性 · Ramsey theory
+
+[S20](#s20)　补全一组条件良好的列 · Matrix analysis
+
+[S21](#s21)　根据对手的选择扩充颜色集 · Structural Ramsey theory
+
+[S22](#s22)　扭曲交换下的消去顺序 · Geometric group theory
+
+[S23](#s23)　怎样分区才能缩短不等式证明 · Polynomial inequalities
+
+[S24](#s24)　截断收益与一致保证 · Probability and games
 
 ## S01
 
@@ -811,5 +823,263 @@ For each occurrence of j in σ(i) draw an arc i→j of weight the sum before tha
 [Pointwise ergodic theorems for balanced words](https://arxiv.org/pdf/2612.26487v1#page=15) · Tongjin Li
 
 arXiv `2612.26487v1` · PDF pp. 15, 16, 4 · Section 4.4, discrepancy at the unit eigenvalue, and Theorem 1.4
+
+</details>
+
+## S19
+
+**保留下调尾块的齐性**
+
+Each position i has a pair of marks (uᵢ,vᵢ). Its block is 2 at i and zero elsewhere, and its lowered block is 1 at i. A chosen list generates every sum x obtained by omitting, lowering or keeping each block, with at least one kept. The color is the parity of ∑ d(uᵢ,vⱼ) over i&lt;j with xᵢ=2 and xⱼ=1. Here d counts common 1-bits in the five-bit expansions of the two integers. We want all generated sums to have the same color.
+
+**已知进度**　The first block has marks (〔◆〕,4). Choose just one second block from the options. We must then take four further positions in order from this list, skipping freely: (26,4), (10,25), (19,28), (21,2), (7,29), (22,14), (10,10), (30,19), (30,5), (1,11), (17,14), (4,9), (29,7), (12,4), (17,23), (4,5), (24,7), (5,4). Each choice allows a homogeneous extension by three further positions.
+
+- 甲　`19`
+- 乙　`25`
+- 丙　`16`
+
+**下一步**　Which second block allows the required homogeneous extension by four?
+
+**A.** Take (10,4).
+
+**B.** Take (3,4).
+
+**C.** Take (9,4).
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | C | CC | CC | [`ps_paper10a_blocks`](../outputs/paper_strategy/paper10a/questions.jsonl) |
+| 乙 | B | BB | BB | [`ps_paper10b_blocks`](../outputs/paper_strategy/paper10b/questions.jsonl) |
+| 丙 | A | AA | AA | [`ps_paper10c_blocks`](../outputs/paper_strategy/paper10c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+The common color must be zero by keeping just one block. Keeping i and lowering j shows that each selected ordered pair i&lt;j must have even d(uᵢ,vⱼ). Conversely these tests suffice term by term. Scan the tail subsets in their given order, rejecting one on the first failed pair. For initial marks (25,19,16) and second marks (3,9,10), the numbers of legal three-position extensions are ((9,2,2),(2,8,2),(2,2,21)). For four positions they are ((2,0,0),(0,2,0),(0,0,10)). One-based witnesses along the diagonal are (1,3,10,14), (1,2,10,14), (1,7,9,10).
+
+**原文明示障碍**　A sum with maximum k can end in lowered blocks. The paper singles out control of the tail after the last unreduced block and then handles the other end.
+
+**改编范围**　Use k=2 and singleton blocks with a new two-coloring. Different starts compete to extend to a six-block homogeneous space, including sums ending in lowered blocks.
+
+[A combinatorial proof of Gowers's $\mathrm{FIN}\_k$ theorem](https://arxiv.org/pdf/2612.25362v1#page=1) · Jan Hubička
+
+arXiv `2612.25362v1` · PDF pp. 1, 2 · Theorem 1 and the explanation immediately following the definition of the FIN\_k subspace
+
+</details>
+
+## S20
+
+**补全一组条件良好的列**
+
+We need a well-conditioned five-column submatrix A. The target is ‖Ax‖²&gt;(9/10)‖x‖² for every nonzero real x. A five-character string denotes a column, with +, − and 0 standing for 1, −1 and 0 respectively.
+
+**已知进度**　The first column is 〔◆〕. Choose one of three columns now, and then any three distinct columns from the reserve 0+−++, 0++++, +−0+−, +0+−−, +0−−+, +0−−−, +0++−, ++−0−, ++0+−. Every column has the same norm and every current choice can be extended to a nonsingular matrix.
+
+- 甲　`++−−0`
+- 乙　`++−+0`
+- 丙　`+++0+`
+
+**下一步**　Which second column still permits the required lower bound after completing the basis?
+
+**A.** Take +−−−0.
+
+**B.** Take +−+0−.
+
+**C.** Take +++0−.
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | B | CA | AC | [`ps_paper10a_columns`](../outputs/paper_strategy/paper10a/questions.jsonl) |
+| 乙 | C | CC | CC | [`ps_paper10b_columns`](../outputs/paper_strategy/paper10b/questions.jsonl) |
+| 丙 | A | AA | AB | [`ps_paper10c_columns`](../outputs/paper_strategy/paper10c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+For each of the 84 reserve triples test the five leading principal minors of 10AᵀA−9I, requiring all positive by Sylvester's criterion. In first-column order (++−−0,+++0+,++−+0) and second-column order (+−+0−,+−−−0,+++0−), the numbers passing are ((1,0,0),(0,5,0),(0,0,1)). One-based diagonal witnesses are (2,3,5), (1,3,8), (2,3,5). As a check, maximum absolute determinants of A are ((12,14,12),(16,24,18),(16,16,20)), so even the best volume can point away from the necessary choice in the first case. All determinant tests are integer calculations.
+
+**证明节点改编**　The GTZ problem seeks square submatrices with a large least singular value in a matrix with orthonormal rows. This is a guarantee for the weakest direction, not just a volume criterion.
+
+**改编范围**　Restrict to a finite five-dimensional column-selection instance with mandatory choices. No orthonormal-row premise or GTZ bound is assumed here. Each option can be completed to a basis.
+
+[Eigenvalues of locally positive semidefinite matrices: Frames, Grassmannians, Graphs, and the GTZ Conjecture](https://arxiv.org/pdf/2612.26932v1#page=21) · Jose Acevedo, Grigoriy Blekherman, Sebastian Debus, Seokbin Lee, Cordian Riener
+
+arXiv `2612.26932v1` · PDF pp. 21, 22 · Section 3.3, the square column submatrix objective and Theorem 3.30
+
+</details>
+
+## S21
+
+**根据对手的选择扩充颜色集**
+
+In a branching argument the only guaranteed palette update is S←S∪(S+δ) in ℤ/23. We want a proof that forces all 23 colors in four updates. At each update we select a pair of shifts, then an adversary picks either member as δ. All previous choices and actual shifts are visible.
+
+**已知进度**　The current palette is 〔◆〕. For the first update we must use one of the three options. For the next three updates we may choose adaptively from (4,11), (2,10), (3,10), (6,7), (1,9), (2,9), (6,8), without reusing a pair. A shift value may occur again via a different pair.
+
+- 甲　`{0,11,19}`
+- 乙　`{0,9,14}`
+- 丙　`{0,11,18}`
+
+**下一步**　Which first pair admits a continuation strategy guaranteeing the full palette against every response?
+
+**A.** Offer (7,11).
+
+**B.** Offer (4,6).
+
+**C.** Offer (4,7).
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | A | AB | BC | [`ps_paper10a_palette`](../outputs/paper_strategy/paper10a/questions.jsonl) |
+| 乙 | C | CC | AC | [`ps_paper10b_palette`](../outputs/paper_strategy/paper10b/questions.jsonl) |
+| 丙 | B | CB | BB | [`ps_paper10c_palette`](../outputs/paper_strategy/paper10c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+Let V(S,R,0)=|S|. With j moves left, maximize over pairs P in R the minimum over δ in P of V(S∪(S+δ), R∖{P}, j−1). The inner recursive choice can depend on δ because the response is observed. Use the seven reserve pairs as R with j=3 after each first response. For starts ({0,11,19},{0,9,14},{0,11,18}) and first pairs ((7,11),(4,7),(4,6)), the two continuation values in response order are ((23,23),(22,23),(22,22)), ((23,21),(23,23),(23,21)), ((22,23),(23,22),(23,23)). Taking the smaller entry gives a unique guarantee in each row. Enumerating four levels by this recurrence covers every adaptive strategy.
+
+**证明节点改编**　At a common splitting level, a failure of one sibling to gain a color forces inclusion of a translated palette for the other. The original shift generates the cyclic color group.
+
+**改编范围**　Extract the guaranteed union with a translate as the entire update in a finite game. Offer two possible shifts per move, allow adaptive later choices and ask for a worst-case guarantee.
+
+[A counterexample to the Ramsey expansion conjecture](https://arxiv.org/pdf/2612.28215v1#page=5) · Manuel Bodirsky, Jan Hubička, Matěj Konečný
+
+arXiv `2612.28215v1` · PDF pp. 5, 4 · Proposition 5, palette growth by translation in the opposite-tree coloring
+
+</details>
+
+## S22
+
+**扭曲交换下的消去顺序**
+
+We are building a short reduction certificate for a word in a twisted right-angled Artin group. Lowercase letters denote generators and uppercase their inverses. The directed edges are a→b, b→c, c→d, d→a. Other pairs of distinct generators commute. When two adjacent letters of different base are swapped, flip the case of the letter at the tail of their directed edge, if present. This rule applies for either sign and either order.
+
+**已知进度**　The input is 〔◆〕. A round selects two occurrences of one base letter with no occurrence of that base in between. Slide the right occurrence left past every intervening letter by the stated rule, and delete the pair if now inverse. Only rounds ending in a deletion are allowed. Each swap costs one and deletion is free. The first round must use a, b or c. Subsequent rounds may use any base, including d. All offered starts have a legal first round.
+
+- 甲　`adcbCaBDbCdBaDAc`
+- 乙　`adBDcaaBCDaDcbCb`
+- 丙　`BcAAcdcabdDcbaDb`
+
+**下一步**　Which first base allows a reduction to the empty word for total cost at most six?
+
+**A.** Start by cancelling a pair of base b.
+
+**B.** Start by cancelling a pair of base a.
+
+**C.** Start by cancelling a pair of base c.
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | A | AA | CB | [`ps_paper10a_slides`](../outputs/paper_strategy/paper10a/questions.jsonl) |
+| 乙 | B | BB | AB | [`ps_paper10b_slides`](../outputs/paper_strategy/paper10b/questions.jsonl) |
+| 丙 | C | CC | CC | [`ps_paper10c_slides`](../outputs/paper_strategy/paper10c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+Set F(empty)=0 and F(w) to the minimum of j−i−1+F(w′) over legal rounds on positions i&lt;j in w, with an empty minimum infinite. The moved letter flips once per intervening target of its outgoing edge. Each intervening letter pointing to the moved base flips as well. Retain the result w′ only if the moved letter is then inverse to the stationary one. Length decreases by two, so this recurrence is exhaustive. For inputs starting adB, adc, BcA and first bases a,b,c, the minima are ((6,8,8),(8,6,8),(8,8,6)). The winning one-based first pairs are (7,11), (7,9), (5,7), respectively. A start on d would also work outside the specified first-round choices.
+
+**证明节点改编**　Twisted commutations can expose an inverse pair after changing signs of letters. The reduced-word criterion concerns minimal word length.
+
+**改编范围**　Fix a small mixed graph and a precise restricted reduction procedure with a swap budget. The optimum is over these scripts only. It is not a claim about arbitrary diagrams or shortest words.
+
+[The geometry of the word problem for T-RAAGs](https://arxiv.org/pdf/2612.24825v1#page=2) · Marius Streiff
+
+arXiv `2612.24825v1` · PDF pp. 2, 1 · Introduction, Klein relations in the mixed graph presentation and the reduction before Theorem A
+
+</details>
+
+## S23
+
+**怎样分区才能缩短不等式证明**
+
+We need a short certificate for Q=ax²+by²+cz²+2p yz+2q zx+2r xy on the nonnegative orthant. Only the following rule is allowed. If every coefficient is nonnegative, close the branch. Otherwise choose two current variables u,v and split into u≥v and v≥u. In the first child substitute u←u+v, using the new u for the nonnegative difference. In the other substitute v←v+u. Expand, retaining variable names for the new coordinates.
+
+**已知进度**　We have (a,b,c,p,q,r)=〔◆〕. Every proposed comparison covers the domain and at least one child still requires further work. Subsequent pairs can be selected separately in each child. The cost of a proof is the maximum number of comparisons on any branch, including the first.
+
+- 甲　`(11,18,6,−1,−4,−10)`
+- 乙　`(4,5,15,−5,−3,−1)`
+- 丙　`(16,9,3,−2,−3,−6)`
+
+**下一步**　Which comparison can start a complete proof of cost at most four?
+
+**A.** Compare x and y.
+
+**B.** Compare y and z.
+
+**C.** Compare z and x.
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | C | AA | AA | [`ps_paper10a_charts`](../outputs/paper_strategy/paper10a/questions.jsonl) |
+| 乙 | A | AB | BB | [`ps_paper10b_charts`](../outputs/paper_strategy/paper10b/questions.jsonl) |
+| 丙 | B | AA | AA | [`ps_paper10c_charts`](../outputs/paper_strategy/paper10c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+Represent Q by the symmetric matrix M with diagonal (a,b,c) and entries M₂₃=p, M₃₁=q, M₁₂=r. A child u←u+v replaces M by (I+Eᵤᵥ)ᵀM(I+Eᵤᵥ), where Eᵤᵥ is the single-entry matrix. At budget zero accept just the entrywise nonnegative matrices. At positive budget also accept if some pair has both child matrices accepted with budget one less. The minimum depths, with the first pair fixed and all later pairs free, are ((4,5,5),(5,4,5),(5,5,4)) for rows ordered by a=(4,16,11) and columns (xy,yz,zx). These integers can be checked by iterating the recurrence only through depth five. A rejected first split misses the proof budget, without invalidating the underlying inequality.
+
+**原文明示障碍**　Demanding nonnegative coefficients in the original variables can reject a valid square. Comparing variables and passing to differences can certify it, whereas sample checks are only necessary.
+
+**改编范围**　Use three new positive definite residuals with all mixed coefficients negative. An adaptive proof tree may change the coordinates independently in its two children.
+
+[Controlling the Loss in Bounds: Readable Computer-Generated Proofs of Ternary Radical Inequalities via Partners and Parametric Weights](https://arxiv.org/pdf/2612.17697v1#page=15) · JunBo Yang
+
+arXiv `2612.17697v1` · PDF pp. 15, 4 · The example under Section 8.3, coefficient tests on order charts and the distinction from sample inequalities
+
+</details>
+
+## S24
+
+**截断收益与一致保证**
+
+An opponent announces any finite horizon n and initial state 0,…,9. Capital starts at 1. In each nonabsorbing round the opponent publicly selects one of the state's two digit pairs. The two players then choose bits simultaneously with independent private randomness, using any strategies based on the public history. The outcome and the new state are public. On a match capital is multiplied by 3/2 and play moves to the first digit of the selected pair. Otherwise the factor is 1/2 and the state is the second digit. At an absorbing state capital stays fixed. Our payoff is final capital capped at K.
+
+**已知进度**　The pairs at states 0 through 9 are 69/67, 23/37, 35/59, 47/48, 09/18, 39/69, 05/34, 34/45, 47/12, 16/25. State 〔◆〕 is absorbing regardless of its row. Before n and the initial state are chosen we may make one more state absorbing. For any choice the uncapped guarantee is 1 by fair play, and with n fixed the cap eventually does nothing.
+
+- 甲　`7`
+- 乙　`9`
+- 丙　`8`
+
+**下一步**　Which choice makes our best guaranteed expected capped payoff tend to 1 as K grows, uniformly over the opponent's horizon, initial state and later play?
+
+**A.** Also absorb at 3.
+
+**B.** Also absorb at 5.
+
+**C.** Also absorb at 6.
+
+<details>
+<summary>查看判优、证明、论文来源与两轮作答</summary>
+
+| 条件 | 优选 | 筛选 | 独立复测 | 冻结题目 |
+|---|:---:|:---:|:---:|---|
+| 甲 | B | BB | BB | [`ps_paper10a_stopping`](../outputs/paper_strategy/paper10a/questions.jsonl) |
+| 乙 | A | AA | AC | [`ps_paper10b_stopping`](../outputs/paper_strategy/paper10b/questions.jsonl) |
+| 丙 | C | CC | CC | [`ps_paper10c_stopping`](../outputs/paper_strategy/paper10c/questions.jsonl) |
+
+两个字母依次表示原顺序、轮换顺序选中的内容，都已换回本页字母。
+
+Start with the two absorbing states. In parallel add any state whose two offered pairs each contain a digit already in the set. For initial absorbers (9,7,8) and additions (3,5,6), the final set sizes are ((10,3,5),(4,10,3),(3,3,10)). If a complement survives, the opponent can start there, stay there by choosing a pair wholly inside it, and use fair bits. For every strategy the expected square root of final capital is then ((√(3/2)+√(1/2))/2)^n. Since min(K,X)≤√K√X, for each fixed K the infimum over finite horizons of the capped guarantee is zero. If every state is added, use fresh fair bits. Capital is a mean-one martingale. Weight each path by its final capital, turning the match and mismatch probabilities into 3/4 and 1/4 after any offered pair. A step to a lower addition rank thus has probability at least 1/4. In any eight rounds the weighted probability of absorption is at least 4^(−8), since ranks are at most eight. For K≥(3/2)^k the capped loss in expectation is at most the weighted probability of no absorption by k, bounded by (1−4^(−8))^⌊k/8⌋ for n&gt;k and with zero loss for n≤k. This proves uniformity.
+
+**原文明示障碍**　In the paper an opponent can delay a matching contest. The uncapped game has value one but any bounded approximation from below loses the guarantee.
+
+**改编范围**　Replace the all-or-nothing contest by repeated bounded factors, add a finite set of states and let the designer choose one more absorbing state. The opponent may adapt the transition rule each round.
+
+[Determinacy for Blackwell games with unbounded payoff functions](https://arxiv.org/pdf/2612.26434v1#page=8) · Galit Ashkenazi-Golan, János Flesch, Arkadi Predtetchinski, Eilon Solan, Omri Nisan Solan
+
+arXiv `2612.26434v1` · PDF pp. 8, 9, 3 · Example 3.1 and the obstruction to monotone payoff approximation in the introduction
 
 </details>

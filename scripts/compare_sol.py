@@ -1,6 +1,7 @@
 """Validate the frozen Sol experiment and report paired choices without calling a model."""
 import argparse
 from collections import Counter, defaultdict
+from functools import lru_cache
 import hashlib
 import json
 from math import comb
@@ -15,13 +16,17 @@ from evaluate_paired import rotate
 
 STUDY = ROOT / "outputs/evaluations/sol_20261219"
 CONFIG = json.loads((STUDY / "protocol.json").read_bytes())
+EXT = json.loads((STUDY / "extension.json").read_bytes())
 MANIFEST = ROOT / CONFIG["benchmark"]
 QUESTIONS = dict(enumerate(read(MANIFEST), 1))
 RIVALS = read(STUDY / "paper_rivals.jsonl")
 PARENTS = CONFIG["paper_experiment"]["parent_numbers"]
 PILOT = CONFIG["pilot"]
-MODELS = {"main": CONFIG["model"], "pilot": CONFIG["pilot_model"],
-          "control": CONFIG["model"], "manual": CONFIG["model"]}
+REMAINDER = sorted(set(QUESTIONS) - set(PILOT))
+EXPECTED = {"main": QUESTIONS, "pilot": PILOT, "extension": REMAINDER,
+            "control": PARENTS, "manual": PARENTS, "control62": PARENTS, "manual62": PARENTS}
+MODELS = {arm: CONFIG["model" if arm in ("main", "control", "manual") else "pilot_model"]
+          for arm in EXPECTED}
 TEMPLATES = {k: (ROOT / path).read_text(encoding="utf8") for k, path in CONFIG["templates"].items()}
 ORDERS = ("original", "rotated")
 
@@ -43,6 +48,11 @@ def verify_design():
     require(digest(MANIFEST) == "1cd13e76f80754fc8e5f4e1b6e7d544f48fcf17101f77c79cdee559dcb0120bf",
             "Manifest changed since the experiment")
     require(len(QUESTIONS) == CONFIG["questions"] == 450, "Unexpected manifest size")
+    require(digest(STUDY / "protocol.json") == EXT["previous_protocol_sha256"] and
+            digest(STUDY / "paper_rivals.jsonl") == EXT["rivals_sha256"], "Protocol changed")
+    require(EXT["model"] == CONFIG["pilot_model"] and EXT["effort"] == CONFIG["effort"] and
+            {a: len(items)*2 for a, items in EXPECTED.items()} == EXT["expected_agents"],
+            "Inconsistent extension")
     selected, used = [], set()
     for source, quota in CONFIG["pilot_quota"].items():
         ranked = sorted((hash_text("MTB-450-SOL-v1/" + q["id"]), i)
@@ -77,7 +87,7 @@ def verify_design():
 
 def variant(arm, i):
     q = QUESTIONS[i]
-    if arm == "manual":
+    if arm in ("manual", "manual62"):
         changes = RIVALS[PARENTS.index(i)]["replacements"]
         return dict(q, options={**q["options"], **changes})
     return q
@@ -90,6 +100,23 @@ def render(q, i, order):
     return CONFIG["instruction"] + template.format(
         problem=q["problem"], prefix=q["prefix"], option_labels="".join(q["options"]),
         options_text="\n\n".join(k + ". " + v for k, v in q["options"].items()))
+
+
+@lru_cache(maxsize=None)
+def prompt_hash(manual, i, order):
+    q = variant("manual" if manual else "main", i)
+    return hash_text(render(q, i, order))
+
+
+def verify_extension():
+    jobs = {}
+    for arm, tag in (("extension", "s62"), ("control62", "r62"), ("manual62", "v62")):
+        for i in EXPECTED[arm]:
+            n = 451 + PARENTS.index(i) if tag == "v62" else i
+            for j, order in enumerate(ORDERS):
+                jobs[f"{tag}_{n:03}_{j}"] = prompt_hash(tag == "v62", i, order)
+    fingerprint = hash_text(json.dumps(jobs, sort_keys=True, separators=(",", ":")))
+    require(fingerprint == EXT["new_prompts_sha256"], "Extension prompt set changed")
 
 
 def restored(q, original, rotated):
@@ -120,22 +147,23 @@ def load_history():
 def collect(path, partial=False):
     verify_design()
     require(path.is_file(), f"Missing responses file {path}")
-    expected = {"main": QUESTIONS, "pilot": PILOT, "control": PARENTS, "manual": PARENTS}
+    verify_extension()
     agents, raw = set(), {}
     for row in read(path):
         arm, i, order = row["arm"], row["number"], row["order"]
-        require(arm in MODELS and i in expected[arm] and order in ORDERS, "Outside protocol")
+        require(arm in MODELS and i in EXPECTED[arm] and order in ORDERS, "Outside protocol")
         q = variant(arm, i)
         require(row["id"] == q["id"] and row["model"] == MODELS[arm]
                 and row["effort"] == CONFIG["effort"], "Metadata mismatch")
         require(len(row["agent"]) == 24 and row["agent"] not in agents, "Agent missing or reused")
         agents.add(row["agent"])
-        require(row["prompt_sha256"] == hash_text(render(q, i, order)), "Prompt mismatch")
+        require(row["prompt_sha256"] == prompt_hash(arm.startswith("manual"), i, order),
+                "Prompt mismatch")
         key = (arm, i, order)
         require(key not in raw, "Repeated response")
         raw[key] = answer(row["raw"], "".join(q["options"]))
-    pairs = {arm: {} for arm in expected}
-    for arm, indices in expected.items():
+    pairs = {arm: {} for arm in EXPECTED}
+    for arm, indices in EXPECTED.items():
         for i in indices:
             if partial and any((arm, i, o) not in raw for o in ORDERS):
                 continue
@@ -167,14 +195,16 @@ def stats(name, pairs, subset):
 
 
 def compare(label, a, b, indices):
-    # A matched exact test is only used for the single-question-per-source substudies.
-    require(len({QUESTIONS[i]["problem_id"] for i in indices}) == len(indices), "Repeated source")
     counts = Counter((hits(i, a[i]) == 2, hits(i, b[i]) == 2) for i in indices)
     x, y = counts[True, False], counts[False, True]
-    n = x + y
-    p = min(1, 2 * sum(comb(n, k) for k in range(min(x, y) + 1)) / (2**n))
+    # Use the exact matched test only in the one-question-per-source substudies.
+    note = ""
+    if len({QUESTIONS[i]["problem_id"] for i in indices}) == len(indices):
+        n = x + y
+        p = min(1, 2 * sum(comb(n, k) for k in range(min(x, y) + 1)) / (2**n))
+        note = "exact two-sided p=%.4g" % p
     print(label, "both / only left / only right / neither", counts[True, True],
-          x, y, counts[False, False], "exact two-sided p=%.4g" % p)
+          x, y, counts[False, False], note)
 
 
 def paper_breakdown(data):
@@ -197,22 +227,26 @@ def paper_breakdown(data):
 
 
 def report(results):
-    main = results["main"]
     hist = load_history()
-    for name, data in [("historical", hist), ("main", main)]:
+    first, second = results["main"], {**results["pilot"], **results["extension"]}
+    models = [(MODELS["main"], first), (MODELS["pilot"], second)]
+    for name, data in [("historical", hist)] + models:
         stats(name, data, data)
         for fn in (group, stratum):
-            for g in dict.fromkeys(map(fn, data)):
+            for g in dict.fromkeys(map(fn, sorted(data))):
                 stats(g, data, (i for i in data if fn(i) == g))
         paper_breakdown(data)
-    if set(PILOT) <= main.keys() and len(results["pilot"]) == len(PILOT):
-        for name, data in [("historical", hist), (MODELS["main"], main), (MODELS["pilot"], results["pilot"])]:
-            stats("sample " + name, data, PILOT)
-            for g in dict.fromkeys(map(group, PILOT)):
-                stats(g, data, [i for i in PILOT if group(i) == g])
-        compare("main vs pilot", main, results["pilot"], PILOT)
-    control, manual = results["control"], results["manual"]
-    if len(control) == len(manual) == len(PARENTS):
+    for label, items in (("all", QUESTIONS), ("pilot", PILOT), ("extension", REMAINDER)):
+        if set(items) <= first.keys() & second.keys():
+            if label != "all":
+                for name, data in models:
+                    stats(label + " " + name, data, items)
+            compare(label + " 6 vs 6.2", first, second, items)
+    for (name, main), suffix in zip(models, ("", "62")):
+        control, manual = results["control" + suffix], results["manual" + suffix]
+        if len(control) != len(PARENTS) or len(manual) != len(PARENTS):
+            continue
+        print(name, "paper comparison")
         stats("fresh originals", control, PARENTS)
         stats("replaced rivals", manual, PARENTS)
         compare("original vs manual", control, manual, PARENTS)

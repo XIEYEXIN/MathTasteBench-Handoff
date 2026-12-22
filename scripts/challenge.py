@@ -100,27 +100,31 @@ def pairs(questions, rows, agents, params):
 
 def show(title, questions, responses, details=False):
     totals = defaultdict(Counter)
-    seen = set()
+    seen = defaultdict(Counter)
     for uid, q in questions.items():
         replies = responses[uid]
         n = replies.count(q["gold"])
         k = group(q) if not details else q.get("source", "aops")
         if details and k == "arxiv":
             k += "/" + q["method"]
-        seen.add((group(q), q["problem_id"]))
         for label in (k, "Total"):
+            source = group(q), q["problem_id"]
+            seen[label][source] += 1
             t = totals[label]
+            t["source_pass", source] += (n == 2)
             t["items"] += 1
             t["pass"] += (n == 2)
             t["single"] += n
             t["fixed_error"] += (n == 0 and replies[0] == replies[1] and "?" not in replies)
             t["unparsed"] += replies.count("?")
-    print(f"{title} ({len(seen)} distinct group/source IDs)")
+    print(title)
     for key in sorted(totals, key=lambda k: (k == "Total", k)):
         row = totals[key]
         n, ok = row["items"], row["pass"]
         print(f"  {key}: {ok}/{n} ({ok/n:.1%}) both; {row['single']}/{n*2} individual; "
               f"{row['fixed_error']} same wrong action; {row['unparsed']} unparsed")
+        rates = [row["source_pass", pid] / count for pid, count in seen[key].items()]
+        print(f"    {len(rates)} source IDs, equal-weight mean {sum(rates)/len(rates):.1%}")
 
 
 def verify(details=False, manifest=None, verbose=True):
@@ -138,16 +142,31 @@ def verify(details=False, manifest=None, verbose=True):
     if params["status"] == "complete":
         source = manifest or OFFICIAL
         doc = json.loads(source.read_bytes())
-        require(doc["count"] == 600 and doc["evaluation"]["sha256"] == digest(LOG)
-                and doc["evaluation"]["protocol_sha256"] == digest(PLAN), "Invalid current release")
+        info = doc["evaluation"]
+        require(doc["count"] == 600 and info["sha256"] == digest(LOG)
+                and info["protocol_sha256"] == digest(PLAN)
+                and (source.parent / info["responses"]).resolve() == LOG.resolve()
+                and (source.parent / info["protocol"]).resolve() == PLAN.resolve()
+                and info["models"] == {params["model"]: ["independent"]}
+                and all(info[k] == params[k] for k in ("effort", "channel")), "Invalid current release")
         official = {q["id"]: q for q in read(source)}
         require(fingerprint(official.values()) == params["selection_sha256"], "Changed selection")
     else:
-        require(params["status"] == "screening" and manifest is None, "No completed main runs")
+        require(params["status"] in ("screening", "selected") and manifest is None,
+                "No completed main runs")
     new_items = check_questions(read(CANDIDATES) + [q for uid, q in official.items() if uid not in old])
     require(not (old.keys() & new_items.keys()), "Reused archived ID")
     all_items = {**old, **new_items}
     require(all(all_items[k] == q for k, q in official.items()), "Changed archived item")
+    selected = official
+    if params["status"] == "selected":
+        selected = {uid: all_items[uid] for uid in params["selected_ids"]}
+        require(len(selected) == len(params["selected_ids"]) == 600
+                and fingerprint(selected.values()) == params["selection_sha256"], "Changed shortlist")
+    if selected:
+        prompts = {v1.hash_text(render(q, o)) for q in selected.values() for o in v1.ORDERS}
+        require(len(prompts) == 1200 and set(map(group, selected.values())) == set(GROUP.values()),
+                "Duplicate prompts or missing source")
     grouped = defaultdict(list)
     for r in read(LOG):
         grouped[r["block"]].append(r)
@@ -174,15 +193,20 @@ def verify(details=False, manifest=None, verbose=True):
             and by_phase["independent"].keys() == official.keys(), "Missing or extra records")
     if verbose:
         show("Screening only, new candidates", new_items, by_phase["screen"], details)
-    if official:
+    if selected:
         require(all(datetime.fromisoformat(r["started_utc"]) <= datetime.fromisoformat(params["selected_utc"])
                     for name in grouped for r in grouped[name] if r["phase"] == "screen"), "Late screening")
         old_pairs = v1.collect(prior_path)["main56"]
         screening = {**by_phase["screen"],
                      **{q["id"]: old_pairs[i] for i, q in v1.QUESTIONS.items()}}
         if verbose:
-            show("Selected subset, screening only", official, screening, details)
-            show("Official, independent", official, by_phase["independent"], details)
+            show("Selected subset, screening only", selected, screening, details)
+            if official:
+                show("Official, independent", official, by_phase["independent"], details)
+                if details:
+                    for label, pool in (("retained", old), ("new", new_items)):
+                        subset = {uid: q for uid, q in official.items() if uid in pool}
+                        show("Independent, " + label, subset, by_phase["independent"])
     return all_items, by_phase
 
 

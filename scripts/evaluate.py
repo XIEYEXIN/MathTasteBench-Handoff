@@ -9,13 +9,28 @@ def read(path):
     if path.suffix == '.json':
         data = json.loads(path.read_text(encoding="utf8"))
         if isinstance(data, dict) and 'question_files' in data:
-            rows = []
+            rows, loaded = [], {}
             for part in data['question_files']:
                 source = path.parent / part['file']
-                if hashlib.sha256(source.read_bytes()).hexdigest() != part['sha256']:
-                    raise ValueError(f'{source}: question file changed')
-                excluded = set(part.get('exclude_ids', []))
-                batch = [q for q in read(source) if q['id'] not in excluded]
+                if source not in loaded:
+                    fingerprint = hashlib.sha256(source.read_bytes()).hexdigest()
+                    if fingerprint != part['sha256']:
+                        raise ValueError(f'{source}: question file changed')
+                    loaded[source] = fingerprint, read(source)
+                fingerprint, questions = loaded[source]
+                if fingerprint != part['sha256']:
+                    raise ValueError(f'{source}: inconsistent file hash')
+                if 'include_ids' in part:
+                    # A newer edition can retain selected decisions from a frozen earlier edition.
+                    by_id = {q['id']: q for q in questions}
+                    ids = part['include_ids']
+                    if ('exclude_ids' in part or len(by_id) != len(questions)
+                            or len(set(ids)) != len(ids) or set(ids) - by_id.keys()):
+                        raise ValueError(f'{source}: invalid selection')
+                    batch = [by_id[key] for key in ids]
+                else:
+                    excluded = set(part.get('exclude_ids', []))
+                    batch = [q for q in questions if q['id'] not in excluded]
                 if len(batch) != part['count']:
                     raise ValueError(f'{source}: unexpected question count')
                 rows.extend(batch)

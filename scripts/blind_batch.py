@@ -45,7 +45,15 @@ def prepare(args):
     qs = read(args.questions)
     if not qs or len({q["id"] for q in qs}) != len(qs) or args.batch_size < 1:
         raise ValueError("Expected unique questions and a positive packet size")
-    template = args.prompt.read_text(encoding="utf-8")
+    if args.prompt:
+        template = args.prompt.read_text(encoding="utf-8")
+        prompt_id = digest(args.prompt)
+    else:
+        from challenge import render
+        from compare_sol import CONFIG, TEMPLATES
+        template = None
+        body = json.dumps([CONFIG["instruction"], TEMPLATES], sort_keys=True)
+        prompt_id = hashlib.sha256(body.encode()).hexdigest()
     rng = random.SystemRandom()
     groups = [[], []]
     for q in qs:
@@ -55,8 +63,11 @@ def prepare(args):
         start = rng.randrange(2)
         for index, variant in enumerate([q, rotate(q)]):
             options = variant["options"]
-            prompt = template.format(problem=q["problem"], prefix=q["prefix"], option_labels=labels,
-                                     options_text="\n\n".join(k + ". " + v for k, v in options.items()))
+            if template is None:
+                prompt = render(q, ("original", "rotated")[index])
+            else:
+                prompt = template.format(problem=q["problem"], prefix=q["prefix"], option_labels=labels,
+                                         options_text="\n\n".join(k + ". " + v for k, v in options.items()))
             public = {"key": secrets.token_hex(16), "prompt": prompt}
             private = {"id": q["id"], "order": ["original", "rotated"][index], "gold": variant["gold"]}
             groups[(start + index) % 2].append((public, private))
@@ -64,7 +75,8 @@ def prepare(args):
     packets = args.run / "public"
     packets.mkdir()
     (args.run / "replies").mkdir()
-    manifest = {"questions_sha256": digest(args.questions), "prompt_sha256": digest(args.prompt), "packets": {}, "keys": {}}
+    manifest = {"questions_sha256": digest(args.questions), "prompt_sha256": prompt_id,
+                "template_mode": "custom" if args.prompt else "codex_by_source", "packets": {}, "keys": {}}
     origins = {q["id"]: q.get("problem_id") or q["id"] for q in qs}
     for group in groups:
         rng.shuffle(group)
@@ -141,6 +153,11 @@ def summary(args):
     """Default to unified Codex results and retain the older source-level scores."""
     path = args.questions
     manifest = json.loads(path.read_text(encoding="utf-8"))
+    if "protocol_sha256" in manifest.get("evaluation", {}):
+        if args.historical:
+            raise ValueError("For historical results, use --questions outputs/official_450.json")
+        from challenge import verify
+        return verify(args.details, path)
     if "evaluation" in manifest and not args.historical:
         from compare_sol import report_official
         return report_official(path, args.details)
@@ -199,7 +216,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     p = actions.add_parser("prepare")
-    p.add_argument("--prompt", type=Path, default=Path(__file__).resolve().parents[1]/"prompts/strategy.md")
+    p.add_argument("--prompt", type=Path, help="Override the archived Codex instructions and source-specific template")
     p.add_argument("--batch-size", default=1, type=int)
     s = actions.add_parser("score")
     s.add_argument("--model", required=True)

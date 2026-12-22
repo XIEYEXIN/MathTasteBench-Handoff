@@ -3,6 +3,7 @@ from collections import defaultdict
 import argparse
 from evaluate import read
 import gzip
+import hashlib
 import json
 from pathlib import Path
 
@@ -14,6 +15,68 @@ def rows(path):
     with gzip.open(path, "rt", encoding="utf-8") as source:
         for line in source:
             yield json.loads(line)
+
+
+def check_candidates(items):
+    """Match source text, excerpts and attributed adaptations in the expansion."""
+    by_file = defaultdict(lambda: defaultdict(list))
+    for q in items:
+        if q["source"] in ("aops", "prim", "revision"):
+            rec = q["source_record"]
+            path = ROOT / rec["file"]
+            if RAW not in path.resolve().parents:
+                raise ValueError("Unexpected source file " + str(path))
+            by_file[path][rec["row_zero_based"]].append(q)
+
+    def sha(text):
+        return hashlib.sha256(text.encode("utf8")).hexdigest()
+
+    def verify(q, row, file_hash):
+        rec = q["source_record"]
+        src = q["source"]
+        if src == "aops":
+            record = row["record"]
+            problem = record["metadata"]["problem"]
+            key = record["metadata"]["problem_idx"]
+            last = record["messages"][-1]
+            fields = {"reasoning_content": last["reasoning_content"],
+                      "messages[-1].content": last["content"],
+                      "record.messages[-1].content": last["content"]}
+            if record["uuid"] != rec["uuid"] or rec["uuid"] != q["source_record_id"]:
+                raise ValueError("Wrong trajectory " + q["id"])
+        else:
+            problem, fields = row["question"], row
+            key = row.get("id") or prim_ids.get(str(rec["row_zero_based"])) or f'prim:test:{q["source_row"]}'
+            if rec.get("sha256", file_hash) != file_hash or q["source_row"] != rec["row_zero_based"]:
+                raise ValueError("Wrong seed file or row " + q["id"])
+            if src == "revision" and (rec["author_name"], rec["canary"]) != (row["author_name"], row["canary"]):
+                raise ValueError("Missing attribution " + q["id"])
+        if q["problem_id"] != key or sha(problem) != rec["problem_sha256"]:
+            raise ValueError("Wrong problem " + q["id"])
+        for anchor in rec.get("anchors", [rec]):
+            a, b = anchor["span"] if "span" in anchor else (anchor["start"], anchor["end"])
+            text = fields[anchor["field"]]
+            if not (0 <= a < b <= len(text)) or text[a:b] != anchor["quote"]:
+                raise ValueError("Wrong source excerpt " + q["id"])
+        if "prefix_field" in q:
+            field = fields[q["prefix_field"]]
+            a, b = q["prefix_start_char"], q["prefix_end_char"]
+            if field[a:b] != q["prefix"] or sha(q["prefix"]) != rec["prefix"]["sha256"]:
+                raise ValueError("Wrong original prefix " + q["id"])
+
+    prim_ids = json.loads((RAW / "hle_pilot/prim/revision_match.json").read_bytes())
+    count = 0
+    for path, positions in by_file.items():
+        file_hash = hashlib.sha256(path.read_bytes()).hexdigest() if "hle_pilot" in path.parts else None
+        for number, row in enumerate(rows(path)):
+            for q in positions.pop(number, []):
+                verify(q, row, file_hash)
+                count += 1
+            if not positions:
+                break
+        if positions:
+            raise ValueError("Missing source rows in " + str(path))
+    print(f"Matched {count} new AoPS and HLE items to local source text.")
 
 
 def check_prefixes():

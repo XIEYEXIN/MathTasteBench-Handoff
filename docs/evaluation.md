@@ -1,5 +1,9 @@
 # 读取与评测
 
+## 600 题扩编实验
+
+新候选由 GPT-5.6-Sol medium 在两个独立会话中筛选。每个批次先冻结内容，保留入选和落选样本的全部作答。当前正式清单仍为 450 题，筛选成绩仅供选题，最终成绩需要另开会话独立复测。用 `python -X utf8 scripts/challenge.py --sources` 复算已完成的批次，校验题面、作答与本地 AoPS、HLE 原文。Lean 和论文核对出处字段，仓库不附全部上游文件。
+
 ## 哪些数据计分
 
 正式分数来自三个模型的[统一评测](#sol-统一评测与论文对照)。三者都通过 Codex CLI 启动独立子智能体，推理强度为 medium。默认命令只计正式题的双顺序结果。
@@ -43,7 +47,7 @@ python -X utf8 scripts/blind_batch.py export --questions outputs/official.json -
 python -X utf8 scripts/blind_batch.py prepare --questions outputs/official.json --run runs/new --batch-size 1
 ```
 
-默认使用 `prompts/strategy.md`。复现 Lean 或论文原提示词时指定 `--prompt prompts/trajectory.md`，并按原批次分别制包。每个新目录都会生成私有 `freeze.json`、匿名 `public/` 和空的 `replies/`。一题一包时共有 900 包。批量制包会拆开同源题，包大小仍可能影响模型表现。
+默认复用统一评测的 Codex 独立作答指令，AoPS 和 HLE 使用 `prompts/strategy.md`，Lean Agent 和论文使用 `prompts/trajectory.md`。显式指定 `--prompt` 时改为单一自定义模板，覆盖上述指令。每个新目录都会生成私有 `freeze.json`、匿名 `public/` 和空的 `replies/`。一题一包时共有 900 包。批量制包会拆开同源题，包大小仍可能影响模型表现。
 
 每个包交给一个没有看过其他包的新上下文，只传该包，要求每题只返回一个字母，禁用外部检索和计算工具。将每题的匿名键和原始回答写到 `replies/` 下同名 JSONL，每行形如 `{"key":"原包中的完整键","raw":"B"}`。模型和推理强度参数是运行记录，须和实际调用一致。
 

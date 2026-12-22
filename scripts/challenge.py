@@ -8,7 +8,6 @@ import re
 from audit_studies import require
 from blind_batch import digest
 from evaluate import ROOT, answer, read
-from evaluate_paired import rotate
 import compare_sol as v1
 
 
@@ -23,7 +22,8 @@ GROUP = {"aops": "AoPS", "prim": "HLE", "revision": "HLE",
 
 def render(q, order):
     """Use the original prompts unchanged, including the complete supplied prefix."""
-    return v1.render(q, 251 if group(q) in ("Lean", "Papers") else 1, order)
+    trajectory = q.get("source") in ("goedel", "leanstral", "arxiv")
+    return v1.render(q, 251 if trajectory else 1, order)
 
 
 def group(q):
@@ -46,7 +46,35 @@ def check_questions(items):
         require("".join(choices) in ("AB", "BA", "ABC") and q["gold"] in choices
                 and len(set(choices.values())) == len(choices)
                 and all(s.strip() for s in choices.values()), "Invalid alternatives " + uid)
-        group(q)
+        rec = q["source_record"]
+        require(rec["adaptation"].strip(), "Missing source distinction " + uid)
+        if group(q) in ("Lean", "Papers"):
+            require(q["state"].strip() and q["local_goal"].strip()
+                    and q["prefix"] == q["state"] + "\n\n" + q["local_goal"],
+                    "Incomplete decision prefix " + uid)
+        if group(q) == "Papers":
+            arxiv = rec["arxiv"]
+            require(re.fullmatch(r"\d{4}\.\d{4,5}v\d+", arxiv)
+                    and q["problem_id"] == "arxiv/" + arxiv.split("v")[0]
+                    and re.fullmatch(r"[0-9a-f]{64}", rec["pdf_sha256"])
+                    and min(rec["pages"]) >= 1 and rec["title"] and rec["authors"]
+                    and rec["url"] == f'https://arxiv.org/pdf/{arxiv}#page={rec["pages"][0]}'
+                    and rec["locator"] and rec["paper_evidence"]
+                    and rec["adaptation_scope"] in ("source_node", "transfer"),
+                    "Incomplete article locator " + uid)
+        if group(q) == "Lean":
+            anchor = q["anchor"]
+            require(anchor["start"] >= 0 and len(anchor["quote"]) == anchor["end"]-anchor["start"] > 0
+                    and rec["repository"] and rec["revision"]
+                    and all(re.fullmatch(r"[0-9a-f]{64}", rec[k])
+                            for k in ("trajectory_sha256", "prefix_sha256")),
+                    "Incomplete trajectory locator " + uid)
+            if q["source"] == "leanstral":
+                require(rec["path"] and rec["compile_ok"] and rec["verdict"] == "PASS",
+                        "Missing completed attempt " + uid)
+            else:
+                require(rec["row"] >= 0 and rec["split"] and rec["config"]
+                        and rec["license"] and rec["attribution"], "Missing Goedel record " + uid)
         indexed[uid] = q
     return indexed
 
@@ -161,4 +189,10 @@ def verify(details=False, manifest=None, verbose=True):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--details", action="store_true")
-    verify(parser.parse_args().details)
+    parser.add_argument("--sources", action="store_true",
+                        help="Also compare local AoPS and HLE originals with each new item's anchors")
+    args = parser.parse_args()
+    items, phases = verify(args.details)
+    if args.sources:
+        from seed import check_candidates
+        check_candidates(items[uid] for uid in phases["screen"])

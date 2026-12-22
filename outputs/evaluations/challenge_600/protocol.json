@@ -1,0 +1,70 @@
+{
+  "status": "screening",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "channel": "Codex CLI subagent",
+  "context": "One fresh ephemeral read-only session per item and order, no web, tools or delegation. Same templates, guard and rotation as sol_20261219. Only question, prefix and labeled actions are shown.",
+  "previous_commit": "a65877e49329be57ebb11fabd63e7571898ac0b5",
+  "previous_sha256": "dd17e04c9d97f03032c0a8ad632e9d4d4ab3dc23b230378f9167084b7aad9462",
+  "screen": "Use the archived main56 paired responses for the previous 450 and the screen blocks below for new items. Screening is used in item selection. It is never the independent score.",
+  "candidates_sha256": "a83d1ff94c7f3be5df84c0f6581ff01c4199b99eb7ad8688f59c3148e2a3a1e1",
+  "responses_sha256": "60d1c485671f0cc63dac34f684cf6ce1e4ffce8669c1dc53f11fbe0dcf1e43e8",
+  "blocks": [
+    {
+      "name": "p_pilot",
+      "phase": "screen",
+      "frozen_utc": "2026-12-21T15:45:03+00:00",
+      "count": 12,
+      "sha256": "481270a29c248a4aa3b77ec64ce5c21c1ab82fe830077f633c9af923e2178c19"
+    },
+    {
+      "name": "c_pilot",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T01:36:19+00:00",
+      "count": 12,
+      "sha256": "b033a0061fe7c2693ae081ffff977e13b009f03ac7aae5dbb0dfb0eb6b3d2bb4"
+    },
+    {
+      "name": "l_pilot",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T01:37:56+00:00",
+      "count": 12,
+      "sha256": "f2578d1702f8c15c61fdae0e5e961ecb627b334bed27397655151b32a9259324"
+    },
+    {
+      "name": "p01",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T01:48:05+00:00",
+      "count": 9,
+      "sha256": "2f3ef383bee64ba0a22c92c01fd3e414a6aa32674f6b509b3dd1b21018fcc879"
+    },
+    {
+      "name": "p02",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T01:52:39+00:00",
+      "count": 9,
+      "sha256": "e8319dd2cd4eb23f17377eaa30c69c4f82f60cf3433f77af7d9132b1b12cddc6"
+    },
+    {
+      "name": "r01",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T01:52:39+00:00",
+      "count": 4,
+      "sha256": "6faae43f0db04dfa41ddbd6ad147805d9486b5cfec282a8eb747064013ac5158"
+    },
+    {
+      "name": "c01",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T01:55:02+00:00",
+      "count": 15,
+      "sha256": "8644b9c7f1f0d0038b4c5c7dfc533b8cf98685d78d4daed00895a75db7eee638"
+    },
+    {
+      "name": "r02",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T02:00:01+00:00",
+      "count": 6,
+      "sha256": "c63051b0c1e81f9184f7ef44b321bbebb8be61d6c9727662e9db23b15eac8234"
+    }
+  ]
+}

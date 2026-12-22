@@ -1,0 +1,164 @@
+"""Rebuild and verify GPT-5.6-Sol screening and fresh paired evaluations offline."""
+import argparse
+from collections import Counter, defaultdict
+from datetime import datetime
+import json
+import re
+
+from audit_studies import require
+from blind_batch import digest
+from evaluate import ROOT, answer, read
+from evaluate_paired import rotate
+import compare_sol as v1
+
+
+DIR = ROOT / "outputs/evaluations/challenge_600"
+PLAN = DIR / "protocol.json"
+LOG = DIR / "responses.jsonl"
+OFFICIAL = ROOT / "outputs/official.json"
+CANDIDATES = ROOT / "outputs/extras/challenge/questions.jsonl"
+GROUP = {"aops": "AoPS", "prim": "HLE", "revision": "HLE",
+         "goedel": "Lean", "leanstral": "Lean", "arxiv": "Papers"}
+
+
+def render(q, order):
+    """Use the original prompts unchanged, including the complete supplied prefix."""
+    return v1.render(q, 251 if group(q) in ("Lean", "Papers") else 1, order)
+
+
+def group(q):
+    return GROUP[q.get("source", "aops")]
+
+
+def fingerprint(items):
+    """Hash full questions in block order, preserving option order and every evidence field."""
+    body = "".join(json.dumps(q, ensure_ascii=False, separators=(",", ":")) + "\n" for q in items)
+    return v1.hash_text(body)
+
+
+def check_questions(items):
+    indexed = {}
+    for q in items:
+        uid, choices = q["id"], q["options"]
+        require(uid and uid not in indexed and q["problem_id"], "Duplicate or missing ID " + uid)
+        require(q["prefix"].strip() and q["problem"].strip() and q["source_record"]
+                and q["preference_evidence"] and q["method"], "Missing context or evidence " + uid)
+        require("".join(choices) in ("AB", "BA", "ABC") and q["gold"] in choices
+                and len(set(choices.values())) == len(choices)
+                and all(s.strip() for s in choices.values()), "Invalid alternatives " + uid)
+        group(q)
+        indexed[uid] = q
+    return indexed
+
+
+def pairs(questions, rows, agents, params):
+    """Check all expected keys, dates, prompt bytes and anonymous session IDs."""
+    out = defaultdict(dict)
+    for r in rows:
+        uid, o = r["id"], r["order"]
+        require(uid in questions and o in v1.ORDERS and o not in out[uid], "Unexpected response " + uid)
+        require(r["model"] == params["model"] and r["effort"] == params["effort"], "Unexpected model")
+        require(re.fullmatch(r"[0-9a-f]{24}", r["agent"]) and r["agent"] not in agents,
+                "Missing or reused agent")
+        agents.add(r["agent"])
+        q = questions[uid]
+        require(v1.hash_text(render(q, o)) == r["prompt_sha256"], "Changed prompt " + uid)
+        require(r["input_tokens"] > 0 and r["output_tokens"] >= 0
+                and isinstance(r["raw"], str), "Invalid response " + uid)
+        out[uid][o] = answer(r["raw"], "".join(q["options"]))
+    require(len(rows) == 2*len(questions), "Incomplete paired runs")
+    return {uid: v1.restored(q, *(out[uid][o] for o in v1.ORDERS)) for uid, q in questions.items()}
+
+
+def show(title, questions, responses, details=False):
+    totals = defaultdict(Counter)
+    seen = set()
+    for uid, q in questions.items():
+        replies = responses[uid]
+        n = replies.count(q["gold"])
+        k = group(q) if not details else q.get("source", "aops")
+        if details and k == "arxiv":
+            k += "/" + q["method"]
+        seen.add((group(q), q["problem_id"]))
+        for label in (k, "Total"):
+            t = totals[label]
+            t["items"] += 1
+            t["pass"] += (n == 2)
+            t["single"] += n
+            t["fixed_error"] += (n == 0 and replies[0] == replies[1] and "?" not in replies)
+            t["unparsed"] += replies.count("?")
+    print(f"{title} ({len(seen)} distinct group/source IDs)")
+    for key in sorted(totals, key=lambda k: (k == "Total", k)):
+        row = totals[key]
+        n, ok = row["items"], row["pass"]
+        print(f"  {key}: {ok}/{n} ({ok/n:.1%}) both; {row['single']}/{n*2} individual; "
+              f"{row['fixed_error']} same wrong action; {row['unparsed']} unparsed")
+
+
+def verify(details=False, manifest=None, verbose=True):
+    params = json.loads(PLAN.read_bytes())
+    require(params["model"] == "gpt-5.6-sol" and params["effort"] == "medium"
+            and params["channel"] == "Codex CLI subagent", "Unexpected protocol")
+    require(params["previous_sha256"] == digest(v1.MANIFEST)
+            and params["responses_sha256"] == digest(LOG)
+            and params["candidates_sha256"] == digest(CANDIDATES), "Modified inputs")
+    prior_path = v1.STUDY / "responses.jsonl"
+    require(digest(prior_path) == v1.OFFICIAL["sha256"], "Changed archive")
+    agents = {r["agent"] for r in read(prior_path)}
+    old = {q["id"]: q for q in v1.QUESTIONS.values()}
+    official = {}
+    if params["status"] == "complete":
+        source = manifest or OFFICIAL
+        doc = json.loads(source.read_bytes())
+        require(doc["count"] == 600 and doc["evaluation"]["sha256"] == digest(LOG)
+                and doc["evaluation"]["protocol_sha256"] == digest(PLAN), "Invalid current release")
+        official = {q["id"]: q for q in read(source)}
+        require(fingerprint(official.values()) == params["selection_sha256"], "Changed selection")
+    else:
+        require(params["status"] == "screening" and manifest is None, "No completed main runs")
+    new_items = check_questions(read(CANDIDATES) + [q for uid, q in official.items() if uid not in old])
+    require(not (old.keys() & new_items.keys()), "Reused archived ID")
+    all_items = {**old, **new_items}
+    require(all(all_items[k] == q for k, q in official.items()), "Changed archived item")
+    grouped = defaultdict(list)
+    for r in read(LOG):
+        grouped[r["block"]].append(r)
+    seen = set()
+    by_phase = defaultdict(dict)
+    for block in params["blocks"]:
+        name, phase = block["name"], block["phase"]
+        require(name not in seen and name in grouped and phase in ("screen", "independent"),
+                "Invalid block " + name)
+        seen.add(name)
+        rows = grouped[name]
+        ids = list(dict.fromkeys(r["id"] for r in rows))
+        require(len(ids) == block["count"] and not (by_phase[phase].keys() & set(ids)),
+                "Duplicate or missing item in phase " + phase)
+        frozen = datetime.fromisoformat(block["frozen_utc"])
+        require(all(r["phase"] == phase and datetime.fromisoformat(r["started_utc"]) >= frozen
+                    for r in rows), "Response predates freeze or is in wrong phase")
+        items = {uid: all_items[uid] for uid in ids}
+        require(fingerprint(items.values()) == block["sha256"], "Changed frozen block " + name)
+        if phase == "independent":
+            require(frozen >= datetime.fromisoformat(params["selected_utc"]), "Main run predates selection")
+        by_phase[phase].update(pairs(items, rows, agents, params))
+    require(seen == grouped.keys() and by_phase["screen"].keys() == new_items.keys()
+            and by_phase["independent"].keys() == official.keys(), "Missing or extra records")
+    if verbose:
+        show("Screening only, new candidates", new_items, by_phase["screen"], details)
+    if official:
+        require(all(datetime.fromisoformat(r["started_utc"]) <= datetime.fromisoformat(params["selected_utc"])
+                    for name in grouped for r in grouped[name] if r["phase"] == "screen"), "Late screening")
+        old_pairs = v1.collect(prior_path)["main56"]
+        screening = {**by_phase["screen"],
+                     **{q["id"]: old_pairs[i] for i, q in v1.QUESTIONS.items()}}
+        if verbose:
+            show("Selected subset, screening only", official, screening, details)
+            show("Official, independent", official, by_phase["independent"], details)
+    return all_items, by_phase
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--details", action="store_true")
+    verify(parser.parse_args().details)

@@ -7,8 +7,8 @@
   "previous_commit": "a65877e49329be57ebb11fabd63e7571898ac0b5",
   "previous_sha256": "dd17e04c9d97f03032c0a8ad632e9d4d4ab3dc23b230378f9167084b7aad9462",
   "screen": "Use the archived main56 paired responses for the previous 450 and the screen blocks below for new items. Screening is used in item selection. It is never the independent score.",
-  "candidates_sha256": "9dc897af4c65a2bc332f3220d5001bc123d9a71d9f96f3e0768c3cd45b49075d",
-  "responses_sha256": "395564342793cc04d9abd253459e54998b1fed93d00242023911f7bf6b0032c5",
+  "candidates_sha256": "94f5759d3d9d6188f5c47c5a67b7180bc03fada7da5fd6673dce91a626707402",
+  "responses_sha256": "1d2088f84d26f014306bc3e00bff1733a63205dde6884756a3f95d9b7ad9ecb4",
   "blocks": [
     {
       "name": "p_pilot",
@@ -303,6 +303,62 @@
       "frozen_utc": "2026-12-22T05:33:26+00:00",
       "count": 13,
       "sha256": "4c3880d54d93fb9808ffbf9563d62f3dbc304b600c1511ce940e3fca9847a22b"
+    },
+    {
+      "name": "p14",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T05:38:14+00:00",
+      "count": 9,
+      "sha256": "fbe05f044ff1ad1582aa68231dab68122b709be0af920b217249954ca674f62a"
+    },
+    {
+      "name": "r15",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T05:38:14+00:00",
+      "count": 9,
+      "sha256": "7074afb0804db881573e37dc3b501ad76fe0206d4d7b6e536ea4197192a07d01"
+    },
+    {
+      "name": "c05",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T05:40:58+00:00",
+      "count": 15,
+      "sha256": "de42343004ba89d396fcb229e4772911294806b03764025f0d68235be604f6fd"
+    },
+    {
+      "name": "r16",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T05:43:18+00:00",
+      "count": 7,
+      "sha256": "fb52263cb0a5ca88ef1e80dbd046ac4439753820bed2cf516e5fbccd59389b12"
+    },
+    {
+      "name": "p15",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T05:50:00+00:00",
+      "count": 9,
+      "sha256": "6c8690f84caccf6c047cc126a468a817beee4b262ca51bf5a976613500ebf788"
+    },
+    {
+      "name": "r17",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T05:50:00+00:00",
+      "count": 8,
+      "sha256": "567a043fb6ea4498d6c1f3bcb8965ede8f523d37d03dad52b6d5a3b47f213fb1"
+    },
+    {
+      "name": "l09",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T05:52:37+00:00",
+      "count": 10,
+      "sha256": "8a796203f5c4492e9cefe42a7f045fbb4f64f67fddd3e6cbdd3782ab2aa8c606"
+    },
+    {
+      "name": "p16",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T05:55:03+00:00",
+      "count": 9,
+      "sha256": "f4eb9e15994b2db2efe1662d934707b0174e36ac418989cfe3c536055c8c2608"
     }
   ]
 }

@@ -7,8 +7,8 @@
   "previous_commit": "a65877e49329be57ebb11fabd63e7571898ac0b5",
   "previous_sha256": "dd17e04c9d97f03032c0a8ad632e9d4d4ab3dc23b230378f9167084b7aad9462",
   "screen": "Use the archived main56 paired responses for the previous 450 and the screen blocks below for new items. Screening is used in item selection. It is never the independent score.",
-  "candidates_sha256": "94f5759d3d9d6188f5c47c5a67b7180bc03fada7da5fd6673dce91a626707402",
-  "responses_sha256": "1d2088f84d26f014306bc3e00bff1733a63205dde6884756a3f95d9b7ad9ecb4",
+  "candidates_sha256": "c896dda55accea62b2e1128cabdd5f7dd1bec9a7f3368660ef644b0810c6066c",
+  "responses_sha256": "094fc5927a8809182312827195a59c38a7034af87ea5f4073358fb47f44b1ceb",
   "blocks": [
     {
       "name": "p_pilot",
@@ -359,6 +359,83 @@
       "frozen_utc": "2026-12-22T05:55:03+00:00",
       "count": 9,
       "sha256": "f4eb9e15994b2db2efe1662d934707b0174e36ac418989cfe3c536055c8c2608"
+    },
+    {
+      "name": "r18",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T05:55:03+00:00",
+      "count": 9,
+      "sha256": "05b1b1cf280c793620d76ae26de3a21edd2be05628914ed34839fd6218ce70e9"
+    },
+    {
+      "name": "r19",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T06:00:22+00:00",
+      "count": 8,
+      "sha256": "71eaf578f79162c24c6e15a04e40da93079ca4d9e619616d86acfb7bb6c3f2d5"
+    },
+    {
+      "name": "p17",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T06:01:10+00:00",
+      "count": 9,
+      "sha256": "111cc3823b04650c5829f291e7eb0e1550c4b1838e5bb5722074530e6179726a"
+    },
+    {
+      "name": "c06",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T06:08:12+00:00",
+      "count": 15,
+      "sha256": "26e45730a45eb42d837174596cafa4edf7283edecd1c6f6e9fd5ea4ba0e1972f"
+    },
+    {
+      "name": "p18",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T06:08:12+00:00",
+      "count": 9,
+      "sha256": "02ff3afca3693ba72424d06df35465a0348efdbfe20a706a5de6df9391b86471"
+    },
+    {
+      "name": "r20",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T06:10:14+00:00",
+      "count": 7,
+      "sha256": "59033d1638be8f63304cbfcf3f9e153c0b476b1e95a52cc7003e329e6399af03"
+    },
+    {
+      "name": "l10",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T06:11:15+00:00",
+      "count": 11,
+      "sha256": "b1228c269f175cd2b9c02b90f16b0467a9f7180fdadffaa1fde8d5140cd30fdc"
+    },
+    {
+      "name": "p19",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T06:13:19+00:00",
+      "count": 9,
+      "sha256": "32788f982312180837e4f02fb74b0095170028a4e2479d6302ed25f3304bb866"
+    },
+    {
+      "name": "r21",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T06:20:09+00:00",
+      "count": 8,
+      "sha256": "1cefd95e2dd7c7095c017ab6563254a2cfc37e48606d18fd15192affd6a85691"
+    },
+    {
+      "name": "l11",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T06:31:26+00:00",
+      "count": 11,
+      "sha256": "f7fede8b683459207209a52f368962bbcd16c3d00b21d10c83d757c98c440dfc"
+    },
+    {
+      "name": "c07",
+      "phase": "screen",
+      "frozen_utc": "2026-12-22T06:37:14+00:00",
+      "count": 15,
+      "sha256": "41d6e8a6a358263b7e83e70d8a2d1b2953df6695be70bc4561a1543f8cac5052"
     }
   ]
 }

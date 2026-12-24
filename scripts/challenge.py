@@ -127,6 +127,91 @@ def show(title, questions, responses, details=False):
         print(f"    {len(rates)} source IDs, equal-weight mean {sum(rates)/len(rates):.1%}")
 
 
+SOURCES = ("AoPS", "HLE", "Lean", "Papers")
+
+
+def choose(all_items, screening, tokens, rules):
+    """Replay selection using only the archived 5.6 score and the new screening pairs."""
+    archived = {q["id"]: i for i, q in v1.QUESTIONS.items()}
+    excluded, singles = set(rules["exclude"]), set(rules["single_families"])
+    require(excluded <= all_items.keys(), "Unknown excluded decision")
+    targets = rules["targets"]
+    require(set(targets) == set(SOURCES) and sum(targets.values()) == 600,
+            "Invalid source allocation")
+    hits = {k: replies.count(all_items[k]["gold"]) for k, replies in screening.items()}
+    selected = []
+    for source in SOURCES:
+        pool = {k: q for k, q in all_items.items()
+                if k not in excluded and group(q) == source and (k not in archived or hits[k] != 2)}
+        hard = {q["problem_id"] for k, q in pool.items() if hits[k] < 2}
+        used, families, labels = Counter(), Counter(), Counter()
+        taken = []
+        squares = 0
+
+        def feasible(k):
+            q = pool[k]
+            pid = q["problem_id"]
+            family = q.get("family") or pid
+            return (used[pid] < 2 and families[family] < (1 if family in singles else 2)
+                    and (q.get("method") != "restricted_squares" or squares < 6))
+
+        def rank(k):
+            q = pool[k]
+            pid, n, letter = q["problem_id"], len(q["options"]), q["gold"]
+            score = 4 if k in archived else 0
+            if hits[k] == 0 and screening[k][0] == screening[k][1]:
+                score += 2
+            if not used[pid]:
+                score += 12
+            if q.get("method") in ("trajectory_manual_rivals", "solution_prefix_manual_rivals",
+                                   "revision_manual_rivals", "prim_manual_rivals",
+                                   "revision_pair_manual_third", "paper_obstruction"):
+                score += 1.2
+            if q.get("source_record", {}).get("adaptation_scope") == "source_node":
+                score += 1.4
+            if hits[k] == 2:
+                if pid in hard:
+                    score += 1.2
+                score += min(2, tokens[k]/3500)
+                if len(q["prefix"]) >= 700:
+                    score += 0.5
+            score -= max(-1.2, min(1.2, (labels[n, letter]-labels[n]/n)*0.2))
+            return -score, v1.hash_text("mtb/600/" + k)
+
+        for tier in (0, 1, 2):
+            ready = {k for k in pool if hits[k] == tier}
+            while len(taken) < targets[source]:
+                ready = {k for k in ready if feasible(k)}
+                if not ready:
+                    break
+                k = min(ready, key=rank)
+                ready.remove(k)
+                q = pool[k]
+                taken.append(k)
+                used[q["problem_id"]] += 1
+                families[q.get("family") or q["problem_id"]] += 1
+                squares += q.get("method") == "restricted_squares"
+                labels[len(q["options"])] += 1
+                labels[len(q["options"]), q["gold"]] += 1
+        require(len(taken) == targets[source], "Insufficient eligible questions " + source)
+        selected.extend(sorted(taken, key=lambda k: (k not in archived, archived.get(k, 0),
+                                                     v1.hash_text("mtb/release/" + k))))
+    return selected
+
+
+def schedule(selected):
+    """Twelve source-stratified partitions with a deterministic order fixed before replication."""
+    seed = fingerprint(selected.values())
+    blocks = {f"main{i:02d}": [] for i in range(1, 13)}
+    for source in SOURCES:
+        ids = [uid for uid, q in selected.items() if group(q) == source]
+        require(len(ids) % len(blocks) == 0, "Unbalanced independent partitions")
+        ids.sort(key=lambda k: v1.hash_text("mtb/retest/" + seed + "/" + k))
+        for offset, pool in enumerate(blocks.values()):
+            pool.extend(ids[offset::len(blocks)])
+    return blocks
+
+
 def verify(details=False, manifest=None, verbose=True):
     params = json.loads(PLAN.read_bytes())
     require(params["model"] == "gpt-5.6-sol" and params["effort"] == "medium"
@@ -139,7 +224,7 @@ def verify(details=False, manifest=None, verbose=True):
     agents = {r["agent"] for r in read(prior_path)}
     old = {q["id"]: q for q in v1.QUESTIONS.values()}
     official = {}
-    if params["status"] == "complete":
+    if params["status"] in ("retesting", "complete"):
         source = manifest or OFFICIAL
         doc = json.loads(source.read_bytes())
         info = doc["evaluation"]
@@ -167,9 +252,13 @@ def verify(details=False, manifest=None, verbose=True):
         prompts = {v1.hash_text(render(q, o)) for q in selected.values() for o in v1.ORDERS}
         require(len(prompts) == 1200 and set(map(group, selected.values())) == set(GROUP.values()),
                 "Duplicate prompts or missing source")
+    planned = schedule(selected) if selected else {}
     grouped = defaultdict(list)
+    output_tokens = Counter()
     for r in read(LOG):
         grouped[r["block"]].append(r)
+        if r["phase"] == "screen":
+            output_tokens[r["id"]] += r["output_tokens"]
     seen = set()
     by_phase = defaultdict(dict)
     for block in params["blocks"]:
@@ -188,9 +277,16 @@ def verify(details=False, manifest=None, verbose=True):
         require(fingerprint(items.values()) == block["sha256"], "Changed frozen block " + name)
         if phase == "independent":
             require(frozen >= datetime.fromisoformat(params["selected_utc"]), "Main run predates selection")
+            require(name in planned and ids == planned[name], "Changed independent partition " + name)
         by_phase[phase].update(pairs(items, rows, agents, params))
+    main = by_phase["independent"]
     require(seen == grouped.keys() and by_phase["screen"].keys() == new_items.keys()
-            and by_phase["independent"].keys() == official.keys(), "Missing or extra records")
+            and main.keys() <= official.keys(), "Missing or extra records")
+    if official:
+        names = [b["name"] for b in params["blocks"] if b["phase"] == "independent"]
+        require(names == list(planned)[:len(names)] and info["tested"] == len(main)
+                and (params["status"] == "complete") == (len(main) == len(official)),
+                "Inconsistent independent coverage")
     if verbose:
         show("Screening only, new candidates", new_items, by_phase["screen"], details)
     if selected:
@@ -199,13 +295,17 @@ def verify(details=False, manifest=None, verbose=True):
         old_pairs = v1.collect(prior_path)["main56"]
         screening = {**by_phase["screen"],
                      **{q["id"]: old_pairs[i] for i, q in v1.QUESTIONS.items()}}
+        replay = choose(all_items, screening, output_tokens, params["selection"])
+        require(list(selected) == replay, "Selection does not match archived screening decisions")
         if verbose:
             show("Selected subset, screening only", selected, screening, details)
-            if official:
-                show("Official, independent", official, by_phase["independent"], details)
+            if main:
+                sample = {uid: q for uid, q in official.items() if uid in main}
+                title = "Official, independent" if len(sample) == 600 else f"Independent subset, {len(sample)}/600"
+                show(title, sample, main, details)
                 if details:
                     for label, pool in (("retained", old), ("new", new_items)):
-                        subset = {uid: q for uid, q in official.items() if uid in pool}
+                        subset = {uid: q for uid, q in sample.items() if uid in pool}
                         show("Independent, " + label, subset, by_phase["independent"])
     return all_items, by_phase
 
@@ -215,8 +315,13 @@ if __name__ == "__main__":
     parser.add_argument("--details", action="store_true")
     parser.add_argument("--sources", action="store_true",
                         help="Also compare local AoPS and HLE originals with each new item's anchors")
+    parser.add_argument("--proofs", action="store_true",
+                        help="Run exact mathematical checks for a subset from each source")
     args = parser.parse_args()
     items, phases = verify(args.details)
     if args.sources:
         from seed import check_candidates
         check_candidates(items[uid] for uid in phases["screen"])
+    if args.proofs:
+        from checks.challenge_certificates import verify as verify_proofs
+        verify_proofs(items[uid] for uid in phases["screen"])

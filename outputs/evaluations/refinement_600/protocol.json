@@ -1,0 +1,62 @@
+{
+  "edition": 3,
+  "status": "screening",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "channel": "Codex CLI subagent",
+  "context": "One fresh, ephemeral, read-only session per item and order. No tools, web or delegation. Same templates and rotation as the previous edition. Only the problem, full prefix and labeled actions are visible.",
+  "previous_commit": "98074c630c83239cfae2301f7971b7d87665fada",
+  "previous_sha256": "dde521e2c076fcbdea797f4f32ec79621e94b15c420fa32d2e5488e0db618105",
+  "objectives": {
+    "HLE": 0.5,
+    "Lean": 0.45,
+    "Papers": 0.4
+  },
+  "screen": "Compare two pairs for each decision. For retained V2 questions these are the old screen and V2 retest. New questions take two fresh screening pairs (screen and confirm). Both are selection inputs. Only a new run after locking the third edition can count as independent.",
+  "candidates_sha256": "0f290c04e4755781612f7fec58c4832e06cfb08227444e9bf45886f6309600fa",
+  "responses_sha256": "57aafbbd59bc577a40acac1a2ff159a05e0cd74138d344e6810cd84d3417d025",
+  "blocks": [
+    {
+      "name": "h01",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T12:31:41+00:00",
+      "count": 7,
+      "sha256": "2c9b6ed5e37ce7190c97a9d9bc915141c845535f77f244f0c302807e0f858c69"
+    },
+    {
+      "name": "ch01",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T12:40:26+00:00",
+      "count": 7,
+      "sha256": "2c9b6ed5e37ce7190c97a9d9bc915141c845535f77f244f0c302807e0f858c69"
+    },
+    {
+      "name": "l01",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T12:33:52+00:00",
+      "count": 9,
+      "sha256": "a7512be1c6c979dde539613c5bd42570f04277facb4218442b551b8d3ec78277"
+    },
+    {
+      "name": "cl01",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T12:40:26+00:00",
+      "count": 9,
+      "sha256": "a7512be1c6c979dde539613c5bd42570f04277facb4218442b551b8d3ec78277"
+    },
+    {
+      "name": "p01",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T12:36:54+00:00",
+      "count": 10,
+      "sha256": "90a6cce1f2990a79175a0783aae4f2d6fd70026198a176999ccbf24c127198d6"
+    },
+    {
+      "name": "cp01",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T12:45:50+00:00",
+      "count": 10,
+      "sha256": "90a6cce1f2990a79175a0783aae4f2d6fd70026198a176999ccbf24c127198d6"
+    }
+  ]
+}

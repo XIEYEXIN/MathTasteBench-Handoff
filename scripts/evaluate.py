@@ -33,7 +33,18 @@ def read(path):
                     batch = [q for q in questions if q['id'] not in excluded]
                 if len(batch) != part['count']:
                     raise ValueError(f'{source}: unexpected question count')
-                rows.extend(batch)
+                if 'replace_ids' in part:
+                    # Apply a positional replacement to a checked base edition.
+                    targets = part['replace_ids']
+                    slots = {q['id']: i for i, q in enumerate(rows)}
+                    if (not isinstance(targets, list) or len(set(targets)) != len(batch)
+                            or len(targets) != len(batch) or len(slots) != len(rows)
+                            or set(targets) - slots.keys() or any(q['id'] in slots for q in batch)):
+                        raise ValueError(f'{source}: invalid replacement')
+                    for uid, q in zip(targets, batch):
+                        rows[slots[uid]] = q
+                else:
+                    rows.extend(batch)
             if len(rows) != data['count'] or len({q['id'] for q in rows}) != len(rows):
                 raise ValueError(f'{path}: inconsistent question count or duplicate IDs')
             return rows

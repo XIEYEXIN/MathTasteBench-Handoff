@@ -156,7 +156,10 @@ def summary(args):
     if "protocol_sha256" in manifest.get("evaluation", {}):
         if args.historical:
             raise ValueError("For historical results, use --questions outputs/official_450.json")
-        from challenge import verify
+        if manifest.get("edition") == 3:
+            from refinement import verify
+        else:
+            from challenge import verify
         return verify(args.details, path)
     if "evaluation" in manifest and not args.historical:
         from compare_sol import report_official

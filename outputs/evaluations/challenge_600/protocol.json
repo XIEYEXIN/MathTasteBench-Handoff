@@ -1,5 +1,5 @@
 {
-  "status": "retesting",
+  "status": "complete",
   "model": "gpt-5.6-sol",
   "effort": "medium",
   "channel": "Codex CLI subagent",
@@ -8,7 +8,7 @@
   "previous_sha256": "dd17e04c9d97f03032c0a8ad632e9d4d4ab3dc23b230378f9167084b7aad9462",
   "screen": "Use the archived main56 paired responses for the previous 450 and the screen blocks below for new items. Screening is used in item selection. It is never the independent score.",
   "candidates_sha256": "cdc4d62141bb1b7839d50bc8c9f807db58d5bd192da4ce711ac5c20cfd9ce563",
-  "responses_sha256": "feda6c84e5a79e1f96cecb708c48bfc8e7de6a030a7f7e9f866b182392302e39",
+  "responses_sha256": "ea11d3a5098b55106dfc28bb4cd1ad32e4525bdc288ed36a72f8b265dd07ad39",
   "blocks": [
     {
       "name": "p_pilot",
@@ -625,6 +625,27 @@
       "frozen_utc": "2026-12-24T05:23:39+00:00",
       "count": 50,
       "sha256": "59d0e1d58955458c5183e42344049114f649b0fc6e77c5e0cc20252b3bc4461f"
+    },
+    {
+      "name": "main10",
+      "phase": "independent",
+      "frozen_utc": "2026-12-24T05:23:39+00:00",
+      "count": 50,
+      "sha256": "50303ef31b12eb3480912ed555389d324b5d319f227275c02277dd44a7d52cbf"
+    },
+    {
+      "name": "main11",
+      "phase": "independent",
+      "frozen_utc": "2026-12-24T05:23:39+00:00",
+      "count": 50,
+      "sha256": "755a6a0803b0a6eb5d7163478bb498d8b86cf165eab47713b14de31e0929b1df"
+    },
+    {
+      "name": "main12",
+      "phase": "independent",
+      "frozen_utc": "2026-12-24T05:23:39+00:00",
+      "count": 50,
+      "sha256": "d25259b3fb6b9136e5e58af03dd3476e6f14c2021a1fd66476c4bd6c6bd55082"
     }
   ],
   "selected_utc": "2026-12-24T05:22:56+00:00",

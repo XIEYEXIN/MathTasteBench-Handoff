@@ -8,7 +8,7 @@
   "previous_sha256": "dd17e04c9d97f03032c0a8ad632e9d4d4ab3dc23b230378f9167084b7aad9462",
   "screen": "Use the archived main56 paired responses for the previous 450 and the screen blocks below for new items. Screening is used in item selection. It is never the independent score.",
   "candidates_sha256": "cdc4d62141bb1b7839d50bc8c9f807db58d5bd192da4ce711ac5c20cfd9ce563",
-  "responses_sha256": "4b5c24b5e2994b0e6515d9f50a0eebf806439cdeef616010de12781cea6fa352",
+  "responses_sha256": "8e39c8f25337766e071d5a38188b0cd2e484f4ac0f604067bb73f3cf6e0b3736",
   "blocks": [
     {
       "name": "p_pilot",
@@ -590,6 +590,20 @@
       "frozen_utc": "2026-12-24T05:23:38+00:00",
       "count": 50,
       "sha256": "e4383f36dd24ef164f9cca7c141bd1b80dec86248ad85f29624a65dcfbb37546"
+    },
+    {
+      "name": "main05",
+      "phase": "independent",
+      "frozen_utc": "2026-12-24T05:23:38+00:00",
+      "count": 50,
+      "sha256": "b4f43de11c90bb08ebdc7ba2bfae128e2700a1c6d69d8afb587d202aaa6b6454"
+    },
+    {
+      "name": "main06",
+      "phase": "independent",
+      "frozen_utc": "2026-12-24T05:23:38+00:00",
+      "count": 50,
+      "sha256": "9bf47781b514be1caa9ecd445f3fc21a06e2d96100174d5efe7f147246517dc3"
     }
   ],
   "selected_utc": "2026-12-24T05:22:56+00:00",

@@ -6,15 +6,15 @@
     "effort": "medium",
     "context": "Separate one-item sessions, complete prefixes, tools disabled. Both orders must be correct. Screening is reported separately.",
     "responses": "evaluations/challenge_600/responses.jsonl",
-    "sha256": "8e39c8f25337766e071d5a38188b0cd2e484f4ac0f604067bb73f3cf6e0b3736",
+    "sha256": "feda6c84e5a79e1f96cecb708c48bfc8e7de6a030a7f7e9f866b182392302e39",
     "protocol": "evaluations/challenge_600/protocol.json",
-    "protocol_sha256": "2c017b0f3eee916d2bab92211fd298682185ede3bbe642f2af746d4d94fb56ef",
+    "protocol_sha256": "918fc24a9694d96c5077a2a017e7d99bce8a149e5272cd518599dd6d2054c8c1",
     "models": {
       "gpt-5.6-sol": [
         "independent"
       ]
     },
-    "tested": 300
+    "tested": 450
   },
   "question_files": [
     {

@@ -13,8 +13,8 @@
     "Papers": 0.4
   },
   "screen": "Compare two pairs for each decision. For retained V2 questions these are the old screen and V2 retest. New questions take two fresh screening pairs (screen and confirm). Both are selection inputs. Only a new run after locking the third edition can count as independent.",
-  "candidates_sha256": "0f290c04e4755781612f7fec58c4832e06cfb08227444e9bf45886f6309600fa",
-  "responses_sha256": "57aafbbd59bc577a40acac1a2ff159a05e0cd74138d344e6810cd84d3417d025",
+  "candidates_sha256": "f92fead794c93ff287e19478c3b6507e6a0862a0a1f326acab9d62b9fec7e4f3",
+  "responses_sha256": "82c2405abea0e7cd7b21808cbf2249d44f3f0dc179285bd343bfaa79eed8671b",
   "blocks": [
     {
       "name": "h01",
@@ -57,6 +57,48 @@
       "frozen_utc": "2026-12-24T12:45:50+00:00",
       "count": 10,
       "sha256": "90a6cce1f2990a79175a0783aae4f2d6fd70026198a176999ccbf24c127198d6"
+    },
+    {
+      "name": "h02",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T12:41:29+00:00",
+      "count": 9,
+      "sha256": "8f514c7c6abace9085e765943f685a1f6a67557df32d79624758effecc630a22"
+    },
+    {
+      "name": "ch02",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T12:55:14+00:00",
+      "count": 9,
+      "sha256": "8f514c7c6abace9085e765943f685a1f6a67557df32d79624758effecc630a22"
+    },
+    {
+      "name": "l02",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T12:43:25+00:00",
+      "count": 10,
+      "sha256": "6fbdb2a0e72290699f1332afca9449c7cae9d2c928d397cd88a277fb4276630a"
+    },
+    {
+      "name": "cl02",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T12:55:14+00:00",
+      "count": 10,
+      "sha256": "6fbdb2a0e72290699f1332afca9449c7cae9d2c928d397cd88a277fb4276630a"
+    },
+    {
+      "name": "p02",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T12:46:09+00:00",
+      "count": 10,
+      "sha256": "2c57992b0551063891594f0c90075a9940f080b58611cc834ce525f2e9ad2f3f"
+    },
+    {
+      "name": "cp02",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T13:02:10+00:00",
+      "count": 10,
+      "sha256": "2c57992b0551063891594f0c90075a9940f080b58611cc834ce525f2e9ad2f3f"
     }
   ]
 }

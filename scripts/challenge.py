@@ -214,32 +214,41 @@ def schedule(selected):
     return blocks
 
 
+def condition_pairs(questions):
+    """Same source and actions, but a different condition changes which action is best."""
+    groups = defaultdict(list)
+    for q in questions:
+        groups[group(q), q["problem_id"]].append(q)
+    for (source, _), batch in groups.items():
+        if len(batch) != 2:
+            continue
+        a, b = batch
+        if (set(a["options"].values()) == set(b["options"].values())
+                and a["options"][a["gold"]] != b["options"][b["gold"]]):
+            yield source, batch
+
+
 def diagnostics(items, screening, independent):
     """Use paired outcomes to show repeatability, without inferring hidden reasoning."""
-    groups = defaultdict(list)
     transitions = Counter()
     for uid, q in items.items():
-        groups[group(q), q["problem_id"]].append(q)
         transitions[screening[uid].count(q["gold"]), independent[uid].count(q["gold"])] += 1
     print("Correct orders, screening -> independent (columns 0/1/2)")
     for k in range(3):
         print(f"  {k} ->", *(transitions[k, h] for h in range(3)))
     # A changed condition can require a different action even with the same choice set.
     switched = Counter()
-    for (source, _), batch in groups.items():
-        if len(batch) != 2:
-            continue
-        a, b = batch
-        if (set(a["options"].values()) != set(b["options"].values())
-                or a["options"][a["gold"]] == b["options"][b["gold"]]):
-            continue
+    for source, batch in condition_pairs(items.values()):
+        picks = [q["options"].get(letter) for q in batch for letter in independent[q["id"]]]
         for key in (source, "Total"):
             switched[key, "n"] += 1
             switched[key, "passed"] += all(independent[q["id"]] == q["gold"]*2 for q in batch)
-    print("Same source and actions, different gold action; independent 4/4")
+            switched[key, "constant"] += None not in picks and len(set(picks)) == 1
+    print("Same source and actions, different gold action; independent 4/4 and constant action")
     for key in (*SOURCES, "Total"):
         if switched[key, "n"]:
-            print(f"  {key}: {switched[key, 'passed']}/{switched[key, 'n']}")
+            print(f"  {key}: {switched[key, 'passed']}/{switched[key, 'n']}, "
+                  f"{switched[key, 'constant']} constant")
 
 
 def verify(details=False, manifest=None, verbose=True):
@@ -351,7 +360,7 @@ if __name__ == "__main__":
     parser.add_argument("--sources", action="store_true",
                         help="Also compare local AoPS and HLE originals with each new item's anchors")
     parser.add_argument("--proofs", action="store_true",
-                        help="Run exact mathematical checks for a subset from each source")
+                        help="Check all changed-condition pairs and additional mathematical certificates")
     args = parser.parse_args()
     items, phases = verify(args.details)
     if args.goedel or args.goedel_iter1 or args.leanstral or args.paper_pdfs:
@@ -362,4 +371,6 @@ if __name__ == "__main__":
         check_candidates(items[uid] for uid in phases["screen"])
     if args.proofs:
         from checks.challenge_certificates import verify as verify_proofs
-        verify_proofs(items[uid] for uid in phases["screen"])
+        from checks.condition_pairs import verify as verify_pairs
+        checked = verify_proofs(items[uid] for uid in phases["screen"])
+        verify_pairs(condition_pairs(read(OFFICIAL)), checked)

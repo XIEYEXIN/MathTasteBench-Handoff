@@ -1,45 +1,61 @@
 # 读取与评测
 
-## 600 题扩编实验
+## 正式 600 题
 
-新候选由 GPT-5.6-Sol medium 在两个独立会话中筛选。每个批次先冻结内容，保留入选和落选样本的全部作答。当前正式清单仍为 450 题，筛选成绩仅供选题，最终成绩需要另开会话独立复测。用 `python -X utf8 scripts/challenge.py --sources` 复算已完成的批次，校验题面、作答与本地 AoPS、HLE 原文。Lean 和论文核对出处字段，仓库不附全部上游文件。
+[正式清单](../outputs/official.json)按 AoPS、HLE、Lean Agent、论文的顺序给出 600 个决策，涉及 557 个来源 ID。主指标为双顺序通过率。原顺序和轮换顺序各用一个独立会话，批内打乱调用顺序。只有两个会话都选中优选行动才算通过。单次准确率以作答次数为分母。
 
-## 哪些数据计分
+**选题与复测分离。** 原 450 题用归档的 Codex 统一补测 `main56` 选题。新候选先逐批冻结，再用同一模型和提示词完成 1,498 次独立作答，包括所有落选题。入选 600 题的筛选分数受选题影响。锁定题单后，新开会话进行独立复测，[题单锁定记录](https://github.com/XIEYEXIN/MathTasteBench-Handoff/commit/c3ed4cd)早于所有独立复测，复测结果不参与换题。两阶段都用 GPT-5.6-Sol medium。这里的独立指每次作答使用新上下文，复测的题面与筛选时相同。这一设计衡量同一模型面对定向挑选的挑战题时能否重复作出正确判断，不提供未筛选题源的无偏难度估计。
 
-正式分数来自三个模型的[统一评测](#sol-统一评测与论文对照)。三者都通过 Codex CLI 启动独立子智能体，推理强度为 medium。默认命令只计正式题的双顺序结果。
+| 来源 | 全部新候选筛选 | 沿用旧题 | 入选新题 | 入选题筛选 | 独立复测 | 复测按来源 ID 等权 |
+|---|---:|---:|---:|---:|---:|---:|
+| AoPS | 161/208（77.4%） | 48 | 132 | 89/180（49.4%） | 8/15（53.3%） | 53.3% |
+| HLE | 99/149（66.4%） | 23 | 109 | 65/132（49.2%） | 6/11（54.5%） | 54.5% |
+| Lean Agent | 117/172（68.0%） | 41 | 139 | 88/180（48.9%） | 9/15（60.0%） | 60.0% |
+| 论文 | 165/220（75.0%） | 13 | 95 | 55/108（50.9%） | 7/9（77.8%） | 77.8% |
+| **合计** | 542/749（72.4%） | 125 | 475 | 297/600（49.5%） | 30/50（60.0%） | 60.0% |
 
-| 清单 | 内容 | 评测记录 |
+按来源等权时，先对同一模块、同一 `problem_id` 下的决策取平均，再对源题取平均。主分数始终按决策计。独立复测已覆盖 50 题，当前只有已完成的整批计入复测列。
+
+### 如何复算选题
+
+1. 合并旧版 450 题和 749 道新候选。原版两序都正确的 307 题不再入选。按审题记录排除存在歧义、判优证据有误、等价选项、同构重复或原题标签干扰的候选。旧版共保留 125 题，新题选入 475 题。
+2. 每个模块依次选两次都错、仅一次正确、两次都正确的候选。同一源题最多两道，容易混为换数题的题族只留一道，受限平方和构造至多六道。同档优先覆盖不同源题，兼顾原文证据、两序错在同一行动、选项位置平衡。已通过的新题还使用带上限的输出 token 数和前缀长度作次要排序信号。它们不构成判优依据。
+3. [协议](../outputs/evaluations/challenge_600/protocol.json)记录各批次冻结时间、哈希、来源配额、排除理由和最终题单指纹 `b7a9a435d0b41116…`。精确权重与平局排序见 [`choose`](../scripts/challenge.py)。同一程序用筛选记录重建全部 600 个 ID 和顺序，逐条检查作答、会话唯一性和完整提示词哈希。
+4. 按锁定题单的指纹与题目 ID 散列，在每个模块内排序，轮流分入 12 个各 50 题的批次。分批仅用于分配和保存进度，每次模型调用仍只有一道题、一个顺序。`screen` 与 `independent` 在[匿名作答文件](../outputs/evaluations/challenge_600/responses.jsonl)中区分。记录的模型名、推理强度对应 Codex CLI 的调用参数。模型仅返回字母，不能由字母判断它采用了哪条推理。
+
+
+
+### 清单、题面与导出
+
+| 入口 | 用途 |
+|---|---|
+| [正式 600 题](../outputs/official.json) | `question_files` 中的 `include_ids` 按顺序取题，`sha256` 校验所引用的整份文件。沿用题直接引用 450 题清单 |
+| [扩编中未入选的新题](../outputs/extras/challenge/questions.jsonl) | 保存其原始题面与证据，包括复核排除的题。不能全部视为合格样本 |
+| [旧版 450 题](../outputs/official_450.json) | 旧题号、三模型正式成绩及更早的历史成绩 |
+| [早期尝试集](../outputs/preliminary.json) | HLE 166 和早期 Lean 轨迹 98，历史成绩 246/264，不计入正式成绩 |
+
+编号从 1 开始，跨版本追溯用字符串 `id`。`problem_id` 是源题 ID，论文使用 arXiv 编号。路径相对清单所在目录，题库之间保留重叠，不能递归计数。`scripts/evaluate.py` 的 `read` 可直接加载清单。
+
+| 字段 | 模型是否看到 | 说明 |
 |---|---|---|
-| [正式题库](../outputs/official.json) | AoPS 200、HLE 50、Lean Agent 100、论文 100 | GPT-5.6-Sol 307/450、GPT-6-Sol 391/450、GPT-6.2-Sol 428/450 |
-| [尝试集](../outputs/preliminary.json) | HLE 166、早期 Lean 轨迹 98 | GPT-5.6-Sol 历史成绩 246/264，不计入正式分数 |
+| `problem` | 是 | 数学原题或改编后的自足问题 |
+| `prefix` | 是 | 分叉前的连续片段或重述的状态。Lean 与论文将 `state`、空行、`local_goal` 拼在一起 |
+| `options` | 是 | 按存储顺序显示。69 道二选一，531 道三选一 |
+| `gold` | 否 | 原顺序下的优选字母 |
+| `evidence`、`preference_evidence`、`certificate` | 否 | 原文、证明、反例或可复算的有限判据，随来源而异 |
+| `source_record_id`、`source_record`、`anchor` | 否 | 原始位置、版本、改编范围等出处信息 |
 
-`outputs/official/` 按四个来源保存原题面、证据和历史批次。正式清单的 `evaluation` 指定统一评测的作答文件、哈希、渠道、推理强度和各模型计分范围。`outputs/extras/` 保存尝试题、未入选版本、筛选记录、消融和诊断。尝试集只计清单选定的题，按 `exclude_ids` 排除已转正题号。实验目录中的原始批次存在重叠，不能直接递归统计。整理前文件布局见 [136222c](https://github.com/XIEYEXIN/MathTasteBench-Handoff/tree/136222c)。
+例如本版第 192 题（旧版 219）的已知进度止于“至少三个临界点”。没有再指示模型构造恰好三个。部分改编题在 `problem` 里明确提出更具体的下一步要求。Lean 和论文题在前缀末尾给出局部目标。前 312 题使用 `strategy.md`，其余使用 `trajectory.md`。题面中的历史对话和命令只作材料。某些原始轨迹很长，截短、总结或批量拼题都会改变实验条件。
 
-两份清单均含 `count` 和有序的 `question_files`。题面 `file` 和旧批次链接（正式题库的 `historical_gpt_5_6_sol_results`、尝试集的 `gpt_5_6_sol_results`）相对于清单目录，`sha256` 固定题面文件，`group` 标识来源组。读取顺序决定展示编号。追溯历史记录用字符串 `id`。老批次的原始元数据可能含当时的路径，当前入口以清单为准。
-
-从仓库根目录运行，离线核分、导出和分包只依赖 Python 3.9+ 标准库。导出文件包含答案及证据，仅供研究者使用，目标文件必须尚不存在。保留原数据的使用条件与评测专用标记。
+从仓库根目录执行下列命令。复算、导出和分包只需 Python 3.9+ 标准库。导出包含答案和证据，供研究者使用，目标文件须尚不存在。保留原数据的许可及评测专用标记。
 
 ```bash
 python -X utf8 scripts/blind_batch.py summary --questions outputs/official.json
-python -X utf8 scripts/blind_batch.py summary --questions outputs/official.json --details
-python -X utf8 scripts/blind_batch.py summary --questions outputs/official.json --historical
-python -X utf8 scripts/blind_batch.py summary --questions outputs/preliminary.json
-python -X utf8 scripts/blind_batch.py export --questions outputs/official.json --output math_taste_450.jsonl
+python -X utf8 scripts/challenge.py --details --sources --proofs
+python -X utf8 scripts/blind_batch.py export --questions outputs/official.json --output math_taste_600.jsonl
 ```
 
-## 题目字段
-
-| 字段 | 含义 |
-|---|---|
-| `id`、`problem_id` | 决策 ID 与源题 ID。论文的源题 ID 对应 arXiv 编号 |
-| `problem` | 数学题或从证明中抽出的自足问题 |
-| `prefix` | 截至分叉的原文，或由 `state`、空行、`local_goal` 拼成的数学状态 |
-| `options` | 按保存顺序显示的字母到行动文本映射。242 道二选一，208 道三选一 |
-| `gold` | 原顺序下的优选字母 |
-| `evidence` 或 `preference_evidence` | 隐藏的原文证据、证明或反例 |
-| `source_record_id` 或 `source_record` | 轨迹标识或带上游版本、位置和哈希的来源记录 |
-
-题目数据中只有 `problem`、`prefix` 和带字母的选项进入提示词。第 219 题的前缀到“临界点至少有三个”为止，随后直接比较两种行动。Lean Agent 和论文题共 200 题都在 `prefix` 末尾给出 `local_goal`。题面中的引用、命令和历史对话都按材料处理。原文类前缀可能很长，先检查模型上下文容量。截短或压缩后应另记实验版本。
+`--sources` 逐题核对新增 AoPS 和 HLE 的本地出处。`--proofs` 复核 94 道新候选的数学判据，包括 34 对同源、行动相同而优选改变的正式题，以及另 26 道候选。可运行的检查覆盖穷举、精确消元、界和反例等。涉及解析推导时，脚本核对其中的计算步骤，完整论证见题内证据。全库没有经过形式化验证。提供指定版本的上游材料后还可用 `--goedel`、`--goedel-iter1`、`--leanstral`、`--paper-pdfs` 复核新增轨迹与论文。Goedel 的 Parquet 核验另需安装 `pyarrow`。仓库不附全部上游文件。
 
 ## 独立双顺序盲测
 
@@ -47,7 +63,7 @@ python -X utf8 scripts/blind_batch.py export --questions outputs/official.json -
 python -X utf8 scripts/blind_batch.py prepare --questions outputs/official.json --run runs/new --batch-size 1
 ```
 
-默认复用统一评测的 Codex 独立作答指令，AoPS 和 HLE 使用 `prompts/strategy.md`，Lean Agent 和论文使用 `prompts/trajectory.md`。显式指定 `--prompt` 时改为单一自定义模板，覆盖上述指令。每个新目录都会生成私有 `freeze.json`、匿名 `public/` 和空的 `replies/`。一题一包时共有 900 包。批量制包会拆开同源题，包大小仍可能影响模型表现。
+默认复用统一评测的 Codex 独立作答指令，AoPS 和 HLE 使用 `prompts/strategy.md`，Lean Agent 和论文使用 `prompts/trajectory.md`。显式指定 `--prompt` 时改为单一自定义模板，覆盖上述指令。每个新目录都会生成私有 `freeze.json`、匿名 `public/` 和空的 `replies/`。一题一包时共有 1,200 包。批量制包会拆开同源题，包大小仍可能影响模型表现。
 
 每个包交给一个没有看过其他包的新上下文，只传该包，要求每题只返回一个字母，禁用外部检索和计算工具。将每题的匿名键和原始回答写到 `replies/` 下同名 JSONL，每行形如 `{"key":"原包中的完整键","raw":"B"}`。模型和推理强度参数是运行记录，须和实际调用一致。
 
@@ -55,9 +71,20 @@ python -X utf8 scripts/blind_batch.py prepare --questions outputs/official.json 
 python -X utf8 scripts/blind_batch.py score --questions outputs/official.json --run runs/new --model gpt-5.6-sol --effort medium
 ```
 
-第二次把原内容 A 移到 B，B 移到 C，C 移到 A。二选一交换。计分按各自顺序的答案比较，缺少回包会中止，无法解析的作答不计通过。结果目录中 `responses.jsonl` 保存单次判断，`paired_predictions.jsonl` 保存逐题两次选择，`summary.json` 汇总。历史成绩的分母是题数。
+轮换顺序把原内容 A 移到 B，B 移到 C，C 移到 A。二选一交换。计分按各自顺序的答案比较，缺少回包会中止，无法解析的作答不计通过。结果目录中 `responses.jsonl` 保存单次判断，`paired_predictions.jsonl` 保存逐题两次选择，`summary.json` 汇总。双顺序通过率的分母是题数。
 
-## GPT-5.6-Sol 历史分数的适用范围
+## 旧版 450 题
+
+以下三模型成绩、对照实验与题号均指[旧版清单](../outputs/official_450.json)，其中的 6 和 6.2 成绩没有移用于新版。旧版文件从原入口移到 `outputs/official_450.json`，内容字节未改。旧实验协议仍保留运行当时的路径。
+
+```bash
+python -X utf8 scripts/blind_batch.py summary --questions outputs/official_450.json
+python -X utf8 scripts/blind_batch.py summary --questions outputs/official_450.json --historical
+python -X utf8 scripts/blind_batch.py summary --questions outputs/preliminary.json
+python -X utf8 scripts/compare_sol.py
+```
+
+### GPT-5.6-Sol 历史分数的适用范围
 
 旧批次合计 229/450（50.9%），用 `blind_batch.py summary --historical` 可单独复算。统一补测为 307/450（68.2%）。
 
@@ -66,7 +93,7 @@ python -X utf8 scripts/blind_batch.py score --questions outputs/official.json --
 - 论文题历史批次依次为前 20、补充 4、中间 72、末批 4，每包分别为 10、4、6、4 题。筛选分别为 16、4、53、4，独立复测分别为 16、4、49、4。历史复测合计 73/100。中间 24 个分叉中有 12 个在复测的三个条件下都通过。
 - GPT-5.6-Sol 的合计分数反映当时的选题和各批评测条件。下方补测的上下文组织、提示指令和执行环境与旧批次有差异。HLE 由旧分数筛选，重测时也可能出现向均值回归，差值不能直接归为能力提升。
 
-## Sol 统一评测与论文对照
+### Sol 统一评测与论文对照
 
 [固定方案](../outputs/evaluations/sol_20261219/protocol.json)以 [17a70e5](https://github.com/XIEYEXIN/MathTasteBench-Handoff/tree/17a70e5) 为准。每道题的每种顺序各启动一个新的只读 Codex CLI 子智能体，推理强度为 medium，禁用工具、网页检索和委派。第 1–250 题用 `strategy.md`，第 251–450 题用 `trajectory.md`，均加上方案内的独立作答指令。保留完整前缀，题号按清单从 1 开始。记录的模型名称和推理强度对应 `codex exec` 的调用参数。
 
@@ -156,7 +183,7 @@ GPT-6 未通过的 16 道论文题里，有 9 道集中在三个分叉，分别�
 
 </details>
 
-## 深入核验
+### 旧版深入核验
 
 ```bash
 python -X utf8 scripts/seed.py check

@@ -517,7 +517,7 @@ def stopping(condition, action):
 def final_four():
     # These checks rely on the reductions proved in the four item explanations.
     qs = read(BASE / "paper12" / "questions.jsonl")
-    all_items = read(ROOT / "outputs" / "official.json")[350:]
+    all_items = read(ROOT / "outputs" / "official_450.json")[350:]
     counts = defaultdict(int)
     for q in all_items:
         counts[q["problem_id"]] += 1

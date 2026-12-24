@@ -276,6 +276,7 @@ def pythagorean(q):
 
 def verify(questions):
     counts = Counter()
+    checked = set()
     for q in questions:
         family = q["family"]
         if q["method"] == "restricted_squares":
@@ -300,6 +301,8 @@ def verify(questions):
             pythagorean(q)
         else:
             continue
+        checked.add(q["id"])
         counts[q["source"]] += 1
     require(bool(counts), "No matching proof certificates")
     print("Exact mathematical checks:", sum(counts.values()), dict(counts))
+    return checked

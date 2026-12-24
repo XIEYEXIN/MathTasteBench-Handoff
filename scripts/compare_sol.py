@@ -18,7 +18,8 @@ STUDY = ROOT / "outputs/evaluations/sol_20261219"
 CONFIG = json.loads((STUDY / "protocol.json").read_bytes())
 EXT = json.loads((STUDY / "extension.json").read_bytes())
 REDO = json.loads((STUDY / "replication_56.json").read_bytes())
-MANIFEST = ROOT / CONFIG["benchmark"]
+# The historical protocol names the pre-expansion path. The archived file is byte-identical.
+MANIFEST = ROOT / "outputs/official_450.json"
 OFFICIAL = json.loads(MANIFEST.read_bytes())["evaluation"]
 QUESTIONS = dict(enumerate(read(MANIFEST), 1))
 RIVALS = read(STUDY / "paper_rivals.jsonl")

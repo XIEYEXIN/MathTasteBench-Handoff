@@ -81,7 +81,7 @@ def check_candidates(items):
 
 def check_prefixes():
     """Rebuild each AoPS and HLE prefix using original Unicode positions."""
-    questions = read(ROOT / "outputs" / "official.json")
+    questions = read(ROOT / "outputs" / "official_450.json")
     index = defaultdict(list)
     for q in questions:
         if q.get("source") in ("prim", "revision"):

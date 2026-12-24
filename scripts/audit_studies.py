@@ -230,7 +230,7 @@ def full_comparison():
     questions = [q for q, _ in current]
     require(len(current) == len({q["problem_id"] for q in questions}) == 100, "Wrong Lean cohort")
     require(questions == [q for q, _ in primary], "Changed split cohort")
-    require(read(ROOT / "outputs" / "official.json")[250:350] == questions, "Changed official ordering")
+    require(read(ROOT / "outputs" / "official_450.json")[250:350] == questions, "Changed official ordering")
     first, extra = compare("challenge60"), compare("extension40")
     parts = first["items"] + extra["items"]
     freeze = json.loads((folder / "eval/freeze.json").read_bytes())

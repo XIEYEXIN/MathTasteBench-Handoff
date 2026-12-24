@@ -167,6 +167,8 @@ def choose(all_items, screening, tokens, rules):
                                    "revision_manual_rivals", "prim_manual_rivals",
                                    "revision_pair_manual_third", "paper_obstruction"):
                 score += 1.2
+            if q.get("method") in ("trajectory_detour", "trajectory_detour_manual_third"):
+                score += 3
             if q.get("source_record", {}).get("adaptation_scope") == "source_node":
                 score += 1.4
             if hits[k] == 2:
@@ -210,6 +212,34 @@ def schedule(selected):
         for offset, pool in enumerate(blocks.values()):
             pool.extend(ids[offset::len(blocks)])
     return blocks
+
+
+def diagnostics(items, screening, independent):
+    """Use paired outcomes to show repeatability, without inferring hidden reasoning."""
+    groups = defaultdict(list)
+    transitions = Counter()
+    for uid, q in items.items():
+        groups[group(q), q["problem_id"]].append(q)
+        transitions[screening[uid].count(q["gold"]), independent[uid].count(q["gold"])] += 1
+    print("Correct orders, screening -> independent (columns 0/1/2)")
+    for k in range(3):
+        print(f"  {k} ->", *(transitions[k, h] for h in range(3)))
+    # A changed condition can require a different action even with the same choice set.
+    switched = Counter()
+    for (source, _), batch in groups.items():
+        if len(batch) != 2:
+            continue
+        a, b = batch
+        if (set(a["options"].values()) != set(b["options"].values())
+                or a["options"][a["gold"]] == b["options"][b["gold"]]):
+            continue
+        for key in (source, "Total"):
+            switched[key, "n"] += 1
+            switched[key, "passed"] += all(independent[q["id"]] == q["gold"]*2 for q in batch)
+    print("Same source and actions, different gold action; independent 4/4")
+    for key in (*SOURCES, "Total"):
+        if switched[key, "n"]:
+            print(f"  {key}: {switched[key, 'passed']}/{switched[key, 'n']}")
 
 
 def verify(details=False, manifest=None, verbose=True):
@@ -292,7 +322,7 @@ def verify(details=False, manifest=None, verbose=True):
     if selected:
         require(all(datetime.fromisoformat(r["started_utc"]) <= datetime.fromisoformat(params["selected_utc"])
                     for name in grouped for r in grouped[name] if r["phase"] == "screen"), "Late screening")
-        old_pairs = v1.collect(prior_path)["main56"]
+        old_pairs = v1.collect(prior_path, verbose=False)["main56"]
         screening = {**by_phase["screen"],
                      **{q["id"]: old_pairs[i] for i, q in v1.QUESTIONS.items()}}
         replay = choose(all_items, screening, output_tokens, params["selection"])
@@ -307,11 +337,16 @@ def verify(details=False, manifest=None, verbose=True):
                     for label, pool in (("retained", old), ("new", new_items)):
                         subset = {uid: q for uid, q in sample.items() if uid in pool}
                         show("Independent, " + label, subset, by_phase["independent"])
+                    if len(sample) == len(official):
+                        diagnostics(sample, screening, main)
     return all_items, by_phase
 
 
 if __name__ == "__main__":
+    from check_lean_strategy import upstream, upstream_arguments
+
     parser = argparse.ArgumentParser(description=__doc__)
+    upstream_arguments(parser)
     parser.add_argument("--details", action="store_true")
     parser.add_argument("--sources", action="store_true",
                         help="Also compare local AoPS and HLE originals with each new item's anchors")
@@ -319,6 +354,9 @@ if __name__ == "__main__":
                         help="Run exact mathematical checks for a subset from each source")
     args = parser.parse_args()
     items, phases = verify(args.details)
+    if args.goedel or args.goedel_iter1 or args.leanstral or args.paper_pdfs:
+        upstream([items[uid] for uid in phases["screen"]], args)
+        print("Verified supplied upstream files for new candidates.")
     if args.sources:
         from seed import check_candidates
         check_candidates(items[uid] for uid in phases["screen"])

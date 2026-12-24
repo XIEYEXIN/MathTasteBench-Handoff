@@ -159,7 +159,7 @@ def load_history():
     return pairs
 
 
-def collect(path, partial=False):
+def collect(path, partial=False, verbose=True):
     verify_design()
     require(path.is_file(), f"Missing responses file {path}")
     verify_prompts(EXT, (("extension", "s62"), ("control62", "r62"), ("manual62", "v62")))
@@ -193,7 +193,8 @@ def collect(path, partial=False):
                 continue
             require(all((arm, i, o) in raw for o in ORDERS), f"Missing {arm} {i}")
             pairs[arm][i] = restored(variant(arm, i), *(raw[arm, i, o] for o in ORDERS))
-    print("Verified", len(agents), "agents;", sum(v is None for v in raw.values()), "unparsed.")
+    if verbose:
+        print("Verified", len(agents), "agents;", sum(v is None for v in raw.values()), "unparsed.")
     return pairs
 
 

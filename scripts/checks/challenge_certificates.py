@@ -1,8 +1,8 @@
 """Exact checks for selected families of new strategy questions. Python 3.9+, no solver."""
 from collections import Counter, defaultdict
 from fractions import Fraction
-from itertools import combinations, permutations
-from math import lcm
+from itertools import accumulate, combinations, permutations, product
+from math import gcd, isqrt, lcm
 import re
 
 from audit_studies import require
@@ -172,6 +172,108 @@ def reflection_records(q):
         yield common, extra, value
 
 
+def fibonacci_records(q):
+    f = [0, 1]
+    for _ in range(15):
+        f.append(f[-1] + f[-2])
+    # The sum of all eligible terms is less than F16.
+    indices = set(range(2, 15))
+    for seed in combinations(sorted(indices), 4):
+        s = sum(f[i] for i in seed)
+        wins = [set(t) for n in (2, 3) for t in combinations(indices.difference(seed), n)
+                if s + sum(f[i] for i in t) in f]
+        if not wins:
+            continue
+        answers = {"triples": sum(len(t) == 3 for t in wins),
+                   "two": any(len(t) == 2 for t in wins),
+                   "robust": not set.intersection(*wins)}
+        extra = {"Also record the sum of the four seed terms modulo F₉.": s % f[9],
+                 "Also record the least index j with Fⱼ strictly greater than the sum of the four seed terms.":
+                     next(i for i, v in enumerate(f) if v > s),
+                 "Also record the number of odd indices in the seed.": sum(i % 2 for i in seed)}
+        yield seed[0], extra, answers[q["instance"]["goal"]]
+
+
+def gap_records(q):
+    def distance(x, y):
+        return min((x-y) % 13, (y-x) % 13)
+
+    step = int(re.search(r"0,±(\d) modulo 13", q["problem"])[1])
+    forbidden = {0, step, 13-step}
+    for gaps in product(range(1, 5), repeat=6):
+        if sum(gaps) != 13:
+            continue
+        points = list(accumulate(gaps[:-1], initial=0))
+        skip = tuple(sorted(distance(v, points[i-2]) for i, v in enumerate(points)))
+        distances = [distance(a, b) for a, b in combinations(points, 2)]
+        counts = tuple(sorted(distances.count(k) for k in range(1, 7)))
+        allowed = sum(all((x+shift) % 13 not in forbidden for x in points)
+                      for shift in range(1, 14))
+        outcomes = {2: allowed > 0, 3: allowed == 1, 4: allowed}
+        extra = {"Also keep the number of equal opposite gap pairs among (d₁,d₄),(d₂,d₅),(d₃,d₆).":
+                     sum(gaps[i] == gaps[i+3] for i in range(3)),
+                 "Also keep the multiset of the six frequencies of distances 1,…,6 among all fifteen pairs, "
+                 "including zero frequencies.": counts,
+                 "Also keep the number of odd gaps.": sum(i % 2 for i in gaps)}
+        yield (skip, sum(distances)), extra, outcomes[step]
+
+
+def tail_records(q):
+    for a, b in product(range(1, 61), repeat=2):
+        for scale in range(2, 27):
+            div, rem = divmod(scale*a + 12, b)
+            if rem or gcd(scale, 12) != 1:
+                continue
+
+            def next_term(u, v):
+                return gcd(scale*u+12, scale*v+12)
+
+            x, y, i = a, b, 4
+            visited = set()
+            while x != y:
+                require((x, y) not in visited, "Cycle before first equality")
+                visited.add((x, y))
+                x, y, i = y, next_term(x, y), i+1
+            extra = {"Record a modulo A.": a % scale, "Record A modulo b.": scale % b,
+                     "Record y₅.": next_term(a, b)}
+            yield (a+b, div), extra, i if q["instance"]["goal"] == "steps" else y
+
+
+def interpolation(q):
+    """Use the leading coefficients of the Lagrange interpolant over F_23."""
+    outcomes = {}
+    for action in q["options"].values():
+        nodes = list(map(int, re.findall(r"\d+", action)))
+        targets = [4 * sum(x**k for x in nodes) % 23 for k in (1, 2)]
+        first = [marks for marks in combinations(nodes, 4) if 11*sum(marks) % 23 == targets[0]]
+        require(len(first) == 15, q["id"] + " first moment count")
+        choices = [marks for marks in first if 11*sum(x*x for x in marks) % 23 == targets[1]]
+        outcomes[action] = all(any(x not in m for m in choices) for x in nodes)
+    consistent(q, outcomes)
+
+
+def pythagorean(q):
+    # Sign changes are free. Translation of an unordered pair preserves the
+    # absolute difference, and two pairs realizing the same difference are translates.
+    vertices = []
+    for a, b in combinations(range(151), 2):
+        s = a*a+b*b
+        if s <= 150**2 and isqrt(s)**2 == s and gcd(a, b) == 1:
+            vertices.append((a, b))
+    neighborhoods = {p: {q for q in vertices if {sum(p), p[1]-p[0]} & {sum(q), q[1]-q[0]}}
+                     for p in vertices}
+    outcomes = {}
+    for action in q["options"].values():
+        start = tuple(map(int, re.findall(r"\d+", action)))
+        seen = {start}
+        for i in range(6):
+            seen = set.union(*(neighborhoods[p] for p in seen))
+            if i < 2:
+                require(len(seen) == (3, 7)[i], q["id"] + " wrong near distance count")
+        outcomes[action] = len(seen) == len(vertices)
+    consistent(q, outcomes)
+
+
 def verify(questions):
     counts = Counter()
     for q in questions:
@@ -186,6 +288,16 @@ def verify(questions):
             refinement(q, reciprocal_records(q))
         elif family == "dihedral-reflections":
             refinement(q, reflection_records(q))
+        elif family == "fib-seed":
+            refinement(q, fibonacci_records(q))
+        elif family == "cyclic-starts":
+            refinement(q, gap_records(q))
+        elif family == "gcd-tail":
+            refinement(q, tail_records(q))
+        elif q["id"] == "aops2-r-weighted-puncture":
+            interpolation(q)
+        elif q["id"] == "aops2-r-common-pair":
+            pythagorean(q)
         else:
             continue
         counts[q["source"]] += 1

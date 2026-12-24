@@ -33,6 +33,11 @@ def verify_source(q, messages):
     require(0 <= a < b <= len(trace) and trace[a:b] == anchor["quote"]
             and sha(trace) == ref["trajectory_sha256"] and sha(trace[:b]) == ref["prefix_sha256"]
             and trace[:a].count("\n── message ") - 1 == ref["message"], q["id"] + " upstream mismatch")
+    for step in ref.get("related_steps", []):
+        start, end = step["start"], step["end"]
+        require(0 <= start < end <= len(trace) and trace[start:end] == step["quote"]
+                and trace[:start].count("\n── message ") - 1 == step["message"],
+                q["id"] + " related step mismatch")
 
 
 def upstream(qs, args):
@@ -168,12 +173,16 @@ def check(folder, agents, run_name="eval"):
     return qs
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+def upstream_arguments(parser):
     parser.add_argument("--goedel", type=Path, help="Path to the pinned iter2/train.parquet (needs PyArrow)")
     parser.add_argument("--goedel-iter1", type=Path, help="Path to the pinned iter1/train.parquet (needs PyArrow)")
     parser.add_argument("--leanstral", type=Path, help="Root of the pinned Leanstral repository")
     parser.add_argument("--paper-pdfs", type=Path, help="Directory of original arXiv PDFs named ID[vN].pdf")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    upstream_arguments(parser)
     parser.add_argument("runs", nargs="*", help="Batch names, default all scored batches")
     args = parser.parse_args()
     indexed = {p.parent.parent.parent.name: p.parent.parent.parent

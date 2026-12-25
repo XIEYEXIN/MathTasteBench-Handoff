@@ -158,6 +158,24 @@ def check_study(params, plan, batch, rows, agents, finished, block, phase):
     return prev.pairs(batch, rows, agents, params)
 
 
+def screening_stability(added, phases):
+    """Track choices after restoring each rotation. Both follow-ups must be complete."""
+    strata = Counter()
+    fixed = repeated = 0
+    for uid, q in added.items():
+        a, b, c, d = (phases[k][uid] for k in ("screen", "confirm", "independent", "comparison"))
+        hits = (a + b).count(q["gold"])
+        strata[hits, "total"] += 1
+        strata[hits, "missed"] += c != q["gold"] * 2 and d != q["gold"] * 2
+        if "?" not in a + b and len(set(a + b)) == 1 and a[0] != q["gold"]:
+            fixed += 1
+            repeated += len(set(a + b + c + d)) == 1
+    for n in range(3):
+        print(f"Added, {n}/4 correct at screening: {strata[n, 'missed']}/{strata[n, 'total']} "
+              "failed both fresh paired runs")
+    print(f"One wrong action throughout screening: {repeated}/{fixed} repeated it on all four later calls")
+
+
 def paired_blocks(params, pool, selected, agents, previous):
     planned = prev.schedule(selected) if selected else {}
     locked = datetime.fromisoformat(params["selected_utc"]) if selected else None
@@ -286,6 +304,7 @@ def verify(details=False, manifest=None, verbose=True):
                         for label, items in (("removed", old), ("added", selected)):
                             arm = {k: q for k, q in items.items() if k in phases["comparison"]}
                             prev.show("Separate replacement check, " + label, arm, phases["comparison"])
+                        screening_stability({k: q for k, q in selected.items() if k in new}, phases)
                     if phases.get("replication"):
                         prev.show("Separate HLE replication", hle_items(selected), phases["replication"])
             if params["blocks"] and "pending_responses" in params["blocks"][-1]:

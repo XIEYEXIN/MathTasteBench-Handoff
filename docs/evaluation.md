@@ -90,7 +90,7 @@
 
 HLE 的正式通过率比预定目标低 5.3 个百分点。看到全库结果后，我们决定把该组 132 题完整复验一次，保留题面、顺序规则和模型设置。每次均开新会话。协议中标为 `hle_replication`，作答阶段为 `replication`。正式分数只取首轮。
 
-复验已保存 0/264 次作答，收齐后统一计分。用 `python -X utf8 scripts/refinement.py --remaining remaining.jsonl --phase replication` 可在本地导出仓库尚缺的复验任务，每次只传 `prompt`。
+复验已保存 129/264 次作答，收齐后统一计分。用 `python -X utf8 scripts/refinement.py --remaining remaining.jsonl --phase replication` 可在本地导出仓库尚缺的复验任务，每次只传 `prompt`。
 
 ## 清单、题面与导出
 

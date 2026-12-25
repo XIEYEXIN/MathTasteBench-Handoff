@@ -111,30 +111,47 @@ def comparison_items(previous, selected):
     return batch
 
 
-def comparison_order(batch):
-    """Dispatch the two arms and both orders as a single shuffled queue."""
-    prompts = [prev.v1.hash_text(prev.render(q, order))
-               for q in batch.values() for order in prev.v1.ORDERS]
-    require(len(set(prompts)) == len(prompts), "Duplicate comparison prompt")
-    random.Random("mtp21/swap").shuffle(prompts)
+def shuffled_jobs(block, ids):
+    """Permute all jobs in a frozen block before filtering completed calls."""
+    jobs = [(uid, order) for uid in ids for order in prev.v1.ORDERS]
+    random.Random("mtp21/" + block).shuffle(jobs)
+    return jobs
+
+
+def comparison_order(batch, block="swap"):
+    prompts = [prev.v1.hash_text(prev.render(batch[uid], order))
+               for uid, order in shuffled_jobs(block, batch)]
+    require(len(set(prompts)) == len(prompts), "Duplicate study prompt")
     return prompts
+
+
+def hle_items(selected):
+    batch = {uid: q for uid, q in selected.items() if prev.group(q) == "HLE"}
+    require(len(batch) == 132, "Replication must contain the full HLE module")
+    return batch
 
 
 def check_comparison(params, previous, selected, rows, agents, finished):
     """Verify the optional post-test comparison. No response contributes to the main score."""
     plan = params["replacement_check"]
     batch = comparison_items(previous, selected)
-    queue = comparison_order(batch)
+    require(len(batch) == 2 * sum(params["selection"]["swap_counts"].values()), "Bad comparison size")
+    return check_study(params, plan, batch, rows, agents, finished, "swap", "comparison")
+
+
+def check_study(params, plan, batch, rows, agents, finished, block, phase):
+    """Validate fresh post-test sessions separately. Only complete studies get scores."""
+    queue = comparison_order(batch, block)
     frozen = datetime.fromisoformat(plan["frozen_utc"])
-    require(plan["count"] == len(batch) == 2 * sum(params["selection"]["swap_counts"].values())
+    require(plan["count"] == len(batch)
             and plan["sha256"] == prev.fingerprint(batch.values())
             and plan["queue_sha256"] == prev.v1.hash_text("\n".join(queue))
             and frozen >= datetime.fromisoformat(params["selected_utc"])
-            and plan["responses"] == len(rows) <= len(queue), "Changed replacement check")
+            and plan["responses"] == len(rows) <= len(queue), "Changed study " + block)
     require(not rows or (params["status"] == "complete" and all(
-        r["phase"] == "comparison" and r["seconds"] >= 0
+        r["block"] == block and r["phase"] == phase and r["seconds"] >= 0
         and datetime.fromisoformat(r["started_utc"]) >= max(frozen, finished) for r in rows)),
-        "Comparison must start after the official run")
+        "Invalid start time or study phase " + block)
     if len(rows) < len(queue):
         prev.check_rows(batch, rows, agents, params)
         return {}
@@ -185,8 +202,16 @@ def paired_blocks(params, pool, selected, agents, previous):
             phases[phase].update(prev.pairs(batch, rows, agents, params))
     runs = [k for k, (phase, _) in frozen_sets.items() if phase == "independent"]
     if "replacement_check" in params:
+        comparison = by_name.pop("swap", [])
         phases["comparison"] = check_comparison(
-            params, previous, selected, by_name.pop("swap", []), agents, max(finished.values()))
+            params, previous, selected, comparison, agents, max(finished.values()))
+    if "hle_replication" in params:
+        plan = params["hle_replication"]
+        require(phases.get("comparison") and datetime.fromisoformat(plan["frozen_utc"]) >= max(finished.values()),
+                "Expected a post-test HLE replication after the complete comparison")
+        end = max(datetime.fromisoformat(r["started_utc"]) + timedelta(seconds=r["seconds"]) for r in comparison)
+        phases["replication"] = check_study(params, plan, hle_items(selected), by_name.pop("repeat", []),
+                                            agents, end, "repeat", "replication")
     require(frozen_sets.keys() == by_name.keys() and runs == list(planned)[:len(runs)],
             "Incomplete partitions or untracked responses")
     return phases
@@ -261,21 +286,30 @@ def verify(details=False, manifest=None, verbose=True):
                         for label, items in (("removed", old), ("added", selected)):
                             arm = {k: q for k, q in items.items() if k in phases["comparison"]}
                             prev.show("Separate replacement check, " + label, arm, phases["comparison"])
+                    if phases.get("replication"):
+                        prev.show("Separate HLE replication", hle_items(selected), phases["replication"])
             if params["blocks"] and "pending_responses" in params["blocks"][-1]:
                 block = params["blocks"][-1]
                 print(f'{block["name"]}: {block["pending_responses"]} responses saved, block not yet scored.')
     return pool, phases
 
 
-def remaining(selected, responses):
-    """Reconstruct the original queue, skipping even unscored partial-block observations."""
-    done = {(row["block"], row["id"], row["order"]) for row in responses
-            if row["phase"] == "independent"}
-    for block, ids in prev.schedule(selected).items():
-        jobs = [(uid, order) for uid in ids for order in prev.v1.ORDERS]
-        # Apply the same permutation to the entire frozen block before filtering.
-        random.Random("mtp21/" + block).shuffle(jobs)
-        for uid, order in jobs:
+def remaining(selected, responses, phase="independent"):
+    """Reconstruct one queue, skipping even unscored partial-block observations."""
+    done = {(row["block"], row["id"], row["order"]) for row in responses if row["phase"] == phase}
+    if phase == "independent":
+        blocks = prev.schedule(selected)
+    elif phase == "comparison":
+        require("replacement_check" in json.loads(PLAN.read_bytes()), "Comparison not planned")
+        previous = {q["id"]: q for q in read(prev.OFFICIAL)}
+        selected = comparison_items(previous, selected)
+        blocks = {"swap": selected}
+    else:
+        require(phase == "replication" and "hle_replication" in json.loads(PLAN.read_bytes()),
+                "HLE replication not planned")
+        blocks = {"repeat": hle_items(selected)}
+    for block, ids in blocks.items():
+        for uid, order in shuffled_jobs(block, ids):
             if (block, uid, order) in done:
                 continue
             prompt = prev.render(selected[uid], order)
@@ -294,13 +328,15 @@ if __name__ == "__main__":
     parser.add_argument("--sources", action="store_true", help="Verify local HLE anchors")
     parser.add_argument("--remaining", type=Path, metavar="QUEUE.jsonl",
                         help="Export unpublished judgments to a new private file. Send only prompt to each session.")
+    parser.add_argument("--phase", choices=("independent", "comparison", "replication"),
+                        default="independent", help="Which phase to use with --remaining")
     args = parser.parse_args()
     items, phases = verify(args.details)
     if args.remaining:
         require(json.loads(PLAN.read_bytes())["status"] in ("retesting", "complete"),
                 "The third edition has not been released")
         selected = {q["id"]: q for q in read(OFFICIAL)}
-        queue = list(remaining(selected, read(LOG)))
+        queue = list(remaining(selected, read(LOG), args.phase))
         with args.remaining.open("x", encoding="utf-8", newline="\n") as out:
             for job in queue:
                 out.write(json.dumps(job, ensure_ascii=False) + "\n")

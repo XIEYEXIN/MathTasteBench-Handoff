@@ -13,8 +13,8 @@
     "Papers": 0.4
   },
   "screen": "Compare two pairs for each decision. For retained V2 questions these are the old screen and V2 retest. New questions take two fresh screening pairs (screen and confirm). Both are selection inputs. Only a new run after locking the third edition can count as independent.",
-  "candidates_sha256": "1a36c9defc6b87aa1be7bf856257ecdbf3eacd51d2531b3d5f458c272902efc8",
-  "responses_sha256": "9df253444fe80a3a9c7ef9c4ff6ddd02755afa2e1aa5c483f715e1410a4481c3",
+  "candidates_sha256": "5ea22a187ccea06311f8f96cae78945de5ba6802e10919280b754665bc7db627",
+  "responses_sha256": "08324a286f0da23810ed850c611f811c27cc56b4b99e4cc72871f70bc98b7883",
   "blocks": [
     {
       "name": "h01",
@@ -169,6 +169,132 @@
       "frozen_utc": "2026-12-24T13:54:45+00:00",
       "count": 8,
       "sha256": "aac5376a6a3bf59bcd5a805dc0f4a3a307f89ae2ec35e44edada25f67de57ba2"
+    },
+    {
+      "name": "p05",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T13:19:32+00:00",
+      "count": 10,
+      "sha256": "9d299d55c33be243151171d1e4a6093f6f703c6de63d650abd412f87aaa84d08"
+    },
+    {
+      "name": "cp05",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T14:33:30+00:00",
+      "count": 10,
+      "sha256": "9d299d55c33be243151171d1e4a6093f6f703c6de63d650abd412f87aaa84d08"
+    },
+    {
+      "name": "l04",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T13:23:55+00:00",
+      "count": 9,
+      "sha256": "a38151e2e25d0bee9970e3dc0d97bb08dba3a0e9f273dda2e6cd5497b12797ca"
+    },
+    {
+      "name": "cl04",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T14:28:40+00:00",
+      "count": 9,
+      "sha256": "a38151e2e25d0bee9970e3dc0d97bb08dba3a0e9f273dda2e6cd5497b12797ca"
+    },
+    {
+      "name": "p06",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T13:34:16+00:00",
+      "count": 10,
+      "sha256": "09084ec4736d3a64f2d8c7d9358f4f006f9c89eda8aa67baffe94d8b0f9ee17e"
+    },
+    {
+      "name": "cp06",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T14:50:25+00:00",
+      "count": 10,
+      "sha256": "09084ec4736d3a64f2d8c7d9358f4f006f9c89eda8aa67baffe94d8b0f9ee17e"
+    },
+    {
+      "name": "l05",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T13:35:38+00:00",
+      "count": 10,
+      "sha256": "9d8c87a544cfc5434e73fa1c9915f6260e041e15290b3bf616e381c95959805d"
+    },
+    {
+      "name": "cl05",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T14:42:55+00:00",
+      "count": 10,
+      "sha256": "9d8c87a544cfc5434e73fa1c9915f6260e041e15290b3bf616e381c95959805d"
+    },
+    {
+      "name": "h05",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T13:39:11+00:00",
+      "count": 7,
+      "sha256": "89a62b7fad6c10c0157690baa9c3b8951521c39f0c0ee52fd930c96c6d5c2b6e"
+    },
+    {
+      "name": "ch05",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T14:38:36+00:00",
+      "count": 7,
+      "sha256": "89a62b7fad6c10c0157690baa9c3b8951521c39f0c0ee52fd930c96c6d5c2b6e"
+    },
+    {
+      "name": "p07",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T13:42:32+00:00",
+      "count": 10,
+      "sha256": "3666a38cc600c421a1da0450e980b30af1ca5abce537135a3d2daa39f8997233"
+    },
+    {
+      "name": "cp07",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T14:58:06+00:00",
+      "count": 10,
+      "sha256": "3666a38cc600c421a1da0450e980b30af1ca5abce537135a3d2daa39f8997233"
+    },
+    {
+      "name": "l06",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T13:51:09+00:00",
+      "count": 10,
+      "sha256": "20c0f58d64b8f52fdef86f7adeba6497a52acc6b2b7382f20a144e3aef1584a1"
+    },
+    {
+      "name": "cl06",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T14:59:43+00:00",
+      "count": 10,
+      "sha256": "20c0f58d64b8f52fdef86f7adeba6497a52acc6b2b7382f20a144e3aef1584a1"
+    },
+    {
+      "name": "h06",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T13:52:41+00:00",
+      "count": 7,
+      "sha256": "3a31e41e372be65cfa511a22090f11790d3cd3e1ac2207ac291894aa9ee8a4d9"
+    },
+    {
+      "name": "ch06",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T14:53:32+00:00",
+      "count": 7,
+      "sha256": "3a31e41e372be65cfa511a22090f11790d3cd3e1ac2207ac291894aa9ee8a4d9"
+    },
+    {
+      "name": "p08",
+      "phase": "screen",
+      "frozen_utc": "2026-12-24T13:55:55+00:00",
+      "count": 9,
+      "sha256": "81882f208834532cdc75e94108406be9520d7cc1fdf65e733ce7ea25c0dca973"
+    },
+    {
+      "name": "cp08",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-24T15:03:38+00:00",
+      "count": 9,
+      "sha256": "81882f208834532cdc75e94108406be9520d7cc1fdf65e733ce7ea25c0dca973"
     }
   ]
 }

@@ -3,6 +3,8 @@ import argparse
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 import json
+from pathlib import Path
+import random
 
 import challenge as prev
 from audit_studies import require
@@ -213,6 +215,22 @@ def verify(details=False, manifest=None, verbose=True):
     return pool, phases
 
 
+def remaining(selected, responses):
+    """Reconstruct the original queue, skipping even unscored partial-block observations."""
+    done = {(row["block"], row["id"], row["order"]) for row in responses
+            if row["phase"] == "independent"}
+    for block, ids in prev.schedule(selected).items():
+        jobs = [(uid, order) for uid in ids for order in prev.v1.ORDERS]
+        # Apply the same permutation to the entire frozen block before filtering.
+        random.Random("mtp21/" + block).shuffle(jobs)
+        for uid, order in jobs:
+            if (block, uid, order) in done:
+                continue
+            prompt = prev.render(selected[uid], order)
+            yield dict(block=block, id=uid, order=order,
+                       prompt_sha256=prev.v1.hash_text(prompt), prompt=prompt)
+
+
 if __name__ == "__main__":
     from check_lean_strategy import upstream, upstream_arguments
 
@@ -222,8 +240,19 @@ if __name__ == "__main__":
     parser.add_argument("--proofs", action="store_true",
                         help="Recompute finite mathematical checks for all new selections")
     parser.add_argument("--sources", action="store_true", help="Verify local HLE anchors")
+    parser.add_argument("--remaining", type=Path, metavar="QUEUE.jsonl",
+                        help="Export unpublished judgments to a new private file. Send only prompt to each session.")
     args = parser.parse_args()
     items, phases = verify(args.details)
+    if args.remaining:
+        require(json.loads(PLAN.read_bytes())["status"] in ("retesting", "complete"),
+                "The third edition has not been released")
+        selected = {q["id"]: q for q in read(OFFICIAL)}
+        queue = list(remaining(selected, read(LOG)))
+        with args.remaining.open("x", encoding="utf-8", newline="\n") as out:
+            for job in queue:
+                out.write(json.dumps(job, ensure_ascii=False) + "\n")
+        print(f"Missing judgments: {len(queue)}. First block: {queue[0]['block'] if queue else 'none'}.")
     candidates = [items[uid] for uid in phases["screen"]]
     if args.sources:
         from seed import check_candidates

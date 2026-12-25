@@ -7,15 +7,15 @@
     "effort": "medium",
     "context": "One decision per session, full prefixes. Pass requires two correct orders. Only post-lock responses count.",
     "responses": "evaluations/refinement_600/responses.jsonl",
-    "sha256": "137179fa7e56d5f049813b3f4c9e66e8f147f66973b1ed414f5f067d1cd2aed4",
+    "sha256": "a56b3b03a4e382304625701c9d5eb5eddf20b6c587f7c07478095f2dcca20c78",
     "protocol": "evaluations/refinement_600/protocol.json",
-    "protocol_sha256": "9351b8c8e758968b41a668c4213fc6bf5824528c78e6db49728c134aaa51f873",
+    "protocol_sha256": "61736de1ea36ffb5430e3846eaf308f515767b13c1708ff21c80bcb04501f93a",
     "models": {
       "gpt-5.6-sol": [
         "independent"
       ]
     },
-    "tested": 200
+    "tested": 250
   },
   "question_files": [
     {

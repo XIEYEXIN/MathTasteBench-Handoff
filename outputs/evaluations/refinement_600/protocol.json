@@ -14,7 +14,7 @@
   },
   "screen": "Compare two pairs for each decision. For retained V2 questions these are the old screen and V2 retest. New questions take two fresh screening pairs (screen and confirm). Both are selection inputs. Only a new run after locking the third edition can count as independent.",
   "candidates_sha256": "4e596d5a07c84e41d9d3ee4d0dcfc0f57d0cc2bbeed9c4ac1c573417e13bcb09",
-  "responses_sha256": "874f1df67503716bfb9f5cce562727194e8266b7db6e0fc4a1bab07cd7677e64",
+  "responses_sha256": "53ce5c9e47f547360a60ffb5c83cc54fd1a47f9b063995697c45d095bffb6fe4",
   "blocks": [
     {
       "name": "h01",
@@ -442,6 +442,13 @@
       "frozen_utc": "2026-12-25T01:10:30+00:00",
       "count": 50,
       "sha256": "828c5a151aa8319c44877383b3b5ccafc2e5a682ed5f86d876691ea8c046c996"
+    },
+    {
+      "name": "main08",
+      "phase": "independent",
+      "frozen_utc": "2026-12-25T01:10:30+00:00",
+      "count": 50,
+      "sha256": "a5319e5b9cef99460fe545e42c17df43af40e0bdb1de1955eab7e6c9c761ba88"
     }
   ],
   "selected_utc": "2026-12-25T01:09:13+00:00",

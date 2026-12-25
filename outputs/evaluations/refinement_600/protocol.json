@@ -14,7 +14,7 @@
   },
   "screen": "Compare two pairs for each decision. For retained V2 questions these are the old screen and V2 retest. New questions take two fresh screening pairs (screen and confirm). Both are selection inputs. Only a new run after locking the third edition can count as independent.",
   "candidates_sha256": "4e596d5a07c84e41d9d3ee4d0dcfc0f57d0cc2bbeed9c4ac1c573417e13bcb09",
-  "responses_sha256": "c53ac1d0e5b5b232f81ff7e47fb522846ac6c61b49f73466b93f046d514b8f23",
+  "responses_sha256": "4f404774815b58d2b165da9ec84f0411ff28773460ba9b55b1278d25c938e3fc",
   "blocks": [
     {
       "name": "h01",
@@ -509,7 +509,7 @@
     "frozen_utc": "2026-12-25T15:58:37+00:00",
     "sha256": "881e3ba30503c51af52a560517731112c5755762687c3a1092839e1d4563b1a5",
     "queue_sha256": "522cbc6a259bd909c9574ae1ca728d7a5ef30092f779feaf38f38e46835e87ab",
-    "responses": 129,
+    "responses": 264,
     "design": "Post-hoc replication because HLE was 5.3 percentage points below its target in the official run. Repeat the full frozen module once (slots 181 through 312), both orders, after the separate replacement check. Same model, effort, prompts and fresh-session rule. Report only when complete. No substitution, pooling or selection.",
     "dispatch": "Shuffle the 264 prompt hashes in slot order (original then rotated) with random.Random(\"mtp21/repeat\"). queue_sha256 uses the same LF convention as replacement_check."
   },

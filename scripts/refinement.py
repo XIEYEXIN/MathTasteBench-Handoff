@@ -203,6 +203,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     upstream_arguments(parser)
     parser.add_argument("--details", action="store_true")
+    parser.add_argument("--proofs", action="store_true",
+                        help="Recompute finite mathematical checks for all new selections")
     parser.add_argument("--sources", action="store_true", help="Verify local HLE anchors")
     args = parser.parse_args()
     items, phases = verify(args.details)
@@ -210,6 +212,16 @@ if __name__ == "__main__":
     if args.sources:
         from seed import check_candidates
         check_candidates(candidates)
+    if args.proofs:
+        from checks.refinement_certificates import verify as verify_proofs
+        protocol = json.loads(PLAN.read_bytes())
+        require(protocol["status"] != "screening", "Selection has not been locked")
+        ids = (protocol["selected_ids"] if protocol["status"] == "selected"
+               else [q["id"] for q in read(OFFICIAL)])
+        added = set(ids) & phases["screen"].keys()
+        checked = verify_proofs(candidates)
+        require(added <= checked, "Unchecked new decisions: " + str(sorted(added - checked)))
+        print("Newly selected decisions with exact checks:", len(added))
     if args.goedel or args.goedel_iter1 or args.leanstral or args.paper_pdfs:
         upstream(candidates, args)
         print("Verified supplied upstream files for third-edition candidates.")

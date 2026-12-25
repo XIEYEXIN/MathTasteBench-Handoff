@@ -14,7 +14,7 @@ import compare_sol as v1
 DIR = ROOT / "outputs/evaluations/challenge_600"
 PLAN = DIR / "protocol.json"
 LOG = DIR / "responses.jsonl"
-OFFICIAL = ROOT / "outputs/official.json"
+OFFICIAL = ROOT / "outputs/official_600_v2.json"
 CANDIDATES = ROOT / "outputs/extras/challenge/questions.jsonl"
 GROUP = {"aops": "AoPS", "prim": "HLE", "revision": "HLE",
          "goedel": "Lean", "leanstral": "Lean", "arxiv": "Papers"}

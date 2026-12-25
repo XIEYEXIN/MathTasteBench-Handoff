@@ -185,6 +185,8 @@ def verify(details=False, manifest=None, verbose=True):
         require(replay == list(selected), "Cannot reproduce replacement decisions")
         if verbose:
             prev.show("Selected, 2nd selection input (old retest or new second screen)", selected, second, details)
+            if not main:
+                print("Independent third edition: no complete batches published (0/600).")
             if main:
                 subset = {k: q for k, q in selected.items() if k in main}
                 prev.show(f"Independent third edition, {len(main)}/600", subset, main, details)

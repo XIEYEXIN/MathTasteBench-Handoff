@@ -2,7 +2,94 @@
 
 ## 正式 600 题
 
-[正式清单](../outputs/official.json)按 AoPS、HLE、Lean Agent、论文的顺序给出 600 个决策，涉及 557 个来源 ID。主指标为双顺序通过率。原顺序和轮换顺序各用一个独立会话，批内打乱调用顺序。只有两个会话都选中优选行动才算通过。单次准确率以作答次数为分母。
+[第三版](../outputs/official.json)与[第二版](../outputs/official_600_v2.json)同为 600 题，四个模块的题量、提示词、轮换规则和二选一比例相同。本次按原题号换入 74 道三选一，保留 526 题。当前共 545 个来源 ID。
+
+**主分数是本版独立复测的双顺序通过率。** GPT-5.6-Sol medium 在原顺序和轮换顺序下各答一次，两次都选对才算通过。每次均用新的只读 Codex CLI 子智能体，只提供一道题的完整公开内容，禁用工具、检索和委派。
+
+| 来源 | 本次换入 | 选题参考 | 独立复测 | 复测按来源等权 |
+|---|---:|---:|---:|---:|
+| AoPS | 0 | 107/180（59.4%） | 待测 | 待测 |
+| HLE | 11 | 65/132（49.2%） | 待测 | 待测 |
+| Lean Agent | 30 | 76/180（42.2%） | 待测 | 待测 |
+| 论文 | 33 | 37/108（34.3%） | 待测 | 待测 |
+| 合计 | 74 | 285/600（47.5%） | 待测 | 待测 |
+
+选题参考列对沿用题取第二版复测，对新题取第二轮盲筛。两者都参与了选题。末列先对同一模块和来源 ID 下的题求均值，再对来源求均值。题目按同一模型的表现筛选，复测衡量它面对这套挑战题的表现。
+
+### 两轮筛选与锁定
+
+| 新候选 | 第一轮通过 | 第二轮通过 | 两轮都未通过 | 最终入选 |
+|---|---:|---:|---:|---:|
+| HLE | 27/52（51.9%） | 29/52（55.8%） | 20 | 11 |
+| Lean Agent | 32/77（41.6%） | 37/77（48.1%） | 35 | 30 |
+| 论文 | 73/117（62.4%） | 69/117（59.0%） | 34 | 33 |
+| 合计 | 132/246（53.7%） | 135/246（54.9%） | 89 | 74 |
+
+1. 每批先审题、核对出处和判优依据、冻结题面，再用两组全新会话做两轮盲筛。共 246 道候选、984 次作答。每轮至少错一个顺序才有入选资格。排除在已知条件下等价的竞争路线，具体原因见协议中的 `exclude`。优先考虑正确次数少、来源新、重复选中同一错误行动的题，兼顾正确字母分布。
+2. 沿用全部 AoPS、原有的 34 对更换条件后优选改变的题、二选一、原解与修订解对照、论文明示障碍。只换出上版两轮四次都答对的题。每个模块同一来源最多保留两题。本次希望双序通过率接近 HLE 50%、Lean Agent 45%、论文 40%。规划数量时考虑到换会话后有的错题会做对，按两轮累计答对 0、1、2 次分别粗估每次替换会减少 0.90、0.76、0.57 道通过题，再用两轮作答的离散程度校对。这个估算只用于确定换题数。具体排序和限制见 [`choose`](../scripts/refinement.py)。
+3. [锁定题单](https://github.com/XIEYEXIN/MathTasteBench-Handoff/commit/f62b5f9cfd685270d9af099d14ecd4d03a30ac85)后，将 600 题按题单指纹与题目 ID 散列分为 12 批，每批按模块分配 15、11、15、9 题。只用锁定后的新作答计算独立分数，不根据本次复测换题或重选作答。
+4. [协议](../outputs/evaluations/refinement_600/protocol.json)记录各批冻结时间、模型调用参数、题面指纹及选题规则。[匿名作答](../outputs/evaluations/refinement_600/responses.jsonl)含落选题，`screen`、`confirm`、`independent` 依次对应两轮筛选和独立复测。复算时核验完整提示词、会话唯一性、阶段、顺序、题目和时间。
+
+协议的 `technical_retries` 另列 1 次未取得有效结果的技术重试。每道题每种顺序只计第一次正常完成的作答。
+
+已更新 0/600 道题的完整双序结果。待全部 12 批齐备后再比较沿用题、新题与成对题。
+
+## 清单、题面与导出
+
+| 入口 | 用途 |
+|---|---|
+| [正式 600 题](../outputs/official.json) | 第三版按 `replace_ids` 对应的次序在上版原位换题，其余题号和内容不变。各部分按整份文件检查 `sha256` |
+| [本次未入选的候选](../outputs/extras/refinement/questions.jsonl) | 与换入题合起来可复算两轮盲筛，含因等价竞争项排除的试题 |
+| [第二版 600 题](../outputs/official_600_v2.json) | 按 `include_ids` 取旧题，再接入第二版新增题。清单原样归档 |
+| [第二版未入选的新题](../outputs/extras/challenge/questions.jsonl) | 保存其原始题面与证据，包括复核排除的题。不能全部视为合格样本 |
+| [旧版 450 题](../outputs/official_450.json) | 旧题号、三模型正式成绩及更早的历史成绩 |
+| [早期尝试集](../outputs/preliminary.json) | HLE 166 和早期 Lean 轨迹 98，历史成绩 246/264，不计入正式成绩 |
+
+编号从 1 开始，跨版本追溯用字符串 `id`。`problem_id` 是源题 ID，论文使用 arXiv 编号。路径相对清单所在目录，题库之间保留重叠，不能递归计数。`scripts/evaluate.py` 的 `read` 可直接加载清单。
+
+| 字段 | 模型是否看到 | 说明 |
+|---|---|---|
+| `problem` | 是 | 数学原题或改编后的自足问题 |
+| `prefix` | 是 | 分叉前的连续片段或重述的状态。Lean 与论文将 `state`、空行、`local_goal` 拼在一起 |
+| `options` | 是 | 按存储顺序显示。69 道二选一，531 道三选一 |
+| `gold` | 否 | 原顺序下的优选字母 |
+| `evidence`、`preference_evidence`、`certificate` | 否 | 原文、证明、反例或可复算的有限判据，随来源而异 |
+| `source_record_id`、`source_record`、`anchor` | 否 | 原始位置、版本、改编范围等出处信息 |
+
+例如本版第 192 题（旧版 219）的已知进度止于“至少三个临界点”。没有再指示模型构造恰好三个。部分改编题在 `problem` 里明确提出更具体的下一步要求。Lean 和论文题在前缀末尾给出局部目标。前 312 题使用 `strategy.md`，其余使用 `trajectory.md`。题面中的历史对话和命令只作材料。某些原始轨迹很长，截短、总结或批量拼题都会改变实验条件。
+
+从仓库根目录执行下列命令。复算、导出和分包只需 Python 3.9+ 标准库。导出包含答案和证据，供研究者使用，目标文件须尚不存在。保留原数据的许可及评测专用标记。
+
+```bash
+python -X utf8 scripts/blind_batch.py summary --questions outputs/official.json
+python -X utf8 scripts/refinement.py --details --sources --proofs
+python -X utf8 scripts/challenge.py --details --sources --proofs
+python -X utf8 scripts/blind_batch.py export --questions outputs/official.json --output math_taste_600.jsonl
+```
+
+`--sources` 核对该轮新增的 AoPS 或 HLE 的本地出处。`refinement.py --proofs` 重算第三版 107 道候选题的有限判据，覆盖全部 74 道换入题。`challenge.py --proofs` 对应第二版 94 道候选，含本次沿用的 34 对同源、行动相同而优选改变的题。可运行的检查覆盖穷举、精确消元、界和反例等。涉及解析推导时，脚本核对其中的计算步骤，完整论证见题内证据。全库没有经过形式化验证。提供指定版本的上游材料后还可用 `--goedel`、`--goedel-iter1`、`--leanstral`、`--paper-pdfs` 复核新增轨迹与论文。Goedel 的 Parquet 核验另需安装 `pyarrow`。仓库不附全部上游文件。
+
+## 独立双顺序盲测
+
+```bash
+python -X utf8 scripts/blind_batch.py prepare --questions outputs/official.json --run runs/new --batch-size 1
+```
+
+默认复用统一评测的 Codex 独立作答指令，AoPS 和 HLE 使用 `prompts/strategy.md`，Lean Agent 和论文使用 `prompts/trajectory.md`。显式指定 `--prompt` 时改为单一自定义模板，覆盖上述指令。每个新目录都会生成私有 `freeze.json`、匿名 `public/` 和空的 `replies/`。一题一包时共有 1,200 包。批量制包会拆开同源题，包大小仍可能影响模型表现。
+
+每个包交给一个没有看过其他包的新上下文，只传该包，要求每题只返回一个字母，禁用外部检索和计算工具。将每题的匿名键和原始回答写到 `replies/` 下同名 JSONL，每行形如 `{"key":"原包中的完整键","raw":"B"}`。模型和推理强度参数是运行记录，须和实际调用一致。
+
+```bash
+python -X utf8 scripts/blind_batch.py score --questions outputs/official.json --run runs/new --model gpt-5.6-sol --effort medium
+```
+
+轮换顺序把原内容 A 移到 B，B 移到 C，C 移到 A。二选一交换。计分按各自顺序的答案比较，缺少回包会中止，无法解析的作答不计通过。结果目录中 `responses.jsonl` 保存单次判断，`paired_predictions.jsonl` 保存逐题两次选择，`summary.json` 汇总。双顺序通过率的分母是题数。
+
+## 第二版 600 题
+
+以下编号、比较和统计均按第二版发布时的清单保留。
+
+[第二版清单](../outputs/official_600_v2.json)按 AoPS、HLE、Lean Agent、论文的顺序给出 600 个决策，涉及 557 个来源 ID。主指标为双顺序通过率。原顺序和轮换顺序各用一个独立会话，批内打乱调用顺序。只有两个会话都选中优选行动才算通过。单次准确率以作答次数为分母。
 
 **选题与复测分离。** 原 450 题用归档的 Codex 统一补测 `main56` 选题。新候选先逐批冻结，再用同一模型和提示词完成 1,498 次独立作答，包括所有落选题。入选 600 题的筛选分数受选题影响。[锁定 600 题](https://github.com/XIEYEXIN/MathTasteBench-Handoff/commit/c3ed4cd)后才开始独立复测，复测结果不参与换题。两阶段都用 GPT-5.6-Sol medium。这里的独立指每次作答使用新上下文，复测的题面与筛选时相同。这一设计衡量同一模型面对定向挑选的挑战题时能否重复作出正确判断，不提供未筛选题源的无偏难度估计。
 
@@ -16,7 +103,7 @@
 
 按来源等权时，先对同一模块、同一 `problem_id` 下的决策取平均，再对源题取平均。主分数始终按决策计。1,200 次作答全部可解析。单次正确率为 831/1,200（69.25%），有 108 道题在两次复测中都选了同一错误行动。
 
-### 如何复算选题
+### 如何复算第二版选题
 
 1. 合并旧版 450 题和 749 道新候选。原版两序都正确的 307 题不再入选。按审题记录排除存在歧义、判优证据有误、等价选项、同构重复或原题标签干扰的候选。旧版共保留 125 题，新题选入 475 题。
 2. 每个模块依次选两次都错、仅一次正确、两次都正确的候选。同一源题最多两道，容易混为换数题的题族只留一道，受限平方和构造至多六道。同档优先覆盖不同源题，兼顾原文证据、两序错在同一行动、选项位置平衡。已通过的新题还使用带上限的输出 token 数和前缀长度作次要排序信号。它们不构成判优依据。
@@ -55,55 +142,7 @@
 
 ### 选项数量与可比性
 
-旧版 242/450 题为二选一，新版为 69/600。新版二选一题复测为 15/69（21.7%），三选一为 344/531（64.8%）。如果每次独立均匀猜一个字母，双序都对的期望比例为各题选项数平方倒数的平均值，旧版 18.6%，新版 12.7%。题源配比、选项数量和选题规则同时变化，新旧版通过率之差不能单独衡量策略推理的提升或退化。
-
-### 清单、题面与导出
-
-| 入口 | 用途 |
-|---|---|
-| [正式 600 题](../outputs/official.json) | `question_files` 中的 `include_ids` 按顺序取题，`sha256` 校验所引用的整份文件。沿用题直接引用 450 题清单 |
-| [扩编中未入选的新题](../outputs/extras/challenge/questions.jsonl) | 保存其原始题面与证据，包括复核排除的题。不能全部视为合格样本 |
-| [旧版 450 题](../outputs/official_450.json) | 旧题号、三模型正式成绩及更早的历史成绩 |
-| [早期尝试集](../outputs/preliminary.json) | HLE 166 和早期 Lean 轨迹 98，历史成绩 246/264，不计入正式成绩 |
-
-编号从 1 开始，跨版本追溯用字符串 `id`。`problem_id` 是源题 ID，论文使用 arXiv 编号。路径相对清单所在目录，题库之间保留重叠，不能递归计数。`scripts/evaluate.py` 的 `read` 可直接加载清单。
-
-| 字段 | 模型是否看到 | 说明 |
-|---|---|---|
-| `problem` | 是 | 数学原题或改编后的自足问题 |
-| `prefix` | 是 | 分叉前的连续片段或重述的状态。Lean 与论文将 `state`、空行、`local_goal` 拼在一起 |
-| `options` | 是 | 按存储顺序显示。69 道二选一，531 道三选一 |
-| `gold` | 否 | 原顺序下的优选字母 |
-| `evidence`、`preference_evidence`、`certificate` | 否 | 原文、证明、反例或可复算的有限判据，随来源而异 |
-| `source_record_id`、`source_record`、`anchor` | 否 | 原始位置、版本、改编范围等出处信息 |
-
-例如本版第 192 题（旧版 219）的已知进度止于“至少三个临界点”。没有再指示模型构造恰好三个。部分改编题在 `problem` 里明确提出更具体的下一步要求。Lean 和论文题在前缀末尾给出局部目标。前 312 题使用 `strategy.md`，其余使用 `trajectory.md`。题面中的历史对话和命令只作材料。某些原始轨迹很长，截短、总结或批量拼题都会改变实验条件。
-
-从仓库根目录执行下列命令。复算、导出和分包只需 Python 3.9+ 标准库。导出包含答案和证据，供研究者使用，目标文件须尚不存在。保留原数据的许可及评测专用标记。
-
-```bash
-python -X utf8 scripts/blind_batch.py summary --questions outputs/official.json
-python -X utf8 scripts/challenge.py --details --sources --proofs
-python -X utf8 scripts/blind_batch.py export --questions outputs/official.json --output math_taste_600.jsonl
-```
-
-`--sources` 逐题核对新增 AoPS 和 HLE 的本地出处。`--proofs` 复核 94 道新候选的数学判据，包括 34 对同源、行动相同而优选改变的正式题，以及另 26 道候选。可运行的检查覆盖穷举、精确消元、界和反例等。涉及解析推导时，脚本核对其中的计算步骤，完整论证见题内证据。全库没有经过形式化验证。提供指定版本的上游材料后还可用 `--goedel`、`--goedel-iter1`、`--leanstral`、`--paper-pdfs` 复核新增轨迹与论文。Goedel 的 Parquet 核验另需安装 `pyarrow`。仓库不附全部上游文件。
-
-## 独立双顺序盲测
-
-```bash
-python -X utf8 scripts/blind_batch.py prepare --questions outputs/official.json --run runs/new --batch-size 1
-```
-
-默认复用统一评测的 Codex 独立作答指令，AoPS 和 HLE 使用 `prompts/strategy.md`，Lean Agent 和论文使用 `prompts/trajectory.md`。显式指定 `--prompt` 时改为单一自定义模板，覆盖上述指令。每个新目录都会生成私有 `freeze.json`、匿名 `public/` 和空的 `replies/`。一题一包时共有 1,200 包。批量制包会拆开同源题，包大小仍可能影响模型表现。
-
-每个包交给一个没有看过其他包的新上下文，只传该包，要求每题只返回一个字母，禁用外部检索和计算工具。将每题的匿名键和原始回答写到 `replies/` 下同名 JSONL，每行形如 `{"key":"原包中的完整键","raw":"B"}`。模型和推理强度参数是运行记录，须和实际调用一致。
-
-```bash
-python -X utf8 scripts/blind_batch.py score --questions outputs/official.json --run runs/new --model gpt-5.6-sol --effort medium
-```
-
-轮换顺序把原内容 A 移到 B，B 移到 C，C 移到 A。二选一交换。计分按各自顺序的答案比较，缺少回包会中止，无法解析的作答不计通过。结果目录中 `responses.jsonl` 保存单次判断，`paired_predictions.jsonl` 保存逐题两次选择，`summary.json` 汇总。双顺序通过率的分母是题数。
+旧版 242/450 题为二选一，第二版为 69/600。第二版二选一题复测为 15/69（21.7%），三选一为 344/531（64.8%）。如果每次独立均匀猜一个字母，双序都对的期望比例为各题选项数平方倒数的平均值，旧版 18.6%，第二版 12.7%。题源配比、选项数量和选题规则同时变化，新旧版通过率之差不能单独衡量策略推理的提升或退化。
 
 ## 旧版 450 题
 

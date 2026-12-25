@@ -1,6 +1,6 @@
 {
   "edition": 3,
-  "status": "retesting",
+  "status": "complete",
   "model": "gpt-5.6-sol",
   "effort": "medium",
   "channel": "Codex CLI subagent",
@@ -14,7 +14,7 @@
   },
   "screen": "Compare two pairs for each decision. For retained V2 questions these are the old screen and V2 retest. New questions take two fresh screening pairs (screen and confirm). Both are selection inputs. Only a new run after locking the third edition can count as independent.",
   "candidates_sha256": "4e596d5a07c84e41d9d3ee4d0dcfc0f57d0cc2bbeed9c4ac1c573417e13bcb09",
-  "responses_sha256": "91ce42a1feaeee9d8445dac41256969db6186ada35f9d867f25d3a2cc7720539",
+  "responses_sha256": "4b54f2598e08fc55e8a34581cb2825ce1b5fa8d8f3354f30df9f77eea0cb501d",
   "blocks": [
     {
       "name": "h01",
@@ -470,6 +470,13 @@
       "frozen_utc": "2026-12-25T01:10:30+00:00",
       "count": 50,
       "sha256": "11bcea0563f952fb2af57f0b6f1f270867ab0be5ac8f5ba1d1acd854322c65fb"
+    },
+    {
+      "name": "main12",
+      "phase": "independent",
+      "frozen_utc": "2026-12-25T01:10:30+00:00",
+      "count": 50,
+      "sha256": "3561850d10e224fc11076bd9bd2ca1b4077a23518a92e23ed8d7668b1c17547f"
     }
   ],
   "selected_utc": "2026-12-25T01:09:13+00:00",

@@ -96,7 +96,52 @@ def choose(old, new, first, second, tokens, rules):
     return [replacements.get(uid, uid) for uid in old]
 
 
-def paired_blocks(params, pool, selected, agents):
+def comparison_items(previous, selected):
+    """Order both versions of every changed slot, without consulting any predictions."""
+    require(len(previous) == len(selected) == 600, "Comparison needs two official editions")
+    batch = {}
+    for old, new in zip(previous.values(), selected.values()):
+        if old["id"] == new["id"]:
+            continue
+        require(prev.group(old) == prev.group(new) and len(old["options"]) == len(new["options"]) == 3,
+                "Incomparable replacement")
+        batch[old["id"]] = old
+        batch[new["id"]] = new
+    require(set(batch) == previous.keys() ^ selected.keys(), "Reordered or repeated slots")
+    return batch
+
+
+def comparison_order(batch):
+    """Dispatch the two arms and both orders as a single shuffled queue."""
+    prompts = [prev.v1.hash_text(prev.render(q, order))
+               for q in batch.values() for order in prev.v1.ORDERS]
+    require(len(set(prompts)) == len(prompts), "Duplicate comparison prompt")
+    random.Random("mtp21/swap").shuffle(prompts)
+    return prompts
+
+
+def check_comparison(params, previous, selected, rows, agents, finished):
+    """Verify the optional post-test comparison. No response contributes to the main score."""
+    plan = params["replacement_check"]
+    batch = comparison_items(previous, selected)
+    queue = comparison_order(batch)
+    frozen = datetime.fromisoformat(plan["frozen_utc"])
+    require(plan["count"] == len(batch) == 2 * sum(params["selection"]["swap_counts"].values())
+            and plan["sha256"] == prev.fingerprint(batch.values())
+            and plan["queue_sha256"] == prev.v1.hash_text("\n".join(queue))
+            and frozen >= datetime.fromisoformat(params["selected_utc"])
+            and plan["responses"] == len(rows) <= len(queue), "Changed replacement check")
+    require(not rows or (params["status"] == "complete" and all(
+        r["phase"] == "comparison" and r["seconds"] >= 0
+        and datetime.fromisoformat(r["started_utc"]) >= max(frozen, finished) for r in rows)),
+        "Comparison must start after the official run")
+    if len(rows) < len(queue):
+        prev.check_rows(batch, rows, agents, params)
+        return {}
+    return prev.pairs(batch, rows, agents, params)
+
+
+def paired_blocks(params, pool, selected, agents, previous):
     planned = prev.schedule(selected) if selected else {}
     locked = datetime.fromisoformat(params["selected_utc"]) if selected else None
     by_name, phases, frozen_sets, finished = defaultdict(list), defaultdict(dict), {}, {}
@@ -139,6 +184,9 @@ def paired_blocks(params, pool, selected, agents):
         else:
             phases[phase].update(prev.pairs(batch, rows, agents, params))
     runs = [k for k, (phase, _) in frozen_sets.items() if phase == "independent"]
+    if "replacement_check" in params:
+        phases["comparison"] = check_comparison(
+            params, previous, selected, by_name.pop("swap", []), agents, max(finished.values()))
     require(frozen_sets.keys() == by_name.keys() and runs == list(planned)[:len(runs)],
             "Incomplete partitions or untracked responses")
     return phases
@@ -181,7 +229,7 @@ def verify(details=False, manifest=None, verbose=True):
         prompts = {prev.v1.hash_text(prev.render(q, o)) for q in selected.values() for o in prev.v1.ORDERS}
         sources = Counter((prev.group(q), q["problem_id"]) for q in selected.values())
         require(len(prompts) == 1200 and max(sources.values()) <= 2, "Duplicate prompts or source overuse")
-    phases = paired_blocks(params, pool, selected, agents)
+    phases = paired_blocks(params, pool, selected, agents, old)
     screen, confirm, main = (phases[k] for k in ("screen", "confirm", "independent"))
     require(screen.keys() == confirm.keys() == new.keys() and main.keys() <= official.keys(),
             "Missing records or extra judgments")
@@ -209,6 +257,10 @@ def verify(details=False, manifest=None, verbose=True):
                         prev.show("Independent, " + label, sample, main)
                     if status == "complete":
                         prev.diagnostics(selected, second, main)
+                    if phases.get("comparison"):
+                        for label, items in (("removed", old), ("added", selected)):
+                            arm = {k: q for k, q in items.items() if k in phases["comparison"]}
+                            prev.show("Separate replacement check, " + label, arm, phases["comparison"])
             if params["blocks"] and "pending_responses" in params["blocks"][-1]:
                 block = params["blocks"][-1]
                 print(f'{block["name"]}: {block["pending_responses"]} responses saved, block not yet scored.')

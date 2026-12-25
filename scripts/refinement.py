@@ -106,6 +106,14 @@ def paired_blocks(params, pool, selected, agents):
                 "Unknown or duplicate block " + name)
         rows = by_name[name]
         ids = list(dict.fromkeys(r["id"] for r in rows))
+        pending = "pending_responses" in block
+        if pending:
+            # A stopped run can retain every observation without scoring a biased partial block.
+            require(params["status"] == "retesting" and phase == "independent"
+                    and block == params["blocks"][-1] and name in planned
+                    and 0 < len(rows) == block["pending_responses"] < 2 * len(planned[name]),
+                    "Invalid pending block " + name)
+            ids = planned[name]
         frozen = datetime.fromisoformat(block["frozen_utc"])
         require(len(ids) == block["count"] > 0 and not phases[phase].keys() & set(ids)
                 and all(r["phase"] == phase and r["seconds"] >= 0
@@ -124,7 +132,10 @@ def paired_blocks(params, pool, selected, agents):
                 require(name.startswith("c") and frozen_sets.get(name[1:]) == ("screen", ids)
                         and frozen + timedelta(seconds=1) >= finished[name[1:]], "Unmatched repeat " + name)
         frozen_sets[name] = phase, ids
-        phases[phase].update(prev.pairs(batch, rows, agents, params))
+        if pending:
+            prev.check_rows(batch, rows, agents, params)
+        else:
+            phases[phase].update(prev.pairs(batch, rows, agents, params))
     runs = [k for k, (phase, _) in frozen_sets.items() if phase == "independent"]
     require(frozen_sets.keys() == by_name.keys() and runs == list(planned)[:len(runs)],
             "Incomplete partitions or untracked responses")
@@ -196,6 +207,9 @@ def verify(details=False, manifest=None, verbose=True):
                         prev.show("Independent, " + label, sample, main)
                     if status == "complete":
                         prev.diagnostics(selected, second, main)
+            if params["blocks"] and "pending_responses" in params["blocks"][-1]:
+                block = params["blocks"][-1]
+                print(f'{block["name"]}: {block["pending_responses"]} responses saved, block not yet scored.')
     return pool, phases
 
 

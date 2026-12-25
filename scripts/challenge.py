@@ -79,8 +79,8 @@ def check_questions(items):
     return indexed
 
 
-def pairs(questions, rows, agents, params):
-    """Check all expected keys, dates, prompt bytes and anonymous session IDs."""
+def check_rows(questions, rows, agents, params):
+    """Validate individual responses without interpreting missing judgments as failures."""
     out = defaultdict(dict)
     for r in rows:
         uid, o = r["id"], r["order"]
@@ -94,6 +94,12 @@ def pairs(questions, rows, agents, params):
         require(r["input_tokens"] > 0 and r["output_tokens"] >= 0
                 and isinstance(r["raw"], str), "Invalid response " + uid)
         out[uid][o] = answer(r["raw"], "".join(q["options"]))
+    return out
+
+
+def pairs(questions, rows, agents, params):
+    """Only score a complete set of pairs."""
+    out = check_rows(questions, rows, agents, params)
     require(len(rows) == 2*len(questions), "Incomplete paired runs")
     return {uid: v1.restored(q, *(out[uid][o] for o in v1.ORDERS)) for uid, q in questions.items()}
 

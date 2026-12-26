@@ -7,7 +7,7 @@
   "context": "Fresh ephemeral read-only session per decision and order. Full prompts, no tools, web or delegation. Same rendering, rotation and scoring as in edition 3.",
   "previous_commit": "ab2fd075ac5fb393da7f5ef11fc772f184d3e86d",
   "previous_sha256": "f025696d4b28b361702b6b47b88dc6e7ee580620f4ff3d4ab1bd484f5b77959f",
-  "annotations_sha256": "b6aa59d96d39028537a3fb811d560d846ae6d9039c6d8f911c4968b7c5d25a0e",
+  "annotations_sha256": "d081dce3f91aa7fbade6ca883221b28d33dcb2d20feb3256f731f580745095ef",
   "constraints": {
     "source_counts": {
       "AoPS": 180,
@@ -35,8 +35,8 @@
   "prescreen_exclusions": {
     "aops4-bounded-lattice-route": "Independent review found that the unrestricted distances were already different, contrary to the proposed explanation. Rebuilt as aops4-rectangle-barrier and reviewed from scratch before testing."
   },
-  "candidate_count": 175,
-  "candidate_sha256": "499943b10f7dbfc729131cb37d71981ad4bae0154eb0f30ec9dbbb76746dddfd",
+  "candidate_count": 193,
+  "candidate_sha256": "2d0fda664a91fec31100762b750642a17cd25dfa7b0fca10e4ef56a153e33c12",
   "blocks": [
     {
       "name": "r11",
@@ -392,7 +392,7 @@
         "lean4-cosine-grid-classes",
         "lean4-weighted-triangle-flips"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r30c",
@@ -414,7 +414,7 @@
         "lean4-cosine-grid-classes",
         "lean4-weighted-triangle-flips"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r31",
@@ -440,7 +440,7 @@
         "lean4-grid-pursuit-placement",
         "lean4-rotated-product-proof"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r31c",
@@ -495,7 +495,7 @@
         "lean4-associativity-word-proof",
         "lean4-nested-row-frontier"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r32c",
@@ -545,7 +545,7 @@
         "paper4-switch-horizon",
         "paper4-switch-increments"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r41c",
@@ -567,6 +567,122 @@
         "paper4-switch-increments"
       ],
       "complete": false
+    },
+    {
+      "name": "r51",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T08:58:31+00:00",
+      "count": 6,
+      "sha256": "5b7bb8df6d9f3d0da8c8723bb332c4e57d2d25f63967570844928fdba5c15a22",
+      "ids": [
+        "aops4-interval-prime-play",
+        "aops4-harmonic-finish",
+        "aops4-ordered-surd-queries",
+        "aops4-endpoint-chord-play",
+        "aops4-mixed-factorial-tree",
+        "aops4-truncated-product-proof"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r51c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T08:58:31+00:00",
+      "count": 6,
+      "sha256": "5b7bb8df6d9f3d0da8c8723bb332c4e57d2d25f63967570844928fdba5c15a22",
+      "ids": [
+        "aops4-interval-prime-play",
+        "aops4-harmonic-finish",
+        "aops4-ordered-surd-queries",
+        "aops4-endpoint-chord-play",
+        "aops4-mixed-factorial-tree",
+        "aops4-truncated-product-proof"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r52",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T09:05:16+00:00",
+      "count": 6,
+      "sha256": "869a1a41e816e2b642756a45fac5fdcb20a8bc65b2d35c7d0c5daa5d0e3feed6",
+      "ids": [
+        "hle4-expert-elimination-order",
+        "hle4-shapley-probe-order",
+        "hle4-cube-meeting-deadline",
+        "hle4-modulus-loss-order",
+        "hle4-chocolate-exchange-order",
+        "hle4-marble-location-probes"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r52c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T09:05:16+00:00",
+      "count": 6,
+      "sha256": "869a1a41e816e2b642756a45fac5fdcb20a8bc65b2d35c7d0c5daa5d0e3feed6",
+      "ids": [
+        "hle4-expert-elimination-order",
+        "hle4-shapley-probe-order",
+        "hle4-cube-meeting-deadline",
+        "hle4-modulus-loss-order",
+        "hle4-chocolate-exchange-order",
+        "hle4-marble-location-probes"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r53",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T08:51:21+00:00",
+      "count": 3,
+      "sha256": "4f1814eec973d3199c1f85ceca3dc05ff66db7011b606efe9cc9eba073043de7",
+      "ids": [
+        "lean4-acute-path-cancellation",
+        "lean4-board-partial-disclosure",
+        "lean4-delayed-pencil-support"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r53c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T08:51:21+00:00",
+      "count": 3,
+      "sha256": "4f1814eec973d3199c1f85ceca3dc05ff66db7011b606efe9cc9eba073043de7",
+      "ids": [
+        "lean4-acute-path-cancellation",
+        "lean4-board-partial-disclosure",
+        "lean4-delayed-pencil-support"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r54",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T09:05:17+00:00",
+      "count": 3,
+      "sha256": "144be2fdc7bd05eb1034bd5133993059c8f66d38ad0d3e054a413cf2370c89e3",
+      "ids": [
+        "paper4-histogram-repair",
+        "paper4-cylindrical-bands",
+        "paper4-collocation-growth"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r54c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T09:05:17+00:00",
+      "count": 3,
+      "sha256": "144be2fdc7bd05eb1034bd5133993059c8f66d38ad0d3e054a413cf2370c89e3",
+      "ids": [
+        "paper4-histogram-repair",
+        "paper4-cylindrical-bands",
+        "paper4-collocation-growth"
+      ],
+      "complete": false
     }
   ],
   "technical_retries": [
@@ -578,5 +694,5 @@
       "reason": "timeout"
     }
   ],
-  "responses_sha256": "9dd48c43d9253dbe2759548066cb24f464dbade2601b78a305bce9660e091f43"
+  "responses_sha256": "834c3b641b602dd25ec08795f5879c77f24b5a92d7f90d92d65debd87aa35ea1"
 }

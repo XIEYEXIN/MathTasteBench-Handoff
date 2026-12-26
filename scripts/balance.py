@@ -378,6 +378,9 @@ def allocation_rules():
         "total_letter_slack": 1,
         "minimum_per_cell": 15,
         "keep_subsources": True,
+        "long_route_threshold": 1000,
+        "minimum_new_long_routes": 16,
+        "minimum_new_long_by_source": {"AoPS": 4, "HLE": 4, "Lean": 2, "Papers": 2},
         "exclude": {},
     }
 
@@ -478,6 +481,14 @@ def decide(old, new, base, labels, phases, rules):
                 (n + 2) // 3 + slack,
             )
 
+    long_routes = [
+        k
+        for k in sorted(allowed)
+        if axes[k] == "P" and len(q[k]["prefix"]) >= rules["long_route_threshold"]
+    ]
+    total(long_routes, rules["minimum_new_long_routes"], len(long_routes))
+    for src, minimum in rules["minimum_new_long_by_source"].items():
+        total([k for k in long_routes if challenge.group(q[k]) == src], minimum, len(long_routes))
     total(summary, rules["old_summary_count"])
     total([k for p in prior_pairs for k in p if k in summary], 2 * rules["summary_pairs_retained"])
     for a, b in prior_pairs:
@@ -619,7 +630,11 @@ def check_selection(plan, ann, old, new, base, labels, exclusions, phases, resel
     require(
         all(
             timestr(z["created"]) <= timestr(plan["selected_utc"])
-            for z in [*ann["panels"], ann["summary_reviews"]]
+            for z in [
+                *ann["panels"],
+                ann["summary_reviews"],
+                *[v for v in ann["feedback_reviews"]["panels"] if "created" in v],
+            ]
         ),
         "Post-lock panel",
     )
@@ -664,6 +679,16 @@ def check_selection(plan, ann, old, new, base, labels, exclusions, phases, resel
     require(
         max(Counter((challenge.group(q), q["problem_id"]) for q in items).values()) <= 2,
         "More than two questions from one source problem",
+    )
+    long_routes = Counter(
+        challenge.group(new[k])
+        for k in added
+        if axes[k] == "P" and len(new[k]["prefix"]) >= rules["long_route_threshold"]
+    )
+    require(
+        sum(long_routes.values()) >= rules["minimum_new_long_routes"]
+        and all(long_routes[s] >= n for s, n in rules["minimum_new_long_by_source"].items()),
+        "Insufficient longer route prefixes",
     )
     for _, (x, y) in challenge.condition_pairs(old.values()):
         require((x["id"] in chosen) == (y["id"] in chosen), "Separated contrast")
@@ -876,7 +901,7 @@ def verify(
     else:
         require(not reselect and not phases["independent"], "Selection not frozen")
     if packet:
-        if packet in ("f1a", "f1b", "f2a", "f2b"):
+        if packet in ("f1a", "f1b", "f2a", "f2b", "f3a", "f3b"):
             require(feedback is not None, "Feedback review unavailable")
             print(feedback["rubric"])
             cards = summary_packet(feedback["panels"][int(packet[1]) - 1], pool, packet)

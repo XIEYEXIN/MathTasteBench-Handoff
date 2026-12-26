@@ -6206,6 +6206,914 @@ def _tp4():
     return verify
 
 
+def _xa4():
+    """Exact checks of the six finite decisions. No dataset or generator dependency."""
+    from fractions import Fraction
+    from functools import lru_cache
+    from itertools import combinations, product
+    from math import factorial, gcd, isqrt
+
+    @lru_cache(None)
+    def _interval():
+        def primes(n):
+            d = 2
+            while d * d <= n:
+                if n % d == 0:
+                    yield d
+                    while n % d == 0:
+                        n //= d
+                d += 1
+            if n > 1:
+                yield n
+
+        divisors = {v: tuple(primes(v)) for v in range(167, 194)}
+        small = {v for v, ps in divisors.items() if max(ps) <= 13}
+        plan = {168: 3, 169: 13, 175: 7, 176: 11, 180: 5, 182: 2, 189: 7, 192: 3}
+        assert small == set(plan)
+        assert all(p in divisors[v] for v, p in plan.items())
+        assert all(plan[i] != plan[j] or abs(i - j) >= 14 for i, j in combinations(plan, 2))
+
+        @lru_cache(None)
+        def force(lo, hi, used, target):
+            if hi - lo + 1 == target:
+                return True
+            for new in (lo - 1, hi + 1):
+                if not any(
+                    force(min(lo, new), max(hi, new), used | {p}, target)
+                    for p in reversed(divisors[new])
+                    if p not in used
+                ):
+                    return False
+            return True
+
+        def offline(lo, p):
+            values = sorted((i for i in range(lo, lo + 14) if i != 180), key=lambda i: len(divisors[i]))
+
+            def assign(j, used):
+                return j == len(values) or any(
+                    assign(j + 1, used | {q}) for q in divisors[values[j]] if q not in used
+                )
+
+            return assign(0, {p})
+
+        results = {}
+        for p in divisors[180]:
+            assert all(offline(lo, p) for lo in range(167, 181))
+            assert force(180, 180, frozenset([p]), 13)
+            results["Assign the prime %d to 180." % p] = force(180, 180, frozenset([p]), 14)
+        force.cache_clear()
+        return results
+
+    @lru_cache(None)
+    def _harmonic():
+        x = (
+            Fraction(6),
+            Fraction(3, 2),
+            Fraction(12, 13),
+            Fraction(6, 7),
+            Fraction(3, 4),
+            Fraction(12, 19),
+        )
+        d = tuple(12 * (1 / a - 1) for a in x)
+        assert sum(d) == 0 and d == (-10, -4, 1, 2, 4, 7)
+
+        def mix(v, i, j):
+            u = (v[i] + v[j]) / 2
+            return tuple(sorted(v[:i] + v[i + 1 : j] + v[j + 1 :] + (u, u)))
+
+        @lru_cache(None)
+        def feasible(v, left):
+            if not any(v):
+                return True
+            if sum(z != 0 for z in v) > 2 * left:
+                return False
+            return any(
+                feasible(mix(v, i, j), left - 1) for i, j in combinations(range(6), 2) if v[i] != v[j]
+            )
+
+        results = {}
+        for a, b in ((1, 2), (2, 4), (3, 6)):
+            assert abs(d[a - 1] - d[b - 1]) == 6
+            state = mix(d, a - 1, b - 1)
+            cost = next(k for k in range(1, 7) if feasible(state, k - 1))
+            results[r"Apply the replacement to \(x_%d,x_%d\)." % (a, b)] = cost <= 5
+        feasible.cache_clear()
+        return results
+
+    @lru_cache(None)
+    def _surd():
+        # Derive the complete sorted solution set, including the case P = 9/2.
+        rows = []
+        a = 1
+        while 2 * (a + 2) ** 3 >= 9 * a**3:
+            b = a
+            while 2 * (a + 2) * (b + 2) ** 2 >= 9 * a * b**2:
+                L, R = 5 * a * b - 2 * a - 2 * b - 4, 2 * (a + 2) * (b + 2)
+                if L > 0:
+                    u = max(b, R // L + 1)
+                    top = isqrt(6 * a * b * u // (L * u - R))
+                    for A in range(2, top + 1):
+                        den = L * A * A - 6 * a * b
+                        if den <= 0 or A * A * R % den:
+                            continue
+                        c = A * A * R // den
+                        if c < u:
+                            continue
+                        x, y, z = a + 1, b + 1, c + 1
+                        assert (
+                            6 * (A * A - 1) * (x * x - 1) * (y * y - 1) * (z * z - 1)
+                            == (A * (x + 1) * (y + 1) * (z + 1)) ** 2
+                        )
+                        rows.append((A, x, y, z))
+                b += 1
+            a += 1
+        rows.sort()
+        assert len(rows) == len(set(rows)) == 12
+        all_ids = frozenset(range(len(rows)))
+        tests = {
+            (j, v): frozenset(i for i, r in enumerate(rows) if r[j] == v)
+            for j in range(4)
+            for v in {r[j] for r in rows}
+        }
+        hard = frozenset([0, 1, 2, 3, 5, 6])
+        assert all(min(len(hard & yes), len(hard - yes)) <= 1 for yes in tests.values())
+
+        @lru_cache(None)
+        def depth(m):
+            if len(m) <= 1:
+                return 0
+            return 1 + min(max(depth(m & t), depth(m - t)) for t in tests.values() if m & t and m - t)
+
+        results = {}
+        for index, value in ((2, 5), (0, 4), (3, 7)):
+            yes = tests[index, value]
+            assert len(yes) == 2
+            if index != 2:
+                assert hard.isdisjoint(yes)
+            cost = 1 + max(depth(yes), depth(all_ids - yes))
+            results[r"Ask whether \(%s=%d\)." % ("Axyz"[index], value)] = cost <= 5
+        depth.cache_clear()
+        return results
+
+    @lru_cache(None)
+    def _chord():
+        graph = [set() for _ in range(10)]
+        for edge in "01 02 03 15 19 24 27 35 37 46 48 59 68 69 78".split():
+            u, v = map(int, edge)
+            graph[u].add(v)
+            graph[v].add(u)
+        assert all(len(n) == 3 for n in graph)
+
+        def play(path):
+            moves = graph[path[-1]].difference(path)
+            if not moves:
+                positions = sorted(path[::-1].index(v) + 1 for v in graph[path[-1]])
+                assert positions[0] == 2 and 3 <= positions[1] < positions[2]
+                return (positions[2],) * 3
+            branches = [play(path + (j,)) for j in moves]
+            choose = max if len(path) % 2 else min
+            return (
+                choose(row[0] for row in branches),
+                min(row[1] for row in branches),
+                max(row[2] for row in branches),
+            )
+
+        check = {"15": (9, 8), "19": (5, 8), "24": (7, 8), "27": (8, 8), "35": (9, 5), "37": (9, 7)}
+        results = {}
+        for a in graph[0]:
+            for b in graph[a] - {0}:
+                replies = sorted(graph[b] - {0, a})
+                assert tuple(play((0, a, b, c))[0] for c in replies) == check[str(a) + str(b)]
+            score, lo, hi = play((0, a))
+            assert (lo, hi) == (5, 10)
+            results["Append vertex %d to the path." % a] = score >= 9
+        return results
+
+    @lru_cache(None)
+    def _mixed():
+        def index(a, b, c):
+            return a, min(b, c), max(b, c)
+
+        def coefficient(a, b, c):
+            return Fraction(
+                factorial(a + b + c), 3 ** (a + b + c + 1) * factorial(a) * factorial(b) * factorial(c)
+            )
+
+        # Direct termwise integration independently tests signs, constants and multiplicities.
+        def J(a, b, c):
+            return sum(coefficient(a, i, j) for i in range(b + 1) for j in range(c + 1))
+
+        states = [s for s in product(range(6), repeat=3) if s[1] <= s[2]]
+        exact = {s: J(*s) for s in states}
+        expansions, cost = {}, {}
+        inf = float("inf")
+        for s in states:
+            a, b, c = s
+            swap1, swap2 = index(b, a, c), index(c, a, b)
+            assert exact[s] + exact[swap1] + exact[swap2] == 1
+            if min(s) == 0 or a == b == c:
+                cost[s] = 0
+                continue
+            step_a = index(a - 1, b, c)
+            step_b, step_c, both = index(a, b - 1, c), index(a, b, c - 1), index(a, b - 1, c - 1)
+            common = exact[step_b] + exact[step_c]
+            assert 3 * exact[s] == exact[step_a] + common
+            assert exact[s] - common + exact[both] == coefficient(a, b, c)
+            expansions[s] = ({swap1, swap2} - {s}, {step_a, step_b, step_c}, {step_b, step_c, both})
+            cost[s] = inf
+
+        def count(children):
+            return 1 + sum(cost[w] for w in children)
+
+        # Successive passes permit one more level of proof. No optimal branch repeats a state.
+        for _ in range(len(states) + 1):
+            new = dict(cost)
+            for s, rules in expansions.items():
+                new[s] = min(map(count, rules))
+            if new == cost:
+                break
+            cost = new
+        else:
+            raise AssertionError("Reduction costs did not stabilize")
+        assert max(cost.values()) < inf
+        totals = dict(zip(("product", "derivative", "difference"), map(count, expansions[(4, 3, 5)])))
+        assert totals == {"product": 87, "derivative": 59, "difference": 61}
+        return {
+            "Use the %s rule at the root." % name: value == min(totals.values())
+            for name, value in totals.items()
+        }
+
+    @lru_cache(None)
+    def _product():
+        def possible(start, N):
+            def search(table, remaining):
+                if N in table:
+                    return True
+                if not remaining:
+                    return False
+                reach = {
+                    i * j
+                    for i, j in combinations(table, 2)
+                    if i > 1 and j > 1 and i * j <= N and gcd(i, j) == 1
+                }
+                if N in reach:
+                    return True
+                if remaining == 1:
+                    return False
+                reach.update(range(1, max(table)))
+                return any(search(table | {w}, remaining - 1) for w in reach - table)
+
+            return search(frozenset(range(1, 8)) | {start}, 3)
+
+        results = {}
+        for i, j in ((3, 7), (4, 5), (5, 6)):
+            assert gcd(i, j) == 1 and 1 < i < j <= 7
+            start = i * j
+            reachable = tuple(possible(start, N) for N in (106, 218))
+            assert any(reachable)
+            text = r"Record \(A_{%d}=%d\) using indices %d and %d." % (start, start, i, j)
+            results[text] = all(reachable)
+        return results
+
+    def verify(q):
+        calculators = {
+            "aops4-interval-prime-play": _interval,
+            "aops4-harmonic-finish": _harmonic,
+            "aops4-ordered-surd-queries": _surd,
+            "aops4-endpoint-chord-play": _chord,
+            "aops4-mixed-factorial-tree": _mixed,
+            "aops4-truncated-product-proof": _product,
+        }
+        if q["id"] not in calculators:
+            raise ValueError(q["id"])
+        answers = calculators[q["id"]]()
+        options = q["options"]
+        if set(options) != set("ABC") or set(options.values()) != set(answers):
+            raise ValueError("Unexpected action menu")
+        winners = {letter for letter, text in options.items() if answers[text]}
+        if len(winners) != 1 or winners != {q["gold"]}:
+            raise AssertionError("Wrong decision key or nonunique optimum")
+        return True
+
+    return verify
+
+
+def _xh4():
+    """Exact checks for the six continuous HLE forks. No source files needed by verify."""
+    from collections import Counter
+    from fractions import Fraction as F
+    from functools import lru_cache
+    from itertools import combinations, permutations, product
+
+    def eq(actual, expected):
+        if actual != expected:
+            raise ValueError((actual, expected))
+
+    def maximum(scores):
+        return {action: value == max(scores.values()) for action, value in scores.items()}
+
+    def experts():
+        # Sorting active credits after each spend removes only an irrelevant relabeling.
+        def spend(x, wrong):
+            post = [v - (i in wrong) for i, v in enumerate(x, 1)]
+            return tuple(sorted(v for v in post if v))
+
+        @lru_cache(None)
+        def further(x):
+            n = len(x)
+            best = 0
+            # A wrong vote on outcome 1 realizes every such subset, including ties.
+            for size in range((n + 1) // 2, n + 1):
+                for wrong in combinations(range(1, n + 1), size):
+                    y = spend(x, wrong)
+                    if y:
+                        best = max(best, 1 + further(y))
+            return best
+
+        start = (3, 2, 3, 1, 3, 2)
+        scores = {}
+        for i, j, k in ((1, 3, 4), (2, 4, 5), (2, 4, 6)):
+            x = spend(start, (i, j, k))
+            eq((len(x), sum(x)), (5, 11))
+            scores[f"Make experts {i}, {j} and {k} wrong this round."] = 1 + further(x)
+        eq(tuple(scores.values()), (7, 8, 7))
+        return {s: v >= 8 for s, v in scores.items()}
+
+    def shapley():
+        # Enumerate all orders separately, retaining the multiplicities of equal subsets.
+        people = (1, 2, 3, 5)
+        cost = dict(zip(people, (1, 3, 2, 4)))
+        before = [r[: r.index(4)] for r in permutations(range(1, 6))]
+        sums = list(map(sum, before))
+        marginal = [(s + 4) ** 4 - s**4 for s in sums]
+        mean = F(sum(marginal), len(marginal))
+        eq(mean, 13200)
+        eq([F(sum(s**j for s in sums), 120) for j in (1, 2, 3)], [F(11, 2), F(281, 6), 440])
+        truth = [v >= mean for v in marginal]
+        eq(truth, [s >= 8 for s in sums])
+
+        def split(possible, p):
+            return (
+                tuple(i for i in possible if p in before[i]),
+                tuple(i for i in possible if p not in before[i]),
+            )
+
+        @lru_cache(None)
+        def value(possible, unasked, adaptive):
+            if len({truth[i] for i in possible}) <= 1:
+                return 0
+            actions = unasked if adaptive else unasked[:1]
+            return min(
+                cost[p] * len(possible)
+                + sum(
+                    value(child, tuple(j for j in unasked if j != p), adaptive)
+                    for child in split(possible, p)
+                )
+                for p in actions
+            )
+
+        root = tuple(range(120))
+        scores = {}
+        for i, pair, fixed in (
+            (1, (350, 200), 710),
+            (2, (300, 200), 930),
+            (3, (240, 160), 710),
+            (5, (170, 0), 650),
+        ):
+            rest = tuple(j for j in people if j != i)
+            children = tuple(value(child, rest, True) for child in split(root, i))
+            eq(children, pair)
+            eq(min(value(root, (i,) + p, False) for p in permutations(rest)), fixed)
+            if i == 2:
+                eq(cost[i] * 120 + sum(children), 860)
+                continue
+            scores[f"Ask whether player {i} precedes 4."] = -(cost[i] * 120 + sum(children))
+        eq(tuple(scores.values()), (-670, -640, -650))
+        eq(value(root, people, True), -max(scores.values()))
+        return maximum(scores)
+
+    def meeting():
+        @lru_cache(None)
+        def law(t, j):
+            # The current differing set is represented by the first t coordinates.
+            a = range(t if j >= 1 else 14)
+            b = range(t if j == 2 else 14)
+            counts = Counter()
+            for i, k in product(a, b):
+                new = set(range(t)) ^ {i} ^ {k}
+                counts[len(new)] += 1
+            n = len(a) * len(b)
+            if j == 0:
+                eq(counts[t - 2], t * (t - 1))
+                eq(counts[t + 2], (14 - t) * (13 - t))
+            else:
+                eq(counts[t + 2], 0)
+                eq(F(counts[t - 2], n), F(t - 1, 14 if j == 1 else t))
+            return tuple((next_t, F(count, n)) for next_t, count in counts.items())
+
+        @lru_cache(None)
+        def value(t, h, b):
+            if not t:
+                return F(1)
+            if not h:
+                return F(0)
+            return max(actions(t, h, b))
+
+        def actions(t, h, b):
+            return tuple(
+                sum(prob * value(next_t, h - 1, b - j) for next_t, prob in law(t, j))
+                for j in range(min(2, b) + 1)
+            )
+
+        @lru_cache(None)
+        def fixed(t, plan):
+            if not t:
+                return F(1)
+            if not plan:
+                return F(0)
+            return sum(p * fixed(y, plan[1:]) for y, p in law(t, plan[0]))
+
+        eq(
+            [(value(4, 3, b), value(6, 3, b)) for b in (3, 4, 5)],
+            [(F(363, 2744), F(45, 2744)), (F(303, 784), F(45, 784)), (F(51, 112), F(15, 112))],
+        )
+        for t, j in ((4, 2), (6, 0)):
+            eq(actions(t, 3, 4)[j], value(t, 3, 4))
+        values = actions(6, 4, 5)
+        eq(values, tuple(F(n, 5488) for n in (795, 960, 620)))
+        plans = [z for z in product(range(3), repeat=4) if sum(z) <= 5]
+        eq(max(fixed(6, z) for z in plans), F(795, 5488))
+        eq(fixed(6, (0, 1, 2, 2)), F(795, 5488))
+        eq(max(fixed(6, z) for z in plans if z[0] != 0), F(3075, 21952))
+        return maximum(
+            dict(
+                zip(
+                    (
+                        "Restrict neither walker this minute.",
+                        "Restrict exactly one walker this minute.",
+                        "Restrict both walkers this minute.",
+                    ),
+                    values,
+                )
+            )
+        )
+
+    def modulo():
+        raw = (6, 7, 16, 20, 38, 40, 49, 92, 104, 110)
+
+        @lru_cache(None)
+        def best(v, left):
+            # Use every survivor, including all currently ineffective entries.
+            if not left:
+                return v
+            return max(best(v % a, left[:j] + left[j + 1 :]) for j, a in enumerate(left))
+
+        def chains(v, left):
+            if v <= 5:
+                return {()} if v == 5 else set()
+            return {
+                (a,) + more
+                for j, a in enumerate(left)
+                if a <= v
+                for more in chains(v % a, left[:j] + left[j + 1 :])
+            }
+
+        scores = {}
+        for a, expected, bad in (
+            (92, {(38, 7), (49, 20, 7)}, [7]),
+            (104, {(16, 7), (49, 16, 6)}, [16]),
+            (110, {(38, 20, 7), (49, 16)}, []),
+        ):
+            rest = tuple(j for j in raw if j != a)
+            v = 180 % a
+            eq(chains(v, rest), expected)
+            after = {r: best(v, tuple(j for j in rest if j != r)) for r in rest}
+            eq([r for r, score in after.items() if score < 5], bad)
+            scores[rf"Reduce \(180\) modulo \({a}\)."] = min(after.values())
+        eq(tuple(scores.values()), (4, 4, 5))
+        # Committing to the first effective reduction after reaching 70 already fails
+        # if the deletion is revealed too late. Preserve that reduction and modulus 6.
+        rest = raw[:-1]
+        for a in rest:
+            if a <= 70:
+                worst = min(
+                    best(70 % a, tuple(j for j in rest if j not in (r, a))) for r in rest if r not in (6, a)
+                )
+                eq(worst < 5, True)
+        return {s: v >= 5 for s, v in scores.items()}
+
+    def chocolates():
+        start = (16, 4, 8, 4, 16, 2, 8, 12, 18)
+        goal = (18,) * 9
+
+        def step(x, swap):
+            z = list(x)
+            if swap:
+                i, j = swap - 1, swap % len(x)
+                z[i], z[j] = z[j], z[i]
+            y = []
+            for i in range(len(x)):
+                received = z[i] // 2 + z[i - 1] // 2
+                y.append(received + received % 2)
+            eq(min(x) <= min(y) <= max(y) <= max(x), True)
+            return tuple(y)
+
+        def units(x):
+            return tuple(t // 2 for t in x)
+
+        # Check the extremum bound for every local pair available in the entire run.
+        for x, y in product(range(2, 19, 2), repeat=2):
+            step((x, y), 0)
+        trace = [start]
+        plain = [start]
+        for minute in range(1, 17):
+            trace.append(step(trace[-1], {1: 2, 4: 7, 5: 5, 13: 2}.get(minute, 0)))
+            plain.append(step(plain[-1], 2 if minute == 1 else 0))
+        eq(units(trace[3]), (8, 9, 7, 4, 4, 5, 5, 4, 6))
+        eq(units(trace[5]), (7, 8, 9, 7, 6, 5, 5, 5, 6))
+        eq(units(trace[12]), (8, 8, 9, 9, 9, 9, 9, 9, 9))
+        eq((trace.index(goal), plain.index(goal)), (13, 16))
+
+        verdict = {}
+        for a, first in (
+            (2, (9, 6, 3, 2, 5, 5, 3, 5, 8)),
+            (4, (9, 5, 3, 6, 5, 2, 3, 5, 8)),
+            (5, (9, 5, 3, 3, 2, 5, 6, 5, 8)),
+        ):
+            x = step(start, a)
+            eq(units(x), first)
+            eq(sorted(first), [2, 3, 3, 5, 5, 5, 6, 8, 9])
+            # Complete breadth-first propagation. Losing the initial maximum is irreversible.
+            layer = {x}
+            for minute in range(2, 14):
+                layer = {step(y, swap) for y in layer for swap in range(10)}
+                if minute == 2 and a != 2:
+                    eq(max(sorted(y)[-2] for y in layer), 14)
+                layer = {y for y in layer if max(y) == 18}
+                if minute == 3 and a != 2:
+                    eq(layer, set())
+            verdict[f"Exchange the piles at seats {a} and {a + 1}."] = goal in layer
+        return verdict
+
+    def marbles():
+        # For either bounded hitting function the two exterior half-lines have constant
+        # values. Sum geometric tails at the two sites immediately outside the traps.
+        r = F(1, 3)
+        eq(2 * r / (1 - r), 1)
+        side = r / (1 - r)
+        across = r**3 / (1 - r)
+
+        def hitting(torch, portal):
+            a = r * torch + r**2 * portal
+            b = r**2 * torch + r * portal
+            diagonal = 1 - side
+            det = diagonal**2 - across**2
+            return ((diagonal * a + across * b) / det, (across * a + diagonal * b) / det)
+
+        eq(hitting(1, 1), (1, 1))
+        hit = hitting(0, 1)
+        eq(hit, (F(3, 10), F(7, 10)))
+        locations = (1, 5, 9)
+        xs = (0, 4, 8, 12)
+        weights = (3, 4, 9, 5)
+        # Index 0 means portal, 1 torch. Each product has denominator 21*10^3.
+        ratios = {}
+        for m in locations:
+            p = tuple(int(10 * hit[x > m]) for x in xs)
+            ratios[m, 0] = p
+            ratios[m, 1] = tuple(10 - z for z in p)
+
+        @lru_cache(None)
+        def leaf(a, b, c):
+            return max(w * u * v * z for w, u, v, z in zip(weights, ratios[a], ratios[b], ratios[c]))
+
+        @lru_cache(None)
+        def branch(root, outcome, second, left, right):
+            return sum(
+                leaf((root, outcome), (second, z), (third, y))
+                for z, third in enumerate((left, right))
+                for y in (0, 1)
+            )
+
+        adaptive, fixed = {}, {}
+        checks = []
+        for m in locations:
+            # Enumerate all 3^7 fully specified placement trees, guessing optimally at the leaves.
+            rows = tuple(
+                tuple(
+                    max(branch(m, h, i, j, k) for j, k in product(locations, repeat=2)) for i in locations
+                )
+                for h in (0, 1)
+            )
+            checks.append(rows)
+            adaptive[m] = max(
+                branch(m, 0, a, b, c) + branch(m, 1, d, e, f)
+                for a, b, c, d, e, f in product(locations, repeat=6)
+            )
+            eq(adaptive[m], sum(map(max, rows)))
+            fixed[m] = max(
+                branch(m, 0, i, j, j) + branch(m, 1, i, j, j) for i, j in product(locations, repeat=2)
+            )
+        eq(
+            checks,
+            [
+                ((6860, 7497, 7497), (3654, 3675, 3654)),
+                ((6860, 6860, 7448), (4312, 4459, 4018)),
+                ((4340, 4361, 4508), (6811, 7105, 6517)),
+            ],
+        )
+        eq(tuple(fixed.values()), (10640, 10878, 10976))
+        eq(tuple(adaptive.values()), (11172, 11907, 11613))
+        return maximum({f"Put the torch at {m} and the portal at {m + 1}.": v for m, v in adaptive.items()})
+
+    _CASES = {
+        "hle4-expert-elimination-order": ("revision", 741, experts),
+        "hle4-shapley-probe-order": ("prim", 153, shapley),
+        "hle4-cube-meeting-deadline": ("revision", 784, meeting),
+        "hle4-modulus-loss-order": ("revision", 562, modulo),
+        "hle4-chocolate-exchange-order": ("revision", 717, chocolates),
+        "hle4-marble-location-probes": ("revision", 28, marbles),
+    }
+
+    def verify(q):
+        source, row, solve = _CASES[q["id"]]
+        eq((q["source"], q["source_row"]), (source, row))
+        verdict = solve()
+        options = q["options"]
+        eq(set(options), set("ABC"))
+        eq(set(options.values()), set(verdict))
+        eq([letter for letter, action in options.items() if verdict[action]], [q["gold"]])
+        return True
+
+    return verify
+
+
+def _xl4():
+    """Verify three decisions following exact fragments of Goedel working notes."""
+    from functools import lru_cache
+    from itertools import permutations
+
+    def acute():
+        points = dict(
+            zip(
+                "ABCDEFGHI",
+                ((14, 9), (19, 24), (9, 24), (8, 9), (17, 16), (12, 20), (15, 5), (22, 10), (13, 2)),
+            )
+        )
+        for a, b, c in permutations(points.values(), 3):
+            assert (a[0] - b[0]) * (c[1] - b[1]) != (a[1] - b[1]) * (c[0] - b[0])
+
+        def legal(path):
+            return all(
+                sum((i - j) * (k - j) for i, j, k in zip(points[a], points[b], points[c])) > 0
+                for a, b, c in zip(path, path[1:], path[2:])
+            )
+
+        res = {}
+        for z in "FEH":
+            remaining = sorted(set("CDEFGH") - {z})
+            res[z] = [
+                sum(
+                    legal("AB" + z + "".join(path) + "I")
+                    for path in permutations([t for t in remaining if t != y])
+                )
+                for y in [None] + remaining
+            ]
+            assert not any(
+                all(legal("AB" + z + "".join(path).replace(y, "") + "I") for y in remaining)
+                for path in permutations(remaining)
+            )
+        assert res == {"F": [12, 2, 3, 2, 6, 2], "E": [16, 3, 6, 3, 6, 0], "H": [20, 4, 0, 2, 4, 6]}
+        return ["Append " + z + "." for z, r in res.items() if min(r) > 0]
+
+    def board():
+        rows = (4, 5, 0, 0)
+        cols = (3, 5, 2, 3)
+        hidden = [0, 2, 7, 5]
+
+        def cost(h, i, j):
+            # Compute the least possible number of moves from the board itself.
+            # Trying the count in row one determines every column and then every row mod 7.
+            grid = [
+                [
+                    (
+                        rows[a]
+                        + cols[b]
+                        + (a == h)
+                        + (4 + b == h)
+                        + 4 * (int(i in (a, b + 4)) + int(j in (a, b + 4)))
+                    )
+                    % 7
+                    for b in range(4)
+                ]
+                for a in range(4)
+            ]
+            scores = []
+            for r in range(7):
+                cs = [(-x - r) % 7 for x in grid[0]]
+                rs = [(-row[0] - cs[0]) % 7 for row in grid]
+                assert all((grid[a][b] + rs[a] + cs[b]) % 7 == 0 for a in range(4) for b in range(4))
+                scores.append(sum(rs) + sum(cs))
+            return min(scores) + 4 + 4 * (j is not None)
+
+        sets = {
+            i: [{j for j in range(8) if j != i and cost(h, i, j) <= 24} for h in hidden] for i in (0, 1, 6)
+        }
+        assert all(cost(h, i, None) == 19 for h in hidden for i in sets)
+        assert sets == {
+            0: [{1}, {1, 6}, {1, 6}, {6}],
+            1: [{0}, {0, 3, 5}, {0}, {2, 3, 5}],
+            6: [{4, 7}, {0}, {0, 4}, {0, 4, 7}],
+        }
+        names = {0: "R1", 1: "R2", 6: "C3"}
+        return [
+            "Increment " + names[i] + " four times." for i, (a, b, c, d) in sets.items() if a & b and c & d
+        ]
+
+    def pencil():
+        A = (set(), {1, 4}, {2, 3, 7}, {7}, set(), {1, 3}, {5, 6, 7})
+        B = ({(5, 4), (6, 6), (2, 7)}, {(4, 4)})
+        X = B + (B[0] | B[1],)
+        all_ids = frozenset(range(1, 8))
+
+        def steps(dom, cod, mode):
+            for c in sorted(all_ids - dom):
+                support = A[c - 1] | {i for i, j in X[mode] if j == c}
+                for r in sorted(all_ids - cod):
+                    if support <= cod | {r}:
+                        yield dom | {c}, cod | {r}
+
+        @lru_cache(None)
+        def count(dom, cod, mode):
+            if dom == all_ids:
+                return 1
+            if len(dom) == 3 and mode == 3:
+                return int(all(count(dom, cod, j) > 0 for j in (0, 1)))
+            return sum(count(d, e, mode) for d, e in steps(dom, cod, min(2, mode)))
+
+        starts = {a: (frozenset([1]), frozenset([a])) for a in (2, 5, 6)}
+        for x, y in starts.values():
+            assert all(count(x, y, j) > 0 for j in (0, 1))
+            assert count(x, y, 2) == 0
+            assert sum(1 for u, v in steps(x, y, 2) for _ in steps(u, v, 2)) == 4
+        counts = {a: count(x, y, 3) for a, (x, y) in starts.items()}
+        assert counts == {2: 2, 5: 0, 6: 0}
+        for mode, tail in enumerate((((4, 5), (7, 6), (6, 1), (2, 4)), ((4, 4), (2, 1), (6, 5), (7, 6)))):
+            x = y = frozenset()
+            for c, r in ((1, 2), (5, 3), (3, 7)) + tail:
+                nxt = (x | {c}, y | {r})
+                assert nxt in steps(x, y, 2 if len(x) < 3 else mode)
+                x, y = nxt
+            assert x == y == all_ids
+        names = {2: "₂", 5: "₅", 6: "₆"}
+        return ["Take G₁=span(e" + names[i] + ")." for i, m in counts.items() if m]
+
+    def verify(q):
+        raw = q["anchor"]["quote"]
+        assert len(raw) > 1000 and q["state"].startswith(raw + "\n\n")
+        f = {
+            "acute-path-cancellation": acute,
+            "board-partial-disclosure": board,
+            "delayed-pencil-support": pencil,
+        }[q["family"]]
+        assert f() == [q["options"][q["gold"]]]
+        return True
+
+    return verify
+
+
+def _xp4():
+    """Three constructed extensions of published arguments, with finite action checks."""
+    from fractions import Fraction
+    from functools import lru_cache
+    from itertools import product, permutations
+
+    @lru_cache(None)
+    def histogram():
+        x = (0, 2, 0, 0, 3, 1, 2)
+        choices = range(7)
+
+        def add(x, i):
+            return x[:i] + (x[i] + 1,) + x[i + 1 :]
+
+        def V(y):
+            return sum(abs(i - j) for i, j in zip((0,) + y, y + (0,)))
+
+        @lru_cache(None)
+        def out(x, i):
+            y = add(x, i)
+            r = []
+            for j, m in enumerate(y):
+                if not m:
+                    continue
+                t = y[:j] + (m - 1,) + y[j + 1 :]
+                n = int(j > 0 and y[j - 1] >= m) + int(j < 6 and y[j + 1] >= m)
+                assert V(t) == V(y) + 2 * n - 2
+                r.append((m, t))
+            return r
+
+        @lru_cache(None)
+        def cost(x, i, d):
+            return sum(
+                m * (V(t) if d == 1 else min(cost(t, j, d - 1) for j in choices)) for m, t in out(x, i)
+            )
+
+        @lru_cache(None)
+        def fixed(x, order):
+            if not order:
+                return V(x)
+            return sum(m * fixed(t, order[1:]) for m, t in out(x, order[0]))
+
+        options = (0, 2, 3)
+        assert [V(add(x, i)) for i in options] == [12] * 3
+        v = [[cost(x, i, t) for i in options] for t in (1, 2, 3)]
+        assert v == [[96] * 3, [696, 650, 650], [5212, 4838, 4834]]
+        assert [min(fixed(x, (i,) + s) for s in product(choices, repeat=2)) for i in options] == [
+            5416,
+            4988,
+            4996,
+        ]
+        return ["Place in cell " + str(1 + i) + "." for i, h in zip(options, v[-1]) if h == min(v[-1])]
+
+    def cylinders():
+        tables = [
+            s.split()
+            for s in ("14 03 5 0 2 1", "05 14 3 0 1 2", "01 34 0 5 2 1", "12 14 3 5 0 0", "15 34 0 2 0 1")
+        ]
+
+        def orders(starts, table):
+            result = set()
+            for s in starts:
+                for choices in product(*[set(permutations(table[int(i)])) for i in s]):
+                    flat = sum(choices, ())
+                    word = "".join(ch for j, ch in enumerate(flat) if ch != flat[j - 1])
+                    if len(word) == 6:
+                        j = word.index("0")
+                        result.add(word[j:] + word[:j])
+            return result
+
+        openings = ["042135", "043125", "031245"]
+        v = []
+        for p in openings:
+            L = orders({p}, tables[0])
+            M = orders(L, tables[1])
+            K = orders(M, tables[2])
+            assert (len(L), len(M), len(K)) == (1, 1, 2)
+            a, b = [{z for z in K if orders({z}, table)} for table in tables[3:]]
+            v.append((M, K, a, b))
+        assert v == [
+            ({"054132"}, {"012345", "012435"}, {"012345"}, {"012435"}),
+            ({"024135"}, {"023451", "024351"}, {"023451"}, set()),
+            ({"023415"}, {"052341", "052431"}, set(), {"052431"}),
+        ]
+        return ["Start with " + p + "." for p, (_, _, a, b) in zip(openings, v) if a and b]
+
+    @lru_cache(None)
+    def collocation():
+        nodes = ((4, 1), (0, 5), (2, 0), (5, 2), (1, 2), (3, 0))
+        rows = {
+            c: [Fraction(t) for t in (1, a, b, a * a, a * b, b * b)] for c, (a, b) in zip("ABCDEF", nodes)
+        }
+
+        def pivots(p):
+            mat = [rows[z][:] for z in p]
+            for i, row in enumerate(mat):
+                if not row[i]:
+                    return
+                yield abs(row[i])
+                for r in mat[i + 1 :]:
+                    m = r[i] / row[i]
+                    for j in range(i, len(r)):
+                        r[j] -= m * row[j]
+
+        def counts(s):
+            out = [0] * 5
+            for p in permutations(sorted(set(rows) - {s})):
+                for j, t in enumerate(pivots((s,) + p)):
+                    if not j:
+                        continue
+                    if t < 2:
+                        break
+                    out[j - 1] += 1
+            return [v // k for v, k in zip(out, (24, 6, 2, 1, 1))]
+
+        r = {s: counts(s) for s in "FEC"}
+        assert r == {"F": [3, 7, 3, 5, 1], "E": [3, 7, 3, 5, 0], "C": [3, 7, 4, 4, 0]}
+        assert list(pivots("FBADCE")) == [1, 3, Fraction(8, 3), 2, 2, 2]
+        return ["Start at " + s + "." for s, n in r.items() if n[-1]]
+
+    def verify(q):
+        f = {
+            "histogram-repair": histogram,
+            "cylindrical-bands": cylinders,
+            "collocation-growth": collocation,
+        }[q["family"]]
+        assert f() == [q["options"][q["gold"]]]
+        return True
+
+    return verify
+
+
 CHECKS = {
     "ap1": _ap1(),
     "ar1": _ar1(),
@@ -6223,4 +7131,8 @@ CHECKS = {
     "lg3": _lg3(),
     "ls3": _ls3(),
     "tp4": _tp4(),
+    "xa4": _xa4(),
+    "xh4": _xh4(),
+    "xl4": _xl4(),
+    "xp4": _xp4(),
 }

@@ -7,7 +7,7 @@
   "context": "Fresh ephemeral read-only session per decision and order. Full prompts, no tools, web or delegation. Same rendering, rotation and scoring as in edition 3.",
   "previous_commit": "ab2fd075ac5fb393da7f5ef11fc772f184d3e86d",
   "previous_sha256": "f025696d4b28b361702b6b47b88dc6e7ee580620f4ff3d4ab1bd484f5b77959f",
-  "annotations_sha256": "36077e3625ec2745b6418af05f23f819da7fb88a1515a1e70fe290e18ae80911",
+  "annotations_sha256": "56dc43b0fd0831c5011751119e41ddc52145899cb3c61c1f35e753b6d0243bcd",
   "constraints": {
     "source_counts": {
       "AoPS": 180,
@@ -32,8 +32,8 @@
     ],
     "exclude_new_summary_tasks": true
   },
-  "candidate_count": 48,
-  "candidate_sha256": "7c918b711d7d6155e7258d5e0da9670762836aa8e1f03176737b35276b50c826",
+  "candidate_count": 117,
+  "candidate_sha256": "c741860daa78e7a0737df324f6fc0ee26674e892a2ac09b7f9613a78bfd0a68e",
   "blocks": [
     {
       "name": "r11",
@@ -67,7 +67,7 @@
         "hle4-joint-translation-symmetry",
         "hle4-excedance-symmetry"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r11c",
@@ -101,7 +101,7 @@
         "hle4-joint-translation-symmetry",
         "hle4-excedance-symmetry"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r12",
@@ -135,7 +135,7 @@
         "paper4-irrevocablerepair",
         "paper4-factorrepair"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r12c",
@@ -169,6 +169,204 @@
         "paper4-irrevocablerepair",
         "paper4-factorrepair"
       ],
+      "complete": true
+    },
+    {
+      "name": "r21",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T06:59:37+00:00",
+      "count": 26,
+      "sha256": "ae99fd063d1c04f7f443dd4c7a372925eef91bfafbb54b1675ee7d65640af12b",
+      "ids": [
+        "aops4-midpoint-proof",
+        "aops4-monotone-concentration",
+        "aops4-quartic-subdivision",
+        "aops4-radical-comparisons",
+        "aops4-polynomial-blocks",
+        "aops4-circle-involutions",
+        "aops4-translated-parity",
+        "aops4-tile-pullbacks",
+        "aops4-wedge-isometry",
+        "aops4-moving-midpoint",
+        "lean4-unit-schur-order",
+        "lean4-forced-triple-colors",
+        "lean4-adjacent-factor-depth",
+        "lean4-cut-improvement-trap",
+        "lean4-alternating-descent",
+        "lean4-word-lemma-sharing",
+        "lean4-paired-integral-cutoff",
+        "lean4-triangle-cone-splits",
+        "lean4-diagonal-crossing-proof",
+        "lean4-rational-root-forms",
+        "lean4-laurent-branch-orders",
+        "lean4-cycle-class-symmetries",
+        "lean4-centroid-reflection-group",
+        "lean4-recurrence-reboxing",
+        "lean4-moving-average-cases",
+        "lean4-ternary-product-height"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r21c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T06:59:37+00:00",
+      "count": 26,
+      "sha256": "ae99fd063d1c04f7f443dd4c7a372925eef91bfafbb54b1675ee7d65640af12b",
+      "ids": [
+        "aops4-midpoint-proof",
+        "aops4-monotone-concentration",
+        "aops4-quartic-subdivision",
+        "aops4-radical-comparisons",
+        "aops4-polynomial-blocks",
+        "aops4-circle-involutions",
+        "aops4-translated-parity",
+        "aops4-tile-pullbacks",
+        "aops4-wedge-isometry",
+        "aops4-moving-midpoint",
+        "lean4-unit-schur-order",
+        "lean4-forced-triple-colors",
+        "lean4-adjacent-factor-depth",
+        "lean4-cut-improvement-trap",
+        "lean4-alternating-descent",
+        "lean4-word-lemma-sharing",
+        "lean4-paired-integral-cutoff",
+        "lean4-triangle-cone-splits",
+        "lean4-diagonal-crossing-proof",
+        "lean4-rational-root-forms",
+        "lean4-laurent-branch-orders",
+        "lean4-cycle-class-symmetries",
+        "lean4-centroid-reflection-group",
+        "lean4-recurrence-reboxing",
+        "lean4-moving-average-cases",
+        "lean4-ternary-product-height"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r22",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T07:01:38+00:00",
+      "count": 19,
+      "sha256": "7f4606df23071235b95e945af9501830c9000685cab31840e92a382e960ba8bd",
+      "ids": [
+        "paper4-lowerflips",
+        "paper4-pairrelabels",
+        "paper4-schurbranching",
+        "paper4-parallelcarries",
+        "paper4-tiltpeeling",
+        "paper4-inspectiondate",
+        "paper4-incrementorder",
+        "paper4-gapmergers",
+        "paper4-platformorder",
+        "paper4-endpointpath",
+        "paper4-secondnormal",
+        "paper4-returnfrequency",
+        "paper4-laurentbranch",
+        "paper4-obliquedilations",
+        "paper4-distinctinteraction",
+        "paper4-gramcycles",
+        "paper4-invisibleboundary",
+        "paper4-edgecovariance",
+        "paper4-erasedcut"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r22c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T07:01:38+00:00",
+      "count": 19,
+      "sha256": "7f4606df23071235b95e945af9501830c9000685cab31840e92a382e960ba8bd",
+      "ids": [
+        "paper4-lowerflips",
+        "paper4-pairrelabels",
+        "paper4-schurbranching",
+        "paper4-parallelcarries",
+        "paper4-tiltpeeling",
+        "paper4-inspectiondate",
+        "paper4-incrementorder",
+        "paper4-gapmergers",
+        "paper4-platformorder",
+        "paper4-endpointpath",
+        "paper4-secondnormal",
+        "paper4-returnfrequency",
+        "paper4-laurentbranch",
+        "paper4-obliquedilations",
+        "paper4-distinctinteraction",
+        "paper4-gramcycles",
+        "paper4-invisibleboundary",
+        "paper4-edgecovariance",
+        "paper4-erasedcut"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r23",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T07:10:08+00:00",
+      "count": 24,
+      "sha256": "fbb16e0702056e0667b6ee4922045d71e55b061d476fb8c1ddebf0f8cf8efbe7",
+      "ids": [
+        "hle4-balanced-triples",
+        "hle4-cliff-offspring",
+        "hle4-gossip-intervention",
+        "hle4-tree-return",
+        "hle4-discounted-run",
+        "hle4-latent-cliques",
+        "hle4-pass-proof-tree",
+        "hle4-cyclic-probe-order",
+        "hle4-colony-block",
+        "hle4-chromatic-branches",
+        "hle4-opposite-pair-cost",
+        "hle4-exterior-bigrading",
+        "hle4-signed-disjointness",
+        "hle4-divisor-topology",
+        "hle4-cubic-phase-coordinates",
+        "hle4-quaternion-coordinates",
+        "hle4-burau-integral-basis",
+        "hle4-mixing-equivariance",
+        "hle4-generator-relabeling",
+        "aops4-rectangle-barrier",
+        "aops4-reciprocal-reordering",
+        "aops4-tangent-height",
+        "aops4-coverage-commitment",
+        "aops4-comparison-witness"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r23c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T07:10:08+00:00",
+      "count": 24,
+      "sha256": "fbb16e0702056e0667b6ee4922045d71e55b061d476fb8c1ddebf0f8cf8efbe7",
+      "ids": [
+        "hle4-balanced-triples",
+        "hle4-cliff-offspring",
+        "hle4-gossip-intervention",
+        "hle4-tree-return",
+        "hle4-discounted-run",
+        "hle4-latent-cliques",
+        "hle4-pass-proof-tree",
+        "hle4-cyclic-probe-order",
+        "hle4-colony-block",
+        "hle4-chromatic-branches",
+        "hle4-opposite-pair-cost",
+        "hle4-exterior-bigrading",
+        "hle4-signed-disjointness",
+        "hle4-divisor-topology",
+        "hle4-cubic-phase-coordinates",
+        "hle4-quaternion-coordinates",
+        "hle4-burau-integral-basis",
+        "hle4-mixing-equivariance",
+        "hle4-generator-relabeling",
+        "aops4-rectangle-barrier",
+        "aops4-reciprocal-reordering",
+        "aops4-tangent-height",
+        "aops4-coverage-commitment",
+        "aops4-comparison-witness"
+      ],
       "complete": false
     }
   ],
@@ -180,5 +378,6 @@
       "order": "rotated",
       "reason": "timeout"
     }
-  ]
+  ],
+  "responses_sha256": "782f1caa3dd771febe5b2b029c2527a93d0612e8ccca1e8cda6380cee06c180b"
 }

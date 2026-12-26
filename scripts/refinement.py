@@ -16,7 +16,7 @@ DIR = ROOT / "outputs/evaluations/refinement_600"
 PLAN = DIR / "protocol.json"
 LOG = DIR / "responses.jsonl"
 CANDIDATES = ROOT / "outputs/extras/refinement/questions.jsonl"
-OFFICIAL = ROOT / "outputs/official.json"
+OFFICIAL = ROOT / "outputs/official_600_v3.json"
 MODULES = ("HLE", "Lean", "Papers")
 
 

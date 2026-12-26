@@ -16,7 +16,7 @@ import refinement
 
 LABELS = "RCBP"
 SOURCES = ("AoPS", "HLE", "Lean", "Papers")
-STUDY = ROOT / "outputs/abilities.json"
+STUDY = ROOT / "outputs/abilities_v3.json"
 FINGERPRINT = "3e8591e8cd152e8f82b4b3a0ade169e12e60f5f9337878e54e47232208479ccd"
 # Hand-inspected pairs with fixed underlying states and a different quantity to recover
 # from the same three summaries. Identified by the earlier edition-3 item number.
@@ -355,7 +355,15 @@ def main():
     parser.add_argument("--packet", help="Replay one anonymized packet, e.g. a1x, without other votes")
     parser.add_argument("--full-prefix", action="store_true", help="Print the entire prefix in the packet")
     parser.add_argument("--details", action="store_true", help="List individual condition pairs")
+    parser.add_argument("--edition", type=int, choices=[3,4], default=4,
+                        help="Use 3 to replay the original taxonomy study")
     args = parser.parse_args()
+    if args.packet and args.packet.startswith(("d","s","f")):
+        import balance
+        return balance.verify(verbose=False, packet=args.packet, full_prefix=args.full_prefix)
+    if args.edition == 4 and not args.packet:
+        import balance
+        return balance.report(args.labels_only, args.details, bootstrap=True)
     items = read(refinement.OFFICIAL)
     study = json.loads(STUDY.read_bytes())
     rows = validate(study, items)

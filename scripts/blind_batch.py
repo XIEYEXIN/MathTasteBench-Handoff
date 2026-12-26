@@ -20,7 +20,7 @@ def original_manifest_digest(path):
     if path.suffix != ".json":
         return digest(path)
     doc = json.loads(path.read_bytes())
-    if not isinstance(doc, dict) or "evaluation" not in doc:
+    if not isinstance(doc, dict) or "evaluation" not in doc or "question_files" not in doc:
         return digest(path)
     doc.pop("evaluation")
     doc["question_files"] = [
@@ -76,6 +76,7 @@ def prepare(args):
     packets.mkdir()
     (args.run / "replies").mkdir()
     manifest = {"questions_sha256": digest(args.questions), "prompt_sha256": prompt_id,
+                "questions_without_evaluation_sha256": original_manifest_digest(args.questions),
                 "template_mode": "custom" if args.prompt else "codex_by_source", "packets": {}, "keys": {}}
     origins = {q["id"]: q.get("problem_id") or q["id"] for q in qs}
     for group in groups:
@@ -105,7 +106,8 @@ def prepare(args):
 def score(args):
     manifest = json.loads((args.run / "freeze.json").read_text(encoding="utf-8"))
     if (digest(args.questions) != manifest["questions_sha256"] and
-            original_manifest_digest(args.questions) != manifest["questions_sha256"]):
+            original_manifest_digest(args.questions) != manifest.get(
+                "questions_without_evaluation_sha256", manifest["questions_sha256"])):
         raise ValueError("Frozen question file changed")
     qs = read(args.questions)
     by_id = {q["id"]: q for q in qs}
@@ -156,6 +158,11 @@ def summary(args):
     if "protocol_sha256" in manifest.get("evaluation", {}):
         if args.historical:
             raise ValueError("For historical results, use --questions outputs/official_450.json")
+        if manifest.get("edition") == 4:
+            import balance
+            if digest(path) != digest(balance.OFFICIAL):
+                raise ValueError("Use the published fourth-edition manifest")
+            return balance.report(details=args.details)
         if manifest.get("edition") == 3:
             from refinement import verify
         else:

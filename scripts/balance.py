@@ -46,6 +46,11 @@ def check_votes(ann, base, old, new, groups, verbose):
         and abilities.digest(rubric) == ann["rubric_sha256"],
         "Changed protocol or baseline votes",
     )
+    old_origins = {(challenge.group(q), q["problem_id"]) for q in old.values()}
+    require(
+        all((challenge.group(q), q["problem_id"]) not in old_origins for q in new.values()),
+        "New source overlaps a third-edition source",
+    )
     reviews = ann["reviews"]
     require(reviews.keys() == new.keys(), "Review coverage")
     for uid, review in reviews.items():
@@ -71,6 +76,15 @@ def check_votes(ann, base, old, new, groups, verbose):
             "Duplicate rater",
         )
         annotators.update(panel["raters"])
+        origins = [(challenge.group(pool[k]), pool[k]["problem_id"]) for k in panel["votes"]]
+        require(len(origins) == len(set(origins)), "Related conditions in the same panel")
+        calibration = Counter(
+            (challenge.group(old[k]), prior[k]["label"]) for k in panel["votes"] if k in old
+        )
+        require(
+            calibration == Counter({(s, a): 1 for s in challenge.SOURCES for a in AXES}),
+            "Changed calibration sample",
+        )
         ids = [uid for block in panel["batches"] for uid in groups[block]]
         require(ids == [k for k in panel["votes"] if k in new], "Packet and screening cohort differ")
         for j, suffix in enumerate("xyz"):
@@ -97,6 +111,10 @@ def check_votes(ann, base, old, new, groups, verbose):
                 "primary": letters,
             }
     require(candidates.keys() == new.keys(), "Unlabeled candidate")
+    require(
+        len({(challenge.group(old[k]), old[k]["problem_id"]) for k in controls}) == len(controls),
+        "Repeated calibration source",
+    )
     require(all(v["label"] in list(AXES) for v in candidates.values()), "No majority")
     if verbose:
         for title, group in (("Candidates", candidates), ("Blind controls", controls)):
@@ -188,51 +206,116 @@ def summary_packet(entry, pool, code):
     return {k: v[:3] for k, v in abilities.blind_cards(items, code)}
 
 
-def check_summary(entry, pool, labels, base, verbose):
-    prior = {r["id"]: r for r in base["items"]}
+def review_pairs(entry, pool, name):
+    """Validate two independently shuffled anonymous packets and their binary judgments."""
     votes = entry["votes"]
-    population = {k for k, v in labels.items() if v["label"] == "R"}
-    controls = set(votes) - population
-    require(
-        entry["rubric"]
-        and entry["raters"] == ["summary_s4a", "summary_s4b"]
-        and population <= votes.keys()
-        and controls <= prior.keys(),
-        "Missing summary reviews",
-    )
-    expected = Counter({(s, t): 3 for s in challenge.SOURCES for t in (True, False)})
-    require(
-        Counter((challenge.group(pool[k]), prior[k].get("summary_task")) for k in controls) == expected,
-        "Changed summary controls",
-    )
-    for i, code in enumerate(["s4a", "s4b"]):
-        packet = summary_packet(entry, pool, code)
-        content = json.dumps(packet, ensure_ascii=False, separators=(",", ":"))
+    for i, code in enumerate([name + "a", name + "b"]):
+        cards = summary_packet(entry, pool, code)
+        content = json.dumps(cards, ensure_ascii=False, separators=(",", ":"))
         require(
-            len(packet) == len(votes) and abilities.digest(content) == entry["packet_sha256"][i],
+            len(cards) == len(votes) and abilities.digest(content) == entry["packet_sha256"][i],
             "Changed packet " + code,
         )
     pairs = {}
     for k, answers in votes.items():
         require(
             len(answers) == 2 and all(a in ("Y", "N") and len(r.strip()) >= 4 for a, r in answers),
-            "Invalid summary vote " + k,
+            "Invalid binary vote " + k,
         )
         pairs[k] = "".join(a for a, _ in answers)
-    if verbose:
-        groups = Counter(pairs.values())
-        n = len(votes)
-        observed = (groups["YY"] + groups["NN"]) / n
-        p, q = [sum(a[i] == "Y" for a in pairs.values()) / n for i in (0, 1)]
-        chance = p * q + (1 - p) * (1 - q)
-        print(
-            "Summary reviews",
-            dict(groups),
-            "observed",
-            observed,
-            "Cohen kappa",
-            (observed - chance) / (1 - chance) if chance < 1 else None,
+    return pairs
+
+
+def show_binary(name, pairs):
+    n = len(pairs)
+    groups = Counter(pairs.values())
+    observed = (groups["YY"] + groups["NN"]) / n
+    p, q = [sum(a[i] == "Y" for a in pairs.values()) / n for i in (0, 1)]
+    chance = p * q + (1 - p) * (1 - q)
+    print(
+        name,
+        dict(groups),
+        "observed",
+        observed,
+        "Cohen kappa",
+        (observed - chance) / (1 - chance) if chance < 1 else None,
+    )
+
+
+def grouped_reviews(entry, pool, prefix, role):
+    flags = {}
+    for i, p in enumerate(entry["panels"], 1):
+        name = f"{prefix}{i}"
+        require(
+            p["name"] == name
+            and p["raters"] == [f"{role}_{name}{x}" for x in "ab"]
+            and flags.keys().isdisjoint(p["votes"]),
+            "Repeated review",
         )
+        require(
+            len({(challenge.group(pool[k]), pool[k]["problem_id"]) for k in p["votes"]}) == len(p["votes"]),
+            "Related conditions seen together",
+        )
+        flags.update(review_pairs(p, pool, name))
+    return flags
+
+
+def summary_flags(entry):
+    """Combine new candidates, prior controls and the remaining archived R items exactly once."""
+    panels = [entry, entry["additional"], *entry["baseline"]["panels"]]
+    return {k: "".join(v[0] for v in votes) for panel in panels for k, votes in panel["votes"].items()}
+
+
+def check_summary(entry, pool, labels, base, verbose):
+    latest = {k: v for k, v in labels.items() if v["panel"] == "d5"}
+    other = {k: v for k, v in labels.items() if k not in latest}
+    excluded = check_summary_panel(entry, pool, other, base, verbose, "s4", 3)
+    require(bool(latest) == bool(entry.get("additional")), "Missing or extra summary panel")
+    if latest:
+        review = entry["additional"]
+        require(
+            review["rubric"] == entry["rubric"] and entry["votes"].keys().isdisjoint(review["votes"]),
+            "Repeated summary card or new rubric",
+        )
+        excluded.update(check_summary_panel(review, pool, latest, base, verbose, "s5", 1))
+    if "baseline" in entry:
+        prior_r = {r["id"]: r["summary_task"] for r in base["items"] if r["label"] == "R"}
+        covered = set(entry["votes"]) | set(entry["additional"]["votes"])
+        remaining = grouped_reviews(entry["baseline"], pool, "s", "summary")
+        require(remaining.keys() == prior_r.keys() - covered, "Missing old structure review")
+        flags = summary_flags(entry)
+        require(
+            set(flags) == set(prior_r) | {k for k, t in labels.items() if t["label"] == "R"},
+            "Unexpected structure review",
+        )
+        if verbose:
+            show_binary("All prior R", {k: flags[k] for k in prior_r})
+            print(
+                "Prior R by old tag and new votes", Counter((val, flags[k]) for k, val in prior_r.items())
+            )
+    return excluded
+
+
+def check_summary_panel(entry, pool, labels, base, verbose, name, per_group):
+    prior = {r["id"]: r for r in base["items"]}
+    votes = entry["votes"]
+    population = {k for k, v in labels.items() if v["label"] == "R"}
+    controls = set(votes) - population
+    require(
+        entry["rubric"]
+        and entry["raters"] == ["summary_" + name + x for x in "ab"]
+        and population <= votes.keys()
+        and controls <= prior.keys(),
+        "Missing summary reviews",
+    )
+    expected = Counter({(s, t): per_group for s in challenge.SOURCES for t in (True, False)})
+    require(
+        Counter((challenge.group(pool[k]), prior[k].get("summary_task")) for k in controls) == expected,
+        "Changed summary controls",
+    )
+    pairs = review_pairs(entry, pool, name)
+    if verbose:
+        show_binary("Summary reviews", pairs)
         print(
             "New R",
             Counter(pairs[k] for k in population),
@@ -248,47 +331,10 @@ def feedback_flags(entry, pool, labels, base, verbose):
     """Binary route diagnostic only. This is never an allocation variable."""
     prior = {r["id"]: r for r in base["items"]}
     population = {k for k, v in {**prior, **labels}.items() if v["label"] == "P"}
-    flags = {}
-    for i, p in enumerate(entry["panels"], 1):
-        name = f"f{i}"
-        require(
-            p["name"] == name
-            and p["raters"] == [f"feedback_{name}{x}" for x in "ab"]
-            and flags.keys().isdisjoint(p["votes"]),
-            "Repeated review",
-        )
-        require(
-            len({(challenge.group(pool[k]), pool[k]["problem_id"]) for k in p["votes"]}) == len(p["votes"]),
-            "Related conditions seen together",
-        )
-        for j, suffix in enumerate("ab"):
-            cards = summary_packet(p, pool, name + suffix)
-            content = json.dumps(cards, ensure_ascii=False, separators=(",", ":"))
-            require(
-                len(cards) == len(p["votes"]) and abilities.digest(content) == p["packet_sha256"][j],
-                "Changed route packet",
-            )
-        for k, votes in p["votes"].items():
-            require(
-                len(votes) == 2 and all(a in ("Y", "N") and len(r.strip()) >= 4 for a, r in votes),
-                "Invalid feedback vote " + k,
-            )
-            flags[k] = "".join(a for a, _ in votes)
+    flags = grouped_reviews(entry, pool, "f", "feedback")
     require(flags.keys() == population and entry["rubric"], "Missing route review")
     if verbose:
-        groups = Counter(flags.values())
-        n = len(flags)
-        observed = (groups["YY"] + groups["NN"]) / n
-        p, q = [sum(a[i] == "Y" for a in flags.values()) / n for i in (0, 1)]
-        chance = p * q + (1 - p) * (1 - q)
-        print(
-            "Feedback reviews",
-            dict(groups),
-            "observed",
-            observed,
-            "Cohen kappa",
-            (observed - chance) / (1 - chance) if chance < 1 else None,
-        )
+        show_binary("Feedback reviews", flags)
     return flags
 
 
@@ -561,7 +607,13 @@ def retest_blocks(items):
         yield "v4" + name, [by_id[k] for k in ids]
 
 
-def assembled_labels(items, base, labels):
+def assembled_labels(items, base, labels, ann):
+    summaries = summary_flags(ann["summary_reviews"])
+    feedback = {
+        k: "".join(v[0] for v in vals)
+        for p in ann["feedback_reviews"]["panels"]
+        for k, vals in p["votes"].items()
+    }
     prior = {r["id"]: r for r in base["items"]}
     rows = []
     for q in items:
@@ -577,6 +629,10 @@ def assembled_labels(items, base, labels):
             record = dict(labels[uid])
             if record["label"] == "R":
                 record["summary_task"] = False
+        if record["label"] == "R":
+            record["summary_votes"] = summaries[uid]
+        if record["label"] == "P":
+            record["feedback_votes"] = feedback[uid]
         rows.append(record)
     return rows
 
@@ -607,7 +663,7 @@ def check_selection(plan, ann, old, new, base, labels, exclusions, phases, resel
         study["prior_sha256"] == ann["prior_labels_sha256"]
         and study["votes_sha256"] == digest(ANN)
         and study["rubric"] == base["rounds"]["c"]["rubric"]
-        and study["items"] == assembled_labels(items, base, labels),
+        and study["items"] == assembled_labels(items, base, labels, ann),
         "Changed votes or labels",
     )
     require(
@@ -632,7 +688,9 @@ def check_selection(plan, ann, old, new, base, labels, exclusions, phases, resel
             timestr(z["created"]) <= timestr(plan["selected_utc"])
             for z in [
                 *ann["panels"],
+                ann["summary_reviews"]["baseline"],
                 ann["summary_reviews"],
+                ann["summary_reviews"].get("additional", ann["summary_reviews"]),
                 *[v for v in ann["feedback_reviews"]["panels"] if "created" in v],
             ]
         ),
@@ -729,6 +787,24 @@ def check_selection(plan, ann, old, new, base, labels, exclusions, phases, resel
     return items, study["items"]
 
 
+def simple_baselines(items):
+    """Expected double-order pass rates. Length ties choose one action uniformly and keep it."""
+    from fractions import Fraction
+
+    require(len(items) > 0, "No questions for baselines")
+    totals = Counter()
+    for q in items:
+        n = len(q["options"])
+        totals["independent"] += Fraction(1, n * n)
+        totals["consistent"] += Fraction(1, n)
+        lengths = {letter: len(t) for letter, t in q["options"].items()}
+        for name, f in (("shortest", min), ("longest", max)):
+            length = f(lengths.values())
+            ties = [letter for letter, size in lengths.items() if size == length]
+            totals[name] += Fraction(int(q["gold"] in ties), len(ties))
+    return {key: float(totals[key] / len(items)) for key in totals}
+
+
 def axis_report(items, rows, answers, extra, details=False):
     """Scores conditional on this locked item set. Do not infer the cause of any single choice."""
     ids = {q["id"]: i for i, q in enumerate(items)}
@@ -755,6 +831,8 @@ def axis_report(items, rows, answers, extra, details=False):
         core = [q for q in part if len(set(rows[ids[q["id"]]]["primary"])) == 1]
         strata = {s: cell([q for q in part if challenge.group(q) == s]) for s in challenge.SOURCES}
         print(name, counts(part), "sources", strata)
+        if details:
+            print("  choice baselines", simple_baselines(part))
         print(
             "  retained",
             cell([q for q in part if q["id"] not in extra]),
@@ -775,10 +853,33 @@ def axis_report(items, rows, answers, extra, details=False):
                 "  split-vote extremes",
                 [cell(core + [q for q in possible if passed[q["id"]] == hit]) for hit in (False, True)],
             )
+    for k in AXES:
+        for cohort in sorted({r["panel"] for r in extra.values()}):
+            batch = [
+                q
+                for q in items
+                if q["id"] in extra and axes[q["id"]] == k and extra[q["id"]]["panel"] == cohort
+            ]
+            if batch:
+                print("Added", k, cohort, counts(batch))
+    print(
+        "Longer P (>=1000 characters)",
+        counts([q for q in items if axes[q["id"]] == "P" and len(q["prefix"]) >= 1000]),
+    )
     for flag in (True, False):
         part = [q for q, t in zip(items, rows) if t.get("summary_task") is flag]
         print("Summary" if flag else "Other R", counts(part))
-    feedback = json.loads(ANN.read_bytes())["feedback_reviews"]
+    study = json.loads(ANN.read_bytes())
+    reviewed = summary_flags(study["summary_reviews"])
+    for flag in ("YY", "NN", "split"):
+        part = [
+            q
+            for q in items
+            if axes[q["id"]] == "R"
+            and (reviewed[q["id"]] == flag if flag != "split" else len(set(reviewed[q["id"]])) > 1)
+        ]
+        print("Rechecked summary", flag, counts(part))
+    feedback = study["feedback_reviews"]
     flags = {k: "".join(v[0] for v in vals) for p in feedback["panels"] for k, vals in p["votes"].items()}
     for flag in ("YY", "NN", "split"):
         part = [
@@ -893,6 +994,7 @@ def verify(
     if plan["status"] != "screening":
         require(
             entry is not None
+            and "baseline" in entry
             and feedback
             and timestr(feedback["created"]) <= timestr(plan["selected_utc"]),
             "Missing subgroup reviews or post-lock annotation",
@@ -901,11 +1003,18 @@ def verify(
     else:
         require(not reselect and not phases["independent"], "Selection not frozen")
     if packet:
-        if packet in ("f1a", "f1b", "f2a", "f2b", "f3a", "f3b"):
+        if packet in ("f1a", "f1b", "f2a", "f2b", "f3a", "f3b", "f4a", "f4b"):
+            require(feedback and len(feedback["panels"]) >= int(packet[1]), "Unknown feedback packet")
             require(feedback is not None, "Feedback review unavailable")
             print(feedback["rubric"])
             cards = summary_packet(feedback["panels"][int(packet[1]) - 1], pool, packet)
-        elif packet in ("s4a", "s4b"):
+        elif packet in ("s1a", "s1b", "s2a", "s2b", "s3a", "s3b"):
+            require(entry and "baseline" in entry, "Unknown old structure packet")
+            print(entry["rubric"])
+            cards = summary_packet(entry["baseline"]["panels"][int(packet[1]) - 1], pool, packet)
+        elif packet in ("s4a", "s4b", "s5a", "s5b"):
+            if packet.startswith("s5") and entry:
+                entry = entry.get("additional")
             require(entry is not None, "No binary packet")
             print(entry["rubric"])
             cards = summary_packet(entry, pool, packet)

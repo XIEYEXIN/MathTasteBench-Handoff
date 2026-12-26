@@ -7114,6 +7114,1108 @@ def _xp4():
     return verify
 
 
+def _ka5():
+    """Exact structural tests. All options are matched by text after permutation."""
+    from collections import Counter
+    from itertools import combinations
+    from functools import lru_cache
+
+    def _necklace():
+        words = (
+            "BBAABBAABBAABBAAABABBBAAABABBBAAAB",
+            "BBAABBAABBAAABBBAAABABBBAAABABBBAA",
+            "BBAABBAAABABBBAAABBBAAABABBBAABBAA",
+            "BBAAABABBBAABBAABBAAABABBBAAABBBAA",
+        )
+
+        def profile(w):
+            return Counter((w + w)[i : i + 5] for i in range(len(w)))
+
+        assert all(len(w) == 34 and profile(w) == profile(words[0]) for w in words)
+
+        def expand(w):
+            return w.replace("X", "AB").replace("Y", "BBAA")
+
+        blocks = "XXYXXYXYYYY"
+        assert expand(blocks) in words[0] * 2 and expand(blocks[::-1]) in words[1] * 2
+
+        # Multiply in the polynomial ring Z[a,b], keeping coefficients by degree pair.
+        def trace(w):
+            p, r, s, t = {(0, 0): 1}, {}, {}, {(0, 0): 1}
+            for letter in w:
+
+                def advance(x, y):
+                    z = {(i + (letter == "A"), j + (letter == "B")): v for (i, j), v in x.items()}
+                    for k, v in y.items():
+                        z[k] = z.get(k, 0) - v
+                    return {k: v for k, v in z.items() if v}
+
+                p, r, s, t = advance(p, r), p, advance(s, t), s
+            return {k: p.get(k, 0) + t.get(k, 0) for k in p.keys() | t.keys() if p.get(k, 0) + t.get(k, 0)}
+
+        polys = [trace(w) for w in words]
+        assert [sum(v * 2**j for (i, j), v in d.items() if i == 0) for d in polys] == [
+            -1882,
+            -1882,
+            -1978,
+            -2650,
+        ]
+        return {f"Identify it with {w}.": p == polys[0] for w, p in zip(words[1:], polys[1:])}
+
+    def _trials():
+        choices = (
+            "BC, BD, AC, AD, AB, CD",
+            "AB, CD, BC, BD, AC, AD",
+            "AC, AD, CD, AB, BD, BC",
+            "BD, AC, AD, BC, CD, AB",
+        )
+
+        def matrix(s):
+            pairs = s.split(", ")
+            assert sorted(pairs) == ["".join(t) for t in combinations("ABCD", 2)]
+            m = [[0] * 10 for _ in range(10)]
+            for i, j in [(0, 2), (1, 3), *[(i, i + 1) for i in range(4, 9)]]:
+                m[i][j] = m[j][i] = 1
+            for j, letters in enumerate(pairs, 4):
+                for x in letters:
+                    i = ord(x) - 65
+                    m[i][j] = m[j][i] = 1
+            return m
+
+        def mul(a, b):
+            return [[sum(x * y for x, y in zip(row, col)) for col in zip(*b)] for row in a]
+
+        # Twice the conjugating involution.
+        h = [
+            [(1 - 2 * (i == j) if i < 4 and j < 4 else 2 * (i + j == 13)) for j in range(10)]
+            for i in range(10)
+        ]
+        assert all(sum(row) == 2 for row in h)
+        assert mul(h, h) == [[4 * (i == j) for j in range(10)] for i in range(10)]
+        ms = [matrix(s) for s in choices]
+        assert mul(mul(h, ms[0]), h) == [[4 * x for x in row] for row in ms[1]]
+
+        def walks(m):
+            x = [1] * 10
+            counts = []
+            for _ in range(9):
+                x = [sum(a * b for a, b in zip(row, x)) for row in m]
+                counts.append(sum(x))
+            return counts
+
+        profiles = [walks(m) for m in ms]
+        assert all(z[:8] == profiles[0][:8] for z in profiles)
+        assert [z[8] for z in profiles] == [1800074, 1800074, 1800076, 1800068]
+        return {f"Use the list ({s}).": z == profiles[0] for s, z in zip(choices[1:], profiles[1:])}
+
+    def _stepped():
+        boards = (
+            "25,24,24,23,22,20,18,18,17,17,17,17,14,13,12,11,9,9,9,8,8,8,5,3,3,3",
+            "25,24,24,23,22,21,18,17,17,16,16,16,16,16,10,10,10,9,9,9,9,6,4,4,3,3",
+            "25,24,24,22,21,21,21,20,17,17,14,13,13,13,13,12,12,12,9,8,5,5,4,4,4,4",
+            "25,24,24,22,22,20,19,18,18,18,16,14,13,13,12,12,12,12,7,7,7,6,6,4,3,3",
+        )
+
+        def count(board):
+            heights = list(map(int, board.split(",")))
+            assert len(heights) == 26 and max(heights) == 25
+            offsets, counts = [], [1]
+            previous = set()
+            for index in range(12):
+                band = 11 - index
+                squares = Counter(
+                    x
+                    for x in range(25)
+                    for y in (2 * band, 2 * band + 1)
+                    if min(heights[x : x + 2]) >= y + 2
+                )
+                assert all(squares[x] == 2 for x in previous)
+                previous.update(squares)
+                m = sum(squares.values())
+                offsets.append(m - 2 * index)
+                counts.append(0)
+                for k in range(index + 1, 0, -1):
+                    counts[k] += counts[k - 1] * (m - 2 * (k - 1))
+            return sorted(offsets), counts
+
+        tests = [count(s) for s in boards]
+        assert tests[0][0] == [2, 5, 5, 6, 13, 14, 15, 16, 23, 24, 24, 28]
+        assert 3 in tests[2][0] and 4 in tests[3][0]
+        assert all(c[:6] == tests[0][1][:6] for _, c in tests)
+        assert [c[6] for _, c in tests] == [59696681580, 59696681580, 59696479980, 59696595180]
+        return {f"Use the heights ({s}).": c == tests[0][1] for s, (_, c) in zip(boards[1:], tests[1:])}
+
+    def _chords():
+        from fractions import Fraction
+
+        u = "BCDABCACDABD"
+        vs = ("EFEHGHGEGFHF", "EHGHGEGFEFHF", "HFEHGEGHGFEF")
+
+        def edges(s):
+            return Counter(zip(s, s[1:] + s[:1]))
+
+        assert all(edges(v) == edges(vs[0]) and Counter(zip(u, v)) == Counter(zip(u, vs[0])) for v in vs)
+        assert all(x != y for w in (u, *vs) for x, y in edges(w))
+
+        def test(v):
+            left, right = Counter(), Counter()
+            factor = Fraction(1)
+            matrix = (1, 0, 0, 1)
+            for i in range(12):
+                a, b, c, d = (ord(x) - 64 for x in (u[i], v[i], u[(i + 1) % 12], v[(i + 1) % 12]))
+                left[c, b] += 1
+                right[a, d] += 1
+                factor *= Fraction(b - c, a - d)
+                # Independently compose the projections on the standard parabola.
+                # Its chord through a and c has equation y=(a+c)x-ac.
+                h, k = a * c - b * d, a + c - b - d
+                j = (a + c) * h - k * a * c
+                p, r, s, t = matrix
+                matrix = h * p - j * s, h * r - j * t, k * p - h * s, k * r - h * t
+            p, r, s, t = matrix
+            assert (factor == 1) == (p == t and p != 0 and r == s == 0)
+            return left == right, factor
+
+        verdict = [test(v) for v in vs]
+        assert [d for _, d in verdict] == [1, Fraction(256, 105), Fraction(5, 7)]
+        return {f"Take V = {v}.": ok for v, (ok, _) in zip(vs, verdict)}
+
+    def _apices():
+        spans = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11)
+        positive = [(1, 2, 3, 4, 9), (1, 3, 8, 9, 10), (2, 3, 8, 9, 11), (3, 4, 9, 10, 11)]
+
+        # Integer real and imaginary parts of the impulse response times 2^10.
+        # A circulant complex-linear operator is determined by this one column.
+        def impulse(plus):
+            m = [(1, 0)] + [(0, 0)] * 23
+            for s in spans:
+                e = 1 if s in plus else -1
+
+                def f(a, b, c, d):
+                    return a + c + e * (b - d), b + d + e * (c - a)
+
+                m = [f(*m[j], *m[(j + s) % 24]) for j in range(24)]
+            return m
+
+        def anti(h):
+            return [(a - c, b - d) for (a, b), (c, d) in zip(h[:12], h[12:])]
+
+        responses = [impulse(z) for z in positive]
+        assert all(anti(h) == anti(responses[0]) for h in responses)
+        assert all(len(set(z) ^ set(positive[0])) == 4 for z in positive[1:])
+        for i, k in ((2, 8), (3, 4)):
+
+            def signs(z):
+                phases = [(k * s * (1 if s in z else -1)) % 24 for s in spans]
+                assert all(v % 4 == 0 for v in phases)
+                return (sum(v in (4, 8) for v in phases), sum(v in (16, 20) for v in phases))
+
+            assert signs(positive[0]) == (5, 3) and signs(positive[i]) == (1, 7)
+        return {
+            "Use +1 on spans {" + ",".join(map(str, z)) + "} and −1 elsewhere.": h == responses[0]
+            for z, h in zip(positive[1:], responses[1:])
+        }
+
+    def _quotients():
+        from fractions import Fraction
+
+        words = (
+            "23332332233323332333233",
+            "23332333233323322333233",
+            "23332333233322332333233",
+            "23332333233223332333233",
+        )
+
+        def generate(w):
+            a = [1]
+            for d in w:
+                a.append(int(d) * a[-1])
+            return a
+
+        tables = []
+        gaps = []
+        for s in words:
+            a = generate(s)
+            assert len(a) == 24
+            gaps.append([Counter(y // x for x, y in zip(a, a[k:])) for k in range(24)])
+            tables.append(Counter(Fraction(x, y) for x in a for y in a))
+        assert all(g[:9] == gaps[0][:9] and g[16:] == gaps[0][16:] for g in gaps)
+        assert [d[4 * 3**7] for d in tables] == [5, 5, 4, 4]
+        for s in words[:2]:
+            a = generate(s)
+            assert a == [x * b for x in a[::4] for b in (1, 2, 6, 18)]
+        c = generate(words[0])[::4]
+        assert generate(words[1])[::4] == [max(c) // t for t in c[::-1]]
+        return {f"Replace w by {s}.": d == tables[0] for s, d in zip(words[1:], tables[1:])}
+
+    @lru_cache(None)
+    def _answers(uid):
+        return {
+            "aops4-spectral-necklace": _necklace,
+            "aops4-overlapping-trials": _trials,
+            "aops4-stepped-squares": _stepped,
+            "aops4-chord-return": _chords,
+            "aops4-apex-operators": _apices,
+            "aops4-quotient-multiplicities": _quotients,
+        }[uid]()
+
+    def verify(q):
+        valid = _answers(q["id"])
+        assert len(valid) == 3 and sum(valid.values()) == 1
+        assert len(q["options"]) == 3 and set(q["options"].values()) == set(valid)
+        assert valid[q["options"][q["gold"]]]
+
+    return verify
+
+
+def _kh5():
+    # -*- coding: utf-8 -*-
+    """Small exact certificates. No corpus, file or third-party dependencies."""
+    from collections import Counter
+    from functools import lru_cache
+    from itertools import combinations, combinations_with_replacement, permutations, product
+
+    def eq(actual, expected):
+        if actual != expected:
+            raise ValueError((actual, expected))
+
+    def decisions(codes, flags):
+        verdict = {"Use " + code + ".": bool(ok) for code, ok in zip(codes, flags)}
+        eq((len(verdict), sum(verdict.values())), (3, 1))
+        return verdict
+
+    def transpose(A):
+        return list(zip(*A))
+
+    def multiply(A, B, p):
+        bt = transpose(B)
+        return [[sum(x * y for x, y in zip(r, c)) % p for c in bt] for r in A]
+
+    def rank(A, p):
+        a = [list(r) for r in A]
+        h = 0
+        for i in range(len(a[0])):
+            j = next((j for j in range(h, len(a)) if a[j][i] % p), None)
+            if j is None:
+                continue
+            a[h], a[j] = a[j], a[h]
+            inv = pow(a[h][i], -1, p)
+            a[h] = [x * inv % p for x in a[h]]
+            for j in range(h + 1, len(a)):
+                if a[j][i] % p:
+                    a[j] = [(x - a[j][i] * y) % p for x, y in zip(a[j], a[h])]
+            h += 1
+        return h
+
+    def rows(code):
+        return [list(map(int, r)) for r in code.split("/")]
+
+    def frames():
+        codes = ["3054/5321/0612", "1240/5031/2564", "3456/4302/1025", "2653/4310/6041"]
+        reduced = []
+        for code in codes:
+            M = rows(code)
+
+            def mag(t):
+                return min(t % 7, -t % 7)
+
+            four = Counter(
+                mag(M[i][u] - M[j][u] + M[j][v] - M[i][v])
+                for i, j in combinations(range(3), 2)
+                for u, v in combinations(range(4), 2)
+            )
+            six = Counter(
+                mag(M[0][u] - M[1][u] + M[1][v] - M[2][v] + M[2][w] - M[0][w])
+                for u, v, w in permutations(range(4), 3)
+            )
+            eq([four[i] for i in range(4)], [1, 8, 6, 3])
+            eq([six[i] for i in range(4)], [6, 5, 5, 8])
+            matches = []
+            normal = []
+            for a, b, c in permutations(M):
+                d = [(x - y) % 7 for x, y in zip(b, a)]
+                h = [(x - y) % 7 for x, y in zip(c, a)]
+                for shift in range(7):
+                    s = [(x - shift) % 7 for x in d]
+                    if sorted(s) != [0, 0, 1, 2]:
+                        continue
+                    matches.append(shift)
+                    u = h[s.index(1)]
+                    normal.append(
+                        "".join(str(z) for _, z in sorted((x, (y - u) % 7) for x, y in zip(s, h)))
+                    )
+            eq(len(matches), 1)
+            reduced.append(normal[0])
+        eq(reduced, ["3506", "3506", "1302", "1506"])
+        return decisions(codes[1:], [x == reduced[0] for x in reduced[1:]])
+
+    def filtration():
+        codes = [
+            "1654 3206 6542 2341 5221 1015",
+            "5664 4105 2324 6562 2206 6341",
+            "6013 5263 5622 2061 6534 0523",
+            "1304 5645 0136 6533 0266 6201",
+        ]
+        bases = ["4606/4542/0111/1135", "2151/3425/0112/3134", "1042/6204/6064/5633", "6210/3051/1206/5015"]
+
+        def det(M):
+            if len(M) == 1:
+                return M[0][0]
+            return (
+                sum((-1) ** i * x * det([t[:i] + t[i + 1 :] for t in M[1:]]) for i, x in enumerate(M[0]))
+                % 7
+            )
+
+        def graph(code):
+            a, b, c, d = map(int, code)
+            return [[1, 0], [0, 1], [a, b], [c, d]]
+
+        parameters = [2, 2, 1, 5]
+        for z, code, basis in zip(parameters, codes, bases):
+            G = rows(basis)
+            eq(rank(G, 7), 4)
+            coeff = []
+            for model, target in zip(["0000", None, "1001", "2003", "3102", f"4{z}05"], code.split()):
+                if model is None:
+                    V = [[0, 0], [0, 0], [1, 0], [0, 1]]
+                    coeff.append([0, 1, 0, 0, 0])
+                else:
+                    V = graph(model)
+                    a, u, _, b = map(int, model)
+                    coeff.append([-a, -a * b, 1, b, u])
+                image = multiply(G, V, 7)
+                eq(rank(image[:2], 7), 2)
+                eq(image, multiply(graph(target), image[:2], 7))
+            minors = [det(coeff[:i] + coeff[i + 1 :]) for i in range(6)]
+            eq(minors, [x % 7 for x in [5 + 3 * z, 5, 2 + 2 * z, 6 - z, z, 1]])
+            eq(0 in minors, False)
+        # The initial three planes force diag(P,P). Check the residual centralizer.
+        good = set()
+        for a, b, c, d in product(range(7), repeat=4):
+            P = [[a, b], [c, d]]
+            if (a * d - b * c) % 7 and all(
+                multiply(P, M, 7) == multiply(M, P, 7) for M in [[[2, 0], [0, 3]], [[3, 1], [0, 2]]]
+            ):
+                good.add((a, b, c, d))
+        eq(good, {(i, 0, 0, i) for i in range(1, 7)})
+        return decisions(codes[1:], [z == parameters[0] for z in parameters[1:]])
+
+    def survival():
+        codes = [
+            "1345/0123/034/3/2345/4",
+            "245/0124/245/234/124/2",
+            "4/024/012345/035/012/1",
+            "24/12345/03/0123/034/0",
+        ]
+
+        def signature(code):
+            pts = [(i, int(j)) for i, r in enumerate(code.split("/")) for j in r]
+            eq(len(pts), 17)
+            eq(len(set(pts)), 17)
+            A = [[j for j, (a, b) in enumerate(pts) if abs(x - a) + abs(y - b) == 1] for x, y in pts]
+            eq(Counter(map(len, A)), {1: 7, 2: 5, 3: 5})
+            eq(sum(map(len, A)), 32)
+            reached = {0}
+            for _ in range(16):
+                reached |= {j for i in reached for j in A[i]}
+            eq(len(reached), 17)
+
+            @lru_cache(None)
+            def matching(V):
+                if not V:
+                    return (1,)
+                v = min(V, key=lambda i: sum(j in V for j in A[i]))
+                U = V - {v}
+                ans = list(matching(U))
+                for w in A[v]:
+                    if w in U:
+                        for k, c in enumerate(matching(U - {w}), 1):
+                            if k == len(ans):
+                                ans.append(0)
+                            ans[k] += c
+                return tuple(ans)
+
+            eq(matching(frozenset(range(17))), (1, 16, 100, 311, 509, 429, 170, 24))
+            W = []
+            x = [1] * 17
+            for _ in range(17):
+                W.append(sum(x))
+                x = [sum(x[j] for j in N) for N in A]
+            return W
+
+        seq = list(map(signature, codes))
+        eq(
+            seq[0],
+            [
+                17,
+                32,
+                72,
+                154,
+                346,
+                762,
+                1712,
+                3810,
+                8562,
+                19140,
+                43020,
+                96376,
+                216640,
+                485870,
+                1092208,
+                2451056,
+                5509846,
+            ],
+        )
+        eq([s[:5] for s in seq], [seq[0][:5]] * 4)
+        eq([s[5] for s in seq], [762, 762, 754, 758])
+        # Common denominator and numerator degree <= 16 make this exact.
+        return decisions(codes[1:], [s == seq[0] for s in seq[1:]])
+
+    def coinvariants():
+        codes = [
+            "14 57 145 246 345 467 1235 1237 1347 1357 13457 23456",
+            "16 37 234 236 245 357 1237 1246 2345 2357 12345 23457",
+            "12 26 123 134 256 567 1236 1245 1456 3567 12457 13457",
+            "27 46 136 235 237 467 1356 1367 2367 2456 12346 12367",
+        ]
+        labels = "0123456789ab"
+
+        def zero_sets(code):
+            V = [sum(1 << (int(c) - 1) for c in s) for s in code.split()]
+            eq(len(set(V) - {0}), 12)
+            zeros = set()
+            killed = set()
+            dims = Counter()
+            for k in range(13):
+                for I in combinations(range(12), k):
+                    S = frozenset(I)
+                    v = 0
+                    for i in I:
+                        v ^= V[i]
+                    if k and not v:
+                        zeros.add(S)
+                    if S in zeros or any(S - {i} in killed for i in I):
+                        killed.add(S)
+                    else:
+                        dims[k] += 1
+            eq(dict(dims), dict(enumerate([1, 12, 66, 219, 483, 725, 704, 350])))
+            eq(Counter(map(len, zeros)), dict(enumerate([1, 3, 7, 7, 7, 4, 1, 1], 3)))
+            return zeros
+
+        sets = list(map(zero_sets, codes))
+        invariants = []
+        for S, words in zip(sets, ["028a 1249 3569", "057b 1258 269a", "0259 139a 479b", "1257 3467 569b"]):
+            Q = [x for x in S if len(x) == 4]
+            eq({"".join(labels[i] for i in sorted(q)) for q in Q}, set(words.split()))
+            invariants.append((len(Q[0] & Q[1] & Q[2]), sum(bool(x & y) for x, y in combinations(Q, 2))))
+        eq(invariants, [(0, 2), (0, 2), (1, 3), (0, 3)])
+        P = [labels.index(x) for x in "912780b4a563"]
+        eq(sorted(P), list(range(12)))
+        image = {frozenset(P[i] for i in s) for s in sets[0]}
+        eq(image, sets[1])
+        return decisions(
+            codes[1:], [v == invariants[0] and S == image for v, S in zip(invariants[1:], sets[1:])]
+        )
+
+    def twists():
+        codes = ["42232113", "43112223", "41122323", "43222113"]
+
+        def normal(code):
+            s = "".join(x * int(d) for x, d in zip("abababab", code))
+            eq(Counter(s), {"a": 9, "b": 9})
+            cyclic = Counter((s + s)[i : i + 3] for i in range(len(s)))
+            eq([cyclic["".join(w)] for w in product("ab", repeat=3)], [2, 3, 1, 3, 3, 1, 3, 2])
+            a, b, c, d = 1, 0, 0, 1
+            data = []
+            for letter in s:
+                if letter == "a":
+                    b, d = a + b, c + d
+                    factors = [(3, 2), (2, 1)]
+                else:
+                    a, c = a - b, c - d
+                    factors = [(2, 1), (3, 2)]
+                for order, x in factors:
+                    if data and data[-1][0] == order:
+                        x = (x + data.pop()[1]) % order
+                    if x:
+                        data.append((order, x))
+            eq(a + d, -75)
+            while len(data) > 1 and data[0][0] == data[-1][0]:
+                m, x = data.pop()
+                x = (x + data.pop(0)[1]) % m
+                if x:
+                    data.insert(0, (m, x))
+            eq(len(data), 20)
+            word = "".join(str(x) for m, x in data if m == 3)
+            return min(word[i:] + word[:i] for i in range(len(word)))
+
+        words = list(map(normal, codes))
+        eq(words, ["1112122122", "1112122122", "1121121222", "1112212212"])
+        return decisions(codes[1:], [v == words[0] for v in words[1:]])
+
+    def channels():
+        codes = [
+            "10001/01110/01101/10100/10110",
+            "10101/10010/00011/10011/11001",
+            "01110/11000/10101/10010/11010",
+            "11010/01100/00101/11001/01110",
+        ]
+        X = rows("10000/01101/11100/01000/10111")
+        eq(rank(X, 2), 5)
+
+        def restrict(M, B):
+            return multiply(multiply(B, M, 2), transpose(B), 2)
+
+        def inv(M):
+            eq(rank(M, 2), 5)
+            points = list(product(range(2), repeat=5))
+            pair = restrict(M, points)
+            eq(sum(pair[i][i] == 0 for i in range(32)), 16)
+            # Complete set of distinct binary rows gives the orthogonal sign matrix.
+            eq(len(set(map(tuple, pair))), 32)
+            kernel = [
+                list(points[i]) for i in range(32) if all(pair[i][j] == pair[j][i] for j in range(32))
+            ]
+            eq(len(kernel), 8)
+            return rank(restrict(M, kernel), 2), kernel
+
+        M = list(map(rows, codes))
+        info = list(map(inv, M))
+        eq([v for v, _ in info], [2, 2, 3, 1])
+        for index, basis in [(0, "11000/10100/10001"), (2, "11000/10100/10010"), (3, "10100/10010/10001")]:
+            B = rows(basis)
+            eq(rank(B, 2), 3)
+            eq(all(v in info[index][1] for v in B), True)
+            eq(rank(restrict(M[index], B), 2), info[index][0])
+        eq(restrict(M[1], X), M[0])
+        return decisions(
+            codes[1:], [r == info[0][0] and restrict(B, X) == M[0] for B, (r, _) in zip(M[1:], info[1:])]
+        )
+
+    def induced():
+        def powers(sizes, symmetric):
+            d = sum(sizes)
+            pairs = list((combinations_with_replacement if symmetric else combinations)(range(d), 2))
+            eq(len(pairs), 45)
+            ids = {p: j for j, p in enumerate(pairs)}
+            cols = []
+            for size in sizes:
+                for j in range(size):
+                    i = len(cols)
+                    cols.append([i, i - 1] if j else [i])
+            # Compute the matrix on products and subtract the identity.
+            N = [[0] * 45 for _ in pairs]
+            for k, (i, j) in enumerate(pairs):
+                N[k][k] = -1
+                for x, y in product(cols[i], cols[j]):
+                    if x == y and not symmetric:
+                        continue
+                    r = ids[(min(x, y), max(x, y))]
+                    N[r][k] += 1 if symmetric or x < y else -1
+            R = N
+            out = []
+            for _ in range(5):
+                out.append(rank(R, 5))
+                R = multiply(N, R, 5)
+            eq(out[-1], 0)
+            return out
+
+        # Count left cosets and the action of the cycle by enumeration.
+        def mul(a, b):
+            return tuple(a[x] for x in b)
+
+        H = [tuple((i + j) % 5 for i in range(5)) for j in range(5)]
+        cosets = {min(mul(g, h) for h in H) for g in permutations(range(5))}
+        eq(len(cosets), 24)
+        fix = sum(min(mul(H[1], mul(g, h)) for h in H) == g for g in cosets)
+        eq(fix, 4)
+        regular = (len(cosets) - fix) // 5 * 45
+        eq(regular, 180)
+        specs = [((1, 1, 3, 5), False), ((2, 2, 5), True), ((2, 3, 5), False), ((1, 4, 4), True)]
+        codes = [("S" if sym else "E") + "(J(" + ",".join(map(str, sizes)) + "))" for sizes, sym in specs]
+        sig = [powers(*s) for s in specs]
+        eq(sig, [[34, 24, 14, 7, 0], [34, 24, 14, 7, 0], [34, 24, 15, 7, 0], [34, 25, 16, 7, 0]])
+        for R in sig:
+            eq((fix * (45 - R[0]) + regular, fix * R[3] + regular), (224, 208))
+        return decisions(codes[1:], [r == sig[0] for r in sig[1:]])
+
+    _CASES = {
+        "two-angle-frames": ("revision", 255, frames),
+        "interlaced-filtration": ("revision", 625, filtration),
+        "survival-on-the-torus": ("revision", 910, survival),
+        "sign-coinvariants": ("revision", 252, coinvariants),
+        "twist-conjugacy": ("prim", 42, twists),
+        "paired-channel-thresholds": ("revision", 730, channels),
+        "four-induced-reflections": ("revision", 421, induced),
+    }
+
+    @lru_cache(None)
+    def _outcomes(case):
+        return _CASES[case][2]()
+
+    def verify(q):
+        eq(q["id"][:5], "hle4-")
+        case = q["id"][5:]
+        eq(case in _CASES, True)
+        source, row, _ = _CASES[case]
+        eq((q["source"], q["source_row"]), (source, row))
+        verdict = _outcomes(case)
+        opts = q["options"]
+        eq(set(opts), set("ABC"))
+        eq(set(opts.values()), set(verdict))
+        eq([key for key, action in opts.items() if verdict[action]], [q["gold"]])
+        return True
+
+    return verify
+
+
+def _kl5():
+    """Exact certificates for structural transfers. Only Python's standard library is needed."""
+    from collections import Counter
+    from fractions import Fraction
+    from functools import lru_cache, cmp_to_key
+    from itertools import combinations, permutations, product
+    from math import factorial, gcd, prod
+
+    def _alternant():
+        # Expand the original determinants by permutations of columns and signs,
+        # then cross-multiply as Laurent polynomials, without a Vandermonde formula.
+        def determinant(a):
+            out = Counter()
+            for b in permutations(a):
+                sign = (-1) ** sum(x > y for x, y in combinations(b, 2))
+                for signs in product((-1, 1), repeat=4):
+                    out[sum(i * x * s for i, (x, s) in enumerate(zip(b, signs)))] += sign
+            return {i: z for i, z in out.items() if z}
+
+        def crossed(x, y):
+            counts = Counter()
+            for i, u in x.items():
+                for j, v in y.items():
+                    counts[2 * i + j] += u * v
+            return {i: c for i, c in counts.items() if c}
+
+        a = (4, 10, 11, 15)
+        baseline = determinant(a)
+        out = {}
+        for b in [(1, 5, 6, 20), (5, 7, 8, 18), (2, 3, 7, 20)]:
+            y = determinant(b)
+            assert sum(t * t for t in b) == sum(t * t for t in a) == 462
+            assert max(y) == max(baseline) == 77 and y[76] == baseline[76] == -2
+            # The 12th-order zero at t=0 leaves even powers through order 4.
+            moment = lambda z, m: sum(t**m * w for t, w in z.items())
+            assert all(moment(y, i) == 0 for i in range(12)) and moment(y, 12) != 0
+            for degree in (14, 16):
+                assert moment(y, degree) * moment(baseline, 12) == moment(baseline, degree) * moment(y, 12)
+            out["Use b=(" + ",".join(map(str, b)) + ")."] = crossed(y, baseline) == crossed(baseline, y)
+        return out
+
+    def _tours():
+        # Remove all capitals to obtain an ordered base tour. Conditional on that
+        # tour the new capitals form a uniform weak composition among seven gaps,
+        # together with a permutation of their labels. The original cost suffices.
+        def hist(roads):
+            E = {tuple(map(int, edge)) for edge in roads.split()}
+            assert len(E) == 10 and all(a < b for a, b in E)
+            assert sorted(Counter(x for e in E for x in e).values()) == [2, 2, 3, 3, 3, 3, 4]
+            assert sum(set(combinations(tri, 2)) <= E for tri in combinations(range(7), 3)) == 2
+            h = [0] * 8
+            for perm in permutations(range(1, 7)):
+                m = sum(tuple(sorted(e)) in E for e in zip((0,) + perm, perm + (0,)))
+                h[m] += 1
+            assert h[7] == 4
+            return h
+
+        def insert_one(h):
+            # An independently checked concrete separating value of k.
+            return tuple((7 - i) * h[i] + (i + 1) * (h[i + 1] if i < 7 else 0) for i in range(8))
+
+        ref = hist("01 05 06 12 15 16 23 34 45 46")
+        out = {}
+        for roads in (
+            "01 05 06 12 16 23 34 36 45 56",
+            "01 05 12 16 23 26 34 45 46 56",
+            "02 05 06 12 14 15 16 23 34 56",
+        ):
+            h = hist(roads)
+            assert (h == ref) == (insert_one(h) == insert_one(ref))
+            out["Use " + roads + "."] = h == ref
+        return out
+
+    def _strip():
+        # Arithmetic in Z[r], with r^2=1-r. Compare via the signs in Q(sqrt(5)).
+        zero, one = (0, 0), (1, 0)
+        add = lambda x, y: (x[0] + y[0], x[1] + y[1])
+        sub = lambda x, y: (x[0] - y[0], x[1] - y[1])
+
+        def compare(x, y):
+            a, b = sub(x, y)
+            a = 2 * a - b
+            if a * b < 0:
+                return (1 if a > 0 else -1) * (1 if a * a > 5 * b * b else -1)
+            return (a + b > 0) - (a + b < 0)
+
+        powers = [one]
+        for j in range(10):
+            a, b = powers[-1]
+            powers.append((b, a - b))
+        # Actual d offsets for all admissible choices in the first ten places.
+        starts = [sub(zero, powers[10])]
+        for j in range(10):
+            if j in (6, 9):
+                continue
+            v = powers[j] if j % 2 == 0 else sub(zero, powers[j])
+            starts += [add(x, v) for x in starts]
+        spans = []
+        for a in sorted(set(starts), key=cmp_to_key(compare)):
+            b = add(a, powers[8])
+            if spans and compare(a, spans[-1][1]) <= 0:
+                spans[-1] = (spans[-1][0], b)
+            else:
+                spans.append((a, b))
+        assert spans[0][0] == sub(powers[9], one) and len(spans) == 21
+        assert all(sub(q[0], p[1]) == powers[9] for p, q in zip(spans, spans[1:]))
+        sizes = {"A": sub(powers[5], powers[9]), "B": sub(add(powers[5], powers[6]), powers[9])}
+        words = ["ABABBABABBABBABABBABA", "ABABABBABBABBABBABABA", "ABABBABBABABABBABBABA"]
+
+        def factors(w, m):
+            return Counter(w[i : i + m] for i in range(len(w) - m + 1))
+
+        for w in words:
+            assert w == w[::-1] and all(factors(w, k) == factors(words[0], k) for k in range(1, 5))
+        return {"Read " + w + ".": [sizes[x] for x in w] == [sub(b, a) for a, b in spans] for w in words}
+
+    def _rank(vectors):
+        # Sparse integer row reduction with exact primitive rescaling.
+        pivots = {}
+        for src in vectors:
+            row = src.copy()
+            while row:
+                j = min(row)
+                if j not in pivots:
+                    pivots[j] = row
+                    break
+                other = pivots[j]
+                x, y = row[j], other[j]
+                row = {k: y * row.get(k, 0) - x * other.get(k, 0) for k in row.keys() | other.keys()}
+                g = gcd(*row.values()) or 1
+                row = {k: c // g for k, c in row.items() if c}
+        return len(pivots)
+
+    def _commutator():
+        # U=B R identifies the space with symmetric matrices. Work in the full
+        # space of 196 coordinates and apply D(U)=U X^t-X U twice per iteration.
+        starts = {0, 7, 11}
+
+        def step(u):
+            v = Counter()
+            for (i, j), c in u.items():
+                if j not in starts:
+                    v[i, j - 1] += c
+                if i not in starts:
+                    v[i - 1, j] -= c
+            return {k: c for k, c in v.items() if c}
+
+        vectors = [{(i, j): 1, (j, i): 1} for i in range(14) for j in range(i + 1)]
+        ranks = []
+        for k in range(8):
+            assert all(all(v.get((j, i)) == x for (i, j), x in v.items()) for v in vectors)
+            ranks.append(_rank(vectors))
+            vectors = [step(step(v)) for v in vectors]
+        assert ranks[:4] == [105, 71, 42, 21] and ranks[-2:] == [1, 0]
+        result = {}
+        for b in [(5, 8, 9, 6, 4, 1, 1), (5, 8, 10, 4, 5, 1, 1), (5, 8, 9, 7, 2, 2, 1)]:
+            predicted = [sum(max(j - k, 0) * m for j, m in enumerate(b, 1)) for k in range(8)]
+            assert predicted[:4] == ranks[:4] and predicted[-2:] == ranks[-2:]
+            result["Use multiplicities (" + ",".join(map(str, b)) + ")."] = predicted == ranks
+        return result
+
+    def _return_law():
+        # Choose a distinguished cut and read components along a line. A partition
+        # into b components is counted b times. The memoized recurrence sums over
+        # first complete blocks instead of enumerating all 30-letter words.
+        def moments(s):
+            c = tuple(map(int, s))
+            assert len(c) == 14 and sum(c) == 30
+            numerator = prod(factorial(t) for t in c)
+
+            @lru_cache(None)
+            def line(w, k):
+                if k == 1:
+                    return Fraction(1, factorial(sum(w)))
+                return sum(line(w[i:], k - 1) / factorial(sum(w[:i])) for i in range(1, len(w) - k + 2))
+
+            return tuple(
+                numerator * sum(line(c[j:] + c[:j], k) for j in range(14)) / k for k in range(14, 0, -1)
+            )
+
+        ref = moments("31233312123123")
+        assert ref[0] == 1
+        out = {}
+        for s in ("33312331231212", "33123123331212", "33121231233312"):
+            z = moments(s)
+            assert z[:4] == ref[:4]
+            out["Use c=" + s + "."] = z == ref
+        return out
+
+    def _circles():
+        # Compute line intersections and circumcenters in the original coordinates.
+        def line(m):
+            r = (m + Fraction(8 * (1 - m), 9), Fraction(2 * (1 - m), 9))
+            s = (m - Fraction(8 * (1 + m), 9), Fraction(2 * (1 + m), 9))
+            assert r[0] + r[1] / 2 == 1 and -s[0] + s[1] / 2 == 1
+            a, b = r[1] - s[1], s[0] - r[0]
+            return a, b, a * r[0] + b * r[1]
+
+        def intersect(L, M):
+            a, b, c = L
+            d, e, f = M
+            assert a * e != b * d
+            return (c * e - b * f) / (a * e - b * d), (a * f - d * c) / (a * e - b * d)
+
+        def sq(p):
+            return sum(x * x for x in p)
+
+        def bisect(p, q):
+            return 2 * (p[0] - q[0]), 2 * (p[1] - q[1]), sq(p) - sq(q)
+
+        def circle(t):
+            a, b, c = map(line, t)
+            p, q, r = intersect(a, b), intersect(b, c), intersect(c, a)
+            h = intersect(bisect(p, q), bisect(q, r))
+            radii = {sq((x - h[0], y - h[1])) for x, y in (p, q, r, (0, Fraction(-2, 9)))}
+            assert radii == {Fraction(5525, 162)}
+            return h
+
+        ref = circle((3, 16, 20))
+        return {
+            "Use Γ(" + ",".join(map(str, t)) + ").": circle(t) == ref
+            for t in [(4, 8, 33), (1, 12, 32), (6, 12, 18)]
+        }
+
+    CHECKS = {
+        "tangent-triangle-circles": ("t1426", _circles),
+        "folded-alternant": ("t834", _alternant),
+        "tours-with-capitals": ("g210", _tours),
+        "fibonacci-strip-gaps": ("t1403", _strip),
+        "reflected-commutator": ("g1566", _commutator),
+        "cyclic-return-law": ("t1193", _return_law),
+    }
+
+    @lru_cache(None)
+    def _answer(family):
+        return tuple(CHECKS[family][1]().items())
+
+    def verify(q):
+        name = q["family"]
+        assert name in CHECKS and q["id"] == "lean4-" + name
+        assert q["source"] == "goedel" and q["trajectory_key"] == CHECKS[name][0]
+        answers = dict(_answer(name))
+        assert set(q["options"]) == set("ABC") and set(q["options"].values()) == set(answers)
+        assert len(answers) == 3 and sum(answers.values()) == 1
+        assert [key for key, action in q["options"].items() if answers[action]] == [q["gold"]]
+        return True
+
+    return verify
+
+
+def _kp5():
+    """Exact invariants and distinguishing witnesses for the final paper transfers."""
+    from collections import Counter
+    from functools import lru_cache, reduce
+    from itertools import combinations, product
+    from operator import xor
+    from math import gcd
+
+    def dot(u, v):
+        return sum(i * j for i, j in zip(u, v))
+
+    def mv(c, A):
+        return tuple(dot(c, v) for v in zip(*A))
+
+    def det(m):
+        a, b, c = m
+        return sum(a[i] * (b[i - 2] * c[i - 1] - b[i - 1] * c[i - 2]) for i in range(3))
+
+    def spelling(x):
+        return "(" + ",".join(str(i) for i in x).replace("-", "−") + ")"
+
+    def echo(q):
+        def stats(s):
+            assert len(s) == 18 and set(s) == set("+-")
+            u = [1 if c == "+" else -1 for c in s]
+
+            def corr(d):
+                return dot(u, u[abs(d) :])
+
+            return corr(3), [
+                (corr(i), corr(i - 1) + corr(i + 1), 2 * corr(i) + corr(i - 2) + corr(i + 2))
+                for i in (0, 6, 12, 18)
+            ]
+
+        original = "+++--+-+---+++-+++"
+        assert original in q["prefix"]
+        d, y = stats(original)
+        assert (d, y) == (-5, [(18, 2, 36), (2, -2, 2), (0, 2, 2), (0, 1, 2)])
+        ans = []
+        for opt in q["options"].values():
+            u = opt[4:-1]
+            k, g = stats(u)
+            assert g[:2] == y[:2] and all(a[0] == b[0] for a, b in zip(y, g))
+            assert (k, g[2]) == {
+                "++--": (-7, (0, 2, 2)),
+                "++-+": (-3, (0, -6, 2)),
+                "+-++": (-1, (0, 2, -2)),
+            }[u[:4]]
+            if g == y:
+                ans.append(opt)
+        return ans
+
+    def phases(q):
+        def readmat(s):
+            return [
+                tuple(int(c) for c in t.split(","))
+                for t in s[s.index("(") + 1 : s.index(").")].replace("−", "-").split("), (")
+            ]
+
+        def test(T, w):
+            return sum(not any(mv([a * b for a, b in zip(s, w)], T)) for s in product((-1, 1), repeat=6))
+
+        base = [(-2, 1, -3), (-2, -3, -1), (3, 3, 3)]
+        ans = []
+        for opt in [None, *q["options"].values()]:
+            T = readmat(opt or q["prefix"])
+            assert len(T) == 6 and all(det(z) != 0 for z in combinations(T, 3))
+            assert all(
+                any(mv([a * b for a, b in zip(s, x)], T[:3]) == t for s in product((-1, 1), repeat=3))
+                for x, t in zip(base, T[3:])
+            )
+            tests = test(T, [1] * 6), test(T, [1, 0, 2, 0, 1, 1])
+            if opt is None:
+                assert tests == (2, 8) and [mv(x, T[:3]) for x in base] == T[3:]
+            elif T[0] == (2, 1, -2):
+                expect = [(-2, -1, -3), (2, -3, 1), (3, -3, 3)]
+                assert tests == (2, 8) and [mv(x, T[:3]) for x in expect] == T[3:]
+                ans.append(opt)
+            else:
+                assert tests == {(-1, -1, 0): (0, 8), (2, -1, -2): (2, 0)}[T[0]]
+        return ans
+
+    def cube(q):
+        ids = dict(zip("ABCDEFGHIJKL", (4, 5, 12, 9, 6, 14, 8, 2, 15, 11, 3, 1)))
+
+        def F(p):
+            return reduce(xor, [v for i, v in enumerate((11, 5, 9, 15)) if p >> i & 1], 0)
+
+        def support(L):
+            return sum(abs(sum((-1) ** bin(ids[c] & t).count("1") for c in L)) for t in range(16))
+
+        assert len(set(F(i) for i in range(16))) == 16
+        ans = []
+        for opt in q["options"].values():
+            pairs = opt[5:-2].split(")(")
+            p = {x: y for c in pairs for x, y in (c, c[::-1])}
+            assert set(p) == set(ids)
+            bad = []
+            for L in combinations(ids, 4):
+                if support(L) != support([p[c] for c in L]):
+                    bad.append("".join(L))
+            assert all(not set("DI") <= set(x) for x in bad)
+            if not bad:
+                assert all(F(ids[x]) == ids[p[x]] for x in ids)
+                ans.append(opt)
+            else:
+                L = {"G": "ACEF", "H": "ACDL"}[p["A"]]
+                assert support(L) == 16 and support([p[x] for x in L]) == 24
+        return ans
+
+    @lru_cache(None)
+    def signs():
+        def parts(n, m=2):
+            if n == 0:
+                yield ()
+            for i in range(m, n + 1):
+                for t in parts(n - i, i):
+                    yield (i,) + t
+
+        ns = (6, 7, 8, 9)
+        counts = Counter()
+        for types in product(*(parts(n) for n in ns)):
+            a = [1] + [0] * 10
+            for d in sum(types, ()):
+                k = gcd(5, d)
+                for _ in range(k):
+                    for i in range(10, d // k - 1, -1):
+                        a[i] += a[i - d // k]
+            if a[10] == 13:
+                counts["".join(c for c, n, v in zip("abcd", ns, types) if (n - len(v)) % 2)] += 1
+        assert counts == Counter({"acd": 2, "ad": 4, "bd": 1, "": 1})
+        span = {frozenset()}
+        for y in counts:
+            span |= {p ^ frozenset(y) for p in span}
+        assert len(span) == 8
+        return [
+            "Use " + x + "=1." for x in ("abd", "acd", "abc") if all(len(s & set(x)) % 2 == 0 for s in span)
+        ]
+
+    def tree(q):
+        mats = (((9, 10, 4), (-6, -7, -3), (-2, -2, 0)), ((-3, -6, 4), (6, 11, -6), (7, 12, -6)))
+        h = ((2, 2, 1), (1, 2, -1))
+        for v, T in zip(h, mats):
+            assert mv(v, T) == tuple(2 * a for a in v)
+            assert all(
+                det([[x - (z if i == j else 0) for j, x in enumerate(t)] for i, t in enumerate(T)]) == 0
+                for z in (1, -1, 2)
+            )
+            assert all(spelling(row) in q["prefix"] for row in T)
+        choices = [(4, -3, -2), (5, -3, -1), (7, -5, -4)]
+        assert dot(h[0], h[0]) * dot(h[1], h[1]) > dot(*h) ** 2
+        return ["Use span{" + spelling(x) + "}." for x in choices if all(dot(y, x) == 0 for y in h)]
+
+    @lru_cache(None)
+    def nilpotent():
+        D = (0, 1, 2, 4, 6, 8, 12)
+        opts = [(2, 4, 5, 6, 8, 10, 14), (0, 6, 7, 8, 10, 12, 14), (0, 2, 8, 10, 11, 12, 14)]
+
+        def intersection_stats(E):
+            supports = [{(i + j) % 16 for i in E} for j in range(16)]
+            assert len(set(map(frozenset, supports))) == 16
+            return [
+                Counter(len(set.intersection(*z)) for z in combinations(supports, k)) for k in (2, 3, 4)
+            ]
+
+        x = intersection_stats(D)
+        assert x[2][4] == 4
+        answers = []
+        for E in opts:
+            y = intersection_stats(E)
+            assert x[:2] == y[:2]
+            if {(3 * d + 2) % 16 for d in D} == set(E):
+                assert x == y
+                answers.append("Use E={" + ",".join(map(str, E)) + "}.")
+            else:
+                assert y[2][4] == 0
+        return answers
+
+    def verify(q):
+        k = q["family"]
+        if k == "moving-sign-quotient":
+            v = signs()
+        elif k == "nilpotent-patterns":
+            v = nilpotent()
+        else:
+            v = {
+                "alternating-tree-transfer": tree,
+                "coupled-circle-laws": phases,
+                "cube-shadow-symmetry": cube,
+                "sampled-echo": echo,
+            }[k](q)
+        assert v == [q["options"][q["gold"]]]
+        return True
+
+    return verify
+
+
 CHECKS = {
     "ap1": _ap1(),
     "ar1": _ar1(),
@@ -7135,4 +8237,8 @@ CHECKS = {
     "xh4": _xh4(),
     "xl4": _xl4(),
     "xp4": _xp4(),
+    "ka5": _ka5(),
+    "kh5": _kh5(),
+    "kl5": _kl5(),
+    "kp5": _kp5(),
 }

@@ -1,6 +1,6 @@
 {
   "edition": 4,
-  "status": "retesting",
+  "status": "complete",
   "model": "gpt-5.6-sol",
   "effort": "medium",
   "channel": "Codex CLI subagent",
@@ -1412,7 +1412,7 @@
         "paper2-cartesiantree-2",
         "paper2-collarradial-3"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main11",
@@ -1472,7 +1472,7 @@
         "paper2-dfscover-3",
         "paper2-arcswitch-2"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main12",
@@ -1532,7 +1532,7 @@
         "paper4-histogram-repair",
         "ps_paper07a_quotients"
       ],
-      "complete": false
+      "complete": true
     }
   ],
   "technical_retries": [
@@ -2200,5 +2200,5 @@
     "v4main11",
     "v4main12"
   ],
-  "responses_sha256": "50c7818fc58e4ec97e8764f0757158086d6ef6f1119252da6a156ddb11cc5ea9"
+  "responses_sha256": "229fa93c2840b01e154039aa50c85be3a268c76975efc97c0252cae277fadbdc"
 }

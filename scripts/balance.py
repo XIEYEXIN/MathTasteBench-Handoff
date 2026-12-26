@@ -824,6 +824,8 @@ def axis_report(items, rows, answers, extra, details=False):
         return dict(n=n, both=yes, individual=individual, same_wrong=wrong)
 
     def cell(questions):
+        if not questions:
+            return "n/a"
         return f"{sum(passed[q['id']] for q in questions)}/{len(questions)}"
 
     for name in ["all", *AXES]:
@@ -915,6 +917,25 @@ def axis_report(items, rows, answers, extra, details=False):
         print("Condition pairs", name, sum(vals.values()), dict(vals))
 
 
+def session_changes(items, rows, reference, answers):
+    """Compare the two fresh choices to the prior pair, already decoded to action IDs."""
+    totals = defaultdict(Counter)
+    for q, row in zip(items, rows):
+        k = q["id"]
+        old, new = reference[k], answers[k]
+        for group in ("all", row["label"]):
+            counts = totals[group]
+            if "?" in old + new:
+                counts["incomplete"] += 1
+                continue
+            counts["n"] += 1
+            counts["same_order_differences"] += sum(a != b for a, b in zip(old, new))
+            counts["cross_order_differences"] += sum(a != b for a, b in zip(old, new[::-1]))
+            counts["within_retest_differences"] += new[0] != new[1]
+            counts["same_wrong_in_all_four"] += len(set(old + new)) == 1 and new[0] != q["gold"]
+    return totals
+
+
 def report(labels_only=False, details=False, bootstrap=False):
     pool, extra, phases = verify(verbose=False)
     items = read(OFFICIAL)
@@ -939,6 +960,8 @@ def report(labels_only=False, details=False, bootstrap=False):
     challenge.show("Independent evaluation", {q["id"]: q for q in items}, answers)
     axis_report(items, rows, answers, extra, details)
     if details:
+        for axis, counts in session_changes(items, rows, reference, answers).items():
+            print("Cross-session comparison", axis, dict(counts))
         for title, batch in [("Retained", kept), ("Added", chosen)]:
             challenge.show(title, batch, answers, details=True)
         challenge.diagnostics({q["id"]: q for q in items}, reference, answers)

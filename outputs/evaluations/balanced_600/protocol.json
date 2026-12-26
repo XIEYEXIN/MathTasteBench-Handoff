@@ -7,7 +7,7 @@
   "context": "Fresh ephemeral read-only session per decision and order. Full prompts, no tools, web or delegation. Same rendering, rotation and scoring as in edition 3.",
   "previous_commit": "ab2fd075ac5fb393da7f5ef11fc772f184d3e86d",
   "previous_sha256": "f025696d4b28b361702b6b47b88dc6e7ee580620f4ff3d4ab1bd484f5b77959f",
-  "annotations_sha256": "56dc43b0fd0831c5011751119e41ddc52145899cb3c61c1f35e753b6d0243bcd",
+  "annotations_sha256": "74d2f143067cc38a612d23e909ee868494d8f927703ef2761debca5bbefa3934",
   "constraints": {
     "source_counts": {
       "AoPS": 180,
@@ -32,8 +32,11 @@
     ],
     "exclude_new_summary_tasks": true
   },
-  "candidate_count": 117,
-  "candidate_sha256": "c741860daa78e7a0737df324f6fc0ee26674e892a2ac09b7f9613a78bfd0a68e",
+  "prescreen_exclusions": {
+    "aops4-bounded-lattice-route": "Independent review found that the unrestricted distances were already different, contrary to the proposed explanation. Rebuilt as aops4-rectangle-barrier and reviewed from scratch before testing."
+  },
+  "candidate_count": 175,
+  "candidate_sha256": "499943b10f7dbfc729131cb37d71981ad4bae0154eb0f30ec9dbbb76746dddfd",
   "blocks": [
     {
       "name": "r11",
@@ -205,7 +208,7 @@
         "lean4-moving-average-cases",
         "lean4-ternary-product-height"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r21c",
@@ -270,7 +273,7 @@
         "paper4-edgecovariance",
         "paper4-erasedcut"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r22c",
@@ -333,7 +336,7 @@
         "aops4-coverage-commitment",
         "aops4-comparison-witness"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r23c",
@@ -368,6 +371,202 @@
         "aops4-comparison-witness"
       ],
       "complete": false
+    },
+    {
+      "name": "r30",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T07:34:28+00:00",
+      "count": 12,
+      "sha256": "f356c023dd0e24a580c5311174d7a847d270db6330103db4f68419b6ba9db9f3",
+      "ids": [
+        "aops4-radical-descent",
+        "aops4-matching-smoothing",
+        "aops4-product-ascent",
+        "aops4-disk-branching",
+        "lean4-gram-cubes",
+        "lean4-circle-commutant",
+        "lean4-paired-power-sums",
+        "lean4-affine-cover-relations",
+        "lean4-pascal-quotient",
+        "lean4-reciprocal-jet",
+        "lean4-cosine-grid-classes",
+        "lean4-weighted-triangle-flips"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r30c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T07:34:28+00:00",
+      "count": 12,
+      "sha256": "f356c023dd0e24a580c5311174d7a847d270db6330103db4f68419b6ba9db9f3",
+      "ids": [
+        "aops4-radical-descent",
+        "aops4-matching-smoothing",
+        "aops4-product-ascent",
+        "aops4-disk-branching",
+        "lean4-gram-cubes",
+        "lean4-circle-commutant",
+        "lean4-paired-power-sums",
+        "lean4-affine-cover-relations",
+        "lean4-pascal-quotient",
+        "lean4-reciprocal-jet",
+        "lean4-cosine-grid-classes",
+        "lean4-weighted-triangle-flips"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r31",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T07:47:34+00:00",
+      "count": 16,
+      "sha256": "f38db9fc5bac81fe707662fe5a8e2cb7e1e5282035da7c298085fead3f14f8dd",
+      "ids": [
+        "lean4-hankel-cut-depth",
+        "lean4-moment-query-tree",
+        "lean4-smooth-walk-pursuit",
+        "lean4-unit-fraction-collisions",
+        "lean4-integral-fourier-symmetries",
+        "lean4-commuting-commutator-layers",
+        "lean4-shear-support-growth",
+        "lean4-adaptive-root-averaging",
+        "lean4-puncture-cover-wedge",
+        "lean4-unitary-pair-stabilizer",
+        "lean4-queue-orientation",
+        "lean4-tail-profile-timing",
+        "lean4-polynomial-fibre-algebra",
+        "lean4-skew-block-preservers",
+        "lean4-grid-pursuit-placement",
+        "lean4-rotated-product-proof"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r31c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T07:47:34+00:00",
+      "count": 16,
+      "sha256": "f38db9fc5bac81fe707662fe5a8e2cb7e1e5282035da7c298085fead3f14f8dd",
+      "ids": [
+        "lean4-hankel-cut-depth",
+        "lean4-moment-query-tree",
+        "lean4-smooth-walk-pursuit",
+        "lean4-unit-fraction-collisions",
+        "lean4-integral-fourier-symmetries",
+        "lean4-commuting-commutator-layers",
+        "lean4-shear-support-growth",
+        "lean4-adaptive-root-averaging",
+        "lean4-puncture-cover-wedge",
+        "lean4-unitary-pair-stabilizer",
+        "lean4-queue-orientation",
+        "lean4-tail-profile-timing",
+        "lean4-polynomial-fibre-algebra",
+        "lean4-skew-block-preservers",
+        "lean4-grid-pursuit-placement",
+        "lean4-rotated-product-proof"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r32",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T07:41:10+00:00",
+      "count": 19,
+      "sha256": "e14ffffe29a100e23158bc2317656ba1dc812eed1cb247e912c50e1787e88790",
+      "ids": [
+        "lean4-cyclic-square-payments",
+        "lean4-iterated-cesaro-cutoffs",
+        "lean4-midpoint-proof-length",
+        "lean4-cancellation-lemma-chain",
+        "lean4-factorial-split-gain",
+        "lean4-positive-orbit-subspace",
+        "lean4-glide-translation-periods",
+        "lean4-determinant-recurrence-periods",
+        "lean4-ordered-marginal-cuts",
+        "lean4-central-lift-symmetry",
+        "lean4-equivariant-sphere-module",
+        "lean4-nonprincipal-factor-symmetry",
+        "lean4-isotropic-cone-symmetries",
+        "lean4-tournament-triangle-route",
+        "lean4-compressed-distance-chain",
+        "lean4-shared-bernoulli-products",
+        "lean4-cosine-sign-splitting",
+        "lean4-associativity-word-proof",
+        "lean4-nested-row-frontier"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r32c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T07:41:10+00:00",
+      "count": 19,
+      "sha256": "e14ffffe29a100e23158bc2317656ba1dc812eed1cb247e912c50e1787e88790",
+      "ids": [
+        "lean4-cyclic-square-payments",
+        "lean4-iterated-cesaro-cutoffs",
+        "lean4-midpoint-proof-length",
+        "lean4-cancellation-lemma-chain",
+        "lean4-factorial-split-gain",
+        "lean4-positive-orbit-subspace",
+        "lean4-glide-translation-periods",
+        "lean4-determinant-recurrence-periods",
+        "lean4-ordered-marginal-cuts",
+        "lean4-central-lift-symmetry",
+        "lean4-equivariant-sphere-module",
+        "lean4-nonprincipal-factor-symmetry",
+        "lean4-isotropic-cone-symmetries",
+        "lean4-tournament-triangle-route",
+        "lean4-compressed-distance-chain",
+        "lean4-shared-bernoulli-products",
+        "lean4-cosine-sign-splitting",
+        "lean4-associativity-word-proof",
+        "lean4-nested-row-frontier"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r41",
+      "phase": "screen",
+      "frozen_utc": "2026-12-26T07:52:00+00:00",
+      "count": 11,
+      "sha256": "9d611474ead5deec2e9c54f7618d980a1ff9868d003be3d20b04f1b22829a636",
+      "ids": [
+        "aops4-switch-cube",
+        "aops4-switch-walk",
+        "aops4-switch-rational",
+        "hle4-switch-rails",
+        "hle4-switch-tree",
+        "hle4-switch-bags",
+        "lean4-switch-toll",
+        "lean4-switch-contraction",
+        "lean4-switch-propagation",
+        "paper4-switch-horizon",
+        "paper4-switch-increments"
+      ],
+      "complete": false
+    },
+    {
+      "name": "r41c",
+      "phase": "confirm",
+      "frozen_utc": "2026-12-26T07:52:00+00:00",
+      "count": 11,
+      "sha256": "9d611474ead5deec2e9c54f7618d980a1ff9868d003be3d20b04f1b22829a636",
+      "ids": [
+        "aops4-switch-cube",
+        "aops4-switch-walk",
+        "aops4-switch-rational",
+        "hle4-switch-rails",
+        "hle4-switch-tree",
+        "hle4-switch-bags",
+        "lean4-switch-toll",
+        "lean4-switch-contraction",
+        "lean4-switch-propagation",
+        "paper4-switch-horizon",
+        "paper4-switch-increments"
+      ],
+      "complete": false
     }
   ],
   "technical_retries": [
@@ -379,5 +578,5 @@
       "reason": "timeout"
     }
   ],
-  "responses_sha256": "782f1caa3dd771febe5b2b029c2527a93d0612e8ccca1e8cda6380cee06c180b"
+  "responses_sha256": "657240653ac6294427071e22195cb3114ab04d195320ba7b0fee72dc48f9e864"
 }

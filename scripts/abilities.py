@@ -22,6 +22,9 @@ FINGERPRINT = "3e8591e8cd152e8f82b4b3a0ade169e12e60f5f9337878e54e47232208479ccd"
 # from the same three summaries. Identified by the earlier edition-3 item number.
 READOUT = {250, 267, 276, 283, 354, 356, 357, 359, 368, 377, 391, 398, 407,
            413, 421, 426, 438, 466, 519, 520, 526, 533, 536, 581, 583}
+# The two later binary reviews agreed with every locked summary_task flag except
+# these additional positives. Store their full decisions as deltas, leaving labels intact.
+EXTRA_SUMMARY = {"type_u": {281, 292, 529, 537}, "type_v": {292, 529, 537}}
 
 
 def digest(text):
@@ -186,6 +189,23 @@ def coverage(items, rows, final):
     print("Adjudicated numbers", [i for i, t in enumerate(rows, 1) if "adjudication" in t])
 
 
+def summary_reviews(rows, cell):
+    population = {i for i, t in enumerate(rows) if t["label"] == "R"}
+    locked = {i for i in population if rows[i]["summary_task"]}
+    positives = []
+    for name, added in EXTRA_SUMMARY.items():
+        extra = {n - 1 for n in added}
+        require(extra <= population - locked, "Invalid binary review")
+        current = locked | extra
+        positives.append(current)
+        print(name, "summary", cell(current), "other R", cell(population - current))
+    u, v = positives
+    n = len(population)
+    same = n - len(u ^ v)
+    expected = (len(u) * len(v) + (n - len(u)) * (n - len(v))) / n ** 2
+    print("Binary reviewers", same, "/", n, "Cohen kappa", (same / n - expected) / (1 - expected))
+
+
 def profile(q, response):
     require(len(response) == 2 and set(response) <= q["options"].keys(), "Invalid answer pair")
     hits = response.count(q["gold"])
@@ -209,12 +229,17 @@ def pair_report(items, rows, answers, details=False):
     table = defaultdict(Counter)
     paired = Counter()
     edits = Counter()
+    per_condition = defaultdict(Counter)
     for source, pair in challenge.condition_pairs(items):
         (i, a), (j, b) = [lookup[q["id"]] for q in pair]
         key = a if a == b else "mixed"
         result = pair_type(pair, answers)
-        for group in ("all", source, key, "readout" if i in READOUT else "other_edits"):
+        subset = "readout" if i in READOUT else "other_edits"
+        for group in ("all", source, key, subset):
             table[group][result] += 1
+        for question in pair:
+            both, single, same, _ = profile(question, answers[question["id"]])
+            per_condition[subset].update(n=1, both=both, single=single, stable_wrong=same - both)
         q, r = pair
         edits["stem" if q["prefix"] == r["prefix"] else
               "prefix" if q["problem"] == r["problem"] else "both"] += 1
@@ -222,12 +247,17 @@ def pair_report(items, rows, answers, details=False):
         edits["permuted"] += q["options"] != r["options"]
         paired[sum(answers[q["id"]] == q["gold"] * 2 for q in pair)] += 1
         if details:
-            print(f"pair {i}/{j} {source} {a}/{b} {result}", "readout" if i in READOUT else "")
+            print(f"pair {i}/{j} {source} {a}/{b} {result} {subset}",
+                  [(z["gold"], answers[z["id"]]) for z in pair])
     print("Changes", dict(edits), "dual hits among the two conditions", dict(paired))
     require(sum(table["all"].values()) == 48, "Condition pairs changed")
     require(sum(table["readout"].values()) == len(READOUT) == 25, "Missing readout pairs")
     for key, counts in table.items():
         print("pairs", key, sum(counts.values()), dict(counts))
+    for key, counts in per_condition.items():
+        n, k = counts["n"], counts["both"]
+        print(key, "per condition", dict(counts),
+              "expected joint passes under uniform placement of k hits", k * (k - 1) / (2 * (n - 1)))
 
 
 def performance(items, rows, answers, final):
@@ -235,6 +265,7 @@ def performance(items, rows, answers, final):
     profiles = [profile(q, answers[q["id"]]) for q in items]
     strata = [challenge.group(q) for q in items]
     paired_ids = {q["id"] for _, pair in challenge.condition_pairs(items) for q in pair}
+    old_ids = {q["id"] for q in read(challenge.OFFICIAL)}
 
     def cell(indices):
         if not indices:
@@ -246,6 +277,14 @@ def performance(items, rows, answers, final):
         print("R, summary task" if flag else "R, other", cell(ids),
               "3-choice", cell([i for i in ids if len(items[i]["options"]) == 3]),
               "by source", {s: cell([i for i in ids if strata[i] == s]) for s in SOURCES})
+        print("  individual hits", sum(profiles[i][1] for i in ids),
+              "stable wrong", sum(profiles[i][2] - profiles[i][0] for i in ids),
+              "unanimous", cell([i for i in ids if len(set(vote_string(rows[i], final))) == 1]))
+        print("  retained", cell([i for i in ids if items[i]["id"] in old_ids]),
+              "added", cell([i for i in ids if items[i]["id"] not in old_ids]),
+              "outside pairs", cell([i for i in ids if items[i]["id"] not in paired_ids]))
+    print("All other tasks", cell([i for i, t in enumerate(rows) if not t.get("summary_task")]))
+    summary_reviews(rows, cell)
     for axis in ["all", *LABELS]:
         ids = [i for i, t in enumerate(rows) if axis == "all" or t["label"] == axis]
         stable = [i for i in ids if len(set(vote_string(rows[i], final))) == 1]

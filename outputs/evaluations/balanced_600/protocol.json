@@ -872,7 +872,7 @@
         "paper2-polarization-3",
         "paper2-cotangentchecks-2"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main02",
@@ -932,7 +932,7 @@
         "paper2-dropjets-3",
         "ps_paper09b_density"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main03",
@@ -1541,6 +1541,13 @@
       "block": "r11",
       "id": "aops4-four-at-a-time",
       "order": "rotated",
+      "reason": "timeout"
+    },
+    {
+      "failed_utc": "2026-12-26T12:02:57+00:00",
+      "block": "v4main03",
+      "id": "lc_r11_g2302_single_pair_statistic",
+      "order": "original",
       "reason": "timeout"
     }
   ],
@@ -2193,5 +2200,5 @@
     "v4main11",
     "v4main12"
   ],
-  "responses_sha256": "1af86593da01fbea49b75d9517e0e30b677e979dbb30bb0ffb345498e2997771"
+  "responses_sha256": "cf159f029250d16f0e730559b468742cbea7749f4d2dae573d8220bdd561512f"
 }

@@ -1232,7 +1232,7 @@
         "paper4-secondnormal",
         "paper2-uniform-regional-max-1"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main08",
@@ -1292,7 +1292,7 @@
         "ps_paper09a_valley",
         "paper3-oppositesplits-1"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main09",
@@ -1352,7 +1352,7 @@
         "paper2-resonantjet-2",
         "paper2-lampoverlap-1"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main10",
@@ -2200,5 +2200,5 @@
     "v4main11",
     "v4main12"
   ],
-  "responses_sha256": "b6c0099a1ceebbb5bca1b18b250abd2aa3553923dfdd30a82571bb86f375212f"
+  "responses_sha256": "50c7818fc58e4ec97e8764f0757158086d6ef6f1119252da6a156ddb11cc5ea9"
 }

@@ -244,6 +244,54 @@ def check_summary(entry, pool, labels, base, verbose):
     return {k: "Summary vote " + pairs[k] for k in sorted(population) if pairs[k] != "NN"}
 
 
+def feedback_flags(entry, pool, labels, base, verbose):
+    """Binary route diagnostic only. This is never an allocation variable."""
+    prior = {r["id"]: r for r in base["items"]}
+    population = {k for k, v in {**prior, **labels}.items() if v["label"] == "P"}
+    flags = {}
+    for i, p in enumerate(entry["panels"], 1):
+        name = f"f{i}"
+        require(
+            p["name"] == name
+            and p["raters"] == [f"feedback_{name}{x}" for x in "ab"]
+            and flags.keys().isdisjoint(p["votes"]),
+            "Repeated review",
+        )
+        require(
+            len({(challenge.group(pool[k]), pool[k]["problem_id"]) for k in p["votes"]}) == len(p["votes"]),
+            "Related conditions seen together",
+        )
+        for j, suffix in enumerate("ab"):
+            cards = summary_packet(p, pool, name + suffix)
+            content = json.dumps(cards, ensure_ascii=False, separators=(",", ":"))
+            require(
+                len(cards) == len(p["votes"]) and abilities.digest(content) == p["packet_sha256"][j],
+                "Changed route packet",
+            )
+        for k, votes in p["votes"].items():
+            require(
+                len(votes) == 2 and all(a in ("Y", "N") and len(r.strip()) >= 4 for a, r in votes),
+                "Invalid feedback vote " + k,
+            )
+            flags[k] = "".join(a for a, _ in votes)
+    require(flags.keys() == population and entry["rubric"], "Missing route review")
+    if verbose:
+        groups = Counter(flags.values())
+        n = len(flags)
+        observed = (groups["YY"] + groups["NN"]) / n
+        p, q = [sum(a[i] == "Y" for a in flags.values()) / n for i in (0, 1)]
+        chance = p * q + (1 - p) * (1 - q)
+        print(
+            "Feedback reviews",
+            dict(groups),
+            "observed",
+            observed,
+            "Cohen kappa",
+            (observed - chance) / (1 - chance) if chance < 1 else None,
+        )
+    return flags
+
+
 def check_external_sources(items, root):
     """Optional checks on a separate trajectory and paper cache, never on model inputs."""
     import gzip
@@ -705,6 +753,22 @@ def axis_report(items, rows, answers, extra, details=False):
     for flag in (True, False):
         part = [q for q, t in zip(items, rows) if t.get("summary_task") is flag]
         print("Summary" if flag else "Other R", counts(part))
+    feedback = json.loads(ANN.read_bytes())["feedback_reviews"]
+    flags = {k: "".join(v[0] for v in vals) for p in feedback["panels"] for k, vals in p["votes"].items()}
+    for flag in ("YY", "NN", "split"):
+        part = [
+            q
+            for q in items
+            if axes[q["id"]] == "P"
+            and (flags[q["id"]] == flag if flag != "split" else len(set(flags[q["id"]])) > 1)
+        ]
+        print(
+            "Feedback",
+            flag,
+            counts(part),
+            "by source",
+            {s: cell([q for q in part if challenge.group(q) == s]) for s in challenge.SOURCES},
+        )
     table = defaultdict(Counter)
     for src, pair in challenge.condition_pairs(items):
         a, b = pair
@@ -798,13 +862,25 @@ def verify(
     entry = ann.get("summary_reviews")
     if entry:
         exclusions = check_summary(entry, pool, labels, base, verbose)
+    feedback = ann.get("feedback_reviews")
+    if feedback:
+        feedback_flags(feedback, pool, labels, base, verbose)
     if plan["status"] != "screening":
-        require(entry is not None, "Missing summary reviews")
+        require(
+            entry is not None
+            and feedback
+            and timestr(feedback["created"]) <= timestr(plan["selected_utc"]),
+            "Missing subgroup reviews or post-lock annotation",
+        )
         check_selection(plan, ann, old, new, base, labels, exclusions, phases, reselect)
     else:
         require(not reselect and not phases["independent"], "Selection not frozen")
     if packet:
-        if packet in ("s4a", "s4b"):
+        if packet in ("f1a", "f1b", "f2a", "f2b"):
+            require(feedback is not None, "Feedback review unavailable")
+            print(feedback["rubric"])
+            cards = summary_packet(feedback["panels"][int(packet[1]) - 1], pool, packet)
+        elif packet in ("s4a", "s4b"):
             require(entry is not None, "No binary packet")
             print(entry["rubric"])
             cards = summary_packet(entry, pool, packet)

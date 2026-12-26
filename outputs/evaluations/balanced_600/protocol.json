@@ -7,7 +7,7 @@
   "context": "Fresh ephemeral read-only session per decision and order. Full prompts, no tools, web or delegation. Same rendering, rotation and scoring as in edition 3.",
   "previous_commit": "ab2fd075ac5fb393da7f5ef11fc772f184d3e86d",
   "previous_sha256": "f025696d4b28b361702b6b47b88dc6e7ee580620f4ff3d4ab1bd484f5b77959f",
-  "annotations_sha256": "74d2f143067cc38a612d23e909ee868494d8f927703ef2761debca5bbefa3934",
+  "annotations_sha256": "b6aa59d96d39028537a3fb811d560d846ae6d9039c6d8f911c4968b7c5d25a0e",
   "constraints": {
     "source_counts": {
       "AoPS": 180,
@@ -244,7 +244,7 @@
         "lean4-moving-average-cases",
         "lean4-ternary-product-height"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r22",
@@ -302,7 +302,7 @@
         "paper4-edgecovariance",
         "paper4-erasedcut"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r23",
@@ -370,7 +370,7 @@
         "aops4-coverage-commitment",
         "aops4-comparison-witness"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "r30",
@@ -578,5 +578,5 @@
       "reason": "timeout"
     }
   ],
-  "responses_sha256": "657240653ac6294427071e22195cb3114ab04d195320ba7b0fee72dc48f9e864"
+  "responses_sha256": "9dd48c43d9253dbe2759548066cb24f464dbade2601b78a305bce9660e091f43"
 }

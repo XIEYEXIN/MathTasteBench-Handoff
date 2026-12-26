@@ -6,16 +6,31 @@ Question fingerprints bind constants, actions and proof texts to these tests.
 """
 
 from collections import Counter
+from itertools import permutations
 
 
 def verify(items, assignment):
+    """Every permutation must accept the same action. Both incorrect keys must fail."""
     if not __debug__:
         raise RuntimeError("Certificate verification needs Python assertions enabled")
     counts = Counter()
     for q in items:
         unit = assignment[q["id"]]["unit"]
-        if CHECKS[unit](q) is False:
-            raise ValueError("Rejected certificate for " + q["id"])
+        check = CHECKS[unit]
+        answer = q["options"][q["gold"]]
+        assert tuple(q["options"]) == tuple("ABC")
+        for actions in permutations(q["options"].values()):
+            variant = dict(q, options=dict(zip("ABC", actions)), gold="ABC"[actions.index(answer)])
+            if check(variant) is False:
+                raise ValueError("Rejected a correct action in " + q["id"])
+        for key in q["options"]:
+            if key != q["gold"]:
+                try:
+                    invalid = check(dict(q, gold=key))
+                except (AssertionError, RuntimeError, ValueError):
+                    continue
+                if invalid is not False:
+                    raise ValueError("Accepted an incorrect action in " + q["id"])
         counts[unit] += 1
     print("Verified mathematical certificates:", sum(counts.values()), dict(counts))
     return counts
@@ -27,7 +42,6 @@ def _ap1():
     from functools import lru_cache
     from fractions import Fraction as F
     from math import gcd
-    from collections import Counter
 
     def firing(c):
         n = len(c)
@@ -1787,11 +1801,10 @@ def _pp1():
 
 def _ap2():
     """Exact finite proof searches for reasoning under a fixed rule of inference."""
-    from collections import Counter, defaultdict, deque
+    from collections import Counter, deque
     from math import isqrt, comb
     from itertools import product, combinations, combinations_with_replacement
     from functools import lru_cache
-    from fractions import Fraction as F
 
     def average(t):
         def ops(t):
@@ -2151,7 +2164,7 @@ def _lg2():
     from fractions import Fraction as F
     from functools import lru_cache
     from itertools import combinations, product, permutations
-    from math import comb, gcd, isqrt
+    from math import comb
 
     def _unit_schur_order():
         M = (
@@ -3338,7 +3351,7 @@ def _hh2():
     from functools import lru_cache
     from itertools import combinations, product, permutations
     from fractions import Fraction as F
-    from math import prod, comb
+    from math import comb
 
     def eq(a, b):
         if a != b:
@@ -3861,7 +3874,7 @@ def _hh2():
 
     def quaternion():
         # The last edge is stored as a numerator, with a common denominator sqrt(3).
-        one, i, j, k = (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)
+        i, j, k = (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)
 
         def star(u):
             a, b, c, d = u
@@ -4062,9 +4075,9 @@ def _hh2():
 
 def _ap3():
     """Local comparisons with delayed information and costs further down the proof."""
-    from math import gcd, isqrt
+    from math import gcd
     from functools import lru_cache
-    from itertools import combinations, permutations, product, combinations_with_replacement
+    from itertools import combinations, permutations, product
     from collections import Counter, defaultdict
     from fractions import Fraction as F
 
@@ -4277,11 +4290,10 @@ def _ap3():
 
 
 def _ap4():
-    from itertools import product, combinations, permutations
-    from collections import Counter, defaultdict
+    from itertools import combinations
+    from collections import Counter
     from functools import lru_cache
-    from fractions import Fraction as F
-    from math import prod, comb, gcd
+    from math import prod
 
     def radicals(S, n):
         base = (2, 3, 5, 7, 11, 13, 17, 19)[:n]
@@ -4348,7 +4360,6 @@ def _ap4():
 
     def cyclic_product(x, h, lengths):
         n = len(x)
-        T = sum(x)
 
         def factors(t):
             return tuple(sum((t + t)[i : i + l]) for i, l in enumerate(lengths))
@@ -4492,7 +4503,6 @@ def _ap4():
 def _lr3():
     from itertools import product, combinations
     from math import comb, gcd
-    from fractions import Fraction
 
     def _gram():
         # Exhaust all small representatives with image in K and D(H)=0.
@@ -4697,12 +4707,10 @@ def _lr3():
 def _lg3():
     """Standard-library certificates. Each result is indexed by the mathematical action text."""
     from fractions import Fraction as F
-    from itertools import combinations, permutations, product
+    from itertools import combinations, product
     from functools import lru_cache
     from collections import Counter, defaultdict
-    from math import comb, gcd, isqrt, prod
-    import json
-    from pathlib import Path
+    from math import prod
 
     def _hankel():
         c = (4, 2, 7, 3, 4, 1, 3, 3, 5, 3)
@@ -5222,7 +5230,7 @@ def _ls3():
     from fractions import Fraction as F
     from functools import lru_cache
     from itertools import combinations, permutations, product
-    from math import comb, factorial, gcd, prod
+    from math import comb
 
     @lru_cache(None)
     def _answers(name):
@@ -5956,7 +5964,6 @@ def _ls3():
 def _tp4():
     from itertools import combinations, permutations, product
     from collections import defaultdict
-    from math import comb
     from fractions import Fraction as F
     from functools import lru_cache
 

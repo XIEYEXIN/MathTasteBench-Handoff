@@ -1052,7 +1052,7 @@
         "paper2-takayama-2",
         "paper3-movingcenters-1"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main05",
@@ -1112,7 +1112,7 @@
         "paper2-equalizerdescent-1",
         "ps_paper09c_substitution"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main06",
@@ -2200,5 +2200,5 @@
     "v4main11",
     "v4main12"
   ],
-  "responses_sha256": "cf159f029250d16f0e730559b468742cbea7749f4d2dae573d8220bdd561512f"
+  "responses_sha256": "9aed92c25cd82bb348f847af5d6a07c3865f4cb31823c3073c346767ebe97929"
 }

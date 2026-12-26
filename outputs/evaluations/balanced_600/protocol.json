@@ -992,7 +992,7 @@
         "paper4-rainbowcommit",
         "paper2-referencegrid-3"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main04",
@@ -1172,7 +1172,7 @@
         "paper2-colonrepair-3",
         "paper4-collocation-growth"
       ],
-      "complete": false
+      "complete": true
     },
     {
       "name": "v4main07",
@@ -2200,5 +2200,5 @@
     "v4main11",
     "v4main12"
   ],
-  "responses_sha256": "9aed92c25cd82bb348f847af5d6a07c3865f4cb31823c3073c346767ebe97929"
+  "responses_sha256": "b6c0099a1ceebbb5bca1b18b250abd2aa3553923dfdd30a82571bb86f375212f"
 }

@@ -192,10 +192,33 @@ def question(db, uid, view="full"):
     return card(a, i, view)
 
 
+REVIEWS = ("blind", "audit", "alone", "permuted", "renamed")
+
+
+def display_card(db, uid, role):
+    from evaluate_paired import rotate
+    q = question(db, uid)
+    if role == "permuted":
+        return rotate(q)
+    if role == "renamed":
+        return dict(q, options=dict(zip("XYZ", q["options"].values())),
+                    gold="XYZ"[LABELS.index(q["gold"])])
+    return q
+
+
+def review_fields(raw, key, db, uid, role):
+    displayed = display_card(db, uid, role)
+    v = f.fields(raw, key, displayed, "audit" if role == "audit" else "blind")
+    if role in REVIEWS[2:]:
+        back = {val: k for k, val in question(db, uid)["options"].items()}
+        v["restored"] = back.get(displayed["options"].get(v.get("choice")))
+    return v
+
+
 def render(job, db, previous):
-    if job["role"] in ("blind", "audit"):
+    if job["role"] in REVIEWS:
         code = job["code"]
-        group = [question(db, k) for k in job["ids"]]
+        group = [display_card(db, k, job["role"]) for k in job["ids"]]
         old = None
         if job["role"] == "audit":
             old = {f.card_key(code, uid): previous[code, uid] for uid in job["ids"]}
@@ -205,7 +228,7 @@ def render(job, db, previous):
 
 def grade(job, db, reply, previous):
     role = job["role"]
-    if role not in ("blind", "audit"):
+    if role not in REVIEWS:
         return cli_answer(question(db, job["id"]), job["order"], job["view"], reply)
     code = job["code"]
     raw = "" if reply.get("invalid") else reply["raw"]
@@ -214,7 +237,7 @@ def grade(job, db, reply, previous):
         key = f.card_key(code, uid)
         if role == "blind":
             previous[code, uid] = f.keyed(raw, key)
-        result[uid] = f.fields(raw, key, question(db, uid), role)
+        result[uid] = review_fields(raw, key, db, uid, role)
     return result
 
 
@@ -291,11 +314,11 @@ def verify(ledger, cache=None):
     remaining, counted = {}, 0
     for b in ledger["batches"]:
         name, role = b["name"], b["role"]
-        require(name not in plans and role in ("blind", "audit", "dev", "control", "locked"), "Batch")
+        require(name not in plans and role in (*REVIEWS, "dev", "control", "locked"), "Batch")
         plans.add(name)
         created, scope = cohorts[b["cohort"]]
         require(created <= b["created"], "Batch predates registration")
-        review = role in ("blind", "audit")
+        review = role in REVIEWS
         require(b["model"] == (REVIEWER if review else SOL) and b["effort"] == "medium", "Model")
         require(signature([r["job"] for r in b["records"]]) == b["sha256"], "Plan")
         for pos, row in enumerate(b["records"], 1):
@@ -357,11 +380,16 @@ def verify(ledger, cache=None):
 def report(db, votes, answers, details):
     def labels(role, uid, key):
         return "".join(votes[role, uid].get(r, {}).get(key) or "?" for r in "xyz")
-    for role in ("blind", "audit"):
+    for role in REVIEWS:
         seq = [labels(role, uid, "primary") for uid in db]
         triples = [s for s in seq if "?" not in s]
         if not triples:
             continue
+        if role in REVIEWS[2:]:
+            for uid, t in zip(db, seq):
+                if t != "???":
+                    print("Reviewer control", role, uid, t, labels(role, uid, "choice"),
+                          "restored", labels(role, uid, "restored"))
         dist = Counter("".join(triples))
         p0 = sum((s[0] == s[1])+(s[0] == s[2])+(s[1] == s[2]) for s in triples)/(3*len(triples))
         pe = sum((n/(3*len(triples)))**2 for n in dist.values())

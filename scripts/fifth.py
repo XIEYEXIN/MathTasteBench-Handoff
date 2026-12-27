@@ -299,5 +299,137 @@ def check_start():
     print("CLI preflights", Counter((r["case"], r["code"]) for r in plan["probe"]["cli"]))
 
 
+def keyed(raw, key):
+    hits = [line.strip().strip("|").strip() for line in raw.splitlines() if key in line]
+    return "\n".join(hits) or "[No keyed response]"
+
+
+def fields(raw, key, q, role):
+    """Only use explicit votes. Keep omissions, including omitted risk flags, missing."""
+    import re
+    text = keyed(raw, key)
+    if "\n" in text or not text.startswith(key):
+        return {}
+    cols = [x.strip() for x in text.split("\t")]
+    if len(cols) == 1:
+        cols = text.split(None, 5 if role == "blind" else 6)
+    if len(cols) < 4 or cols[0] != key or cols[2] not in list(AXES + "MU"):
+        return {}
+    second = list(AXES + "-")
+    result = {"primary": cols[2], "secondary": cols[3] if cols[3] in second else None}
+    if role == "blind":
+        result["choice"] = cols[1] if cols[1] in [*q["options"], "?"] else None
+        index = 4 if result["secondary"] else 3
+        risk = cols[index] if len(cols) > index else ""
+        result["risk"] = risk if risk in ("OK", "TIE", "GAP", "CUE", "LOW", "UNC") else None
+        return result
+    result["risk"] = cols[1] if cols[1] in (
+        "OK", "TIE", "GAP", "WRONG", "CUE", "LOW", "UNC") else None
+    pos = 4 if result["secondary"] else 3
+    if len(cols) > pos and cols[pos] in q["options"] and cols[pos] != q["gold"]:
+        result["rival"] = cols[pos]
+    if len(cols) > pos+1 and cols[pos+1] in ("Y", "N", "?"):
+        result["need"] = cols[pos+1]
+    if result.get("need") == "Y" and len(cols) > pos+2:
+        quote = cols[pos+2]
+        if len(cols) == pos+3:
+            quote = re.split(r"\s+(?=[\u3400-\u9fff])", quote, 1)[0]
+        if 10 <= len(quote) <= 85 and quote in q["prefix"]:
+            result["anchor"] = quote
+            result["distance"] = len(q["prefix"]) - q["prefix"].rindex(quote) - len(quote)
+    return result
+
+
+def cards():
+    qs = baseline()[0] + pilots()
+    if (D / "questions.jsonl").exists():
+        qs += read(D / "questions.jsonl")
+    db = {q["id"]: q for q in qs}
+    require(len(db) == len(qs), "Duplicated study ID")
+    return db
+
+
+def reviews():
+    spec = obj(D / "protocol.json")["reviews"]
+    rows = (D / "reviews.jsonl").read_bytes()
+    require(digest(rows) == spec["sha256"], "Review file changed")
+    db = cards()
+    groups = defaultdict(list)
+    cache = {}
+    votes = defaultdict(dict)
+    agents = set()
+    usage, completed = Counter(), Counter()
+    for line in rows.splitlines():
+        row = json.loads(line)
+        j, batch = row["job"], row["batch"]
+        groups[batch].append(row)
+        if j["role"] == "blind" and "reply" in row:
+            require(j["code"] not in cache, "Duplicate blind session")
+            cache[j["code"]] = row["reply"]
+    require(groups.keys() == spec["plans"].keys(), "Changed review batches")
+    for name, rows in groups.items():
+        p = spec["plans"][name]
+        require(p["sha256"] == digest(encode([row["job"] for row in rows])) and
+                p["name"] == name and len(rows) == p["total"] and
+                sum(len(row.get("failures", [])) for row in rows) == p["failed_attempts"] and
+                [row["job"]["num"] for row in rows if "reply" not in row] == p["pending"] and
+                p["completed"] == p["total"] - len(p["pending"]), name)
+        for num, row in enumerate(rows, 1):
+            j = row["job"]
+            code, role = j["code"], j["role"]
+            series = code.rsplit("-", 1)[0]
+            require(code == f'{series}-{j["panel"]:03d}{j["rater"]}' and j["num"] == num
+                    and j["rater"] in ("x", "y", "z") and role in ("blind", "audit"), code)
+            qs = [db[uid] for uid in j["keys"].values()]
+            require({card_key(code, q["id"]): q["id"] for q in qs} == j["keys"], code)
+            previous = None
+            if role == "audit":
+                b = cache[code]
+                require(j["blind_num"] == b["num"] and j["blind_agent"] == b["agent"], code)
+                previous = {k: keyed(b["raw"], k) for k in j["keys"]}
+            require(digest(packet(qs, code, j["rubric"], previous)) == j["prompt_sha256"], code)
+            if "reply" not in row:
+                continue
+            r = row["reply"]
+            require(r["num"] == num and r["batch"] == name and r["model"] == p["model"]
+                    and r["effort"] == p["effort"] and r["started"] >= p["created"]
+                    and r["agent"] not in agents and r["usage"]["input_tokens"] >= j["tokens"]
+                    and j["prompt_sha256"] == r["prompt_sha256"] and not r.get("failure"), code)
+            agents.add(r["agent"])
+            usage.update(r["usage"])
+            completed[role] += 1
+            completed[role+"_cards"] += len(qs)
+            for key, uid in j["keys"].items():
+                t = votes[series, role, uid]
+                require(j["rater"] not in t, code)
+                t[j["rater"]] = fields(r["raw"], key, db[uid], role)
+    require(usage == spec["usage"] and completed == spec["completed"], "Workload mismatch")
+    return votes
+
+
+def majority(labels):
+    return next((a for a, n in Counter(labels).items() if n >= 2), "?")
+
+
+def review_report(votes):
+    old = {a["id"]: a["label"] for a in baseline()[1]}
+    for series, role in sorted({k[:2] for k in votes}):
+        pool = {uid: v for (s, r, uid), v in votes.items() if (s, r) == (series, role)}
+        triples = {uid: "".join(v[k]["primary"] for k in "xyz") for uid, v in pool.items()
+                   if len(v) == 3 and all("primary" in x for x in v.values())}
+        flat = [x for v in pool.values() for x in v.values()]
+        risks = Counter(v.get("risk") for v in flat)
+        print(series, role, len(flat), "individual", len(triples), "complete triples",
+              "missing primary", sum("primary" not in v for v in flat), "risk", dict(risks))
+        if not triples:
+            continue
+        a = abilities.agreement(list(triples.values()))
+        matrix = Counter(old.get(uid, "+") + majority(v) for uid, v in triples.items())
+        print(" unanimous", a["unanimous"], "Fleiss kappa", a["fleiss_kappa"],
+              "conflicts", a["disagreements"], "old to new", dict(sorted(matrix.items())))
+
+
 if __name__ == "__main__":
     check_start()
+    if (D / "reviews.jsonl").exists():
+        review_report(reviews())

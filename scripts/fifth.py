@@ -380,13 +380,31 @@ def reviews():
             require(j["code"] not in cache, "Duplicate blind session")
             cache[j["code"]] = row["reply"]
     require(groups.keys() == spec["plans"].keys(), "Changed review batches")
+    regrouping = obj(D / "protocol.json").get("regrouping", {})
+    for name, info in regrouping.items():
+        rows = groups[name]
+        planned = set()
+        for move in info["children"]:
+            retired = [r for r in rows if r["job"]["panel"] in move["panels"]]
+            require(retired and all("reply" not in r for r in retired), "Repeated successful panel")
+            numbers = {r["job"]["num"] for r in retired}
+            require(not planned & numbers, "Two replacements")
+            planned.update(numbers)
+            def coverage(batch):
+                return Counter((r["job"]["rubric"], r["job"]["role"], r["job"]["rater"], u)
+                               for r in batch for u in r["job"]["keys"].values())
+            require(coverage(retired) == coverage(groups[move["batch"]]), "Regrouped items changed")
+        require(sorted(planned) == spec["plans"][name]["superseded"] == info["superseded"], name)
     for name, rows in groups.items():
         p = spec["plans"][name]
+        retired = p.get("superseded", [])
+        require(not retired or name in regrouping, "Undocumented unlaunched batch")
         require(p["sha256"] == digest(encode([row["job"] for row in rows])) and
                 p["name"] == name and len(rows) == p["total"] and
                 sum(len(row.get("failures", [])) for row in rows) == p["failed_attempts"] and
-                [row["job"]["num"] for row in rows if "reply" not in row] == p["pending"] and
-                p["completed"] == p["total"] - len(p["pending"]), name)
+                [row["job"]["num"] for row in rows if "reply" not in row] ==
+                sorted(p["pending"] + retired) and
+                p["completed"] == p["total"] - len(p["pending"]) - len(retired), name)
         for num, row in enumerate(rows, 1):
             j = row["job"]
             code, role = j["code"], j["role"]
@@ -763,6 +781,11 @@ if __name__ == "__main__":
     if (D / "reviews.jsonl").exists():
         votes = reviews()
         review_report(votes)
+        if "traces_v4" in obj(D / "protocol.json"):
+            import fifth_selection
+            fifth_selection.provenance(votes, args.source_cache if args.sources else None)
+            if args.certificates:
+                fifth_selection.recheck()
     if (D / "responses.jsonl").exists():
         groups = paired_records()
         paired_report(groups)

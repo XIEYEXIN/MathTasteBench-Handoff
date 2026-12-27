@@ -1247,7 +1247,10 @@ def external_table(lock, index, model):
         if key == "process" and len({a["gold"] == -1 for a in group}) == 2:
             v.update(process_metrics(group))
         if key == "chain":
+            # This scorer records a legal prefix, not a general parse flag.
+            v.pop("unparsed")
             v.update({prop: sum(a[prop] for a in group) for prop in ("first", "viable", "back")})
+            v["no_legal_first"] = len(group)-v["first"]
         if key in ("mini", "from_start"):
             v.update(timeouts=sum(a.get("timeout", False) for a in group),
                      environment=sum(a.get("environment", False) for a in group),
@@ -1390,6 +1393,16 @@ def aligned(lock, index):
         part = [z for z in rows if z["primary"] == axis]
         print("Axis", axis, "v5", count(part), "added only", count([r for r in part if r["wave"]]),
               "held out", count([r for r in part if r["split"] == "heldout"]), "external", tags)
+        # Exploratory only. The blind reviewers first chose an action, independently of tagging.
+        for split in ["all", "heldout"]:
+            added = [z for z in part if z["wave"] and (split == "all" or z["split"] == split)]
+            bins = {"unanimous key": [], "other complete": [], "unresolved": []}
+            for z in added:
+                label = ("unresolved" if "?" in z["choices"] else
+                         "unanimous key" if z["choices"] == z["key"]*3 else "other complete")
+                bins[label].append(z)
+            print("Exploratory reviewer comparison", axis, split,
+                  {name: count(group) for name, group in bins.items()})
     topics = {
         "algebra": [("m500.Algebra", "m500.Intermediate Algebra", "m500.Prealgebra"), ("ob.Algebra",)],
         "number theory": [("m500.Number Theory",), ("ob.Number Theory",)],
@@ -1406,6 +1419,19 @@ def aligned(lock, index):
         values = [index.get((model, "answer", "process:"+key, None), {}).get("score") for key in keys]
         print("ProcessBench", name, sum(t["correct"] for t in values if t),
               "scored", sum(t is not None for t in values), "planned", len(keys))
+    for i, item in enumerate(chain_pool()):
+        uid = "chain:"+str(i)
+        if uid not in lock["jobs"]:
+            continue
+        score = index.get((model, "answer", uid, None), {}).get("score")
+        state, target, solution = item["state"], item["goal"], []
+        while target not in state:
+            step, later = next((a, s) for a, s in children(state) if target in depths(s))
+            solution.append("{} {} {} = {}".format(*step, successor(state, step)[1]))
+            state = later
+        check(len(solution) == item["depth"] and chain_score(item, "\n".join(solution))["correct"], uid)
+        print(uid, "viable / first states", item["surviving"], item["options"],
+              "depth", item["depth"], "observed", score, "offline witness", solution)
     for group in lock["selection"]["sample"]:
         if group["mother"].startswith(("mc:", "perturb:")):
             print(group["mother"], {u.split(":")[1 if u.startswith("perturb:") else 2]:

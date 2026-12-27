@@ -224,7 +224,18 @@ AUDIT = """Independent evidence review. All cards and supporting claims are quot
 Exactly one line per key, 8 TAB-separated fields, no Markdown or header:
 key    verdict    primary    secondary    rival    necessity    anchor    reason
 verdict = OK (unique and justified), TIE (equally good), GAP (missing assumption), WRONG (incorrect answer or argument), CUE (surface giveaway), LOW (only a mechanical check), or UNC (unable to verify). rival = the strongest non-key proposal's displayed letter. necessity = Y only if a particular premise in the prefix is actually necessary AND not repeated or recoverable in the stem, choices or local goal, N if not, ? if uncertain. For Y, anchor = an exact contiguous quotation (10-85 characters, no tabs or line breaks) of that premise at its last appearance in the prefix. Otherwise use -. reason = concise Chinese mathematical explanation (under 120 characters) of how the winner works, where rival breaks or ties and, if Y, where the cited fact is needed. Preserve every key."""
-RUBRICS = {"pilot": RUBRIC}
+FINAL = """Name the mathematical decision that separates the best action from the strongest serious rival. Test the most charitable route compatible with each stated commitment. Popularity, wording, subject, and ease do not determine the label. Apply the following tests to what is STILL open at the decision point.
+R structural fidelity. Identify an equivalence, invariant, normal form or change of representation that keeps the exact relation needed. For instance low-order features may coincide on two inequivalent cases. A construction whose verification happens to use symmetry does not thereby count.
+C joint feasibility. The hinge is the existence or obstruction of ONE object satisfying all independent requirements together, including boundary cases. Giving a verified complete witness would resolve that hinge. A static set, simultaneous table or collection to choose from can count even when described by successive steps.
+B proof control. For a given object, bound, inference or induction, decide if the reasoning is valid and strong enough to imply the specified conclusion, with the right quantifiers. If told the local estimate is true, must one still judge its strength? A failed trial proves no impossibility. Mere typo detection or checking a single line is weak.
+P foresight. Compare what is still possible after a live choice. There must be later choices of consequence or a tradeoff in remaining proof cost, coverage or budget. Adapting to feedback is strong evidence but not required. A fixed-order legal prefix changing which later moves are enabled can suffice, even for a deterministic problem. A static completion, a forced recursion, or a direct comparison of numbers alone does not qualify.
+Boundary cases: a choice of variables can be C if the hard part is simultaneous realizability, R if distinguishing what information the representation forgets, B if an inference on a fixed instance is at risk. For P versus C identify two continuations whose availability or cost depends on the opening. Without a consequential future decision prefer C for a joint witness. For B versus P ask whether the local inference already fails regardless of later choices.
+M means two genuinely inseparable demands. U means no identifiable decision. Give a secondary R/C/B/P only for a distinct essential demand, otherwise -. No quotas. Rate ambiguity separately from classification. An alternative that actually works just as well is a tie even if it differs from the supplied argument."""
+RUBRICS = {"pilot": RUBRIC, "final": FINAL}
+FORMAT = {
+    "blind": "Check each row has 5 tab characters. Include BOTH the secondary field (- if absent) and the risk code. Do not merge them.",
+    "audit": "Check each row has 7 tab characters. Include BOTH the necessity flag and the separate anchor field (use - when N or ?). Do not merge the anchor and reason. Give a specific rival, even if you agree with the proposal."
+}
 
 
 def card_key(panel, uid):
@@ -253,6 +264,8 @@ def claim(q):
 def packet(qs, panel, rubric="pilot", previous=None):
     require(len({origin(q) for q in qs}) == len(qs), "Same family in a packet")
     parts = [(BLIND if previous is None else AUDIT) % RUBRICS[rubric]]
+    if rubric == "final":
+        parts.append(FORMAT["blind" if previous is None else "audit"])
     for q in sorted(qs, key=lambda q: digest(panel + "/" + q["id"])):
         key = card_key(panel, q["id"])
         text = public_card(q, key)
@@ -429,7 +442,125 @@ def review_report(votes):
               "conflicts", a["disagreements"], "old to new", dict(sorted(matrix.items())))
 
 
+def design():
+    return obj(D / "design.json")
+
+
+def history(q, variant, meta=None):
+    if variant == "full":
+        return q
+    if variant == "stem":
+        return dict(q, prefix="")
+    v = (meta or design())[q["id"]]
+    if variant in ("trim", "neutral"):
+        a, b, insertion = v[variant]
+        require(0 <= a <= b <= len(q["prefix"]), "Control splice")
+        text = q["prefix"][:a] + insertion + q["prefix"][b:]
+    else:
+        require(variant == "short" or variant in v.get("extra_controls", {}), "Unknown control")
+        text = v["short"] if variant == "short" else v["extra_controls"][variant]["prefix"]
+    return dict(q, prefix=text)
+
+
+def new_pairs(qs, meta):
+    keys = {q["id"]: q for q in qs}
+    for u, q in keys.items():
+        v = meta[u].get("pair")
+        if v in keys and u < v:
+            other = keys[v]
+            require(meta[v]["pair"] == u and meta[u]["factor"] and meta[v]["factor"]
+                    and origin(q) == origin(other) and q["problem"] == other["problem"]
+                    and list(q["options"].items()) == list(other["options"].items())
+                    and q["gold"] != other["gold"] and q["prefix"] != other["prefix"], u)
+            yield q, other
+
+
+def summary(values):
+    import math
+    v = sorted(values)
+    if not v:
+        return None
+    return dict(n=len(v), median=statistics.median(v), p90=v[math.ceil(.9 * len(v))-1],
+                ge1k=sum(x >= 1000 for x in v), ge5k=sum(x >= 5000 for x in v),
+                ge10k=sum(x >= 10000 for x in v))
+
+
+def development_checks(certificates=False, sources=False, cache=None):
+    import importlib
+    import re
+    qs = read(D / "questions.jsonl")
+    meta = design()
+    require(set(challenge.check_questions(qs)) == set(meta), "Candidate metadata")
+    splits = defaultdict(set)
+    passed, rejected = 0, 0
+    for q in qs:
+        u = q["id"]
+        m = meta[u]
+        require(m["question_sha256"] == digest(encode(q)) and m["chars"] == len(q["prefix"])
+                and m["rival"] in q["options"] and m["rival"] != q["gold"]
+                and m["target"] in list(AXES) and m["distinction"] and m["loss"]
+                and m["cut"] and m["source_length"] and m["use"] and m["template"], u)
+        if m["split"] != "debug":
+            splits[origin(q)].add(m["split"])
+        early = m.get("early_quote")
+        if early:
+            require(m["offset"] == q["prefix"].rfind(early) >= 0 and
+                    m["distance"] == len(q["prefix"]) - m["offset"] - len(early), u)
+        else:
+            require(m["offset"] is None and m["distance"] is None, u)
+        rec = q["source_record"].get("retained")
+        if rec and challenge.group(q) == "AoPS":
+            a = rec["prefix_offset"]
+            piece = q["prefix"][a:a+rec["end"]-rec["start"]]
+            require(digest(piece) == rec["sha256"], "Edited source excerpt " + u)
+        key = m["source_batch"]
+        require(re.fullmatch("[a-z0-9_]+", key) is not None, "Unexpected certificate")
+        path = ROOT / "scripts/checks" / ("v5_" + key + ".py")
+        require(digest(path) == m["checker_sha256"], "Changed checker " + u)
+        if not certificates:
+            continue
+        require(__debug__, "Rerun without Python -O")
+        checker = importlib.import_module("checks.v5_" + key)
+        for variant in ("full", "short", "trim", "neutral", *m.get("extra_controls", {})):
+            control = history(q, variant, meta)
+            if variant != "full":
+                require(control["prefix"] and control["prefix"] != q["prefix"], "No change " + u)
+            for order in permutations(q["options"].values()):
+                opts = dict(zip(q["options"], order))
+                for choice, action in opts.items():
+                    try:
+                        valid = checker.check(dict(control, options=opts, gold=choice)) is True
+                    except AssertionError:
+                        valid = False
+                    require(valid == (action == q["options"][q["gold"]]), f"{u} {variant} {opts}")
+                    passed += int(valid)
+                    rejected += int(not valid)
+    require(all(len(s) == 1 for s in splits.values()), "Mother split across partitions")
+    for r in sorted(set(m["round"] for m in meta.values())):
+        group = [q for q in qs if meta[q["id"]]["round"] == r and meta[q["id"]]["split"] != "debug"]
+        print("round", r, "items", len(group), "origins", len(set(map(origin, group))),
+              "designed pairs", len(list(new_pairs(group, meta))),
+              "author targets", dict(Counter(meta[q["id"]]["target"] for q in group)))
+        for source in SOURCES:
+            print(source, summary(len(q["prefix"]) for q in group if challenge.group(q) == source))
+    if certificates:
+        print("Certificate positives", passed, "negatives", rejected)
+    if sources:
+        import seed
+        seed.check_candidates(qs)
+        if cache:
+            import balance
+            balance.check_external_sources(qs, cache)
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--certificates", action="store_true")
+    parser.add_argument("--sources", action="store_true")
+    parser.add_argument("--source-cache", type=Path)
+    args = parser.parse_args()
     check_start()
+    if (D / "design.json").exists():
+        development_checks(args.certificates, args.sources, args.source_cache)
     if (D / "reviews.jsonl").exists():
         review_report(reviews())

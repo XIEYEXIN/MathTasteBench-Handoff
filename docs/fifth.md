@@ -388,3 +388,7 @@ python -X utf8 scripts/fifth_external.py --root $cache --math-python $rt --libra
 在首个外测会话前固定 `--aligned` 的映射。题型对照按数据源分开报告，MATH-500 的 Algebra、Intermediate Algebra、Prealgebra 合为代数，其余数论和几何各用同名字段。Counting & Probability 的两题都要求计算概率，归在概率一行。OlympiadBench 的四个原子类分别列入代数、几何、数论、组合。Minerva 仅把微分方程和变换的四题列作分析近邻。天文和 Precalculus 单独保留，不为填齐表格而改类。
 
 ProcessBench 六个有错样本另按冻结前的人工阅读拆开。olympiadbench-195 的周期外推与 omnimath-606 的覆盖保证需要超出当前局部关系的论证。其余四项为展开、因数幂次边界、代入与算术错误。某一步可能同时有两类问题，拆分只作案例检查，不改官方标签。MATH-Perturb 逐组以 external.json 中的 rubric 复核解释，分开记录参考答案等价和方法是否适用。
+
+### 执行与断点
+
+Sol 先导的 11 个任务各取一份，全部收到有效作答。正式发题始于 15:12 UTC。先导使用 119,002 输入和 12,486 输出 token，有 4 个会话记录到 429 后重连成功。图同构得到合法完整的 30 点双射，Lean 证明检查通过，ChainSearch 无回退到达，ProcessBench 将一份标为全对的解答判为第 4 段错误。ProofBench 先导评分为 1 分，专家为 0 分。自然语言证明等盲审后再计分。先导属于冻结的 101 份，不与追加 90 份重复计数。全部外测记录保存在 [external.jsonl](../outputs/v5/external.jsonl)，空位只表示仍待作答或待评分。

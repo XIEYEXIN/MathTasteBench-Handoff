@@ -811,6 +811,8 @@ if __name__ == "__main__":
             if args.certificates:
                 fifth_selection.recheck()
                 fifth_selection.challenge_objections()
+                fifth_selection.spot_checks()
+                fifth_selection.review_edge_cases()
     if (D / "responses.jsonl").exists():
         groups = paired_records()
         paired_report(groups)

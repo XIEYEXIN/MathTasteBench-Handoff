@@ -437,4 +437,327 @@ def challenge_objections():
     triples = ["".join(z) for z in combinations("abcdf", 3) if "".join(z) != "adf"]
     for pairs, t in [(("ab", "bc"), "abd"), (("ac", "bc"), "abf")]:
         require(refute(("abc",), ("af", "bf", "df", "ef")+pairs, t), "Six-test obstruction")
-    print("Checked v4 65, 468, 498, 521 and projection, orbit and six-test objections")
+    # v4 76. Over one period, the convolution can only increase on shifting
+    # by a period. Borrowing at A^5 comes from A^6, not from a lower power.
+    margins = []
+    for option in f.baseline()[0][75]["options"].values():
+        r = [0]+list(map(int, re.search(r"\d{15}", option)[0]))*2
+        margins.append([sum(r[i]*r[k-i] for i in range(1, k))-2*max(1, r[k])
+                        for k in range(2, 17)])
+    require([min(m) >= 0 for m in margins] == [False, False, True], "Borrow obstruction")
+    for m in range(3, 13):
+        a = 10**m
+        z = a**3-2*a*a-2*a-1
+        require(sum(map(int, str(z*z))) == 9*m+16 and
+                z*z == (a-4)*a**5+6*a**3+8*a*a+4*a+1, "Borrow direction")
+    # v4 205. Two players have different move sets, including cases with no move.
+    @lru_cache(None)
+    def win(r, y, h, restricted):
+        return any(not win(r-x, x, h, not restricted) for x in range(1, min(r, 9)+1)
+                   if x != y and (not restricted or (r-x) % 11 == 0 or
+                                   (r-2*x) % 11 == 0 or (y and x+y == h)))
+    for h in [9, 10, 11]:
+        lose = [[r for r in range(1, 33) if not win(r, 0, h, t)] for t in (True, False)]
+        require(lose == [[11, 22, 32], [11, 22, 32] if h == 9 else [11, 22]], "Reply menu")
+
+    def mixed(rows):
+        records = defaultdict(set)
+        for key, answer in rows:
+            records[key].add(answer)
+        return len(records), sum(len(v) > 1 for v in records.values())
+    def partitions(n, lower=1):
+        if n == 0:
+            yield ()
+        for a in range(lower, n+1):
+            for p in partitions(n-a, a):
+                yield (a,)+p
+    parts = list(partitions(16))
+    images = Counter(tuple(sorted(len(range(i, z, 3)) for z in t for i in range(min(z, 3))))
+                     for t in parts)
+    require((len(parts), len(images), sum(v == 1 for v in images.values())) == (231, 34, 7),
+            "Cubic fibres")
+    keys = [[] for _ in range(3)]
+    for p in parts:
+        common = len(p), sum(min(i, j) for i in p for j in p)
+        for k, code in enumerate((sum(x >= 5 for x in p), sum(min(4, x) for x in p), p.count(4))):
+            keys[k].append(((common, code), images[p] == 1))
+    require([mixed(k)[0] for k in keys] == [197, 200, 200] and
+            [not mixed(k)[1] for k in keys] == [True, False, False], "Cubic classes")
+    keys = [[] for _ in range(3)]
+    for mask in combinations(range(14), 5):
+        word = tuple(int(i in mask) for i in range(14))
+        if word != min((w+w)[i:i+14] for w in (word, word[::-1]) for i in range(14)):
+            continue
+        def windows(n):
+            return [sum((word+word)[i:i+n]) for i in range(14)]
+        s3 = windows(3)
+        answer = sum(s3[i] == s3[(i+3) % 14] for i in range(14)) >= 2
+        common = windows(2).count(2), tuple(sorted(windows(4)))
+        for k, code in enumerate([tuple(sorted(windows(7))), sum((i+4) % 14 in mask for i in mask),
+                                  tuple(sorted(windows(5)))]):
+            keys[k].append(((common, code), answer))
+    require(len(keys[0]) == 79 and sum(v for _, v in keys[0]) == 78 and
+            [not mixed(k)[1] for k in keys] == [True, False, False], "Starts with overlap")
+    keys = [[] for _ in range(3)]
+    factors = [set(t) for n in (3, 4) for t in combinations(range(5), n)]
+    for family in combinations(factors, 8):
+        p = [sum(i in x for x in family) for i in range(5)]
+        if p != sorted(p) or min(p) < 4:
+            continue
+        movable = [x for x in family if all(p[i] > 4 for i in x)]
+        if len(movable) < 2:
+            continue
+        profiles = {tuple(sorted(p[i]-(i in x)-(i in y) for i in range(5)))
+                    for x, y in combinations(movable, 2) if all(p[i] > 5 for i in x & y)}
+        codes = [[sum(i in x for x in family if x not in movable) for i in range(5)],
+                 [len(x & y) for x, y in combinations(movable, 2)],
+                 [sum(p[i] == 5 for i in x) for x in movable]]
+        for k, code in enumerate(codes):
+            keys[k].append(((tuple(p), len(movable), tuple(sorted(code))), len(profiles) >= 2))
+    require(len(keys[0]) == 341 and sum(v for _, v in keys[0]) == 142 and
+            list(map(mixed, keys)) == [(35, 0), (35, 1), (33, 2)], "Two distinct profiles")
+    # Proof corrections: independently verify both constants and preserve old hashes.
+    from math import comb
+    pool = (1, 4, 5, 9, 11, 13, 14, 15)
+    triples = list(permutations(pool, 3))
+    require(len(triples) == 336 and sum(t[0] in (4, 5) for t in triples) == 84, "Fixed names")
+    coeffs = (4, -2, -6, 6, -1, 2, -3)
+    # c - (0,1,-1,-2,2,0,0) in orders 1,...,7
+    support = [sum(v*F(comb(r, j)*10**j, comb(10, j)*r**j)
+                   for j, v in enumerate(coeffs, 1)) for r in range(1, 11)]
+    require(support[-1] == 0 and min(support[:-1]) == support[3] == F(109, 336), "Face minimum")
+    print("Checked v4 65,76,205,421,440,465,468,498,521 and five new evidence objections")
+
+
+# Hand-coded subject only for unnamed or generic v4 topics. The original
+# subject (when present) remains part of the underlying frozen question.
+MANUAL_TOPICS = {
+    "geometry": (1, 2, 5, 15, 19, 22, 23, 26, 27, 28, 30, 32, 35, 47, 58, 100, 127,
+                 136, 143, 160, 169, 178, 181, 186, 190, 192, 199, 209, 243, 272, 273),
+    "inequalities": (4, 7, 8, 13, 14, 17, 18, 21, 25, 34, 36, 37, 38, 39, 44, 45, 46,
+                     48, 52, 59, 60, 69, 87, 92, 102, 116, 121, 135, 148, 156, 159, 167, 291),
+    "number theory": (3, 9, 20, 24, 29, 31, 33, 40, 42, 43, 66, 73, 77, 90, 91, 93, 98,
+                      108, 133, 134, 137, 141, 152, 166, 177, 194, 197, 203, 244, 264, 282, 289),
+    "algebra": (6, 115, 118, 158, 182, 184, 187, 188, 189, 196, 200, 202, 207, 223, 260,
+                274, 279, 281),
+    "combinatorics": (10, 11, 12, 16, 41, 53, 85, 88, 89, 94, 104, 124, 125, 145, 149, 154,
+                      157, 161, 170, 171, 174, 179, 183, 191, 193, 201, 205, 211, 213, 215, 216,
+                      221, 224, 232, 239, 241, 247, 251, 255, 258, 278, 295, 304, 309, 312),
+    "analysis": (119, 130, 185, 254, 265),
+    "probability": (212, 214, 225, 237, 257, 287),
+    "other": (195, 198),
+}
+
+
+def topic(q, index=None):
+    s = q.get("subject", "math").lower().replace("_", " ")
+    if s in ("math", "mathematics", ""):
+        tags = [k for k, v in MANUAL_TOPICS.items() if index in v]
+        require(len(tags) == 1, f"Unmapped subject {index}")
+        return tags[0]
+    for k, pattern in (
+        ("probability", "probability|random walk|stopping|inference|information theory|random graph"),
+        ("combinatorics", "combinator|ramsey|graph|game|partition|tree|discrete math|order theory"),
+        ("number theory", "number theory|divisor|integer polynomial"),
+        ("inequalities", "inequalit"),
+        ("geometry", "geometr|topology|homology"),
+        ("algebra", "algebra|ring theory|group|polynomial|representation|categor|functional equations|"
+                    "invariant|fibonacci|linear system|recurrence|finite differences"),
+        ("analysis", "analysis|dynamics|dynamical|spectral|sequence|optimization|approximation|"
+                     "operator|differential|inverse problems|control|prediction|ergodic")
+    ):
+        if re.search(pattern, s):
+            return k
+    raise ValueError(s)
+
+
+# Decisions are about validity, independently of whether a solver got the item right.
+# A cited audit objection is retained even when a proof resolves it.
+WITHDRAW = {
+    7: "At a vertex the displayed objective is undefined.",
+    23: "Tangent intersection can degenerate the orthocentre.",
+    28: "The competing coefficient route can use the null relation among vertices.",
+    41: "The looser reserve instruction permits the same selection and stopping rule.",
+    47: "Reflecting one tangent gives a second geometric construction of the centre.",
+    58: "The hypotheses do not exclude undefined circles on sidelines.",
+    136: "The universal polygon assertion needs a qualification or a request to refute it.",
+    149: "Selecting only the outer padding boundaries rescues the second construction.",
+    155: "A single small residue check suffices after substitution.",
+    185: "The allowed intermediate approximation policy leaves the rival ambiguous.",
+    193: "Separate projections could still be restricted to compatible neighbours.",
+    223: "Transfer after diagonal cancellation can also certify the needed rank.",
+    546: "The old reference grid is not stated to contain only the three permutations.",
+    558: "A reference already present can invalidate strict improvement.",
+}
+RESOLVED = {
+    65: "Direct product over every conjugate and exhaustive check of the seven-bit orders.",
+    76: "Borrow propagation goes towards higher powers, not toward A^4 from A^5.",
+    205: "With 4 remaining, moving 4 meets the first modular rule. Full game checked.",
+    213: "Rebuilt and deduplicated all 841 Cayley tables.",
+    421: "231 partitions, 34 cube images, exactly seven singleton inverse images.",
+    440: "Overlap allowed. Direct enumeration checks the exact 14-position rule.",
+    465: "The second test alone gives 142 positives. No coverage requirement imposed.",
+    224: "Recomputed all 624 records before the first complete return.",
+    468: "Checked parity and all suffix matchings on the three cited graphs.",
+    498: "Exponent sums give h3=h4 for insertion 64 and h2=h3 for 51.",
+    521: "Each rival has six pairwise disjoint feasible shift sets.",
+    "hle5-components-birch": "The rival admits an extra profile. The three identities allow "
+                             "exactly the parametrized profiles; see the realization in the key.",
+    "hle5-division-flint": "Recomputed common realizable divisions on all 16 policy leaves.",
+    "paper5-runs-inverse": "Bounded-depth recursion gives child heights (4,4) at index 4.",
+    "lean5-addition-errors-b": "The matching neglects previously charged pairs. After b, "
+                               "abd defeats every prediction. After c use abf.",
+    "lean5-orbit-batches-a": "Verified the given adaptive policy directly on all 64 rows.",
+    "aops5-projection-summit": "Independent backwards optimization confirms the three "
+                               "values, including 1936/194481 for b."
+}
+
+
+def panels(votes):
+    """Use exactly one complete final panel per card, never borrow a pilot vote."""
+    groups = defaultdict(set)
+    texts = {}
+    for row in read(D / "reviews.jsonl"):
+        j = row["job"]
+        if j["rubric"] != "final" or "reply" not in row:
+            continue
+        s = j["code"].rsplit("-", 1)[0]
+        for key, u in j["keys"].items():
+            groups[u].add(s)
+            if j["role"] == "audit":
+                texts[s, u, j["rater"]] = (j["code"], key, f.keyed(row["reply"]["raw"], key))
+    results = {}
+    for u, panels_used in groups.items():
+        candidates = []
+        for s in sorted(panels_used):
+            z = [votes.get((s, role, u), {}) for role in ("blind", "audit")]
+            if any(len(panel) != 3 or not all(v.get("primary") for v in panel.values())
+                   for panel in z) or not all(v.get("choice") for v in z[0].values()):
+                continue
+            candidates.append((s, *z))
+        if u in f.ERRATA:
+            require(panels_used <= {"new3o", "proof1"}, "Unexpected proof revision")
+            candidates = [r for r in candidates if r[0] == "proof1"]
+        require(len(candidates) <= 1, "Two valid panels for " + u)
+        if candidates:
+            s, blind, audit = candidates[0]
+            require(len(panels_used) == 1 or s.startswith("repair") or
+                    u in f.ERRATA and s == "proof1", "Unjustified replacement")
+            results[u] = s, blind, audit
+    return results, texts
+
+
+def classification(q, panel, texts, index):
+    u = q["id"]
+    s, blind, audit = panel
+    keys = "xyz"
+    votes = "".join(audit[k]["primary"] for k in keys)
+    initial = "".join(blind[k]["primary"] for k in keys)
+    group = f.majority(votes)
+    secondary = f.majority([v["secondary"] for v in audit.values() if
+                            v["primary"] == group and v["secondary"] in list(AXES)
+                            and v["secondary"] != group])
+    counts = Counter(z.get("risk") for z in audit.values())
+    rivals = Counter(z.get("rival") for z in audit.values() if z.get("rival"))
+    rival = min(rivals, key=lambda k: (-rivals[k], k)) if rivals else None
+    anchors = []
+    # Use each exact quote's last appearance. Repetition in the task, local goal
+    # or action text disqualifies it as evidence of historical necessity.
+    other = [q["problem"], q.get("local_goal", ""), *q["options"].values()]
+    for k in keys:
+        z = audit[k]
+        quote = z.get("anchor")
+        if quote and not any(quote in t for t in other):
+            anchors.append((z["distance"], k, quote))
+    anchors.sort(reverse=True)
+    # At least two independent quotes at least this far back. Does not require
+    # literal agreement on one quotation, nor prove minimal memory complexity.
+    distance = anchors[1][0] if len(anchors) > 1 else None
+    best = min(keys, key=lambda k: (
+        audit[k].get("rival") != rival, audit[k].get("risk") != "OK",
+        audit[k]["primary"] != group, k))
+    code, key, line = texts[s, u, best]
+    verdict = RESOLVED.get(index or u)
+    reason = WITHDRAW.get(index)
+    if not reason:
+        if group not in AXES:
+            reason = "No majority on one of R/C/B/P."
+        elif not rival:
+            reason = "No explicit competing action."
+        elif not verdict and any(counts[x] for x in ("TIE", "GAP", "WRONG", "CUE")):
+            reason = "Unresolved audit objection: " + "/".join(str(audit[k].get("risk")) for k in keys)
+        elif not verdict and counts["OK"] < 2:
+            reason = "Fewer than two positive evidence checks without adjudication."
+    return dict(panel=s, blind=initial, choices="".join(blind[k]["choice"] for k in keys),
+                audit=votes, primary=group, secondary=secondary if secondary in AXES else None,
+                verdicts=[audit[k].get("risk") for k in keys],
+                rival=rival, rival_votes=rivals.get(rival, 0),
+                rationale=[code, key, digest(line)], adjudication=verdict,
+                needs=[audit[k].get("need") for k in keys], anchors=anchors,
+                distance=distance, exclude=reason)
+
+
+def ledger(votes, paired, strict=True):
+    old, labels, alt = f.baseline()
+    ms = f.design()
+    new = read(D / "questions.jsonl")
+    proto = obj(D / "protocol.json")
+    studies, texts = panels(votes)
+    _, hold = check_split(votes)
+    dev_scores = f.historical_scores()
+    pending = []
+    rows = {}
+    partners = {}
+    for _, pair in f.challenge.condition_pairs(old):
+        a, b = (q["id"] for q in pair)
+        partners[a], partners[b] = b, a
+    for q, other in f.new_pairs(new, ms):
+        a, b = q["id"], other["id"]
+        partners[a], partners[b] = b, a
+    for i, q in enumerate(old + new, 1):
+        u = q["id"]
+        index = i if i <= len(old) else None
+        origin = mother(q)
+        ref = labels[i-1] if index else {}
+        trace = proto["traces_v4"].get(u)
+        m = ms.get(u, {})
+        split = "heldout" if origin in hold else "development"
+        why = proto["treatment"]["v4_skip"].get(str(index))
+        screen = None
+        if m.get("split") == "debug":
+            split, why = "debug", "Pilot-only card."
+        elif not index:
+            require(split == m["split"], "Unexpected development assignment " + u)
+        if split == "development" and not why:
+            if index:
+                score = dev_scores[u]
+            else:
+                score = paired.get(("screen"+str(m["round"]), "full", u))
+            if score and all(score.get(o) for o in f.ORDERS):
+                screen = "".join(score[o]["restored"] or "?" for o in f.ORDERS)
+            elif strict:
+                raise ValueError("Missing development pair " + u)
+        if u in studies:
+            result = classification(q, studies[u], texts, index)
+            if why:
+                result["exclude"] = why
+        else:
+            if not why:
+                pending.append(index or u)
+            result = dict(exclude=why or "Review incomplete.")
+        old_summary = ref.get("summary_votes")
+        data = dict(id=u, v4=index, source=origin[0], mother=origin[1], split=split,
+                    subject=topic(q, index), template=m.get("template") or q.get("family") or
+                    (q.get("method") or "unmodified detour"), width=len(q["options"]),
+                    key=q["gold"], origin_label=ref.get("label") or m.get("target"),
+                    prior_secondary=alt.get(u), summary_v4=old_summary,
+                    paired_with=partners.get(u), wave=m.get("round", 0),
+                    source_chars=trace["length"] if trace else m["source_length"],
+                    visible=trace["kind"] if trace else m["kind"],
+                    chars=len(q["prefix"]), tokens=trace["tokens"] if trace else m["tokens"],
+                    proposed_depth=m.get("depth"), design_distance=m.get("distance"),
+                    dev_restored=screen)
+        rows[u] = dict(data, **result)
+    if strict:
+        require(not pending, "Pending panels " + str(pending))
+    return rows, pending

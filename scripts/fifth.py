@@ -261,6 +261,25 @@ def claim(q):
     return encode(ev) if not isinstance(ev, str) else ev
 
 
+# Corrections affect supporting explanations only. Keep the audit prompt of
+# every already-completed panel byte-for-byte reproducible.
+SIGN_COUNTS = ("all 210 fixed name triples", "all 336 fixed name triples (84 starting with 4 or 5)")
+ERRATA = {
+    "aops5-signs-ivory": SIGN_COUNTS,
+    "aops5-signs-jasper": SIGN_COUNTS,
+    "aops5-face-holly": ("280204/531441 at r=9", "109/336 at r=4"),
+}
+
+
+def previous_question(q):
+    if q["id"] not in ERRATA:
+        return q
+    first, corrected = ERRATA[q["id"]]
+    why = q["preference_evidence"]
+    require(why.count(corrected) == 1 and first not in why, "Evidence version " + q["id"])
+    return dict(q, preference_evidence=why.replace(corrected, first))
+
+
 def packet(qs, panel, rubric="pilot", previous=None):
     require(len({origin(q) for q in qs}) == len(qs), "Same family in a packet")
     parts = [(BLIND if previous is None else AUDIT) % RUBRICS[rubric]]
@@ -271,7 +290,7 @@ def packet(qs, panel, rubric="pilot", previous=None):
         text = public_card(q, key)
         if previous is not None:
             text += (f"\nBlind entry {key}: {previous[key]}\nProposed answer: {q['gold']}"
-                     f"\nSupporting claim (verify it): {claim(q)}")
+                     f"\nSupporting claim (verify it): {claim(previous_question(q) if panel.startswith('new3o-') else q)}")
         parts.append(text)
     parts.append("Return only the requested tab-separated rows. Use every key exactly once.")
     return "\n\n".join(parts)
@@ -551,6 +570,11 @@ def development_checks(certificates=False, sources=False, cache=None):
                     m["distance"] == len(q["prefix"]) - m["offset"] - len(early), u)
         else:
             require(m["offset"] is None and m["distance"] is None, u)
+        if u in ERRATA:
+            prior = previous_question(q)
+            require(digest(encode(prior)) == m["previous_evidence_question_sha256"] and
+                    q["gold"] == prior["gold"] and all(prompt_for(q, o) == prompt_for(prior, o)
+                    for o in ORDERS), "Public card changed at evidence revision")
         rec = q["source_record"].get("retained")
         if rec and challenge.group(q) == "AoPS":
             a = rec["prefix_offset"]

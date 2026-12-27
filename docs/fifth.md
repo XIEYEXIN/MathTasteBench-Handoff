@@ -340,3 +340,9 @@ python -X utf8 scripts/fifth_external.py --root $cache --math-python $rt --libra
 ```
 
 换机器时，按清单 sources 的 repository 和 revision 取 files 中各相对路径，放入缓存的 来源键/input 下。只用相符的上游代码。parquet 先用装有 pyarrow 的 Python 运行 `scripts/fifth_external.py --root 缓存目录 --restore rows`，再用 MathConstruct 的环境运行 `scripts/fifth_external.py --root 缓存目录 --restore mc`。第三方依赖采用 Python 3.12、numpy 2.3.5、pydantic 2.14.3、sympy 1.14.0、antlr4-python3-runtime 4.11.1、pylatexenc 2.10、loguru。Perturb 另置优先库 sympy 1.13.2、regex 2024.11.6、lark 1.2.2。图去重使用 NetworkX。符号解析限定算术表达式，单题评分限时 60 秒。缓存和本地调度程序不提交到项目。
+
+### 预先固定的并列表
+
+在首个外测会话前固定 `--aligned` 的映射。题型对照按数据源分开报告，MATH-500 的 Algebra、Intermediate Algebra、Prealgebra 合为代数，其余数论和几何各用同名字段。Counting & Probability 的两题都要求计算概率，归在概率一行。OlympiadBench 的四个原子类分别列入代数、几何、数论、组合。Minerva 仅把微分方程和变换的四题列作分析近邻。天文和 Precalculus 单独保留，不为填齐表格而改类。
+
+ProcessBench 六个有错样本另按冻结前的人工阅读拆开。olympiadbench-195 的周期外推与 omnimath-606 的覆盖保证需要超出当前局部关系的论证。其余四项为展开、因数幂次边界、代入与算术错误。某一步可能同时有两类问题，拆分只作案例检查，不改官方标签。MATH-Perturb 逐组以 external.json 中的 rubric 复核解释，分开记录参考答案等价和方法是否适用。

@@ -1351,6 +1351,51 @@ def same_compilation(a, b):
     return all(a.get(k) == b.get(k) for k in fields)
 
 
+def aligned(lock, index):
+    """Descriptive margins only. Keep external metrics and denominators separate."""
+    import fifth_results as fr
+    model = "gpt-5.6-sol"
+    _, groups, rows = fr.check()
+    pairs, _, _, pending, _, _ = fr.recovery(rows)
+    check(not pending and len(pairs) == 600, "Missing incremental orders")
+    out = external_table(lock, index, model)
+    def hit(z):
+        return int(fr.both(pairs[z["id"]]))
+    def count(batch):
+        return sum(hit(z) for z in batch), len(batch)
+    def total(tags):
+        if any(key not in out for key in tags):
+            return None
+        return tuple(sum(out[tag][k] for tag in tags) for k in ("correct", "n"))
+    for axis, tags in lock["hypotheses"].items():
+        if axis not in fr.AXES:
+            continue
+        part = [z for z in rows if z["primary"] == axis]
+        print("Axis", axis, "v5", count(part), "added only", count([r for r in part if r["wave"]]),
+              "held out", count([r for r in part if r["split"] == "heldout"]), "external", tags)
+    topics = {
+        "algebra": [("m500.Algebra", "m500.Intermediate Algebra", "m500.Prealgebra"), ("ob.Algebra",)],
+        "number theory": [("m500.Number Theory",), ("ob.Number Theory",)],
+        "geometry": [("m500.Geometry",), ("ob.Geometry",)],
+        "combinatorics": [("ob.Combinatorics",)],
+        "probability": [("m500.Counting & Probability",)],
+        "analysis": [("ocw.math", "ocw.symbolic")],
+    }
+    for subject, columns in topics.items():
+        batch = [z for z in rows if z["subject"] == subject]
+        print("Subject", subject, "v5", count(batch), [(tags, total(tags)) for tags in columns])
+    for name, keys in (("unsupported scope or extrapolation", {"olympiadbench-195", "omnimath-606"}),
+                       ("local steps", set(lock["process_errors"])-{"olympiadbench-195", "omnimath-606"})):
+        values = [index.get((model, "answer", "process:"+key, None), {}).get("score") for key in keys]
+        print("ProcessBench", name, sum(t["correct"] for t in values if t),
+              "scored", sum(t is not None for t in values), "planned", len(keys))
+    for group in lock["selection"]["sample"]:
+        if group["mother"].startswith(("mc:", "perturb:")):
+            print(group["mother"], {u.split(":")[1 if u.startswith("perturb:") else 2]:
+                  index.get((model, "answer", u, None), {}).get("score", {}).get("correct")
+                  for u in group["ids"]})
+
+
 def main():
     import argparse
     import sys
@@ -1364,6 +1409,7 @@ def main():
     p.add_argument("--lean", type=Path)
     p.add_argument("--mathlib", type=Path)
     p.add_argument("--detail", action="store_true")
+    p.add_argument("--aligned", action="store_true")
     a = p.parse_args()
     root = a.root.resolve() if a.root else None
     if a.math_worker:
@@ -1385,6 +1431,14 @@ def main():
         print("Validated source hashes, components, stratification, tests and prompts", len(data))
     records = list(stream(RECORDS)) if RECORDS.is_file() else []
     index = index_records(lock, records, root, data)
+    protocol = load(OUT/"protocol.json")
+    if "external" in protocol:
+        m = protocol["external"]
+        check(m["lock"] == EXTERNAL_SHA and sha(RECORDS) == m["sha256"], "External log changed")
+        for model, doc in m["coverage"].items():
+            summary = external_table(lock, index, model)
+            check(summary["tokens"] == doc["tokens"] and doc["scored"] == summary["scored"]
+                  and doc["missing"] == len(summary["missing"]), "External coverage")
     print("External lock", EXTERNAL_SHA, len(lock["jobs"]), "pilot", lock["pilot"])
     print("Records", len(records), sha(RECORDS) if RECORDS.is_file() else None)
     if a.lean or a.math_python:
@@ -1406,7 +1460,13 @@ def main():
                 continue
             replayed[key] += 1
         print("Rescored", dict(replayed))
+    if a.aligned:
+        aligned(lock, index)
     for model in lock["protocol_notes"]["models"]:
+        if "ext5-"+model.rsplit("-", 1)[-1] in protocol.get("incremental", {}).get("retired", []):
+            check(all(key[0] != model for key in index), "Cancelled comparator used")
+            print(model, "cancelled before evaluation")
+            continue
         out = external_table(lock, index, model)
         print(model, "scored", out["scored"], "unscored", len(out["missing"]),
               "technical failures", out["failed_attempts"], "invalid", out["invalid"])

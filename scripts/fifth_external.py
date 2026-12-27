@@ -1371,6 +1371,32 @@ def ocw_delimiters(lock, data, root, rec, python, library, perturb):
     print("OCW post-hoc outer delimiters", uid, "as scored", original, "diagnostic", result)
 
 
+def tournament_display(lock, data, root, rec, python, library, perturb):
+    """Post-hoc check of all complete round lists, without changing the stored answers."""
+    uid = rec["job"]["id"]
+    if not uid.startswith("mc:imo_shortlist/2006_c5:"):
+        return
+    params = data[uid]["params"]
+    n, k = params["n"], params["k"]
+    value = box(valid_text(rec["reply"])) or ""
+    group = re.fullmatch(r"\\begin\{gathered\}(.*?)\\end\{gathered\}", value, re.S)
+    body = group[1] if group else value
+    # A row separator can only follow an existing comma. Never insert values or punctuation.
+    body = re.sub(r"(?<=,)\s*\\(?:\\|\s)\s*(?=\()", "", body)
+    if not re.fullmatch(r"\s*\(\s*\d+(?:\s*,\s*\d+)*\s*\)(?:\s*,\s*\(\s*\d+(?:\s*,\s*\d+)*\s*\))*\s*", body):
+        print("Tournament diagnostic: unsupported layout", uid)
+        return
+    rows = [[int(v)-1 for v in row.split(",")] for row in re.findall(r"\(([^()]+)\)", body)]
+    ok = (len(rows) == k and all(len(row) == n for row in rows)
+          and all(0 <= a[i] < n and a[i] != i and a[a[i]] == i for a in rows for i in range(n))
+          and all(len({a[i] for a in rows}) == k for i in range(n))
+          and all(a[b[i]] == b[a[i]] for i in range(n) for a in rows for b in rows))
+    alt = dict(rec, reply=dict(rec["reply"], raw="\\boxed{"+body.strip()+"}"))
+    result = isolated_math(root, lock, data, alt, python, library, perturb)
+    print("Tournament display sensitivity", uid, "original", rec["score"], "integer checks", ok,
+          "display-free", result)
+
+
 def aligned(lock, index):
     """Descriptive margins only. Keep external metrics and denominators separate."""
     import fifth_results as fr
@@ -1499,6 +1525,10 @@ def main():
                                     a.library and a.library.resolve(),
                                     a.perturb_library and a.perturb_library.resolve())
                 check(r["score"] == ans, r["job"])
+                if key == "mc":
+                    tournament_display(lock, data, root, r, a.math_python.resolve(),
+                                       a.library and a.library.resolve(),
+                                       a.perturb_library and a.perturb_library.resolve())
                 if key == "ocw":
                     ocw_delimiters(lock, data, root, r, a.math_python.resolve(),
                                    a.library and a.library.resolve(),

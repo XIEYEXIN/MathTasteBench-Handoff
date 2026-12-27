@@ -629,6 +629,14 @@ def path_ranks():
     for code, tally, pair in [("R1 R3 R3 B3 B3 R6 B9", 37, (3, 4)),
                               ("R1 R3 B3 B3 R4 R6 B8", 35, (3, 3))]:
         require(evaluate(code.split()) == (fixed+[pair], tally), "Path witness")
+    # Explicit witnesses for the four contested relaxations. Only rank at step 3 is free.
+    for tally, pair, code in [(35, (2, 4), "R1 R2 R3 R4 B4 B7 B7"),
+                              (35, (3, 4), "R1 R2 R2 R5 B5 B6 B7"),
+                              (37, (2, 4), "R1 R2 R3 R4 B4 B5 B9"),
+                              (37, (3, 3), "R1 R2 B3 R4 B4 R5 B9")]:
+        values, score = evaluate(code.split())
+        require(values[:3] == fixed[:3] and values[3] != fixed[3] and
+                values[4] == pair and score == tally, "Relaxed witness")
     return [[i for i, k in enumerate(options) if t in all_logs[k]] for t in (37, 35)]
 
 
@@ -837,6 +845,7 @@ def validate(a, cache=None):
 
 LOCKS = {  # SHA-256 of each pre-Sol manifest
     "hold-01": "976cbbfab834240fb707cf028691b51640e05cbaea83b1edef1c9cbd85a356e5",
+    "hold-02": "10f6aa07018ff7c9ec58f596665d5577e741519b92f6ef2fed5092109cfec5d6",
 }
 
 
@@ -1027,6 +1036,10 @@ def verify(ledger, cache=None):
         panel = locked_panel(ledger, votes, h["name"], h["cohorts"], h["batches"], h["frozen_at"])
         require(panel == h and signature(panel) == LOCKS[h["name"]], "Changed assessment")
         print(h["name"], "frozen", len(h["ids"]), "of", 2*len(h["panels"]), "held out", signature(h))
+        done = [answers.get(("locked", k, "full"), {}) for k in h["ids"]]
+        correct = Counter(sum(z["correct"] for z in t.values()) for t in done if len(t) == 2)
+        print(h["name"], "both/one/neither", [correct[i] for i in (2, 1, 0)],
+              "pending orders", 2*len(done)-sum(map(len, done)))
     recorded = [e for e in ledger["quota"] if "cumulative" in e]
     if recorded:
         require(recorded[-1]["cumulative"] == dict(use), "Usage")

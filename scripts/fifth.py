@@ -265,6 +265,8 @@ def claim(q):
 # every already-completed panel byte-for-byte reproducible.
 SIGN_COUNTS = ("all 210 fixed name triples", "all 336 fixed name triples (84 starting with 4 or 5)")
 ERRATA = {
+    "lean5-latin-tail-3": ("2301/1230/3012/0123, 1230/0123/2301/3012",
+                           "2301/3012/1230/0123, 1230/0123/3012/2301"),
     "aops5-signs-ivory": SIGN_COUNTS,
     "aops5-signs-jasper": SIGN_COUNTS,
     "aops5-face-holly": ("280204/531441 at r=9", "109/336 at r=4"),
@@ -290,7 +292,7 @@ def packet(qs, panel, rubric="pilot", previous=None):
         text = public_card(q, key)
         if previous is not None:
             text += (f"\nBlind entry {key}: {previous[key]}\nProposed answer: {q['gold']}"
-                     f"\nSupporting claim (verify it): {claim(previous_question(q) if panel.startswith('new3o-') else q)}")
+                     f"\nSupporting claim (verify it): {claim(previous_question(q) if panel.startswith(('new3o-', 'new4l-')) else q)}")
         parts.append(text)
     parts.append("Return only the requested tab-separated rows. Use every key exactly once.")
     return "\n\n".join(parts)
@@ -796,6 +798,7 @@ def diagnostic_report(groups, votes):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--certificates", action="store_true")
+    parser.add_argument("--reselect", action="store_true", help="Re-solve the frozen v5 allocation")
     parser.add_argument("--sources", action="store_true")
     parser.add_argument("--source-cache", type=Path)
     args = parser.parse_args()
@@ -817,3 +820,8 @@ if __name__ == "__main__":
         groups = paired_records()
         paired_report(groups)
         diagnostic_report(groups, votes)
+        if (D / "candidate.json").exists():
+            import fifth_selection
+            selected = fifth_selection.verify(votes, groups, args.reselect)
+        else:
+            require(not args.reselect, "Missing locked candidate")

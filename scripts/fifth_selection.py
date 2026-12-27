@@ -574,12 +574,16 @@ def topic(q, index=None):
 # Decisions are about validity, independently of whether a solver got the item right.
 # A cited audit objection is retained even when a proof resolves it.
 WITHDRAW = {
+    182: "A decorated orbit can also realize the required opposing corners.",
+    202: "The statement is existential, while the evidence tests a uniform bound.",
     160: "The finite concurrence conclusion fails for d=1 and c unequal to 1.",
     192: "A gluing argument with compatible levels could also work.",
     200: "Reviewers found a second route that works under the stated rules.",
     209: "The evidence omits the (7,24) realization of length 25 from its case split.",
     279: "The table of ordered homomorphism counts fails independent review.",
-    368: "The evidence imposes an extra range cutoff not asked in the public question.",
+    368: "The evidence names both tests. Readers treated them as a conjunction. On the "
+         "requested test alone, A is unique with 40 positives.",
+    472: "Same ambiguity as 368. On the range test alone, C is unique with 28 positives.",
     181: "A keyboard on each black key does not specify how much of the key it covers.",
     507: "Bitset widths by public option are 37,38,37. B is correct but the order "
          "of values in the supplied warrant misled evidence reviewers.",
@@ -653,13 +657,14 @@ def panels(votes):
                 continue
             candidates.append((s, *z))
         if u in f.ERRATA:
-            require(panels_used <= {"new3o", "proof1"}, "Unexpected proof revision")
-            candidates = [r for r in candidates if r[0] == "proof1"]
+            first, revision = ("new4l", "proof2") if u == "lean5-latin-tail-3" else ("new3o", "proof1")
+            require(panels_used <= {first, revision}, "Unexpected proof revision")
+            candidates = [r for r in candidates if r[0] == revision]
         require(len(candidates) <= 1, "Two valid panels for " + u)
         if candidates:
             s, blind, audit = candidates[0]
             require(len(panels_used) == 1 or s.startswith("repair") or
-                    u in f.ERRATA and s == "proof1", "Unjustified replacement")
+                    u in f.ERRATA and s in ("proof1", "proof2"), "Unjustified replacement")
             results[u] = s, blind, audit
     return results, texts
 
@@ -691,7 +696,7 @@ def classification(q, panel, texts, index):
     # literal agreement on one quotation, nor prove minimal memory complexity.
     distance = anchors[1][0] if len(anchors) > 1 else None
     best = min(keys, key=lambda k: (
-        audit[k].get("rival") != rival, audit[k].get("risk") != "OK",
+        audit[k].get("risk") != "OK", audit[k].get("rival") != rival,
         audit[k]["primary"] != group, k))
     code, key, line = texts[s, u, best]
     verdict = RESOLVED.get(index or u)
@@ -809,13 +814,25 @@ N 不要求这种路线判断，包括静态构造、单个估计的有效性或
 def format_review(db, strict=False):
     proto = obj(D / "protocol.json").get("formats", {})
     voters = defaultdict(dict)
-    agents = set()
+    agents = {r["agent"] for src in ("reviews.jsonl", "responses.jsonl")
+              for row in read(D / src)
+              for r in [row.get("reply", {}), row.get("overlap", {}), *row.get("failures", [])]
+              if "agent" in r}
     for block, pack in proto.items():
         plan = pack["plan"]
         require(plan["name"] == block and plan["sha256"] == digest(encode(plan["jobs"])),
                 "Template review plan")
         results = {r["num"]: r for r in pack["replies"]}
-        require(len(results) == len(pack["replies"]), "Repeated format check")
+        require(len(results) == len(pack["replies"]) and plan["model"] == "gpt-6.2-sol" and
+                plan["effort"] == "medium" and
+                results.keys() <= {j["num"] for j in plan["jobs"]}, "Format plan")
+        for r in pack["failures"]:
+            require(r.get("failure") and r["batch"] == block and
+                    plan["jobs"][r["num"]-1]["prompt_sha256"] == r["prompt_sha256"],
+                    "Unassigned format failure")
+            if "agent" in r:
+                require(r["agent"] not in agents, "Repeated technical failure")
+                agents.add(r["agent"])
         for j in plan["jobs"]:
             code = j["code"]
             qs = [db[k] for k in j["ids"]]
@@ -919,12 +936,12 @@ def conditions(pool):
                   lambda z: z["source"] == source and z["width"] == 3 and z["key"] == letter,
                   (size-binary)//3-5, (size-binary+2)//3+5)
     for letter in "ABC":
-        count("ternary key "+letter, lambda z: z["width"] == 3 and z["key"] == letter, 176, 178)
-    count("binary A", lambda z: z["width"] == 2 and z["key"] == "A", 32, 37)
-    count("new", lambda z: z["wave"], 112, 180)
+        count("ternary key "+letter, lambda z: z["width"] == 3 and z["key"] == letter, 177)
+    count("binary A", lambda z: z["width"] == 2 and z["key"] == "A", 34, 35)
+    count("new", lambda z: z["wave"], 112, 162)
     count("summary", lambda z: z["primary"] == "R" and z["summary"], 0, 22)
     count("new flips", lambda z: z["wave"] and z["paired_with"], 68, 110)
-    count("old flips", lambda z: not z["wave"] and z["paired_with"], 44, 96)
+    count("old flips", lambda z: not z["wave"] and z["paired_with"], 46, 96)
     count("new long P", lambda z: z["wave"] and z["chars"] >= 5000 and
           z["primary"] == "P", 4, 60)
     count("new long Lean", lambda z: z["wave"] and z["chars"] >= 5000 and
@@ -1111,4 +1128,192 @@ def review_edge_cases():
         if not i:
             require([sum(v == [j] and 3 in s for s, v in rules.items()) for j in range(3, 8)]
                     == [3, 1, 2, 1, 1] and sum(not v for v in rules.values()) == 3, "Near misses")
-    print("Checked prescribed hits on all representatives and 140 grid runs")
+    # Check the printed witness too. Enumerating valid completions alone cannot
+    # reveal a transcription error in the supporting table.
+    for q in read(D / "questions.jsonl"):
+        if q["id"].startswith("lean5-latin-tail-"):
+            raw = f.claim(q).split("columns z is ")[1].split(". ")[0]
+            layers = ["0123/1230/2301/3012"] + raw.split(", ")
+            x = [[list(map(int, v)) for v in row.split("/")] for row in layers]
+            for j in range(4):
+                for k in range(4):
+                    require(all(set(row) == set(range(4)) for row in (
+                        [x[j][k][a] for a in range(4)], [x[j][a][k] for a in range(4)],
+                        [x[a][j][k] for a in range(4)])), "Non-Latin witness")
+            require(x[1][0][0] == int(q["id"][-1]) and
+                    (x[1][2][1], x[2][0][2], x[3][3][0]) ==
+                    {"A": (2, 3, 0), "C": (1, 0, 2)}[q["gold"]], "Witness observation")
+    # Evaluate the two distinct questions separately, using actual fractions.
+    from fractions import Fraction
+    from itertools import permutations
+    def averages(x):
+        return tuple(Fraction(a+b, 2) for a, b in zip(x, x[1:]+x[:1]))
+    groups = [[defaultdict(set) for _ in range(3)] for _ in range(2)]
+    n = Counter()
+    for rest in permutations(range(2, 13, 2), 5):
+        if rest[0] > rest[-1]:
+            continue
+        x = (0,) + rest
+        y = averages(x)
+        z = averages(y)
+        w = averages(z)
+        key = max(y)-min(y), sum(a*a for a in z)
+        d = [abs(a-b) for a, b in zip(x, x[1:]+x[:1])]
+        for j, event in enumerate((all(a.denominator != 1 for a in w), max(w)-min(w) < 2)):
+            n[j] += event
+            for table, val in zip(groups[j], [max(d), sum(a*a for a in d), len(set(z))]):
+                table[key, val].add(event)
+    require(n == {0: 40, 1: 28} and [[sum(len(v) > 1 for v in t.values()) for t in row]
+            for row in groups] == [[0, 2, 1], [4, 2, 0]], "Separate circular averages")
+    print("Checked prescribed hits, 140 grid runs, Latin cubes and two circular averages")
+
+
+LOCK = D / "candidate.json"
+RUNS = {"v5-sol": "gpt-5.6-sol", "v5-terra": "gpt-5.6-terra"}
+
+
+def assigned(rows, chosen):
+    """Keep v4 positions for unchanged cards. Match within source x width for insertions."""
+    old = [q["id"] for q in f.baseline()[0]]
+    new = chosen - set(old)
+    pool = set(old) - chosen
+    require(len(new) == len(pool), "Replacement count")
+    pairs = {}
+    def cell(u):
+        return rows[u]["source"], rows[u]["width"]
+    for stage in ("mother", "primary", "source"):
+        for u in sorted(new - set(pairs)):
+            options = [v for v in pool if cell(u) == cell(v)]
+            k = {"mother": "mother", "primary": "origin_label"}.get(stage)
+            if k:
+                value = rows[u]["mother"] if k == "mother" else rows[u]["primary"]
+                options = [v for v in options if rows[v][k] == value]
+            if options:
+                v = min(options, key=lambda w: rows[w]["v4"])
+                pool.remove(v)
+                pairs[u] = v
+    require(not pool, "Incompatible replacement slots")
+    replacements = {v: u for u, v in pairs.items()}
+    return [replacements.get(v, v) for v in old], replacements
+
+
+def span(s, t):
+    """Minimal single replacement on the original strings and exact common suffix."""
+    a = 0
+    while a < min(len(s), len(t)) and s[a] == t[a]:
+        a += 1
+    n = 0
+    while n < min(len(s), len(t))-a and s[-1-n] == t[-1-n]:
+        n += 1
+    return dict(start=a, end=len(s)-n, substituted=t[a:len(t)-n], suffix=n)
+
+
+def records(rows, chosen):
+    ids, changes = assigned(rows, chosen)
+    rev = {v: k for k, v in changes.items()}
+    pos = {u: k for k, u in enumerate(ids, 1)}
+    db = f.cards()
+    ms = f.design()
+    pool = eligible(rows)
+    out = []
+    for u, item in rows.items():
+        row = dict(item)
+        row["v5"] = pos.get(u)
+        row["replaces"] = rev.get(u)
+        row["replaced_by"] = changes.get(u)
+        row["warrant_sha256"] = digest(encode(f.claim(db[u])))
+        row["allocation_terms"] = cost(row) if u in pool else None
+        other = row["paired_with"]
+        if u in chosen:
+            row["status"] = "new" if u in rev else "retained"
+        elif row["exclude"]:
+            row["status"] = "excluded"
+        elif u not in pool:
+            row["status"] = "partner excluded"
+        else:
+            row["status"] = "allocation"
+        if other:
+            q, r = db[u], db[other]
+            d = span(q["prefix"], r["prefix"])
+            row["contrast"] = {k: v for k, v in d.items() if k != "substituted"}
+            row["contrast"]["mate_end"] = d["start"] + len(d["substituted"])
+            if row["wave"]:
+                limit = 59 if u in {"aops5-phase-coast", "aops5-phase-pine"} else 15
+                require(max(d["end"]-d["start"], len(d["substituted"])) <= limit and
+                        q["problem"] == r["problem"] and q["options"] == r["options"]
+                        and q["gold"] != r["gold"] and ms[u]["factor"], "Contrast " + u)
+        out.append(row)
+    return ids, changes, out
+
+
+def fixed_material():
+    """Pin score, rendering, selection, candidate evidence and development-only data."""
+    import inspect
+    proto = obj(D / "protocol.json")
+    files = ["scripts/"+s+".py" for s in (
+        "evaluate", "evaluate_paired", "compare_sol", "challenge", "blind_batch",
+        "fifth_selection", "abilities")]
+    files += list(f.challenge.v1.CONFIG["templates"].values())
+    files += ["outputs/v5/"+s for s in ("design.json", "reviews.jsonl", "questions.jsonl")]
+    screens = [r for r in read(D / "responses.jsonl") if r["job"]["phase"] == "screen"]
+    require(len(screens) == 288 and all("reply" in r for r in screens), "Incomplete screens")
+    fields = ["treatment", "traces_v4", "sample", "reviews", "formats", "regrouping", "probe"]
+    return dict(files={k: digest(ROOT / k) for k in files},
+                functions={fn.__name__: digest(inspect.getsource(fn)) for fn in (
+                    f.score_choice, f.prompt_for, f.history, f.paired_records, f.fields,
+                    f.claim, f.majority, f.packet, f.historical_scores, f.both)},
+                protocol={k: digest(encode(proto[k])) for k in fields},
+                screens_sha256=digest(encode(screens)))
+
+
+def package(rows, chosen, locked):
+    pts = check_allocation(rows, chosen)
+    ids, changes, items = records(rows, chosen)
+    replace = sorted(changes, key=lambda u: rows[u]["v4"])
+    parts = [dict(file="../official.json", count=600, sha256=digest(V4)),
+             dict(file="questions.jsonl", count=len(replace), sha256=digest(D / "questions.jsonl"),
+                  replace_ids=replace, include_ids=[changes[k] for k in replace])]
+    proto = obj(D / "protocol.json")["paired"]["plans"]
+    jobs = defaultdict(list)
+    for entry in read(D / "responses.jsonl"):
+        j = entry["job"]
+        if j["phase"] == "official":
+            b = entry["batch"]
+            jobs[b].append(j)
+            for r in entry.get("failures", []) + ([entry["reply"]] if "reply" in entry else []):
+                require(r["started"] > locked and r["strict"], "Unfrozen evaluation")
+    require(set(jobs) == set(RUNS), "Unplanned official tasks")
+    plans = {}
+    for b, model in RUNS.items():
+        x = proto[b]
+        require(x["model"] == model and x["effort"] == "medium" and
+                x["created"] <= locked and x["total"] == 1200 and
+                x["sha256"] == digest(encode(jobs[b])) and
+                {(j["id"], j["order"], j["variant"]) for j in jobs[b]} ==
+                {(u, o, "full") for u in ids for o in f.ORDERS}, "Plan changed " + b)
+        plans[b] = {k: x[k] for k in ("sha256", "created", "total", "model", "effort", "phase")}
+    require(jobs["v5-sol"] == jobs["v5-terra"], "Asymmetric prompts")
+    db = f.cards()
+    return dict(edition="5.0", status="locked candidate", locked_utc=locked, seed=f.SEED,
+                question_files=parts, count=600, fingerprint=f.challenge.fingerprint([db[u] for u in ids]),
+                objective=pts, metric="Both restored choices correct. Invalid counts as incorrect.",
+                threshold=dict(model=RUNS["v5-sol"], effort="medium", at_most=326, out_of=600),
+                plans=plans, material=fixed_material(), items=items)
+
+
+def verify(votes, paired, reselect=False):
+    evidence = obj(LOCK)
+    qs = read(LOCK)
+    ids = {q["id"] for q in qs}
+    rows, _ = ledger(votes, paired)
+    rebuilt = package(rows, ids, evidence["locked_utc"])
+    require(encode(evidence) == encode(rebuilt), "Candidate manifest differs from reconstruction")
+    if reselect:
+        require(optimize(rows) == ids, "MILP re-selection disagrees")
+    active = [r for r in evidence["items"] if r["v5"]]
+    require(all(q["id"] == r["id"] and q["gold"] == r["key"] and
+                r["primary"] in AXES and r["rival"] != q["gold"]
+                for q, r in zip(qs, sorted(active, key=lambda r: r["v5"]))), "Row reordering")
+    print("v5 locked", evidence["fingerprint"], len(ids), "new", len(evidence["question_files"][1]["replace_ids"]),
+          "sources", dict(Counter(r["source"] for r in active)))
+    return sorted(active, key=lambda r: r["v5"])

@@ -786,6 +786,7 @@ if __name__ == "__main__":
             fifth_selection.provenance(votes, args.source_cache if args.sources else None)
             if args.certificates:
                 fifth_selection.recheck()
+                fifth_selection.challenge_objections()
     if (D / "responses.jsonl").exists():
         groups = paired_records()
         paired_report(groups)

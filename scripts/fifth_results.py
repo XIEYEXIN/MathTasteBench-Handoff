@@ -554,6 +554,109 @@ def horizons(rows):
             lambda t: t is not None)
 
 
+def strict_answer(card, order, raw):
+    """Require exactly one allowed uppercase character, with no fallback extraction."""
+    eligible = isinstance(raw, str) and len(raw) == 1 and raw in card["options"]
+    return f.score_choice(card, order, raw if eligible else "", "full")
+
+
+def recovery(rows):
+    """Reuse complete v4 pairs for all exact matches. Never choose between observed scores."""
+    db = f.cards()
+    old = {c["id"]: c for c in f.baseline()[0]}
+    refs, pending = {}, []
+    fresh = {r["job"]["num"]: r for r in read(D/"responses.jsonl") if r["batch"] == "v5-sol"}
+    require(len(fresh) == 1200, "Original plan")
+    for h in read(f.E4/"responses.jsonl"):
+        if h["phase"] == "independent":
+            key = h["id"], h["order"]
+            require(key not in refs and h["model"] == "gpt-5.6-sol" and h["effort"] == "medium", key)
+            refs[key] = h
+    require(len(refs) == 1200, "Historical test coverage")
+    pairs, repeat = defaultdict(dict), defaultdict(dict)
+    session_ids, selected = set(), {z["id"]: z for z in rows}
+    usage, counts = defaultdict(Counter), Counter()
+    new_jobs, reuse = [], []
+    for pos, r in fresh.items():
+        j = r["job"]
+        u, o = j["id"], j["order"]
+        q = db[u]
+        require(j["phase"] == "official" and j["variant"] == "full" and
+                j["prompt_sha256"] == digest(f.prompt_for(q, o)), u)
+        a = r.get("reply")
+        if a is not None:
+            require(a["model"] == "gpt-5.6-sol" and a["effort"] == "medium" and
+                    a["prompt_sha256"] == j["prompt_sha256"], u)
+            raw = "" if a.get("invalid") else a["raw"]
+            tokens = a["usage"]["output_tokens"]
+            score = strict_answer(q, o, raw)
+            repeat[u][o] = score
+        if selected[u]["v4"]:
+            h = refs[u, o]
+            require(all(old[u][k] == q[k] for k in ("problem", "prefix", "options", "gold"))
+                    and f.prompt_for(old[u], o) == f.prompt_for(q, o)
+                    and h["prompt_sha256"] == j["prompt_sha256"], u)
+            event, raw, tokens, source = h, h["raw"], h["output_tokens"], "v4"
+            reuse.append(pos)
+            counts["unused_fresh"] += a is not None
+        else:
+            new_jobs.append(pos)
+            if a is None:
+                pending.append(pos)
+                continue
+            event, source = a, "v5"
+        require(event["agent"] not in session_ids, "Session reused within mixed evaluation")
+        session_ids.add(event["agent"])
+        require(o not in pairs[u], "Duplicate order")
+        pairs[u][o] = strict_answer(q, o, raw)
+        # Usage counts describe cost only, never the correctness of a valid letter.
+        usage[source].update(n=1, output=tokens, over_1024=int(tokens > 1024),
+                             invalid=int(pairs[u][o]["restored"] is None))
+    require((len(reuse), len(new_jobs)) == (876, 324), "Changed reuse scope")
+    return pairs, repeat, dict(usage), sorted(pending), sorted(new_jobs), counts["unused_fresh"]
+
+
+def incremental(rows, groups, details=True):
+    spec = obj(D/"protocol.json").get("incremental")
+    if not spec:
+        return
+    require(spec["lock"] == LOCK_HASH and spec["v4_sha256"] == digest(f.E4/"responses.jsonl"),
+            "Incremental input changed")
+    pairs, repeat, usage, jobs, new, unused = recovery(rows)
+    require(new == spec["new_plan_nums"] and unused == spec["retained_repeat_sessions"], "Reuse changed")
+    require(set(jobs) <= set(spec["missing_at_switch"]), "Unexpected new missing calls")
+    print("Incremental Sol; 438 v4 pairs + 162 v5 pairs. Earlier fresh repeat sessions separate", unused)
+    for source in ("v4", "v5"):
+        print("Incremental usage", source, dict(usage[source]))
+    print("Uncovered new order positions", len(jobs), jobs[:15])
+    matched = [z for z in rows if z["v4"] and len(repeat[z["id"]]) == 2]
+    repeat_delta = {z["id"]: int(both(repeat[z["id"]]))-int(both(pairs[z["id"]])) for z in matched}
+    print("Paired repeats before policy change", len(matched),
+          Counter((both(pairs[r["id"]]), both(repeat[r["id"]])) for r in matched))
+    if matched:
+        print("Matched fresh minus historical, clustered points", boot(matched, repeat_delta))
+    historical = f.historical_scores()
+    old = [z for z in obj(fs.LOCK)["items"] if z["v4"]]
+    if jobs:
+        print("INCOMPLETE incremental. Do not interpret as a full retest.")
+        return
+    result = stats(pairs.values())
+    require(len(pairs) == 600 and result["pairs"] == 600, "Incomplete order coverage")
+    print("Incremental Sol", result, "numerical comparison <=326", result["both"] <= 326,
+          "NOT the original fresh-release gate")
+    print("Breakdown", Counter((z["status"], both(pairs[z["id"]])) for z in rows))
+    removed = [r for r in old if not r["v5"]]
+    print("Removed v4", sum(both(historical[r["id"]]) for r in removed), "of", len(removed))
+    print("Equal mothers", by_mother(rows, pairs))
+    print("Overall clustered 95% CI", boot(rows, {u: int(both(v)) for u, v in pairs.items()}))
+    for features in (("source", "width"), ("source", "primary"), ("primary", "width"),
+                     ("source", "primary", "width")):
+        print("Incremental standardized", features, standardized(rows, pairs, features))
+    summary_lines(rows, pairs)
+    flip(rows, pairs)
+    return pairs
+
+
 def check():
     require(digest(fs.LOCK) == LOCK_HASH, "Lock changed")
     votes = f.reviews()
@@ -576,3 +679,4 @@ if __name__ == "__main__":
         anchor_stats(rows, votes, f.cards())
     controls(groups)
     acceptance(rows, groups)
+    incremental(rows, groups, args.design)

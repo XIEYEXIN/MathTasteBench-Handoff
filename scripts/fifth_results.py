@@ -616,7 +616,60 @@ def recovery(rows):
     return pairs, repeat, dict(usage), sorted(pending), sorted(new_jobs), counts["unused_fresh"]
 
 
-def incremental(rows, groups, details=True):
+def incremental_changes(rows, groups, data, old, historical):
+    """An arithmetic decomposition, not a causal estimate of intrinsic difficulty."""
+    import random
+    kept = [z for z in rows if z["v4"]]
+    added = [z for z in rows if z["wave"]]
+    removed = [z for z in old if not z["v5"]]
+    def hits(part, scores):
+        return sum(both(scores[z["id"]]) for z in part)
+    require(all(historical[z["id"]] == data[z["id"]] for z in kept), "Selected duplicates differ")
+    print("Label accounting, n/pass by v4, removed, retained before and after reclassification, added, final")
+    for a in AXES:
+        parts = [(old, historical, "origin_label"), (removed, historical, "origin_label"),
+                 (kept, historical, "origin_label"), (kept, data, "primary"),
+                 (added, data, "primary"), (rows, data, "primary")]
+        cells = []
+        for batch, results, field in parts:
+            e = [z for z in batch if z[field] == a]
+            cells.append((len(e), hits(e, results)))
+        for k in (0, 1):
+            require(cells[0][k]-cells[1][k] == cells[2][k] and
+                    cells[3][k]+cells[4][k] == cells[5][k], a)
+        print("Accounting", a, *cells)
+    for s in ("heldout", "development"):
+        subset = [z for z in added if z["split"] == s]
+        print("Added", s, stats([data[r["id"]] for r in subset]),
+              "mothers", len(partition(subset, cluster)))
+        if s == "development":
+            table = Counter()
+            for z in subset:
+                dev = groups["screen"+str(z["wave"]), "full", z["id"]]
+                require(all(dev.get(o) for o in ORDERS), z["id"])
+                table[both(dev), both(data[z["id"]])] += 1
+            print("Screen vs lock for selected additions only", table)
+
+    # Resample a union of canonical mothers rather than equating replacement slot numbers.
+    counts = defaultdict(lambda: [0, 0, 0, 0])
+    for edition, sample, results in [(0, old, historical), (2, rows, data)]:
+        for z in sample:
+            c = counts[cluster(z)]
+            c[edition] += 1
+            c[edition+1] += int(both(results[z["id"]]))
+    rng = random.Random(SEED)
+    vectors = [counts[k] for k in sorted(counts, key=repr)]
+    diffs = []
+    for _ in range(10000):
+        u, a, v, b = map(sum, zip(*rng.choices(vectors, k=len(vectors))))
+        diffs.append(100*(b/v-a/u))
+    diffs.sort()
+    point = 100*(hits(rows, data)/len(rows)-hits(old, historical)/len(old))
+    print("Paired cluster difference, v5 incremental minus v4, pp", len(counts),
+          "mothers", tuple(round(t, 3) for t in (point, diffs[249], diffs[9749])))
+
+
+def incremental(rows, groups):
     spec = obj(D/"protocol.json").get("incremental")
     if not spec:
         return
@@ -654,7 +707,47 @@ def incremental(rows, groups, details=True):
         print("Incremental standardized", features, standardized(rows, pairs, features))
     summary_lines(rows, pairs)
     flip(rows, pairs)
+    incremental_changes(rows, groups, pairs, old, historical)
     return pairs
+
+
+# Prospective prompt only. No interface-specific response handling or token cap.
+NEXT_FORMAT = "brief-reason-json-v1"
+
+
+def next_prompt(q, order):
+    """Preserve the whole public question, history, and order. Never include the key."""
+    from compare_sol import CONFIG
+    src = f.prompt_for(q, order)
+    head = CONFIG["instruction"]
+    require(src.startswith(head) and head.endswith("Respond only with the chosen letter.\n\n"), q["id"])
+    stem, sep, rest = src[len(head):].partition("\n\n")
+    labels = "".join(q["options"])
+    old = (f" Answer with one of: {labels}.", f" Answer with one letter from {labels}.")
+    suffix = next((a for a in old if stem.endswith(a)), None)
+    require(suffix is not None and sep, "Unsupported prior template")
+    instruction = (
+        head.removesuffix("Respond only with the chosen letter.\n\n")+
+        'Return one JSON object with exactly two string fields, "reason" and "answer". '
+        'In "reason", briefly state the decisive mathematical fact supporting your choice. '
+        'In "answer", give one uppercase option letter from '+labels+
+        ". Do not include a code fence or text outside the JSON object.\n\n")
+    return instruction+stem.removesuffix(suffix)+sep+rest
+
+
+def check_next_prompt(rows):
+    """Rendering only. Response handling is deferred until the actual interface is specified."""
+    db, prompt_ids = f.cards(), set()
+    for r in rows:
+        q = db[r["id"]]
+        for order in ORDERS:
+            p = next_prompt(q, order)
+            old = f.prompt_for(q, order)
+            require(p.split("\n\n", 2)[-1] == old.split("\n\n", 2)[-1] and p != old, q["id"])
+            require(all(x in p.split("\n\n")[0] for x in ['"reason"', '"answer"', "briefly"]), q["id"])
+            prompt_ids.add(digest(p))
+    require(len(prompt_ids) == 2*len(rows), "Prospective prompts collide")
+    print(NEXT_FORMAT, "distinct prompts", len(prompt_ids), "render-only check")
 
 
 def check():
@@ -669,8 +762,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--design", action="store_true")
     parser.add_argument("--horizons", action="store_true")
+    parser.add_argument("--check-next-prompt", action="store_true")
     args = parser.parse_args()
     votes, groups, rows = check()
+    if args.check_next_prompt:
+        check_next_prompt(rows)
     if args.horizons:
         horizons(rows)
     if args.design:
@@ -679,4 +775,4 @@ if __name__ == "__main__":
         anchor_stats(rows, votes, f.cards())
     controls(groups)
     acceptance(rows, groups)
-    incremental(rows, groups, args.design)
+    incremental(rows, groups)

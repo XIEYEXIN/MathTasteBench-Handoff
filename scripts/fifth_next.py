@@ -24,6 +24,7 @@ REGISTRATIONS = {
     "s51b1": "a05eb58401e7db037f1e36991c87f965dffae4e90883e984f0b088cab679055a",
     "s51c1": "2244f001a59f91b11459dababae16ebc5f377d892714dc5d19463d58beffe459",
     "s51d1": "ea69365d302dd51ea23a02ea64cc72315927f3f8abbf9dc1e06f9c6fe75f4021",
+    "s51e1": "0959ec98614a666786aea1d00353f9c59b55fc966cafc2057f200cd7554bfba4",
 }
 
 
@@ -643,6 +644,34 @@ def path_ranks():
 CERT.update({"chains": path_ranks})
 
 
+def trial_projections():
+    """Fixed spectra and multiplicities versus universal exclusion with the same tests."""
+    require(projection()[0] == [1], "Universal trace test")
+    traces = [(128, -48, 48), (-64, 111, -141), (-128, 66, -354), (-64, 240, -36)]
+    def zero(multiplicities, coeffs):
+        return sum(k*v for k, v in zip(multiplicities, coeffs)) == 0
+    trial = [(i, j, 24-i-j) for i in range(25) for j in range(25-i)
+             if zero((i, j, 24-i-j), traces[0])]
+    require(trial == [(0, 12, 12), (6, 17, 1)], "Calibration")
+    solutions = [[counts for counts in trial if zero(counts, z)] for z in traces[1:]]
+    require(solutions == [[], [(6, 17, 1)], []], "Trial")
+    require(all(zero((15, 156, 116), v) for v in traces[:2]), "Additional unrestricted example")
+    return [[2], [1]]  # old B is now C, old C is now B
+
+
+def constant_blocks():
+    """Distinguish blockwise existence from a bound for all possible concentrations."""
+    require(moments()[0] == [2], "Universal estimate")
+    # The failure for the old A (now B) uses the whole block, with no concentration.
+    require(Q(2*16-2*27, 23) == Q(-22, 23) > -1, "Divergence")
+    # For C, constants give <X²Y²> = <X²Y> sqrt(<Y²>), unlike the sparse example.
+    require(-2-Q(1, 2) < -1 and 2*1-3 == -1, "Constancy matters")
+    return [[1], [0]]
+
+
+CERT.update({"panes": trial_projections, "blocks": constant_blocks})
+
+
 def verify_answers(a):
     decisions = CERT[a["name"]]()
     for i, good in enumerate(decisions):
@@ -701,21 +730,25 @@ def material(families):
     return {card(a, i)["id"]: (a, i) for a in families for i in range(2)}
 
 
-PIVOT_VIEWS = ("swap", "repeat")
+PIVOT_VIEWS = ("swap", "repeat", "unlisted", "compact")
 
 
 def question(db, uid, view="full"):
     a, i = db[uid]
     if view not in PIVOT_VIEWS:
         return card(a, i, view)
-    # Post-lock diagnostics use separate inputs and scores. Only the late sentence changes.
+    # The compressed view starts at the current graph. Others change only the late sentence.
     require(a["name"] == "pivot", "Reservation control")
+    if view == "compact":
+        return card(a, i, "short")
     q = card(a, i)
     src = "Rows 0 and 2 occupy steps 4 and 7 in their reserved order."
     require(q["prefix"].count(src) == 1, "Ambiguous substitution")
     first, second = (0, 2) if i == 0 else (2, 0)
     if view == "swap":
         dst = "Rows 2 and 0 occupy steps 4 and 7 in their reserved order."
+    elif view == "unlisted":
+        dst = "The two reserved rows occupy steps 4 and 7 in their reserved order."
     else:
         dst = f"Row {first} occupies step 4 and row {second} occupies step 7 as reserved."
     return dict(q, prefix=q["prefix"].replace(src, dst))
@@ -940,6 +973,13 @@ def verify(ledger, cache=None):
         db.update(sub)
         cohorts[c["name"]] = (c["utc"], sub)
     require(cohorts.keys() == REGISTRATIONS.keys(), "Missing registration")
+    for a, i in db.values():
+        if "comparison" in a and i == 0:
+            base, _ = db["next-"+a["comparison"]+"-0"]
+            require(base["problem_id"] == a["problem_id"] and a["split"] == "development" and
+                    sorted(a["intent_by_version"]) == ["B", "C"] and
+                    set(base["options"].values()) == set(a["options"].values()),
+                    "Unmatched objective comparison")
     check_cli(question(db, next(iter(db))))
     seen, prompts, previous, plans = set(), set(), {}, set()
     for filename in ("reviews.jsonl", "responses.jsonl", "external.jsonl"):
@@ -951,7 +991,7 @@ def verify(ledger, cache=None):
     remaining, counted = {}, 0
     for b in ledger["batches"]:
         name, role = b["name"], b["role"]
-        require(name not in plans and role in (*REVIEWS, "dev", "control", "locked", "post"), "Batch")
+        require(name not in plans and role in (*REVIEWS, "dev", "control", "locked", "post", "contrast"), "Batch")
         plans.add(name)
         created, scope = cohorts[b["cohort"]]
         require(created <= b["created"], "Batch predates registration")
@@ -966,7 +1006,7 @@ def verify(ledger, cache=None):
         else:
             planned = Counter((j["id"], j["view"], j["order"]) for j in jobs)
             pairs = {(uid, view) for uid, view, _ in planned}
-            if role == "dev":
+            if role in ("dev", "contrast"):
                 require(pairs == {(k, "full") for k, (a, _) in scope.items()
                                   if a["split"] == "development"}, "Incomplete development panel")
             require(planned == Counter((k, v, o) for k, v in pairs for o in ORDERS),
@@ -989,6 +1029,7 @@ def verify(ledger, cache=None):
                 if view == "full":
                     require(j["tokens"] == a["input_tokens"][i][ORDERS.index(order)], "Input size")
                 require((role in ("control", "post")) == (view != "full"), "Protocol")
+                require((role == "contrast") == ("comparison" in a), "Wrong diagnostic panel")
                 if role == "post":
                     require(view in PIVOT_VIEWS and a["name"] == "pivot", "Post-lock diagnostic")
                     prior_rows = [z for old_batch in ledger["batches"] if old_batch["role"] == "locked"
@@ -1063,7 +1104,8 @@ def report(db, votes, answers, details):
         dist = Counter("".join(triples))
         p0 = sum((s[0] == s[1])+(s[0] == s[2])+(s[1] == s[2]) for s in triples)/(3*len(triples))
         pe = sum((n/(3*len(triples)))**2 for n in dist.values())
-        both = Counter(a["intent"]+f.majority(t) for (a, i), t in zip(db.values(), seq) if "?" not in t)
+        both = Counter(a.get("intent_by_version", a["intent"]*2)[i]+f.majority(t)
+                       for (a, i), t in zip(db.values(), seq) if "?" not in t)
         print(role, "complete", len(triples), "unanimous", sum(len(set(s)) == 1 for s in triples),
               "kappa", round((p0-pe)/(1-pe), 5) if pe < 1 else None, "intent to consensus", dict(both))
     for uid in db:

@@ -1351,6 +1351,23 @@ def same_compilation(a, b):
     return all(a.get(k) == b.get(k) for k in fields)
 
 
+def ocw_delimiters(lock, data, root, rec, python, library, perturb):
+    """Post-hoc format sensitivity only. Preserve the original extracted answer and verdict."""
+    uid = rec["job"]["id"]
+    original = rec["score"]
+    value = original["extracted"]
+    if len(value) < 4 or (value[:2], value[-2:]) not in [(r"\(", r"\)"), (r"\[", r"\]")]:
+        return
+    raw = valid_text(rec["reply"])
+    start = raw.find("Final answer: ")
+    offset = raw.find(value, start)
+    check(start >= 0 and offset >= 0, uid)
+    changed = raw[:offset]+value[2:-2]+raw[offset+len(value):]
+    alt = dict(rec, reply=dict(rec["reply"], raw=changed))
+    result = isolated_math(root, lock, data, alt, python, library, perturb)
+    print("OCW post-hoc outer delimiters", uid, "as scored", original, "diagnostic", result)
+
+
 def aligned(lock, index):
     """Descriptive margins only. Keep external metrics and denominators separate."""
     import fifth_results as fr
@@ -1456,6 +1473,10 @@ def main():
                                     a.library and a.library.resolve(),
                                     a.perturb_library and a.perturb_library.resolve())
                 check(r["score"] == ans, r["job"])
+                if key == "ocw":
+                    ocw_delimiters(lock, data, root, r, a.math_python.resolve(),
+                                   a.library and a.library.resolve(),
+                                   a.perturb_library and a.perturb_library.resolve())
             else:
                 continue
             replayed[key] += 1

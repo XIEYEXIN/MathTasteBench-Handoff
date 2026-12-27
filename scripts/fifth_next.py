@@ -18,6 +18,11 @@ OUT = f.D.parent / "v5_1" / "research.json"
 SOL = "gpt-5.6-sol"
 REVIEWER = "gpt-6.2-sol"
 LABELS = "ABC"
+# Bind each mathematical checker to its registered wording, option order, and source.
+REGISTRATIONS = {
+    "s51a1": "efad17af16929afad8047d418e8664564cb4bdcba8df1d9b335f87916beebafa",
+    "s51b1": "a05eb58401e7db037f1e36991c87f965dffae4e90883e984f0b088cab679055a",
+}
 
 
 def signature(x):
@@ -150,6 +155,173 @@ def minima(rows):
 CERT = {"pebble": projection, "slope": moments, "ladder": extensions}
 
 
+def alternating():
+    """Label-preserving mutation test, enumerating all degree-compatible maps."""
+    def crossings(word):
+        require(all(word.count(a) == 2 for a in word), "Bad chord")
+        return {a: {b for b in word if word[word.index(a)+1:word.rindex(a)].count(b) == 1}
+                for a in sorted(set(word))}
+    x = crossings("dabcglmfnehjklbcadingmejfkih")
+    y = crossings("NDFAJGCBIDHENMKALJBFGHCILKME")
+    def profile(g, u):
+        return (tuple(sorted(len(g[v]) for v in g[u])),
+                sum(b in g[a] for a, b in combinations(g[u], 2)))
+    require(len({profile(x, i) for i in "ekm"} | {profile(y, j) for j in "GIJ"}) == 1, "Local cue")
+    def extend(m):
+        if len(m) == len(x):
+            yield dict(m)
+            return
+        a = min(set(x)-set(m), key=lambda v: (sum(len(y[b]) == len(x[v]) for b in y), v))
+        for b in sorted(set(y)-set(m.values())):
+            if len(y[b]) == len(x[a]) and all((u in x[a]) == (v in y[b]) for u, v in m.items()):
+                yield from extend({**m, a: b})
+    maps = list(extend({}))
+    require(len(maps) == 4 and dict(zip(sorted(x), "MNEKGBAHDCILJF")) in maps, "Chord maps")
+    return [[i for i, b in enumerate("JIG") if any(m[u] == b for m in maps)] for u in "em"]
+
+
+def forcing():
+    """Adversarial one-fill variant. Check both exact cost and bounded reachability."""
+    V = frozenset(range(12))
+    edges = [(0, 1), (0, 3), (0, 4), (1, 2), (1, 3), (1, 9), (1, 11),
+             (2, 6), (2, 7), (2, 10), (3, 8), (4, 5), (4, 6), (6, 11), (7, 10), (8, 11), (9, 11)]
+    adj = {i: {q for a, b in edges for p, q in [(a, b), (b, a)] if p == i} for i in V}
+    @lru_cache(None)
+    def moves(s):
+        rem = V-s
+        def force(u):
+            return frozenset(v for a in s if len(adj[a] & u) == 1 for v in adj[a] & u)
+        parts, unseen = [], set(rem)
+        while unseen:
+            c = {min(unseen)}
+            while True:
+                new = c | (set.union(*(adj[u] for u in c)) & rem)
+                if c == new:
+                    break
+                c = new
+            unseen -= c
+            parts.append(c)
+        queries = [(force(a), force(b), force(a | b)) for a, b in combinations(parts, 2)]
+        return force(rem), [t for t in queries if all(t)]
+    start = [frozenset([4, 7, u]) for u in (0, 11, 6)]
+    require(all(not any(moves(s)) for s in start), "Shortcut before second commitment")
+    costs = []
+    for key in (3, 10):
+        pay = {5, 8, 9, key}
+        @lru_cache(None)
+        def value(s, oracle=True):
+            if s == V:
+                return 0
+            free, offers = moves(s)
+            options = [value(s | {e}, oracle) for e in free]
+            if oracle:
+                options.extend(max(min(value(s | {e}) for e in reply) for reply in offer)
+                               for offer in offers)
+            options.extend(1 + value(s | {e}, oracle) for e in pay-s)
+            return min([99]+options)
+        @lru_cache(None)
+        def win(s, budget):
+            if s == V:
+                return True
+            free, offers = moves(s)
+            return (any(win(s | {u}, budget) for u in free)
+                    or any(all(any(win(s | {u}, budget) for u in reply) for reply in offer)
+                           for offer in offers)
+                    or bool(budget and any(win(s | {u}, budget-1) for u in pay-s)))
+        row = [value(s) for s in start]
+        for s, optimum in zip(start, row):
+            require(value(s, False) == 2 and win(s, optimum) and not win(s, optimum-1), "Budget")
+        require(all(win(s | {e}, 0) == (optimum == 1 and e == key)
+                    for s, optimum in zip(start, row) for e in pay), "Second move")
+        costs.append(row)
+    require(costs == [[1, 2, 2], [2, 2, 1]], "Forcing valuation")
+    return minima(costs)
+
+
+def lines_of_five():
+    """Enumerate all hitting sets consistent with both margins. Keep slope relaxations."""
+    columns = [(2, 2, 1, 2, 2, 1, 2, 1), (1, 2, 1, 2, 2, 2, 2, 1), (1, 2, 2, 2, 2, 1, 2, 1)]
+    rows = (1, 2, 2, 2, 2, 2, 2)
+    def segments(a, b):
+        return [{8*(r+i*a)+c+i*b for i in range(5)} for r in range(7) for c in range(8)
+                if 0 <= r+4*a < 7 and 0 <= c+4*b < 8]
+    hor, vert, pos, neg = [segments(a, b) for a, b in [(0, 1), (1, 0), (1, 1), (1, -1)]]
+    require(list(map(len, (hor, vert, pos, neg))) == [28, 24, 12, 12], "Windows")
+    menu = [[set(p) for p in combinations(range(i*8, i*8+8), number)
+             if all(set(p) & w for w in hor if min(w)//8 == i)] for i, number in enumerate(rows)]
+    def boards(c, anchor, windows):
+        def walk(i, marked, remaining):
+            if i == 7:
+                yield frozenset(marked)
+                return
+            for r in menu[i]:
+                if i == 2 and anchor not in r:
+                    continue
+                left = tuple(n - int(8*i+j in r) for j, n in enumerate(remaining))
+                if min(left) < 0 or max(left) > 6-i:
+                    continue
+                u = marked | r
+                if all(u & w for w in due[i]):
+                    yield from walk(i+1, u, left)
+        due = [[w for w in windows if max(w)//8 == i] for i in range(7)]
+        return walk(0, set(), c)
+    # Independently obtained by branching on the smallest unsatisfied margin and
+    # propagating forced cells. Check the exact sets, not just the optimal column.
+    witnesses = {17: {"4 27 25 38 16 34 57", "5 27 24 16 38 35 47"},
+                 22: {"4 27 57 38 16 46 25", "5 27 47 16 38 56 24"}}
+    out = []
+    for z in [17, 22]:
+        counts = []
+        for c in columns:
+            for slope in (pos, neg):
+                require(next(boards(c, z, vert+slope), None) is not None, "Relaxed margins")
+            hit = list(boards(c, z, vert+pos+neg))
+            if hit:
+                enc = {" ".join("".join(str(j+1) for j in range(8) if 8*i+j in b)
+                                for i in range(7)) for b in hit}
+                require(enc == witnesses[z], "Independent boards disagree")
+            for b in hit:
+                require(len(b) == 13 and z in b and all(w & b for w in hor+vert+pos+neg), "Coverage")
+                require(tuple(sum(p % 8 == j for p in b) for j in range(8)) == c, "Column counts")
+                require(all(any(p not in b and (p//8+a*(p % 8)) % 5 == d for p in range(56))
+                            for a in (2, 3) for d in range(5)), "Periodic shortcut")
+            counts.append(len(hit))
+        out.append(counts)
+    require(out == [[0, 0, 2], [0, 2, 0]], "Margin counts")
+    return [[i for i, n in enumerate(z) if n] for z in out]
+
+
+def aggregated_flow():
+    """One-dimensional nullspaces after dropping zero cycle edges, using signed minors."""
+    edges = [(1, 0), (2, 0), (0, 3), (3, 4), (5, 1), (6, 5), (6, 7), (0, 8)]
+    common = ["0247", "0123", "0148", "0178", "1346"]
+    def cut(code):
+        s = set(map(int, code))
+        return tuple(int(v in s)-int(u in s) for u, v in edges)
+    @lru_cache(None)
+    def det(a):
+        if not a:
+            return 1
+        return sum((1-2*(j % 2))*v*det(tuple(r[:j]+r[j+1:] for r in a[1:]))
+                   for j, v in enumerate(a[0]) if v)
+    result = []
+    for row in ("0467", "0457"):
+        good = []
+        for j, candidate in enumerate(("1257", "0257", "0278")):
+            m = list(map(cut, common+[row, candidate]))
+            kernel = [(1-2*(i % 2))*det(tuple(r[:i]+r[i+1:] for r in m)) for i in range(8)]
+            require(any(kernel) and all(sum(u*v for u, v in zip(r, kernel)) == 0 for r in m), "Cofactors")
+            if min(kernel) < 0 < max(kernel):
+                good.append(j)
+            else:
+                require(sum(v != 0 for v in kernel) >= 5, "Local obstruction")
+        result.append(good)
+    return result
+
+
+CERT.update({"weave": alternating, "orchard": forcing, "tiles": lines_of_five, "banks": aggregated_flow})
+
+
 def verify_answers(a):
     decisions = CERT[a["name"]]()
     for i, good in enumerate(decisions):
@@ -181,6 +353,27 @@ def cli_answer(q, order, view, reply):
              and isinstance(a["answer"], str) and a["answer"] in q["options"])
     s = f.score_choice(q, order, a["answer"] if valid else "", view)
     return dict(s, valid=valid)
+
+
+def check_cli(q):
+    """Exercise parsing separately from live results. No limit on reason length."""
+    from evaluate_paired import rotate
+    for order in ORDERS:
+        shown = rotate(q) if order == "rotated" else q
+        answer = next(k for k, s in shown["options"].items() if s == q["options"][q["gold"]])
+        raw = json.dumps({"answer": answer, "reason": "one fact " * 1500})
+        for view in ("full", "stem"):
+            result = cli_answer(q, order, view, {"raw": raw})
+            require(result["valid"] and result["restored"] == q["gold"] and
+                    result["correct"] is (None if view == "stem" else True), "Mapping")
+        for bad in [answer, raw[:-1], raw + raw, "text " + raw,
+                    '{"answer":"A","reason":"x","answer":"B"}',
+                    '{"reason":"   ","answer":"B"}', '{"reason":"x","answer":"D"}',
+                    '{"reason":"x","answer":["A"]}', '{"reason":"x","answer":"a"}']:
+            invalid = cli_answer(q, order, "full", {"raw": bad})
+            require(not invalid["valid"] and not invalid["correct"], "Invalid CLI JSON")
+        require(not cli_answer(q, order, "full", {"raw": raw, "invalid": True})["valid"],
+                "Interrupted message")
 
 
 def material(families):
@@ -250,6 +443,21 @@ def source_check(a, cache):
         require(all(r[k] == v for k, v in a["source_record"].items()), "Wrong source metadata")
         require(r["key"] == a["problem_id"], "Wrong source")
         text = transcript(r["messages"])
+    elif a["source"] == "arxiv":
+        ref = a["source_record"]
+        path = cache.parent/"tmp/five27/papers51"/(a["trajectory_key"]+".pdf")
+        require(digest(path) == ref["pdf_sha256"], "Wrong PDF")
+        text = path.with_suffix(".txt").read_text("utf8")
+        require(ref["version"] in text and ref["version"].startswith(a["trajectory_key"]), "Edition")
+    elif a["source"] == "revision":
+        ref = a["source_record"]
+        row = fr.fs.hle_sources()["revision"][ref["row_zero_based"]]
+        require(a["problem_id"] == row["id"] and digest(row["question"]) == ref["problem_sha256"],
+                "HLE source")
+        text = row["rationale"]
+        for field, offset, excerpt in ref["route_anchors"]:
+            require(row[field][offset:offset+len(excerpt)] == excerpt and
+                    digest(row[field]) == ref[field+"_sha256"], "HLE evidence")
     else:
         raise ValueError("No source checker")
     require(len(text) == a["source_chars"] and digest(text) == a["sha256"], "Transcript")
@@ -257,6 +465,8 @@ def source_check(a, cache):
         require(text[start:end] == excerpt and 0 <= start < end <= a["cut"], "Cut")
         if a["source"] == "goedel":
             require(text[:start].count("\n── message ")-1 == index, "Message")
+        elif a["source"] == "arxiv":
+            require(text[:start].count("\f")+1 == index, "Page")
     require(a["cut"] == max(e[2] for e in a["events"]), "Last anchor")
 
 
@@ -291,7 +501,8 @@ def verify(ledger, cache=None):
     old = {z["mother"] for z in obj(f.D/"candidate.json")["items"]}
     db, cohorts, prior = {}, {}, {}
     for c in ledger["cohorts"]:
-        require(signature(c["families"]) == c["fingerprint"], "Broken registration")
+        require(signature(c["families"]) == c["fingerprint"] == REGISTRATIONS.get(c["name"]),
+                "Broken registration")
         sub = material(c["families"])
         require(len(sub) == len(c["families"])*2 and not set(db) & set(sub), "ID collision")
         require(c["name"] not in cohorts, "Cohort collision")
@@ -303,7 +514,8 @@ def verify(ledger, cache=None):
             prior[a["problem_id"]] = a["split"]
         db.update(sub)
         cohorts[c["name"]] = (c["utc"], sub)
-    from collections import Counter
+    require(cohorts.keys() == REGISTRATIONS.keys(), "Missing registration")
+    check_cli(question(db, next(iter(db))))
     seen, prompts, previous, plans = set(), set(), {}, set()
     for filename in ("reviews.jsonl", "responses.jsonl", "external.jsonl"):
         for r in f.read(f.D/filename):
@@ -320,7 +532,20 @@ def verify(ledger, cache=None):
         require(created <= b["created"], "Batch predates registration")
         review = role in REVIEWS
         require(b["model"] == (REVIEWER if review else SOL) and b["effort"] == "medium", "Model")
-        require(signature([r["job"] for r in b["records"]]) == b["sha256"], "Plan")
+        jobs = [r["job"] for r in b["records"]]
+        require(jobs and signature(jobs) == b["sha256"], "Plan")
+        if review:
+            planned = Counter((k, j["rater"]) for j in jobs for k in j["ids"])
+            ids = set(scope) if role in ("blind", "audit") else {k for k, _ in planned}
+            require(planned == Counter(product(ids, "xyz")), "Incomplete review panel")
+        else:
+            planned = Counter((j["id"], j["view"], j["order"]) for j in jobs)
+            pairs = {(uid, view) for uid, view, _ in planned}
+            if role == "dev":
+                require(pairs == {(k, "full") for k, (a, _) in scope.items()
+                                  if a["split"] == "development"}, "Incomplete development panel")
+            require(planned == Counter((k, v, o) for k, v in pairs for o in ORDERS),
+                    "Incomplete or repeated order")
         for pos, row in enumerate(b["records"], 1):
             j = row["job"]
             require(j["num"] == pos and j["role"] == role and j["phase"] == "v51", "Position")

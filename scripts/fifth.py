@@ -401,6 +401,14 @@ def reviews():
                 require(j["blind_num"] == b["num"] and j["blind_agent"] == b["agent"], code)
                 previous = {k: keyed(b["raw"], k) for k in j["keys"]}
             require(digest(packet(qs, code, j["rubric"], previous)) == j["prompt_sha256"], code)
+            for failure in row.get("failures", []):
+                require(failure.get("failure") and failure["num"] == num and
+                        failure["batch"] == name and failure["prompt_sha256"] == j["prompt_sha256"],
+                        "Misassigned review failure")
+                usage.update(failure.get("usage", {}))
+                if "agent" in failure:
+                    require(failure["agent"] not in agents, "Failure reused")
+                    agents.add(failure["agent"])
             if "reply" not in row:
                 continue
             r = row["reply"]
@@ -459,6 +467,15 @@ def history(q, variant, meta=None):
         return q
     if variant == "stem":
         return dict(q, prefix="")
+    if variant == "numbers" and q["id"].startswith("lean5-minimax-"):
+        start = ((F(1), F(3)), (F(1), F(4)))
+        lines = ["The following intermediate rectangles after two blocks are supplied.",
+                 "Each row lists the two block lengths, followed by the lower and upper "
+                 "endpoints of the first and then the second interval."]
+        for a, b in product((1, 2, 3), repeat=2):
+            rect = box_step(box_step(start, a), b)
+            lines.append(f"{a},{b}   " + "   ".join(str(x) for interval in rect for x in interval))
+        return dict(q, prefix=q["state"] + "\n\n" + "\n".join(lines) + "\n\n" + q["local_goal"])
     v = (meta or design())[q["id"]]
     if variant in ("trim", "neutral"):
         a, b, insertion = v[variant]
@@ -588,7 +605,10 @@ def paired_records():
     require(digest(path) == p["sha256"], "Response stream changed")
     used = {row[k]["agent"] for row in read(D / "reviews.jsonl")
             for k in ("reply", "overlap") if k in row}
+    for packet_row in read(D / "reviews.jsonl"):
+        used.update(r["agent"] for r in packet_row.get("failures", []) if "agent" in r)
     plans, groups = defaultdict(list), defaultdict(dict)
+    usage, failures = Counter(), Counter()
     for row in read(path):
         plan, j = p["plans"][row["batch"]], row["job"]
         jobs = plans[row["batch"]]
@@ -600,6 +620,19 @@ def paired_records():
         key = row["batch"], variant, uid
         require(order not in groups[key], "Repeated order")
         groups[key][order] = None
+        for same in j.get("equally_rendered", []):
+            require(variant == "stem" and same != uid and
+                    digest(prompt_for(db[same], order, variant, meta)) == j["prompt_sha256"],
+                    "Incorrectly merged stem")
+        for failure in row.get("failures", []):
+            require(failure.get("failure") and failure["num"] == j["num"] and
+                    failure["batch"] == row["batch"] and failure["model"] == plan["model"]
+                    and failure["prompt_sha256"] == j["prompt_sha256"], "Misassigned failure")
+            failures[row["batch"]] += 1
+            usage.update(failure.get("usage", {}))
+            if "agent" in failure:
+                require(failure["agent"] not in used, "Duplicate failure")
+                used.add(failure["agent"])
         if "reply" in row:
             r = row["reply"]
             require(r["agent"] not in used and r["batch"] == row["batch"]
@@ -608,13 +641,19 @@ def paired_records():
                     and r["num"] == j["num"] and r["prompt_sha256"] == j["prompt_sha256"]
                     and r["usage"]["input_tokens"] >= j["tokens"], "Bad session " + uid)
             used.add(r["agent"])
-            result = score_choice(q, order, r["raw"], variant)
+            usage.update(r["usage"])
+            if j["phase"] in ("official", "replication"):
+                require(r.get("strict") and variant == "full", "Protocol mismatch")
+            result = score_choice(q, order, "" if r.get("invalid") else r["raw"], variant)
             require(result == row["score"], "Scoring mismatch " + uid)
             groups[key][order] = result
-    require(plans.keys() == p["plans"].keys(), "Mismatched paired batches")
+    require(plans.keys() == p["plans"].keys() and usage == p["usage"], "Mismatched paired batches")
     for name, jobs in plans.items():
         plan = p["plans"][name]
-        require(digest(encode(jobs)) == plan["sha256"] and len(jobs) == plan["total"], name)
+        require(digest(encode(jobs)) == plan["sha256"] and len(jobs) == plan["total"]
+                and failures[name] == plan["failed_attempts"]
+                and plan["pending"] == [j["num"] for j in jobs
+                    if groups[name, j["variant"], j["id"]][j["order"]] is None], name)
         require(plan["completed"] == sum(int(r is not None) for k, row in groups.items()
                 if k[0] == name for r in row.values()), name)
     return groups
@@ -632,6 +671,86 @@ def paired_report(groups):
               "0/1/2 correct", [tally[i] for i in range(3)] if variant != "stem" else "unscored")
 
 
+def historical_scores():
+    db = {q["id"]: q for q in baseline()[0]}
+    out = defaultdict(dict)
+    for row in read(E4 / "responses.jsonl"):
+        if row["phase"] != "independent":
+            continue
+        u, o = row["id"], row["order"]
+        q = db[u]
+        require(digest(prompt_for(q, o)) == row["prompt_sha256"] and o not in out[u], u)
+        out[u][o] = score_choice(q, o, row["raw"], "full")
+    require(set(out) == set(db) and sum(both(z) for z in out.values()) == 326,
+            "Independent v4 score changed")
+    return out
+
+
+def both(z):
+    return all(z.get(o) and z[o]["correct"] for o in ORDERS)
+
+
+def diagnostic_report(groups, votes):
+    """Comparison by *restored* option. A missing or identical stem never earns credit."""
+    db, ms = cards(), design()
+    strict = obj(D / "protocol.json")["probe"].get("strict")
+    if strict:
+        require(len(strict["responses"]) == 2, "Incomplete strict preflight")
+        for model, r in zip(("gpt-5.6-sol", "gpt-5.6-terra"), strict["responses"]):
+            require(r["prompt_sha256"] == digest(strict["prompt"]) and r["strict"] and
+                    r["model"] == model and r["effort"] == "medium" and not r.get("invalid")
+                    and not r.get("failure") and r["raw"] == "B", "Strict preflight")
+    complete = {k: z for k, z in groups.items() if all(z.get(o) for o in ORDERS)}
+    first = [db[u] for u, m in ms.items() if m["round"] == 1 and m["split"] == "development"
+             and ("screen1", "full", u) in complete]
+    axes, source = Counter(), Counter()
+    for q in first:
+        u = q["id"]
+        z = groups["screen1", "full", u]
+        label = majority([r["primary"] for r in votes["new1", "audit", u].values()])
+        successes = sum(x["correct"] for x in z.values())
+        axes[label, successes] += 1
+        source[origin(q)[0], successes] += 1
+    print("Initial non-debug screen n", len(first), "0/1/2 correct",
+          {a: [axes[a, j] for j in range(3)] for a in AXES},
+          {s: [source[s, j] for j in range(3)] for s in SOURCES})
+    for block in sorted({k[0] for k in complete if k[1] == "full"}):
+        qs = [db[u] for b, v, u in complete if b == block and v == "full" and
+              u in ms and ms[u]["split"] != "debug"]
+        pairs = list(new_pairs(qs, ms))
+        ok = sum(all(both(groups[block, "full", q["id"]]) for q in pair) for pair in pairs)
+        if pairs:
+            print(block, "strict intervention pairs with 4/4", ok, "/", len(pairs))
+    v4 = historical_scores()
+    for q in pilots():
+        u = q["id"]
+        for block, mode in (("screen1", "full"), ("pilot-values", "numbers")):
+            if (block, mode, u) in complete:
+                print(u, mode, "restored", [complete[block, mode, u][o]["restored"] for o in ORDERS])
+    refs = {u: z for (b, v, u), z in complete.items() if b == "screen1" and v == "full"}
+    for block, mode in sorted({k[:2] for k in complete if k[1] != "full"}):
+        data = {u: z for (b, v, u), z in complete.items() if b == block and v == mode}
+        base = v4 if block == "stem4r" else refs
+        common = sorted(base.keys() & data.keys())
+        if not common:
+            continue
+        match = sum(all(data[u][o]["restored"] is not None and
+                        data[u][o]["restored"] == base[u][o]["restored"] for o in ORDERS)
+                    for u in common)
+        good = [u for u in common if both(base[u])]
+        stable = sum(all(data[u][o]["restored"] == base[u][o]["restored"] for o in ORDERS)
+                     for u in good)
+        print(block, mode, "same choices both orders", match, "/", len(common),
+              "among full passes", stable, "/", len(good))
+    if "stem4r" in {k[0] for k in groups}:
+        path = ROOT / "outputs/official/balance/questions.jsonl"
+        new = {q["id"] for q in read(path)}
+        keys = {x["id"] for x in baseline()[1] if x["id"] in new and x["label"] == "R"}
+        require(len(keys) == 43 and sum(both(v4[u]) for u in keys) == 38 and
+                keys == {u for b, mode, u in groups if b == "stem4r" and mode == "stem"},
+                "Wrong v4 R diagnostic cohort")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--certificates", action="store_true")
@@ -642,6 +761,9 @@ if __name__ == "__main__":
     if (D / "design.json").exists():
         development_checks(args.certificates, args.sources, args.source_cache)
     if (D / "reviews.jsonl").exists():
-        review_report(reviews())
+        votes = reviews()
+        review_report(votes)
     if (D / "responses.jsonl").exists():
-        paired_report(paired_records())
+        groups = paired_records()
+        paired_report(groups)
+        diagnostic_report(groups, votes)

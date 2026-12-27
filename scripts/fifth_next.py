@@ -23,6 +23,7 @@ REGISTRATIONS = {
     "s51a1": "efad17af16929afad8047d418e8664564cb4bdcba8df1d9b335f87916beebafa",
     "s51b1": "a05eb58401e7db037f1e36991c87f965dffae4e90883e984f0b088cab679055a",
     "s51c1": "2244f001a59f91b11459dababae16ebc5f377d892714dc5d19463d58beffe459",
+    "s51d1": "ea69365d302dd51ea23a02ea64cc72315927f3f8abbf9dc1e06f9c6fe75f4021",
 }
 
 
@@ -543,6 +544,97 @@ def involutions():
 CERT.update({"mirror": involutions})
 
 
+def reciprocal_readings():
+    """Use exact isolating intervals for the only feasible sum and for the cubic discriminant."""
+    def check(x, y):
+        def R(t, Y, p, z):
+            return (Y-3+(2-Y)*t*p+(Y-1)*t*t*(z*z-3)/2)/(Y*t**3)
+        def difference(p):
+            return R(Q(1, 3), x, p, p)-R(Q(1, 2), y, p, p)
+        a, b = Q(2), Q(3)
+        require(difference(a)*difference(b) < 0 and difference(b)*difference(5) < 0, "Root count")
+        for _ in range(60):
+            u = (a+b)/2
+            if difference(u) == 0:
+                a = b = u
+                break
+            if difference(a)*difference(u) < 0:
+                b = u
+            else:
+                a = u
+        q, B = (a*a-3)/2, (b*b-3)/2
+        r, C = R(Q(1, 3), x, b, a), R(Q(1, 3), x, a, b)
+        require(0 < r <= C < 1 and q > 0 and q*q >= 3*b*C, "Local moment conditions")
+        def positive(p, q, r):
+            return p*p*q*q + 18*p*q*r
+        def negative(p, q, r):
+            return 4*q**3 + 4*p**3*r + 27*r*r
+        return positive(a, q, r)-negative(b, B, C), positive(b, B, C)-negative(a, q, r)
+    out = []
+    for x, floors in [(Q(111, 25), [-13, 378, -81]), (Q(112, 25), [4, -85, -14])]:
+        good = []
+        for i, y in enumerate((Q(31, 5), Q(9), Q(61, 10))):
+            lo, hi = check(x, y)
+            require(floors[i] < 1000*lo <= 1000*hi < floors[i]+1, "Discriminant interval")
+            if lo > 0:
+                good.append(i)
+        out.append(good)
+    require(check(Q(9, 2), Q(61, 10))[0] > 0, "Isolated reading")
+    return out
+
+
+CERT.update({"readings": reciprocal_readings})
+
+
+def path_ranks():
+    """Enumerate the multiset of seven colored paths using actual successor maps."""
+    from itertools import combinations_with_replacement
+    options = [(3, 3), (2, 4), (3, 4)]
+    types = [s+str(n) for s in "RB" for n in range(1, 10)]
+    def evaluate(parts):
+        colors, edges, tally = {}, {}, 0
+        for path, label in enumerate(parts):
+            n = int(label[1])
+            color = [(int(label[0] == "B")+i) % 2 for i in range(n)]
+            tally += color.count(0)*color.count(1)
+            for i in range(n):
+                colors[path, i] = color[i]
+                if i:
+                    edges[path, i-1] = (path, i)
+        data = []
+        for side in (0, 1):
+            image = {k for k in colors if colors[k] == side}
+            ranks = []
+            for _ in range(5):
+                ranks.append(len(image))
+                image = {edges[k] for k in image if k in edges}
+            data.append(ranks)
+        return list(zip(*data)), tally
+
+    fixed = [(14, 14), (11, 10), (7, 8), (5, 4)]
+    all_logs, relaxed = defaultdict(set), defaultdict(set)
+    for lengths in combinations_with_replacement(range(1, 10), 7):
+        if sum(lengths) != 28:
+            continue
+        for starts in product("BR", repeat=7):
+            if any(i == j and a > b for i, j, a, b in zip(lengths, lengths[1:], starts, starts[1:])):
+                continue
+            values, tally = evaluate([a+str(b) for a, b in zip(starts, lengths)])
+            if values[:3] == fixed[:3] and values[-1] in options:
+                relaxed[values[-1]].add(tally)
+                if values[3] == fixed[3]:
+                    all_logs[values[-1]].add(tally)
+    require(all({35, 37} <= relaxed[k] for k in options), "Marginal checks")
+    require([all_logs[k] for k in options] == [{33, 34, 35, 36}, {33, 34, 36}, {36, 37}], "Ranks")
+    for code, tally, pair in [("R1 R3 R3 B3 B3 R6 B9", 37, (3, 4)),
+                              ("R1 R3 B3 B3 R4 R6 B8", 35, (3, 3))]:
+        require(evaluate(code.split()) == (fixed+[pair], tally), "Path witness")
+    return [[i for i, k in enumerate(options) if t in all_logs[k]] for t in (37, 35)]
+
+
+CERT.update({"chains": path_ranks})
+
+
 def verify_answers(a):
     decisions = CERT[a["name"]]()
     for i, good in enumerate(decisions):
@@ -601,9 +693,24 @@ def material(families):
     return {card(a, i)["id"]: (a, i) for a in families for i in range(2)}
 
 
+PIVOT_VIEWS = ("swap", "repeat")
+
+
 def question(db, uid, view="full"):
     a, i = db[uid]
-    return card(a, i, view)
+    if view not in PIVOT_VIEWS:
+        return card(a, i, view)
+    # Post-lock diagnostics use separate inputs and scores. Only the late sentence changes.
+    require(a["name"] == "pivot", "Reservation control")
+    q = card(a, i)
+    src = "Rows 0 and 2 occupy steps 4 and 7 in their reserved order."
+    require(q["prefix"].count(src) == 1, "Ambiguous substitution")
+    first, second = (0, 2) if i == 0 else (2, 0)
+    if view == "swap":
+        dst = "Rows 2 and 0 occupy steps 4 and 7 in their reserved order."
+    else:
+        dst = f"Row {first} occupies step 4 and row {second} occupies step 7 as reserved."
+    return dict(q, prefix=q["prefix"].replace(src, dst))
 
 
 REVIEWS = ("blind", "audit", "alone", "permuted", "renamed")
@@ -835,7 +942,7 @@ def verify(ledger, cache=None):
     remaining, counted = {}, 0
     for b in ledger["batches"]:
         name, role = b["name"], b["role"]
-        require(name not in plans and role in (*REVIEWS, "dev", "control", "locked"), "Batch")
+        require(name not in plans and role in (*REVIEWS, "dev", "control", "locked", "post"), "Batch")
         plans.add(name)
         created, scope = cohorts[b["cohort"]]
         require(created <= b["created"], "Batch predates registration")
@@ -868,11 +975,20 @@ def verify(ledger, cache=None):
                 uid, view, order = j["id"], j["view"], j["order"]
                 require(uid in scope and order in ORDERS, "Unknown case")
                 a, i = db[uid]
-                require(a["split"] == ("heldout" if role == "locked" else "development"),
+                require(a["split"] == ("heldout" if role in ("locked", "post") else "development"),
                         "Wrong split")
                 if view == "full":
                     require(j["tokens"] == a["input_tokens"][i][ORDERS.index(order)], "Input size")
-                require((role == "control") == (view != "full"), "Protocol")
+                require((role in ("control", "post")) == (view != "full"), "Protocol")
+                if role == "post":
+                    require(view in PIVOT_VIEWS and a["name"] == "pivot", "Post-lock diagnostic")
+                    prior_rows = [z for old_batch in ledger["batches"] if old_batch["role"] == "locked"
+                                  for z in old_batch["records"] if z["job"]["id"] == uid]
+                    require(len(prior_rows) == 2 and all("reply" in z for z in prior_rows)
+                            and set(answers["locked", uid, "full"]) == set(ORDERS),
+                            "Post-lock diagnostic before original")
+                    require(all(z["reply"]["started"] < b["created"] for z in prior_rows),
+                            "Diagnostic predates primary")
             prompt = render(j, db, previous)
             ph = digest(prompt)
             require(ph == j["prompt_sha256"] and (role, ph) not in prompts, "Missing or duplicate input")

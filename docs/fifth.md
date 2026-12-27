@@ -234,3 +234,19 @@ python -X utf8 scripts/fifth.py --reselect --certificates --sources --source-cac
 |改变无关条件|14/20|14/16|15/20|
 
 删减组中整段删除 12 题、仅删标题 4 题、压缩改述 4 题，对原先通过者分别保持 10/10、4/4、2/2。题干加选项在去重后每序只有 12 份不同输入，其中 9 份被不同条件的题共用。这里不能用本已删除的条件判错。控制样本小，未对同一提示做多次采样，不能拆出改写效应与采样波动各占多少。
+
+
+## 外测设计和计分
+
+只在同一留出清单上作描述性对照。每题一份独立答案。每次给题时去掉来源、标签、专家分数和其他模型作答。ProofBench 评价他人的证明，独立写证明另用 IMO-ProofBench。形式化题的固定中途状态与从头证明分属不同母题。预检时运行参考实现和正反例，预检记录不算模型成绩。
+
+|要考查的判断|数据与行为|主要指标及边界|
+|---|---|---|
+|R|[MATH-Perturb](https://github.com/Kaffaljidhmah2/MATH-Perturb) 的原题、简单改动和方法适用条件改变分别求解。[GraphPattern](https://github.com/DDigimon/GraphPattern) 从两张图列出顶点映射|分变式正确数、三题全对数，另查解释是否写出条件。图题要求双射并复查全部邻接集，接受任意同构。计算或列表错误也会影响结果|
+|C|[MathConstruct](https://github.com/eth-sri/mathconstruct) 采用 2025 年 9 月修订后的代码，用官方生成器和检查器提交构造|原实例加两组不同参数。先取母题内均值再等权汇总，另计三题全对、解析失败。候选生成器限能在本机复现且通过正反例者|
+|B|[ProcessBench](https://huggingface.co/datasets/Qwen/ProcessBench) 定位首错或判全对。[ProofBench](https://huggingface.co/datasets/wenjiema02/ProofBench) 给匿名成品证明打 0 至 7 分|三套竞赛题分别报首错定位与全对识别的准确率及调和平均。ProofBench 采用公开 train 中同题三份专家评分，只用于评测。按[论文](https://arxiv.org/abs/2510.13888)逐母题计算绝对误差、均方根误差、偏差、相差至多一分的比例及 Kendall τ_b 后再平均，无排序的组不填零|
+|P|[ChainSearch](https://github.com/samunaai/chainsearch) 的牌堆和运算规则，生成已承诺一至两步的中途状态。另在 Lean 合取目标固定执行 constructor 后给出编译器的剩余目标|首步合法、首步后仍可达、无回退完成三项分开。算术题用两个算法核对最短步数和可达性。Lean 中途题最多根据一次真实错误反馈替换完整续写，另记耗时和回退。使用本地 Lean 接口，未运行 [LeanDojo-v2](https://github.com/lean-dojo/LeanDojo-v2) 搜索器，不能排除语法和引理记忆的影响|
+|综合解题|[MATH-500](https://huggingface.co/datasets/HuggingFaceH4/MATH-500)、[Minerva Math](https://huggingface.co/datasets/math-ai/minervamath)、[OlympiadBench](https://huggingface.co/datasets/Hothan/OlympiadBench)|分别用 [PRM800K](https://github.com/openai/prm800k) 等价器、[Minerva 附录 F](https://arxiv.org/pdf/2206.14858) 的抽取与判分规则、[OlympiadBench](https://github.com/OpenBMB/OlympiadBench) 官方判断器。Minerva 镜像没有原题型字段，只在可核查的正数值和符号表达式上按参考答案分组。数字读入只允许有界算术及 LaTeX，保留论文所印数值分支。OlympiadBench 限英文纯文本单个数值答案|
+|证明|[IMO-ProofBench v2](https://github.com/google-deepmind/superhuman/tree/main/imobench) 的 Novel Problem 和 [miniF2F Lean 4](https://github.com/yangky11/miniF2F-lean4) 的 Test|前者按随题标准独立匿名盲审，记录三票、中位数和分歧。后者原样保留声明的参数、假设、目标，只匿名改名，限制导入与 tactics。单线程，每次 800000 heartbeats，120 秒。逐题检查编译退出码和公理依赖，拒绝占位、公理声明和目标改写|
+
+真实历史与外测材料都可能曾出现在预训练中。去重针对本项目可识别的题族，不能验证模型从未见过公开题。外测一份答案的正确率、等级误差、证明闭合率与本库双序都对的比例不能直接互换。

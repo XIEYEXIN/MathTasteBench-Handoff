@@ -695,6 +695,14 @@ def incremental(rows, groups):
         return
     result = stats(pairs.values())
     require(len(pairs) == 600 and result["pairs"] == 600, "Incomplete order coverage")
+    if "result" in spec:
+        declared = spec["result"]
+        axes = {k: stats([pairs[z["id"]] for z in rows if z["primary"] == k]) for k in AXES}
+        require(result == declared["stats"] and usage == declared["usage"] and axes == declared["counts"]
+                and declared["threshold_met"] == (result["both"] <= 326)
+                and not declared["fresh_full"] and
+                declared["cancelled_positions"] == obj(D/"protocol.json")["paired"]["plans"]["v5-sol"]["pending"],
+                "Declared incremental result does not match raw responses")
     print("Incremental Sol", result, "numerical comparison <=326", result["both"] <= 326,
           "NOT the original fresh-release gate")
     print("Breakdown", Counter((z["status"], both(pairs[z["id"]])) for z in rows))

@@ -271,6 +271,289 @@ def controls(groups):
           sum(bool(j.get("equally_rendered")) for j in shared))
 
 
+def surface_audit(rows):
+    """Fixed non-fitted baselines. Each rule breaks ties at the first displayed action."""
+    import re
+    import unicodedata
+    from evaluate_paired import rotate
+
+    def words(s):
+        return set(re.findall(r"[a-z]{2,}|[0-9]+|[\u4e00-\u9fff]", unicodedata.normalize("NFKC", s).lower()))
+
+    def overlap(x, y):
+        return len(x & y)/max(1, len(x | y))
+
+    cards = f.cards()
+    features = {}
+    old = [r for r in obj(fs.LOCK)["items"] if r["v4"]]
+    for r in old+[r for r in rows if r["wave"]]:
+        uid = r["id"]
+        card = cards[uid]
+        stem, history = words(card["problem"]), words(card["prefix"])
+        values = {}
+        for opt in card["options"].values():
+            tokens = words(opt)
+            values[opt] = {"longest": len(opt), "shortest": -len(opt),
+                           "stem_lexical": overlap(tokens, stem), "history_lexical": overlap(tokens, history),
+                           "numerical": len(re.findall(r"[0-9]+", opt))}
+        choices = [list(c["options"].values()) for c in (card, rotate(card))]
+        features[uid] = {}
+        require(card["gold"] == r["key"] and len(values) == r["width"], uid)
+        for field in next(iter(values.values())):
+            action = [max(v, key=lambda o: values[o][field]) for v in choices]
+            ties = [o for o, vec in values.items() if vec[field] == values[action[0]][field]]
+            win = card["options"][r["key"]] in ties
+            features[uid][field] = (all(a == card["options"][r["key"]] for a in action),
+                                    len(set(action)) == 1, win/len(ties), win/len(ties)**2,
+                                    len(ties) == r["width"])
+    for group, items in [("v4", old), ("v5", rows),
+                         ("added", [r for r in rows if r["wave"]]),
+                         ("added_holdout", [r for r in rows if r["wave"] and r["split"] != "development"])]:
+        templates = Counter(z["template"] for z in items)
+        print("Templates", group, len(items), "distinct", len(templates), "maximum", max(templates.values()),
+              "excess", sum(v-1 for v in templates.values()),
+              "pair collision", round(sum(v*(v-1) for v in templates.values())/len(items)/(len(items)-1), 5))
+        print("Cue control", group, "n", len(items), "random fixed content",
+              round(sum(1/z["width"] for z in items), 2), "independent guesses",
+              round(sum(1/z["width"]**2 for z in items), 2))
+        for field in next(iter(features.values())):
+            scored = [features[r["id"]][field] for r in items]
+            print(" ", field, "both", sum(t[0] for t in scored), "same", sum(t[1] for t in scored),
+                  "tied random stable/fresh", round(sum(t[2] for t in scored), 2),
+                  round(sum(t[3] for t in scored), 2), "all tied", sum(t[4] for t in scored))
+    contrasts = [r for r in rows if r["wave"] and r["paired_with"]]
+    keep = {z["id"]: z for z in rows}
+    equal = Counter()
+    for a in contrasts:
+        b = keep[a["paired_with"]]
+        if a["id"] >= b["id"]:
+            continue
+        c, d = cards[a["id"]], cards[b["id"]]
+        equal["same_stem"] += c["problem"] == d["problem"]
+        equal["same_option_set"] += set(c["options"].values()) == set(d["options"].values())
+        equal["same_order"] += c["options"] == d["options"]
+        equal["opposite"] += c["options"][c["gold"]] != d["options"][d["gold"]]
+        equal["pairs"] += 1
+    print("New counterfactual controls", dict(equal))
+
+
+def horizons(rows):
+    """Re-solve retained finite games. Numbers are action costs under stated rules only."""
+    from collections import deque
+    from fractions import Fraction
+    from functools import lru_cache
+    from itertools import combinations, combinations_with_replacement, permutations
+    import math
+    import re
+    cards = f.cards()
+    by_number = {r["v5"]: r for r in rows}
+
+    def card(i):
+        r = by_number[i]
+        require(r["primary"] == "P" and r["v4"] == i and not r["wave"], str(i))
+        return cards[r["id"]]
+
+    def present(i, unit, cost, win):
+        q = card(i)
+        values = {k: cost(o) for k, o in q["options"].items()}
+        require([k for k, val in values.items() if win(val)] == [q["gold"]], str(i))
+        print(i, unit, "including first action", values, "key", q["gold"])
+
+    def ints(s):
+        return tuple(map(int, re.findall(r"[0-9]+", s)))
+
+    # At most 14 consecutive integers, so a prime >13 never competes with a later assignment.
+    def factors(v):
+        primes = [i for i in range(2, v+1) if v % i == 0 and all(i % j for j in range(2, math.isqrt(i)+1))]
+        return (0,) if max(primes) > 13 else tuple(1 << p for p in primes)
+
+    factors_at = {v: factors(v) for v in range(167, 194)}
+
+    @lru_cache(None)
+    def alive(lo, hi, used):
+        if hi-lo == 13:
+            return 0
+        return min(max((1+alive(min(lo, v), max(hi, v), used | p)
+                        for p in factors_at[v] if not used & p), default=0)
+                   for v in (lo-1, hi+1))
+
+    present(54, "guaranteed assignments capped at 14",
+            lambda o: 1+alive(180, 180, 1 << ints(o)[0]), lambda t: t == 14)
+
+    # The growth bound rules out branches, never an alternative legal sum.
+    def append_block(s, left):
+        if s[-1] == 2004:
+            return True
+        if not left or s[-1] << left < 2004:
+            return False
+        nexts = {x+y for x, y in combinations_with_replacement(s, 2) if s[-1] < x+y <= 2004}
+        return any(append_block(s+(n,), left-1) for n in sorted(nexts, reverse=True))
+
+    def blocks(opt):
+        have = (1, 2, 3, 6, 12, 24, 48, 96, 192)
+        v = ints(opt)[0]
+        require(any(x+y == v for x, y in product(have, repeat=2)), opt)
+        return next((t for t in range(1, 7) if append_block(have+(v,), t-1)), ">6")
+
+    present(55, "minimum appended blocks", blocks, lambda t: type(t) == int)
+
+    # Partition possible hidden assignments by all three possible answers, including equality bands.
+    pairs = list(combinations(range(6), 2))
+    def comparable(world, pair):
+        a, b = (world[i] for i in pair)
+        return int(2*a < b)-int(2*b < a)
+
+    triples = defaultdict(list)
+    for xyz in permutations(range(1, 17), 3):
+        triples[sum(xyz)].append(xyz)
+    worlds = [v+w for opts in triples.values() for v, w in product(opts, repeat=2)
+              if 2*v[0] < w[0] and 2*v[1] < w[1] and set(v).isdisjoint(w)]
+    require(len(worlds) == 1362, "72 worlds")
+
+    def masks(worlds, fn, predicates):
+        out = {}
+        for p in predicates:
+            groups = defaultdict(int)
+            for j, w in enumerate(worlds):
+                groups[fn(w, p)] |= 1 << j
+            out[p] = groups
+        return out
+
+    def resolve(worlds, partitions, targets):
+        @lru_cache(None)
+        def possible(m, steps):
+            if targets is None:
+                if m & (m-1) == 0:
+                    return True
+            elif any(m & t == m for t in targets):
+                return True
+            return steps > 0 and any(all(not (m & y) or
+                                            (m & y != m and possible(m & y, steps-1))
+                                            for y in outcomes.values())
+                                     for outcomes in partitions.values())
+
+        def rounds(p, cap):
+            return next((d for d in range(1, cap+1) if
+                         all(possible(v, d-1) for v in partitions[p].values())), ">"+str(cap))
+        return rounds
+
+    bands = masks(worlds, comparable, pairs)
+    ask = resolve(worlds, bands, [g.get(0, 0) for g in bands.values()])
+    present(72, "minimax comparisons",
+            lambda o: ask(tuple(map("abcdef".index, re.findall(r"\b[a-f]\b", o))), 3),
+            lambda t: isinstance(t, int) and t <= 2)
+
+    # Integer rescaling makes all six pairwise averaging steps exact.
+    def finish(opt):
+        v = tuple(64*x for x in (-10, -4, 1, 2, 4, 7))
+        def move(a, i, j):
+            require((a[i]+a[j]) % 2 == 0, "averaging")
+            w = (a[i]+a[j])//2
+            return tuple(sorted([x for k, x in enumerate(a) if k not in (i, j)]+[w, w]))
+        states = {move(v, *(i-1 for i in ints(opt)))}
+        for step in range(1, 7):
+            if (0,)*6 in states:
+                return step
+            if step < 6:
+                states = {move(a, i, j) for a in states if sum(z != 0 for z in a) <= 2*(6-step)
+                          for i, j in pairs if a[i] != a[j]}
+        return ">6"
+
+    present(74, "minimum pair averages", finish, lambda t: isinstance(t, int) and t <= 5)
+
+    # Reverse BFS certifies a lower bound. Test exact six-move feasibility independently.
+    def neighbors(pt):
+        x, y = pt
+        for i, j in product(range(-13, 14), repeat=2):
+            if i*i+j*j == 169 and 0 <= x+i <= 16 and 0 <= y+j <= 21:
+                yield x+i, y+j
+
+    edge = {p: set(neighbors(p)) for p in product(range(17), range(22))}
+    for i, goal in ((81, (9, 20)), (175, (4, 11))):
+        dist, todo = {goal: 0}, deque([goal])
+        while todo:
+            a = todo.popleft()
+            for b in edge[a]-dist.keys():
+                dist[b] = dist[a]+1
+                todo.append(b)
+        reach = {goal}
+        for _ in range(5):
+            reach = {p for v in reach for p in edge[v]}
+        for s in card(i)["options"].values():
+            require(ints(s) in edge[(2, 17)] and ints(s) in dist
+                    and ((ints(s) in reach) == (dist[ints(s)] == 5)), s)
+        present(i, "minimum moves", lambda s: dist[ints(s)]+1, lambda t: t == 6)
+
+    def min_lines(opt):
+        first = ints(opt)[0]
+        def certificate(n, known, left):
+            if n in known:
+                return True
+            if not left:
+                return False
+            products = {i*j for i, j in combinations(known, 2)
+                        if i*j <= n and math.gcd(i, j) == 1}
+            if n in products:
+                return True
+            if left == 1:
+                return False
+            actions = (products | set(range(2, max(known))))-known
+            return any(certificate(n, known | {v}, left-1) for v in actions)
+        initial = {2, 3, 4, 5, 6, 7, first}
+        return tuple(next((d for d in range(1, 5) if certificate(n, initial, d-1)), ">4")
+                     for n in (106, 218))
+
+    present(83, "minimum lines by revealed endpoint", min_lines, lambda v: ">4" not in v)
+
+    # Exhaust the certified bounds for t=6 and test equality in original coordinates.
+    worlds = []
+    for a in range(1, 4):
+        for b in range(a, 9):
+            L, R = 5*a*b-2*a-2*b-4, 2*(a+2)*(b+2)
+            if L <= 0:
+                continue
+            low = max(b, R//L+1)
+            for A in range(2, 1+math.isqrt(6*a*b*low//(L*low-R))):
+                den = L*A*A-6*a*b
+                if den <= 0 or R*A*A % den or R*A*A//den < low:
+                    continue
+                x, y, z = a+1, b+1, R*A*A//den+1
+                require(6*(A*A-1)*(x*x-1)*(y*y-1)*(z*z-1) == (A*(x+1)*(y+1)*(z+1))**2, "84")
+                worlds.append((A, x, y, z))
+    require(len(set(worlds)) == len(worlds) == 12, "84 worlds")
+    tests = sorted({(j, v) for w in worlds for j, v in enumerate(w)})
+    ask = resolve(worlds, masks(worlds, lambda w, p: w[p[0]] == p[1], tests), None)
+    present(84, "minimax equality tests", lambda o: ask(
+        ("Axyz".index(re.search(r"([Axyz])=", o)[1]), ints(o)[0]), 6),
+        lambda t: isinstance(t, int) and t <= 5)
+
+    unused = frozenset(range(1, 23))-{2, 17}
+    progressions = {frozenset(range(a, a+4*d, d)) for d in range(1, 8) for a in range(1, 23-3*d)}
+    @lru_cache(None)
+    def decision(rem, total, pivot=None):
+        if not rem:
+            return 0
+        branches = {v: [p for p in progressions if v in p and p <= rem] for v in rem}
+        j = min(rem, key=lambda v: (len(branches[v]), v))
+        if not branches[j]:
+            return 0
+        if len(branches[j]) == 1:
+            return decision(rem-branches[j][0], total)
+        agg = sum if total else max
+        return 1+min(agg(decision(rem-g, total) for g in branches[k])
+                     for k in ([pivot] if pivot else rem))
+
+    for i, total, cap in [(217, False, 2), (242, True, 5)]:
+        present(i, "minimum number of branching nodes" if total else "minimum worst branch depth",
+                lambda o: decision(unused, total, ints(o)[0]), lambda t: t <= cap)
+
+    for i, n, bound in ((360, 9, Fraction(1, 5)), (364, 10, Fraction(4, 25))):
+        schedules = list(f.schedules(n))
+        present(i, "fewest feasible blocks", lambda o: min(
+            (len(seq) for seq, dev in schedules if seq[0] == ints(o)[0] and dev <= bound), default=None),
+            lambda t: t is not None)
+
+
 def check():
     require(digest(fs.LOCK) == LOCK_HASH, "Lock changed")
     votes = f.reviews()
@@ -282,10 +565,14 @@ def check():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--design", action="store_true")
+    parser.add_argument("--horizons", action="store_true")
     args = parser.parse_args()
     votes, groups, rows = check()
+    if args.horizons:
+        horizons(rows)
     if args.design:
         design_table(rows)
+        surface_audit(rows)
         anchor_stats(rows, votes, f.cards())
     controls(groups)
     acceptance(rows, groups)

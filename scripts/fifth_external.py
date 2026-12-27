@@ -1119,3 +1119,303 @@ def grading_fingerprint():
 # End of external methods. Tables and offline replay below this point.
 EXT = OUT/"external.json"
 RECORDS = OUT/"external.jsonl"
+EXTERNAL_SHA = "f69633ef2ffac72537639f23930bdd522994a13bda9f6d190a856cc998abab4e"
+
+
+def verify_lock():
+    check(sha(EXT) == EXTERNAL_SHA, "External lock mismatch")
+    lock = load(EXT)
+    check(grading_fingerprint() == lock["code"], "Changed external grading functions")
+    check(sha(OUT/"candidate.json") == lock["candidate_sha256"], "Wrong main benchmark")
+    check(len(lock["order"]) == len(lock["jobs"]) == 101 and set(lock["jobs"]) == set(lock["order"]),
+          "Wrong job list")
+    check(len({v["prompt_sha256"] for v in lock["jobs"].values()}) == 101, "Duplicate prompts")
+    check(len(lock["selection"]["sample"]) == 75 and len(lock["states"]) == 2, "Wrong sample")
+    return lock
+
+
+def feedback_for(rec):
+    return dict(previous=rec["reply"]["raw"], error=rec["score"]["diagnostic"])
+
+
+def replay_prompt(root, lock, data, rec, primary):
+    uid, kind = rec["job"]["id"], rec["kind"]
+    row = data[uid]
+    if kind == "judge":
+        return independent_grade(row, primary["reply"]["raw"], uid, rec["model"], rec["job"]["judge"])
+    return question(root, uid, row, lock["states"], feedback_for(primary) if kind == "repair" else None)
+
+
+def valid_text(reply):
+    return "" if reply.get("invalid") else reply["raw"]
+
+
+def rescore(root, lock, data, rec, lean_run=None):
+    uid = rec["job"]["id"]
+    k, row = uid.split(":")[0], data[uid]
+    raw = valid_text(rec["reply"])
+    if rec["kind"] == "judge":
+        return dict(grade=grade(raw))
+    if k == "imo":
+        return dict(submitted=bool(raw.strip()))
+    if k in {"chain", "graph", "process", "proof"}:
+        return plain_score(k, row, raw)
+    if k == "mini":
+        check(lean_run is not None, "Specify Lean compiler")
+        return lean_check(uid, row, lock["states"].get(uid), raw, lean_run)
+    return math_score(root, uid, row, raw, lock["jobs"][uid]["stratum"])
+
+
+def index_records(lock, records, root=None, data=None):
+    index, seen = {}, set()
+    for r in records:
+        job, model, kind = r["job"], r["model"], r["kind"]
+        key = (model, kind, job["id"], job.get("judge"))
+        check(r["lock"] == EXTERNAL_SHA and key not in index, key)
+        check(model in lock["protocol_notes"]["models"] and job["id"] in lock["jobs"], key)
+        check(kind in ("answer", "judge", "repair"), key)
+        index[key] = r
+        for a in [*r.get("failures", []), *([r["reply"]] if "reply" in r else [])]:
+            check(a["model"] == (model if kind != "judge" else lock["protocol_notes"]["judges"]["model"])
+                  and a["effort"] == "medium" and a["batch"] == r["batch"] and
+                  a["prompt_sha256"] == job["prompt_sha256"] and a["num"] == job["num"] and
+                  a["started"] > lock["locked_utc"] and a["strict"], key)
+        if "reply" not in r:
+            check("score" not in r, key)
+            continue
+        a = r["reply"]
+        check("failure" not in a and a["agent"] not in seen and a["usage"], key)
+        check(a.get("event_model", a["model"]) == a["model"], key)
+        check(r["reply_hash"] == sha(a), key)
+        seen.add(a["agent"])
+        if "score" in r:
+            check(r["score_hash"] == sha(r["score"]), key)
+        if a.get("invalid"):
+            check(not r.get("score", {}).get("correct"), key)
+    for (model, kind, uid, judge), rec in index.items():
+        job = rec["job"]
+        main = index.get((model, "answer", uid, None))
+        if kind == "answer":
+            check(job["num"] == lock["order"].index(uid)+1 and judge is None and
+                  job["prompt_sha256"] == lock["jobs"][uid]["prompt_sha256"], uid)
+        elif kind == "judge":
+            check(uid.startswith("imo:") and judge in (1, 2, 3) and main and
+                  main["score"]["submitted"], uid)
+        else:
+            check(uid in lock["states"] and judge is None and main and not main["score"]["correct"]
+                  and not main["score"].get("environment") and not main["reply"].get("invalid"), uid)
+        if data is not None:
+            check(sha(replay_prompt(root, lock, data, rec, main)) == job["prompt_sha256"], uid)
+            if uid.split(":")[0] in ("graph", "chain", "process", "proof", "imo") and "score" in rec:
+                check(rec["score"] == rescore(root, lock, data, rec), uid)
+    return index
+
+
+def external_table(lock, index, model):
+    mains = {u: r for (m, kind, u, _), r in index.items() if m == model and kind == "answer"}
+    scored = {k: r["score"] for k, r in mains.items() if "score" in r}
+    missing = [u for u in lock["order"] if u not in scored]
+    failures, invalid, use = 0, 0, Counter()
+    for (m, _, _, _), r in index.items():
+        if model == m:
+            failures += len(r.get("failures", []))
+            invalid += bool(r.get("reply", {}).get("invalid"))
+            for a in [*r.get("failures", []), r.get("reply", {})]:
+                use.update(a.get("usage", {}))
+    rows = defaultdict(list)
+    for uid, score in scored.items():
+        key = uid.split(":")[0]
+        tag = lock["jobs"][uid]["stratum"]
+        rows[key].append((uid, score))
+        if tag != key:
+            rows[tag].append((uid, score))
+        if key == "perturb":
+            rows[key+"."+uid.split(":")[1]].append((uid, score))
+        if key == "process":
+            rows[tag.rsplit(".", 1)[0]].append((uid, score))
+        if key == "mini" and uid not in lock["states"]:
+            rows["from_start"].append((uid, score))
+    out = dict(scored=len(scored), missing=missing, failed_attempts=failures, invalid=invalid,
+               tokens=dict(use))
+    for tag, pairs in sorted(rows.items()):
+        key = tag.split(".")[0]
+        if key in ("imo", "proof") or tag == "mini":
+            continue
+        group = [s for u, s in pairs]
+        v = dict(n=len(group), correct=sum(s["correct"] for s in group),
+                 unparsed=sum(not s.get("parsed", True) for s in group))
+        if key == "process" and len({a["gold"] == -1 for a in group}) == 2:
+            v.update(process_metrics(group))
+        if key == "chain":
+            v.update({prop: sum(a[prop] for a in group) for prop in ("first", "viable", "back")})
+        if key in ("mini", "from_start"):
+            v.update(timeouts=sum(a.get("timeout", False) for a in group),
+                     environment=sum(a.get("environment", False) for a in group),
+                     compiler_s=round(sum(a.get("seconds", 0) for a in group), 3))
+        if tag == "mini.state":
+            again = [index.get((model, "repair", u, None)) for u, s in pairs]
+            valid = [r["score"] for r in again if r and "score" in r]
+            v.update(rollbacks=len(valid), after=v["correct"]+sum(r["correct"] for r in valid),
+                     retry_s=round(sum(r.get("seconds", 0) for r in valid), 3),
+                     retry_env=sum(r.get("environment", False) for r in valid),
+                     retry_timeout=sum(r.get("timeout", False) for r in valid))
+        out[tag] = v
+    for k in ("proof", "perturb", "mc"):
+        groups = [[scored[u] for u in r["ids"] if u in scored] for r in lock["selection"]["sample"]
+                  if r["mother"].startswith(k+":")]
+        complete = [g for g in groups if len(g) == 3]
+        if k == "proof":
+            out[k] = dict(n=sum(map(len, groups)), complete=len(complete),
+                          unparsed=sum(not a["parsed"] for g in groups for a in g),
+                          **proof_metrics(complete))
+        elif complete:
+            rates = [statistics.mean(a["correct"] for a in g) for g in complete]
+            out[k].update(triples=len(complete), all_three=rates.count(1), macro=statistics.mean(rates))
+    out["imo"] = {}
+    for u, a in rows.get("imo", []):
+        votes = [index.get((model, "judge", u, j), {}).get("score", {}).get("grade") for j in (1, 2, 3)]
+        v = dict(submitted=a["submitted"], votes=votes)
+        if None not in votes:
+            v.update(median=statistics.median(votes), unanimous=len(set(votes)) == 1,
+                     spread=max(votes)-min(votes))
+        out["imo"][u] = v
+    return out
+
+
+
+def lean_compiler(binary, mathlib, lock):
+    """Pin compiler and libraries, restrict the subprocess environment, use an empty cwd."""
+    import os
+    import subprocess
+    import tempfile
+    pin = lock["lean"]
+    check(sha(binary) == pin["binary"], "Incorrect Lean binary")
+    for path, h in pin["pin"].items():
+        check(sha(mathlib/path) == h, path)
+    for path, h in pin["lib"].items():
+        check(sha(mathlib/".lake/build/lib/lean"/path) == h, path)
+    paths = (mathlib, *sorted((mathlib/".lake/packages").iterdir()))
+    env = {k: v for k, v in os.environ.items() if k.upper() in {
+        "WINDIR", "SYSTEMROOT", "PATH", "TEMP", "TMP", "COMSPEC", "LOCALAPPDATA",
+        "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE"}}
+    env["LEAN_PATH"] = os.pathsep.join(str(p/".lake/build/lib/lean") for p in paths
+                                       if (p/".lake/build/lib/lean").is_dir())
+    def compiler(text, timeout):
+        import time
+        start = time.monotonic()
+        with tempfile.TemporaryDirectory() as empty:
+            p = subprocess.run([str(binary), "-j1", "--stdin"], input=text.encode(), env=env,
+                               cwd=empty, capture_output=True, timeout=timeout)
+        return (p.returncode, p.stdout.decode("utf8", "replace"), p.stderr.decode("utf8", "replace"),
+                round(time.monotonic()-start, 3))
+    return compiler
+
+
+def math_worker(root, general, perturb):
+    import contextlib
+    import io
+    import sys
+    uid, item, raw, tag = json.loads(sys.stdin.buffer.read())
+    if general:
+        sys.path.insert(0, str(general))
+    if perturb and uid.startswith("perturb:"):
+        sys.path.insert(0, str(perturb))
+    with contextlib.redirect_stdout(io.StringIO()):
+        score = math_score(root, uid, item, raw, tag)
+    print(json.dumps(score, ensure_ascii=True))
+
+
+def isolated_math(root, lock, data, rec, python, general=None, perturb=None):
+    import subprocess
+    import tempfile
+    args = [str(python), "-I", "-X", "utf8", str(Path(__file__).resolve()),
+            "--root", str(root), "--math-worker"]
+    for flag, lib in [("--library", general), ("--perturb-library", perturb)]:
+        if lib:
+            args += [flag, str(lib)]
+    uid = rec["job"]["id"]
+    body = [uid, data[uid], valid_text(rec["reply"]), lock["jobs"][uid]["stratum"]]
+    try:
+        with tempfile.TemporaryDirectory() as empty:
+            p = subprocess.run(args, input=json.dumps(body).encode(), cwd=empty,
+                               capture_output=True, timeout=lock["protocol_notes"]["timeouts"]["math_seconds"])
+    except subprocess.TimeoutExpired:
+        return dict(correct=False, parsed=False, error="grader_timeout")
+    if p.returncode:
+        raise RuntimeError(uid+" "+p.stderr.decode("utf8", "replace")[-500:])
+    return json.loads(p.stdout)
+
+
+def same_compilation(a, b):
+    fields = ["parsed", "correct", "environment", "exit", "code_sha256", "axioms", "timeout"]
+    return all(a.get(k) == b.get(k) for k in fields)
+
+
+def main():
+    import argparse
+    import sys
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--root", type=Path, help="Verified external cache, one input tree per source key")
+    p.add_argument("--restore", choices=["rows", "mc"])
+    p.add_argument("--math-worker", action="store_true", help=argparse.SUPPRESS)
+    p.add_argument("--math-python", type=Path, help="Replay third-party checkers in isolated processes")
+    p.add_argument("--library", type=Path)
+    p.add_argument("--perturb-library", type=Path)
+    p.add_argument("--lean", type=Path)
+    p.add_argument("--mathlib", type=Path)
+    p.add_argument("--detail", action="store_true")
+    a = p.parse_args()
+    root = a.root.resolve() if a.root else None
+    if a.math_worker:
+        math_worker(root, a.library, a.perturb_library)
+        return
+    lock = verify_lock()
+    if a.restore:
+        check(root, "Missing cache")
+        if a.library:
+            sys.path.insert(0, str(a.library.resolve()))
+        restore(root, lock, a.restore)
+        print("Restored", a.restore)
+        return
+    data = None
+    if root:
+        verify_sources(root, lock)
+        data = datasets(root)
+        check_pool(root, lock, data)
+        print("Validated source hashes, components, stratification, tests and prompts", len(data))
+    records = list(stream(RECORDS)) if RECORDS.is_file() else []
+    index = index_records(lock, records, root, data)
+    print("External lock", EXTERNAL_SHA, len(lock["jobs"]), "pilot", lock["pilot"])
+    print("Records", len(records), sha(RECORDS) if RECORDS.is_file() else None)
+    if a.lean or a.math_python:
+        check(root and data, "Need --root")
+        run = lean_compiler(a.lean.resolve(), a.mathlib.resolve(), lock) if a.lean else None
+        replayed = Counter()
+        for r in records:
+            if "score" not in r:
+                continue
+            key = r["job"]["id"].split(":")[0]
+            if a.lean and key == "mini":
+                check(same_compilation(r["score"], rescore(root, lock, data, r, run)), r["job"])
+            elif a.math_python and key in ("perturb", "ocw", "m500", "ob", "mc"):
+                ans = isolated_math(root, lock, data, r, a.math_python.resolve(),
+                                    a.library and a.library.resolve(),
+                                    a.perturb_library and a.perturb_library.resolve())
+                check(r["score"] == ans, r["job"])
+            else:
+                continue
+            replayed[key] += 1
+        print("Rescored", dict(replayed))
+    for model in lock["protocol_notes"]["models"]:
+        out = external_table(lock, index, model)
+        print(model, "scored", out["scored"], "unscored", len(out["missing"]),
+              "technical failures", out["failed_attempts"], "invalid", out["invalid"])
+        for k, v in out.items():
+            if k in ("missing", "tokens", "scored", "failed_attempts", "invalid") and not a.detail:
+                continue
+            if a.detail or (out["scored"] and "." not in k):
+                print(k, v)
+
+
+if __name__ == "__main__":
+    main()

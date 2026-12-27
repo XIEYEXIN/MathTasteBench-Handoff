@@ -553,6 +553,76 @@ def development_checks(certificates=False, sources=False, cache=None):
             balance.check_external_sources(qs, cache)
 
 
+ORDERS = ("original", "rotated")
+
+
+def prompt_for(q, order, variant="full", meta=None):
+    require(order in ORDERS, "Bad order")
+    return challenge.render(history(q, variant, meta), order)
+
+
+def score_choice(q, order, raw, variant):
+    from evaluate import answer
+    from evaluate_paired import rotate
+    displayed = rotate(q) if order == "rotated" else q
+    back = {v: k for k, v in q["options"].items()}
+    order_map = {k: back[v] for k, v in displayed["options"].items()}
+    choice = answer(raw, "".join(displayed["options"]))
+    restored = order_map.get(choice)
+    return dict(mapping=order_map, choice=choice, restored=restored,
+                correct=None if variant == "stem" else restored == q["gold"])
+
+
+def paired_records():
+    p = obj(D / "protocol.json")["paired"]
+    db, meta = cards(), design()
+    path = D / "responses.jsonl"
+    require(digest(path) == p["sha256"], "Response stream changed")
+    used = {row["reply"]["agent"] for row in read(D / "reviews.jsonl") if "reply" in row}
+    plans, groups = defaultdict(list), defaultdict(dict)
+    for row in read(path):
+        plan, j = p["plans"][row["batch"]], row["job"]
+        jobs = plans[row["batch"]]
+        jobs.append(j)
+        uid, order, variant = j["id"], j["order"], j["variant"]
+        q = db[uid]
+        require(len(jobs) == j["num"] and digest(prompt_for(q, order, variant, meta)) ==
+                j["prompt_sha256"], "Rendered prompt changed " + uid)
+        key = row["batch"], variant, uid
+        require(order not in groups[key], "Repeated order")
+        groups[key][order] = None
+        if "reply" in row:
+            r = row["reply"]
+            require(r["agent"] not in used and r["batch"] == row["batch"]
+                    and r["model"] == plan["model"] and r["effort"] == plan["effort"] == "medium"
+                    and r["started"] >= plan["created"] and not r.get("failure")
+                    and r["num"] == j["num"] and r["prompt_sha256"] == j["prompt_sha256"]
+                    and r["usage"]["input_tokens"] >= j["tokens"], "Bad session " + uid)
+            used.add(r["agent"])
+            result = score_choice(q, order, r["raw"], variant)
+            require(result == row["score"], "Scoring mismatch " + uid)
+            groups[key][order] = result
+    require(plans.keys() == p["plans"].keys(), "Mismatched paired batches")
+    for name, jobs in plans.items():
+        plan = p["plans"][name]
+        require(digest(encode(jobs)) == plan["sha256"] and len(jobs) == plan["total"], name)
+        require(plan["completed"] == sum(int(r is not None) for k, row in groups.items()
+                if k[0] == name for r in row.values()), name)
+    return groups
+
+
+def paired_report(groups):
+    for name, variant in sorted({k[:2] for k in groups}):
+        rows = [r for k, r in groups.items() if k[:2] == (name, variant)]
+        complete = [row for row in rows if all(row.get(o) for o in ORDERS)]
+        total = sum(r is not None for row in rows for r in row.values())
+        invalid = sum(r is not None and r["choice"] is None for row in rows for r in row.values())
+        tally = Counter(sum(int(r["correct"]) for r in row.values()) for row in complete
+                        if variant != "stem")
+        print(name, variant, total, "responses", invalid, "unparsed", len(complete), "pairs",
+              "0/1/2 correct", [tally[i] for i in range(3)] if variant != "stem" else "unscored")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--certificates", action="store_true")
@@ -564,3 +634,5 @@ if __name__ == "__main__":
         development_checks(args.certificates, args.sources, args.source_cache)
     if (D / "reviews.jsonl").exists():
         review_report(reviews())
+    if (D / "responses.jsonl").exists():
+        paired_report(paired_records())

@@ -22,6 +22,7 @@ LABELS = "ABC"
 REGISTRATIONS = {
     "s51a1": "efad17af16929afad8047d418e8664564cb4bdcba8df1d9b335f87916beebafa",
     "s51b1": "a05eb58401e7db037f1e36991c87f965dffae4e90883e984f0b088cab679055a",
+    "s51c1": "2244f001a59f91b11459dababae16ebc5f377d892714dc5d19463d58beffe459",
 }
 
 
@@ -177,6 +178,10 @@ def alternating():
                 yield from extend({**m, a: b})
     maps = list(extend({}))
     require(len(maps) == 4 and dict(zip(sorted(x), "MNEKGBAHDCILJF")) in maps, "Chord maps")
+    # A correct label can still cite a false degree. Check both claims from the full-view pair.
+    require(len(y["F"]) == len(y["B"]) == 10 and profile(y, "F")[1] == profile(y, "B")[1] == 28,
+            "Decoy degree")
+    require(dict(zip(sorted(x), "KNEMGBAHDCILJF")) in maps, "Rotated certificate")
     return [[i for i, b in enumerate("JIG") if any(m[u] == b for m in maps)] for u in "em"]
 
 
@@ -322,6 +327,176 @@ def aggregated_flow():
 CERT.update({"weave": alternating, "orchard": forcing, "tiles": lines_of_five, "banks": aggregated_flow})
 
 
+def oblique_lines():
+    """Gaussian integer arithmetic. Compare all six coefficients and exhibit counterexamples."""
+    # All intermediate real and imaginary components have magnitude below 2**30.
+    u, v, w = 7-2j, 2+1j, -1+3j
+    pairs = [(-13-9j, 5-10j), (5-15j, 11+2j), (-15-5j, 2-11j)]
+    conj = complex.conjugate
+    out = []
+    for t, s in [(2, 3-4j), (-3, 4+3j)]:
+        require(s*(1-t*1j) == -5*(1+t*1j) and s*conj(s) == 25, "Direction ratio")
+        # Coefficients of ab,ac,ad,bc,bd,cd after clearing denominators.
+        left = [25*u, 25*v, 25*w, 5*s*conj(w), 5*s*conj(v), 5*s*conj(u)]
+        k = -v+1j*w
+        num, den = -(5*k-1j*s*conj(u)), 5*u-1j*s*conj(k)
+        require(den and num*conj(num) == den*conj(den) and
+                num not in [den, -den, 1j*den], "Distinct cyclic points")
+        terms = [num, -den, 1j*den, -num, 1j*num, -1j*den]  # a=1, b=num/den, c=-1, d=i
+        def zero(row):
+            return sum(x*y for x, y in zip(terms, row)) == 0
+        require(zero(left), "First perpendicular")
+        good = []
+        for i, (p, q) in enumerate(pairs):
+            right = [25*u, s*conj(q), s*conj(p), 5*p, 5*q, 5*s*conj(u)]
+            require(zero(right) == (right == left), "Spurious perpendicular")
+            if right == left:
+                good.append(i)
+        out.append(good)
+    return out
+
+
+CERT.update({"pedal": oblique_lines})
+
+
+def extrapolation():
+    """Enclose the entire interval, with simultaneous extremizers for failed implications."""
+    from math import isqrt
+
+    def h(x, up):
+        n = 10**6
+        y = (x*x-1)*n*n
+        k = isqrt(y.numerator//y.denominator)
+        require(k*k <= y < (k+1)**2, "Bad radical interval")
+        return x + Q(k+int(up), n)
+
+    require(2404**1024 > 4*2400**1024, "Extremal witness")
+    out = []
+    for r, tests, upper in [(3, [None, 117, 141], 2339), (4, [223, 191, None], 2380)]:
+        good = []
+        for i, (left, right) in enumerate([(Q(4, 5), Q(11, 7)), (Q(4, 3), Q(17, 15)), (1, Q(7, 5))]):
+            c, d = Q(2)/left, Q(2)/(right-1)
+            def base(a, b, up):
+                return h(1+c*Q(a, 256), up)**r * h(1+d*Q(256-b, 256), up)**(5-r)
+            require(max(base(u, u, True) for u in (0, 256)) < 2400 < base(256, 0, False),
+                    "Endpoint control")
+            if tests[i] is None:
+                require(max(base(j+1, j, True) for j in range(256)) < upper, "Gap not covered")
+                good.append(i)
+            else:
+                require(base(tests[i], tests[i], False) > 2404, "Counterexample")
+        out.append(good)
+    return out
+
+
+CERT.update({"gap": extrapolation})
+
+
+def sparse_pivots():
+    """Compare path-based dynamic programming to exhaustive direct elimination."""
+    left, interface, numbered = (3, 5, 6, 7, 8, 9), (4, 10, 1), set(range(11))
+    past = (11, 15, 14, 13, 16, 12)  # p,u,s,r,v,q
+    graph = {(0, 10), (1, 3), (1, 5), (2, 4), (4, 7), (5, 7), (5, 8), (6, 9), (7, 10),
+             (11, 12), (12, 13), (15, 16), (0, 11), (3, 11), (9, 12), (2, 13), (2, 14),
+             (3, 14), (8, 14), (6, 15), (8, 16)}
+
+    def direct(edges, w):
+        neighbors = sorted(a+b-w for a, b in edges if w in (a, b))
+        delta = set(combinations(neighbors, 2)) - edges
+        return {e for e in edges if w not in e} | delta, len(delta)
+
+    @lru_cache(None)
+    def paths(done):
+        remain = numbered - done
+        reached = set()
+        for a in remain:
+            q, visit = [a], {a}
+            while q:
+                w = q.pop()
+                for u, v in graph:
+                    if w not in (u, v):
+                        continue
+                    t = u+v-w
+                    if t in remain:
+                        if a < t:
+                            reached.add((a, t))
+                    elif t not in visit:
+                        q.append(t)
+                        visit.add(t)
+        return reached
+    start = paths(frozenset())
+    for order in (past, past[::-1]):
+        edges = graph
+        for w in order:
+            edges = direct(edges, w)[0]
+        require(edges == start and len(edges) == 18, "Original pivots")
+    costs = []
+    for u, v in ((0, 2), (2, 0)):
+        @lru_cache(None)
+        def best(done):
+            if done == numbered:
+                return 0
+            k = len(done)+1
+            choices = {4: {u}, 7: {v}}.get(k, set(left) if k < 7 else numbered) - done
+            return min(len(paths(done | {i}) - paths(done)) + best(done | {i}) for i in choices)
+        row = []
+        for first in interface:
+            low, count = [99]*11, 0
+            for a, b, c, d in permutations(left, 4):
+                prefix = (first, a, b, u, c, d, v)
+                g, cost = start, 0
+                for k, w in enumerate(prefix):
+                    g, add = direct(g, w)
+                    cost += add
+                    low[k] = min(low[k], cost)
+                for tail in permutations(numbered-set(prefix)):
+                    count += 1
+                    h, total = g, cost
+                    for k, w in enumerate(tail, 7):
+                        h, add = direct(h, w)
+                        total += add
+                        low[k] = min(low[k], total)
+            require(count == 8640 and low[:6] == [1, 2, 3, 6, 8, 8 if first == 1 else 9], "Prefix")
+            require(low[-1] == 1 + best(frozenset({first})), "Pivot optimum")
+            row.append(low[-1])
+        costs.append(row)
+    require(costs == [[9, 10, 10], [10, 9, 10]], "Reserved order")
+    return minima(costs)
+
+
+CERT.update({"pivot": sparse_pivots})
+
+
+def involutions():
+    """Verify the singleton obstruction and block construction with rational squared entries."""
+    logs = [(2, 9, 5, 9, 2), (7, 6, 1, 7, 6), (2, 7, 2, 9, 7)]
+    out = []
+    for a, b in ((Q(1, 2), Q(3, 10)), (Q(3, 10), Q(3, 10))):
+        lo, hi = (a-b)**2, (a+b)**2
+        good = []
+        for i, seq in enumerate(logs):
+            freq = Counter(Q(k, 25) for k in seq)
+            require(sum(seq) == 27 and all(lo <= x <= hi and x < 1 for x in freq), "Local bounds")
+            # The non-real eigenvalues of an orthogonal matrix occur in conjugate pairs.
+            if any(n % 2 and lo < x < hi for x, n in freq.items()):
+                continue
+            for x, n in freq.items():
+                if n % 2:
+                    require((a+(b if x == hi else -b))**2 == x, "Singleton")
+                if n >= 2:
+                    c = (x-a*a-b*b)/(2*a*b)
+                    s2 = 1-c*c
+                    require(s2 >= 0 and (a+b*c)**2 + b*b*s2 == x, "Reflection pair")
+                # On each equal-value block M^2=xI and N=sqrt(1-x)I.
+                require(1-x > 0, "Completion")
+            good.append(i)
+        out.append(good)
+    return out
+
+
+CERT.update({"mirror": involutions})
+
+
 def verify_answers(a):
     decisions = CERT[a["name"]]()
     for i, good in enumerate(decisions):
@@ -443,6 +618,19 @@ def source_check(a, cache):
         require(all(r[k] == v for k, v in a["source_record"].items()), "Wrong source metadata")
         require(r["key"] == a["problem_id"], "Wrong source")
         text = transcript(r["messages"])
+    elif a["source"] == "aops":
+        ref = a["source_record"]
+        require(ref["source_problem_id"] == a["problem_id"] and ref["uuid"] == a["trajectory_key"],
+                "AoPS source ID")
+        with gzip.open(f.ROOT / ref["file"]) as stream:
+            row = next(json.loads(line) for i, line in enumerate(stream) if i == ref["row_zero_based"])
+        rec = row["record"]
+        require(rec["source"] == "AoPS" and rec["uuid"] == ref["uuid"] and
+                row["revision"] == ref["revision"] and row["source"] == ref["dataset"] and
+                rec["metadata"]["problem_idx"] == a["problem_id"] and
+                digest(rec["metadata"]["problem"]) == ref["problem_sha256"] == digest(a["origin_text"]),
+                "AoPS source")
+        text = rec["messages"][-1]["content"]
     elif a["source"] == "arxiv":
         ref = a["source_record"]
         path = cache.parent/"tmp/five27/papers51"/(a["trajectory_key"]+".pdf")
@@ -491,6 +679,78 @@ def validate(a, cache=None):
                 prompt = fr.next_prompt(q, order)
                 require(prompt.split("\n\n", 2)[2] == old.split("\n\n", 2)[2], "Prompt drift")
     verify_answers(a)
+
+
+LOCKS = {}  # SHA-256 of each pre-Sol manifest
+
+
+def adjudicate(a, votes):
+    """Use evidence votes alone, without any tested-model responses. Keep pairs intact."""
+    rows = []
+    for i in range(2):
+        q = card(a, i)
+        uid = q["id"]
+        blind, audit = [votes[role, uid] for role in ("blind", "audit")]
+        require(all(set(z) == set("xyz") for z in (blind, audit)), "Incomplete panel")
+        def labels(rr, field):
+            return [rr[k].get(field) for k in "xyz"]
+        primary = f.majority(labels(audit, "primary"))
+        secondary = f.majority([z["secondary"] for z in audit.values() if z.get("primary") == primary
+                                and z.get("secondary") in list(f.AXES) and z["secondary"] != primary])
+        risk = labels(audit, "risk")
+        rivals = Counter(r for r in labels(audit, "rival") if r)
+        rival = min(rivals, key=lambda k: (-rivals[k], k)) if rivals else None
+        anchors = sorted((z["distance"] for z in audit.values() if z.get("anchor") and
+                          not any(z["anchor"] in t for t in [q["problem"], *q["options"].values()])),
+                         reverse=True)
+        why = []
+        if primary not in list(f.AXES):
+            why.append("no majority")
+        if not rival:
+            why.append("missing rival")
+        if set(risk) & {"TIE", "WRONG", "CUE", "GAP"}:
+            why.append("objection")
+        if risk.count("OK") < 2:
+            why.append("insufficient evidence votes")
+        rows.append(dict(id=uid, card_sha256=signature(q), gold=q["gold"], primary=primary,
+                         secondary=None if secondary == "?" else secondary, rival=rival,
+                         initial=labels(blind, "primary"), final=labels(audit, "primary"), risk=risk,
+                         distance=anchors[1] if len(anchors) > 1 else None, exclude=why))
+    if rows[0]["primary"] != rows[1]["primary"]:
+        for row in rows:
+            row["exclude"].append("different primary labels")
+    return dict(name=a["name"], split=a["split"], rows=rows,
+                eligible=not any(r["exclude"] for r in rows))
+
+
+def locked_panel(ledger, votes, name, cohorts, batches, frozen_at):
+    """Reconstruct the small held-out study, including exclusions and unscored plans."""
+    import inspect
+    from evaluate import answer
+    from evaluate_paired import rotate
+    regs = [c for c in ledger["cohorts"] if c["name"] in cohorts]
+    require([c["name"] for c in regs] == cohorts, "Unknown or duplicate cohort")
+    panels = [adjudicate(a, votes) for c in regs for a in c["families"] if a["split"] == "heldout"]
+    ids = [q["id"] for h in panels if h["eligible"] for q in h["rows"]]
+    jobs, plans = [], {}
+    for b in ledger["batches"]:
+        if b["name"] in batches:
+            require(b["role"] == "locked" and b["created"] <= frozen_at, "Invalid manifest")
+            plans[b["name"]] = b["sha256"]
+            for r in b["records"]:
+                j = r["job"]
+                jobs.append((j["id"], j["order"]))
+                require(all(u["started"] >= frozen_at for u in
+                            r.get("failures", []) + ([r["reply"]] if "reply" in r else [])),
+                        "Run started before lock")
+    require(ids and list(plans) == batches and Counter(jobs) == Counter(product(ids, ORDERS)),
+            "Incomplete held-out plan")
+    code = [card, f.prompt_for, fr.next_prompt, rotate, answer, f.score_choice, cli_answer,
+            grade, adjudicate, locked_panel]
+    return dict(name=name, frozen_at=frozen_at, cohorts=cohorts, batches=batches, plans=plans,
+                registered=[c["fingerprint"] for c in regs], panels=panels, ids=ids,
+                model=SOL, effort="medium", orders=list(ORDERS), prompt=fr.NEXT_FORMAT,
+                code_sha256=signature([inspect.getsource(fn) for fn in code]))
 
 
 def verify(ledger, cache=None):
@@ -559,8 +819,8 @@ def verify(ledger, cache=None):
                 uid, view, order = j["id"], j["view"], j["order"]
                 require(uid in scope and order in ORDERS, "Unknown case")
                 a, i = db[uid]
-                if role in ("dev", "control"):
-                    require(a["split"] == "development", "Held-out screen")
+                require(a["split"] == ("heldout" if role == "locked" else "development"),
+                        "Wrong split")
                 if view == "full":
                     require(j["tokens"] == a["input_tokens"][i][ORDERS.index(order)], "Input size")
                 require((role == "control") == (view != "full"), "Protocol")
@@ -595,6 +855,13 @@ def verify(ledger, cache=None):
                 entry = answers[role, uid, view]
                 require(order not in entry, "Repeated order")
                 entry[order] = s
+    planned = [b["name"] for b in ledger["batches"] if b["role"] == "locked"]
+    require([k for h in ledger["decisions"] for k in h["batches"]] == planned, "Unregistered assessment")
+    require([h["name"] for h in ledger["decisions"]] == list(LOCKS), "Missing assessment")
+    for h in ledger["decisions"]:
+        panel = locked_panel(ledger, votes, h["name"], h["cohorts"], h["batches"], h["frozen_at"])
+        require(panel == h and signature(panel) == LOCKS[h["name"]], "Changed assessment")
+        print(h["name"], "frozen", len(h["ids"]), "of", 2*len(h["panels"]), "held out", signature(h))
     recorded = [e for e in ledger["quota"] if "cumulative" in e]
     if recorded:
         require(recorded[-1]["cumulative"] == dict(use), "Usage")

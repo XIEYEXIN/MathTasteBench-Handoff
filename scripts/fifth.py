@@ -410,6 +410,14 @@ def reviews():
                     and j["prompt_sha256"] == r["prompt_sha256"] and not r.get("failure"), code)
             agents.add(r["agent"])
             usage.update(r["usage"])
+            if "overlap" in row:
+                extra = row["overlap"]
+                require((name, num) == ("bank1-b", 9) and role == "blind" and
+                        all(extra[k] == r[k] for k in ("batch", "num", "prompt_sha256", "model", "effort"))
+                        and extra["started"] > r["started"] and extra["agent"] not in agents
+                        and extra["usage"]["input_tokens"] >= j["tokens"], "Overlap provenance")
+                agents.add(extra["agent"])
+                usage.update(extra["usage"])
             completed[role] += 1
             completed[role+"_cards"] += len(qs)
             for key, uid in j["keys"].items():
@@ -578,7 +586,8 @@ def paired_records():
     db, meta = cards(), design()
     path = D / "responses.jsonl"
     require(digest(path) == p["sha256"], "Response stream changed")
-    used = {row["reply"]["agent"] for row in read(D / "reviews.jsonl") if "reply" in row}
+    used = {row[k]["agent"] for row in read(D / "reviews.jsonl")
+            for k in ("reply", "overlap") if k in row}
     plans, groups = defaultdict(list), defaultdict(dict)
     for row in read(path):
         plan, j = p["plans"][row["batch"]], row["job"]

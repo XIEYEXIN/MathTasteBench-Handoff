@@ -754,12 +754,51 @@ def question(db, uid, view="full"):
     return dict(q, prefix=q["prefix"].replace(src, dst))
 
 
-REVIEWS = ("blind", "audit", "alone", "permuted", "renamed")
+LABEL_CONTROLS = ("alone", "permuted", "renamed")
+REVIEWS = ("blind", "audit", *LABEL_CONTROLS, "clarified")
+
+
+def clarify(q):
+    """Post hoc review with explicit checks. Never replace original evidence or votes."""
+    uid, proof = q["id"], q["preference_evidence"]
+    if uid.startswith("next-mirror-"):
+        src = "It must be 1 for the first allocation or 9 for the second in instrument units."
+        require(proof.count(src) == 1, "Endpoint note")
+        if uid.endswith("-0"):
+            text = ("Here α=1/2 and β=3/10. In instrument units the endpoints are "
+                    "25(α−β)²=1 and 25(α+β)²=16. Only record B has a singleton at an endpoint, 1.")
+        else:
+            text = ("Here α=β=3/10. In instrument units the endpoints are "
+                    "25(α−β)²=0 and 25(α+β)²=9. Only record C has a singleton at an endpoint, 9.")
+        proof = proof.replace(src, text)
+    elif uid.startswith("next-chains-"):
+        proof += (" Here are the remaining four witnesses with only the step-three test dropped. "
+                  "For tally 35 and (2,4) use R1 R2 R3 R4 B4 B7 B7. For tally 35 and (3,4) use "
+                  "R1 R2 R2 R5 B5 B6 B7. For tally 37 and (2,4) use R1 R2 R3 R4 B4 B5 B9. "
+                  "For tally 37 and (3,3) use R1 R2 B3 R4 B4 R5 B9. Their step-three pairs "
+                  "respectively are (5,5), (5,6), (5,5), (5,5). Paths on two vertices can appear "
+                  "when the step-three restriction is removed.")
+    elif uid.startswith("next-tiles-"):
+        proof += (" A shorter exclusion certificate: mirror horizontally if the signed square is "
+                  "(3,7), reversing the column record too. Notation rc:k means weight k on a window "
+                  "starting at row r and column c. Rightward use 11:5 12:10 14:17 22:3 23:5 33:5 "
+                  "34:17 42:1 51:1. Downward use 11:14 13:15 16:5 17:8 18:14 33:17. Down-right "
+                  "use 11:13 12:10 13:7 14:1. Down-left use 17:1 18:1 36:2 37:1. The weighted "
+                  "number of removed cells in these windows is at least 173. Add 33 times the "
+                  "indicator of the signed square (now 3,2), obtaining at least 206. Each cell's "
+                  "coefficient is at most its row weight (32,14,31,14,15,0,0) plus its column "
+                  "weight (0,2,19,1,0,0,0,0). Hence 206 ≤ 180 + 2c₂ + 19c₃ + c₄. As all "
+                  "columns have at most two removals, c₃=1 would give at most 205.")
+    else:
+        raise ValueError("No evidence amendment")
+    return dict(q, preference_evidence=proof)
 
 
 def display_card(db, uid, role):
     from evaluate_paired import rotate
     q = question(db, uid)
+    if role == "clarified":
+        return clarify(q)
     if role == "permuted":
         return rotate(q)
     if role == "renamed":
@@ -770,8 +809,8 @@ def display_card(db, uid, role):
 
 def review_fields(raw, key, db, uid, role):
     displayed = display_card(db, uid, role)
-    v = f.fields(raw, key, displayed, "audit" if role == "audit" else "blind")
-    if role in REVIEWS[2:]:
+    v = f.fields(raw, key, displayed, "audit" if role in ("audit", "clarified") else "blind")
+    if role in LABEL_CONTROLS:
         back = {val: k for k, val in question(db, uid)["options"].items()}
         v["restored"] = back.get(displayed["options"].get(v.get("choice")))
     return v
@@ -782,7 +821,7 @@ def render(job, db, previous):
         code = job["code"]
         group = [display_card(db, k, job["role"]) for k in job["ids"]]
         old = None
-        if job["role"] == "audit":
+        if job["role"] in ("audit", "clarified"):
             old = {f.card_key(code, uid): previous[code, uid] for uid in job["ids"]}
         return f.packet(group, code, "final", old)
     return fr.next_prompt(question(db, job["id"], job["view"]), job["order"])
@@ -1018,7 +1057,7 @@ def verify(ledger, cache=None):
                 require(j["rater"] in "xyz" and j["code"].endswith(j["rater"]), "Reviewer")
                 require(set(j["ids"]) <= set(scope) and
                         len({db[k][0]["problem_id"] for k in j["ids"]}) == len(j["ids"]), "Paired cards")
-                if role == "audit":
+                if role in ("audit", "clarified"):
                     require(all((j["code"], k) in previous for k in j["ids"]), "No blind pass")
             else:
                 uid, view, order = j["id"], j["view"], j["order"]
@@ -1088,15 +1127,47 @@ def verify(ledger, cache=None):
     return db, votes, answers
 
 
+def audit_summary(ledger, db, votes):
+    """Coverage, not extra scores. Reasoning usage is included in total output."""
+    usage = defaultdict(Counter)
+    for b in ledger["batches"]:
+        s = usage[b["model"], b["role"]]
+        for row in b["records"]:
+            s["planned"] += 1
+            s["complete"] += int("reply" in row)
+            for t in row.get("failures", []) + ([row["reply"]] if "reply" in row else []):
+                s.update(t.get("usage", {}))
+                s["sessions_with_reconnect"] += int(bool(t.get("transport")))
+    for key, n in sorted(usage.items()):
+        print(*key, n["complete"], "/", n["planned"], "in/cached/out/reason/reconnect",
+              n["input_tokens"], n["cached_input_tokens"], n["output_tokens"],
+              n["reasoning_output_tokens"], n["sessions_with_reconnect"])
+    for role in ("blind", "audit", "clarified"):
+        subset = [v for (r, uid), panel in votes.items() if r == role for v in panel.values()]
+        print(role, "risk", dict(Counter(v.get("risk") for v in subset)))
+    by_pair = [adjudicate(a, votes) for a, i in db.values() if i == 0 and
+               all(len(votes.get((role, card(a, k)["id"]), {})) == 3
+                   for k in (0, 1) for role in ("blind", "audit"))]
+    print("Paired sources with complete reviews", len(by_pair), "two anchors >=1000 chars",
+          sum((r["distance"] or 0) >= 1000 for h in by_pair for r in h["rows"]), "/", 2*len(by_pair))
+    for uid in db:
+        if votes.get(("clarified", uid)):
+            print("Evidence diagnostic", uid, "before/after",
+                  *[[votes[role, uid].get(k, {}).get("risk") for k in "xyz"]
+                    for role in ("audit", "clarified")])
+    print("Account used (integer %, all activity)", ledger["quota"][0]["used"],
+          "to", ledger["quota"][-1]["used"], "as of", ledger["quota"][-1]["utc"])
+
+
 def report(db, votes, answers, details):
     def labels(role, uid, key):
-        return "".join(votes[role, uid].get(r, {}).get(key) or "?" for r in "xyz")
+        return "".join(votes.get((role, uid), {}).get(r, {}).get(key) or "?" for r in "xyz")
     for role in REVIEWS:
         seq = [labels(role, uid, "primary") for uid in db]
         triples = [s for s in seq if "?" not in s]
         if not triples:
             continue
-        if role in REVIEWS[2:]:
+        if role in LABEL_CONTROLS:
             for uid, t in zip(db, seq):
                 if t != "???":
                     print("Reviewer control", role, uid, t, labels(role, uid, "choice"),
@@ -1113,8 +1184,8 @@ def report(db, votes, answers, details):
             print(uid, "key", question(db, uid)["gold"], "blind", labels("blind", uid, "choice"),
                   labels("blind", uid, "primary"), "audit", labels("audit", uid, "primary"),
                   "secondary", labels("audit", uid, "secondary"), "rival", labels("audit", uid, "rival"),
-                  [v.get("risk") for v in votes["audit", uid].values()],
-                  [v.get("distance") for v in votes["audit", uid].values()])
+                  [v.get("risk") for v in votes.get(("audit", uid), {}).values()],
+                  [v.get("distance") for v in votes.get(("audit", uid), {}).values()])
     for phase, view in sorted({(p, v) for p, _, v in answers}):
         mapped = {k: a for (p, k, v), a in answers.items() if v == view and p == phase}
         complete = {k: a for k, a in mapped.items() if len(a) == 2}
@@ -1145,5 +1216,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source-cache", type=Path)
     ap.add_argument("--detail", action="store_true")
+    ap.add_argument("--coverage", action="store_true", help="Audit status and recorded CLI usage by role")
     args = ap.parse_args()
-    report(*verify(obj(OUT), args.source_cache), args.detail)
+    ledger = obj(OUT)
+    db, votes, answers = verify(ledger, args.source_cache)
+    report(db, votes, answers, args.detail)
+    if args.coverage:
+        audit_summary(ledger, db, votes)

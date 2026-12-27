@@ -473,6 +473,9 @@ def sparse_pivots():
                         visit.add(t)
         return reached
     start = paths(frozenset())
+    require(start == {(0, 2), (0, 3), (0, 9), (0, 10), (1, 3), (1, 5), (2, 3), (2, 4), (2, 8),
+                      (2, 9), (3, 8), (3, 9), (4, 7), (5, 7), (5, 8), (6, 8), (6, 9), (7, 10)},
+            "Checkpoint graph")
     for order in (past, past[::-1]):
         edges = graph
         for w in order:
@@ -730,7 +733,7 @@ def material(families):
     return {card(a, i)["id"]: (a, i) for a in families for i in range(2)}
 
 
-PIVOT_VIEWS = ("swap", "repeat", "unlisted", "compact")
+PIVOT_VIEWS = ("swap", "repeat", "unlisted", "compact", "checkpoint")
 
 
 def question(db, uid, view="full"):
@@ -747,11 +750,18 @@ def question(db, uid, view="full"):
     first, second = (0, 2) if i == 0 else (2, 0)
     if view == "swap":
         dst = "Rows 2 and 0 occupy steps 4 and 7 in their reserved order."
-    elif view == "unlisted":
+    elif view in ("unlisted", "checkpoint"):
         dst = "The two reserved rows occupy steps 4 and 7 in their reserved order."
     else:
         dst = f"Row {first} occupies step 4 and row {second} occupies step 7 as reserved."
-    return dict(q, prefix=q["prefix"].replace(src, dst))
+    prefix = q["prefix"].replace(src, dst)
+    if view == "checkpoint":
+        summary = a["recap"].split(" A pivot joins", 1)[0]
+        require(summary.endswith("their two endpoints."), "Missing graph summary")
+        prefix = prefix.replace("For the remainder number the steps", summary +
+                                "\n\nFor the remainder number the steps", 1)
+        require(prefix.count(summary) == 1, "Checkpoint not inserted")
+    return dict(q, prefix=prefix)
 
 
 LABEL_CONTROLS = ("alone", "permuted", "renamed")

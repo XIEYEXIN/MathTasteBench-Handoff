@@ -42,6 +42,21 @@ def card(a, i, view="full"):
         j, sentence = a["trim"]
         require(prefix[j].count(sentence) == 1, a["name"])
         prefix[j] = prefix[j].replace(sentence, "", 1).strip()
+    elif view in ("boards", "bound"):
+        require(a["name"] == "tiles", "Diagnostic must not cross families")
+        hints = {
+            "boards": ("An archive of successful removals without a signed entry or column margins "
+                       "contains these two layouts. Each space separates rows, and each digit names "
+                       "a removed column in that row.\n"
+                       "5 27 47 16 38 56 24\n4 27 25 38 16 34 57\n"
+                       "The archive need not be complete."),
+            "bound": ("You may use this necessary inequality, valid for every legal layout with these "
+                      "row counts. Keep the original coordinates if the signed cell lies "
+                      "in column 2, and mirror left to right if it lies in column 7. In the resulting "
+                      "coordinates, writing c_j for the removed count of column j, one has "
+                      "206 ≤ 180 + 2 c_2 + 19 c_3 + c_4. The original logs still use the original "
+                      "column order.")}
+        prefix.insert(-1, hints[view])
     elif view == "stem":
         prefix = []
     else:
@@ -243,6 +258,31 @@ def forcing():
     return minima(costs)
 
 
+def column_bound():
+    """One integer inequality excludes the four distractors, including after reflection."""
+    weights = {
+        "H": {11: 5, 12: 10, 14: 17, 22: 3, 23: 5, 33: 5, 34: 17, 42: 1, 51: 1},
+        "V": {11: 14, 13: 15, 16: 5, 17: 8, 18: 14, 33: 17},
+        "D": {11: 13, 12: 10, 13: 7, 14: 1},
+        "A": {17: 1, 18: 1, 36: 2, 37: 1}}
+    sums = Counter({(3, 2): 33})
+    total = 33
+    for key, (dr, dc) in zip("HVDA", [(0, 1), (1, 0), (1, 1), (1, -1)]):
+        for start, coeff in weights[key].items():
+            row, col = divmod(start, 10)
+            total += coeff
+            for i in range(5):
+                r, c = row+dr*i, col+dc*i
+                require(1 <= r <= 7 and 1 <= c <= 8 and coeff > 0, "Invalid window")
+                sums[r, c] += coeff
+    rows = (32, 14, 31, 14, 15, 0, 0)
+    cols = (0, 2, 19, 1, 0, 0, 0, 0)
+    require(total == 206 and all(sums[r+1, c+1] <= rows[r]+cols[c]
+                                 for r in range(7) for c in range(8)), "Invalid dual bound")
+    require(rows[0]+2*sum(rows[1:])+2*cols[1]+cols[2]+2*cols[3] == 205, "No contradiction")
+    return total
+
+
 def lines_of_five():
     """Enumerate all hitting sets consistent with both margins. Keep slope relaxations."""
     columns = [(2, 2, 1, 2, 2, 1, 2, 1), (1, 2, 1, 2, 2, 2, 2, 1), (1, 2, 2, 2, 2, 1, 2, 1)]
@@ -293,7 +333,13 @@ def lines_of_five():
             counts.append(len(hit))
         out.append(counts)
     require(out == [[0, 0, 2], [0, 2, 0]], "Margin counts")
-    return [[i for i, n in enumerate(z) if n] for z in out]
+    column_bound()
+    good = [[i for i, n in enumerate(z) if n] for z in out]
+    for k, direction in enumerate([1, -1]):
+        oriented = [c[::direction] for c in columns]
+        require(all(max(c) <= 2 for c in oriented) and
+                [j for j, c in enumerate(oriented) if c[2] == 2] == good[k], "Dual and primal disagree")
+    return good
 
 
 def aggregated_flow():
@@ -665,7 +711,8 @@ def validate(a, cache=None):
     require(a["cut"] <= a["source_chars"], "Source length")
     if cache:
         source_check(a, cache)
-    for view in ["full", "short", "trim", "neutral", "stem"]:
+    diagnostic = ["boards", "bound"] if a["name"] == "tiles" else []
+    for view in ["full", "short", "trim", "neutral", "stem", *diagnostic]:
         q0, q1 = [card(a, i, view) for i in (0, 1)]
         if view == "stem":
             require(not q0["prefix"] and not q1["prefix"], "Masked history")
@@ -681,7 +728,9 @@ def validate(a, cache=None):
     verify_answers(a)
 
 
-LOCKS = {}  # SHA-256 of each pre-Sol manifest
+LOCKS = {  # SHA-256 of each pre-Sol manifest
+    "hold-01": "976cbbfab834240fb707cf028691b51640e05cbaea83b1edef1c9cbd85a356e5",
+}
 
 
 def adjudicate(a, votes):

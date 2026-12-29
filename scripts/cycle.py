@@ -903,6 +903,83 @@ def review_profile(log,verified,annotated):
               len({t["restored"]for t in p.values()})==1 for p in masked))
 
 
+def joint_actions(items,answers,bootstrap=False):
+    """Agreement on actions, separately from agreement on pass/fail. Complete pairs only."""
+    def code(r,p):
+        require(set(p)==set(ORDERS),"Missing order")
+        a,b=(p[o]for o in ORDERS)
+        if not (a["valid"] and b["valid"]):return "I"
+        if a["restored"]!=b["restored"]:return "O"
+        if a["restored"]==r["key"]:return "K"
+        if a["restored"]==r["rival"]:return "R"
+        require(r["width"]==3,"Unexpected fourth or unknown action")
+        return "T"
+    by={}
+    for r in items:
+        u=r["id"]
+        require(r["width"] in (2,3) and r["rival"] and r["rival"]!=r["key"],"Invalid rival")
+        by[u]="".join(code(r,answers[m][u]) for m in MODELS)
+        for m,c in zip(MODELS,by[u]):
+            require((c=="K")==it.fr.both(answers[m][u]),"Unstable success")
+    full=Counter(by.values())
+    print("Action code K stable correct, R nominated rival, T third, O changes with order, I invalid")
+    print("Rows 5.6, columns 6 in KRTOI order",len(items))
+    for a in "KRTOI":
+        print(a,[full[a+b]for b in "KRTOI"])
+    require(len(items)==len(by)==sum(full.values()),"Duplicate card")
+    segments={"primary":lambda r:r["primary"],"source":lambda r:r["source"],
+              "split":lambda r:r["split"],"width":lambda r:r["width"]}
+    if "prior_number" in items[0]:
+        segments["scope"]=lambda r:"kept" if r["prior_number"] else "added-"+r["split"]
+    else:
+        segments["group"]=it.group51
+    groups=[("all",items)]
+    for field,fn in segments.items():
+        groups.extend(((field,k),v) for k,v in sorted(it.fr.partition(items,fn).items()))
+    print("Group n, shared stable decision, correct consensus, either invalid, any order change,",
+          "3-way n, both stably wrong, same rival, same third, opposite distractors")
+    for k,g in groups:
+        counts=Counter(by[r["id"]]for r in g)
+        tri=[r for r in g if r["width"]==3]
+        mistakes=[r for r in tri if all(x in "RT" for x in by[r["id"]])]
+        d=Counter(by[r["id"]]for r in mistakes)
+        agree=counts["KK"]+counts["RR"]+counts["TT"]
+        print(k,len(g),agree,counts["KK"],sum(v for t,v in counts.items()if "I"in t),
+              sum(v for t,v in counts.items()if "O"in t),
+              len(tri),len(mistakes),d["RR"],d["TT"],d["RT"]+d["TR"])
+        if bootstrap and len(it.fr.partition(mistakes,it.fr.cluster))>=10:
+            shared={r["id"]:int(by[r["id"]]in ("RR","TT"))for r in mistakes}
+            print("  Same conditional wrong action, clustered interval",it.fr.boot(mistakes,shared))
+    return by
+
+
+def prior_rivals(rows,answers):
+    """Compare recorded review rivals with stable developer mistakes only. Held-out rows excluded."""
+    eligible=[r for r in rows if r["split"]=="development" and r["width"]==3 and r["screen"]]
+    def stable(r):
+        s=r["screen"]
+        return len(s)==2 and s[0]==s[1] and s[0] in "ABC" and s[0]!=r["key"]
+    for scope,group in sorted(it.fr.partition(eligible,
+              lambda r:r.get("first") if "first" in r else it.group51(r)).items()):
+        mistakes=[r for r in group if stable(r)]
+        nominations=[r for r in mistakes if r["screen"][0]==r["rival"]]
+        print("Development",scope,len(group),"stable wrong",len(mistakes),"named rival",len(nominations))
+        for model in MODELS:
+            counts=Counter()
+            for r in mistakes:
+                p=answers[model].get(r["id"],{})
+                if set(p)!=set(ORDERS):continue
+                a,b=(p[o] for o in ORDERS)
+                h="named" if r["screen"][0]==r["rival"] else "other"
+                if not(a["valid"] and b["valid"]):out="invalid"
+                elif a["restored"]!=b["restored"]:out="changed"
+                elif a["correct"]:out="both"
+                elif a["restored"]==r["screen"][0]:out="repeat"
+                else:out="different mistake"
+                counts[h,out]+=1
+            print(model,"by former distractor and new result",dict(counts))
+
+
 def groups_for(rows,detail):
     segments={"dimension":lambda r:r["primary"],"source":lambda r:r["source"],
               "first":lambda r:r["first"],"split":lambda r:r["split"],
@@ -960,6 +1037,10 @@ def report(lock,questions,current,detail=False,bootstrap=False):
             print(axis,"new",dict(it.pair_counts(g,data)),dict(it.contrast(g,cards,data)))
     if any(t["missing"]for t in current.values()):
         return
+    if detail:
+        data={m:current[m]["answers"]for m in MODELS}
+        joint_actions(rows,data,bootstrap)
+        prior_rivals(rows,data)
     a,b=[current[m]["answers"]for m in MODELS]
     print("Model comparison: n, pass both, only 5.6, only 6, neither, difference in percentage points")
     for label,g in groups_for(rows,False):
@@ -1058,7 +1139,14 @@ def main():
     parser.add_argument("--detail",action="store_true")
     parser.add_argument("--bootstrap",action="store_true",help="Resample by problem family")
     parser.add_argument("--reselect",action="store_true",help="Run the integer selection again")
+    parser.add_argument("--actions51",action="store_true",help="Only inspect actions on the two complete 5.1 logs")
     a=parser.parse_args()
+    if a.actions51:
+        lock,_,records,_=initial(a.source_cache)
+        data={m:inherited(records[m])for m in MODELS}
+        joint_actions(lock["items"],data,a.bootstrap)
+        prior_rivals(lock["items"],data)
+        return
     state(a.version,a.source_cache,a.exhaustive,a.reselect,a.detail,a.bootstrap,a.require_ready,a.complete)
 
 

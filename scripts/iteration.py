@@ -1311,6 +1311,104 @@ def aid_results(lock,questions,observed,seen,bootstrap=False,strict=False):
     return test
 
 
+# Supplementary evaluation requested during the Luna 5.6 run. No new rendering or item selection.
+SIX="gpt-6-luna"
+SIX_BATCH="s51-luna6"
+SIX_PLAN=HOME/"luna6.json"
+SIX_ANSWERS=HOME/"luna6.jsonl"
+SIX_PIN="536a78a68b1acacf5bc468c85d619d682934ee14a2d857d3c6edd33f4a657ba1"
+
+
+def second_manifest(lock,probe,stamp):
+    return dict(edition=VERSION,model=SIX,effort=LEVEL,batch=SIX_BATCH,candidate=LOCK,
+                fingerprint=lock["fingerprint"],jobs_sha256=lock["jobs_sha256"],
+                protocol_sha256=protocol_hash(),count=1200,prompt=MANIFEST,locked_utc=stamp,
+                anchor=BATCH,short_probe="iteration.json/preflight",capacity_probe=probe)
+
+
+def six_spec(lock,questions,used,meta=None):
+    if meta is None:
+        require(SIX_PIN and digest(SIX_PLAN)==SIX_PIN,"Second-model registration")
+        meta=obj(SIX_PLAN)
+    require(digest(CANDIDATE)==LOCK and lock==obj(CANDIDATE) and
+            meta==second_manifest(lock,meta["capacity_probe"],meta["locked_utc"]) and
+            before(lock["locked_utc"],meta["locked_utc"]),"Changed second-model design")
+    r=meta["capacity_probe"]
+    j=dict(num=1,prompt_sha256="b73f8af57b43153b8f7542ea971d1d7b51112877008bc67afb2bf9bb03059cbb")
+    check_response(r,"capacity-gpt-6-luna",j,lock["locked_utc"],SIX,used)
+    require(before(r["started"],meta["locked_utc"]) and
+            r["usage"]["input_tokens"]>=196151>=max(max(a["visible_tokens"]) for a in lock["items"]) and
+            v.cli_answer(dict(id="capacity29",gold="B",options={"A":"ACB","B":"CAB","C":"CBA"}),
+                         "original","full",r)["correct"],"Luna 6 capacity probe")
+    require(planned(lock["items"],questions)==lock["jobs"] and
+            signature(lock["jobs"])==meta["jobs_sha256"],"Different input or order map")
+    return dict(lock,model=SIX,batch=SIX_BATCH,locked_utc=meta["locked_utc"])
+
+
+def study_agents(used):
+    used=set(used)
+    def add(r):
+        if not r.get("agent"):
+            return
+        require(r["agent"] not in used,"Reused research session")
+        used.add(r["agent"])
+    for rec in f.read(ANSWERS):
+        for e in rec.get("failures",[]):
+            add(e)
+        if "reply" in rec:
+            add(rec["reply"])
+    supplement=obj(DIAGNOSTICS)
+    for r in supplement["replies"]+supplement["failures"]:
+        add(r)
+    for rec in supplement["aid"]["records"]:
+        for e in rec.get("failures",[]):
+            add(e)
+        if "reply" in rec:
+            add(rec["reply"])
+    return used
+
+
+def two_models(rows,initial,second,bootstrap=False):
+    """Compare the same displayed inputs. Never handle missing responses as rejected answers."""
+    first=initial["answers"]
+    other=second["answers"]
+    if initial["missing"] or second["missing"]:
+        print("Complete comparison pending",len(initial["missing"]),len(second["missing"]))
+        return
+    print("Model pairs by item. Both models pass, only 5.6, only 6, neither, delta 6 minus 5.6 in pp")
+    for label,part in [("all",rows),*sorted(fr.partition(rows,lambda r:r["primary"]).items()),
+                       *sorted(fr.partition(rows,lambda r:r["source"]).items()),
+                       *sorted(fr.partition(rows,lambda r:r["split"]).items()),
+                       *sorted(fr.partition(rows,group51).items())]:
+        counts=Counter()
+        delta={}
+        single={}
+        for r in part:
+            u=r["id"]
+            a,b=[int(fr.both(data[u])) for data in (first,other)]
+            counts[a,b]+=1
+            delta[u]=b-a
+            single[u]=sum(int(other[u][o]["correct"])-int(first[u][o]["correct"]) for o in ORDERS)/2
+        print("Contrast",label,len(part),[counts[k] for k in [(1,1),(1,0),(0,1),(0,0)]],
+              "both-orders",round(100*sum(delta.values())/len(part),3),
+              "single",round(100*sum(single.values())/len(part),3),
+              [fr.boot(part,d) for d in [delta,single]] if bootstrap and len(fr.partition(part,fr.cluster))>=10 else "")
+
+
+def luna6(lock,questions,used,primary,detail=False,bootstrap=False,complete=False):
+    used=study_agents(used)
+    spec=six_spec(lock,questions,used)
+    result=check_results(spec,questions,used,f.read(SIX_ANSWERS),complete)
+    print("Supplementary independent run",SIX,LEVEL)
+    release(spec,questions,result,detail,bootstrap)
+    if detail:
+        by_condition(spec["items"],questions,result,bootstrap)
+        diagnostic_power(spec["items"],result["answers"],bootstrap)
+        controlled(spec["items"],result["answers"],bootstrap)
+    two_models(lock["items"],primary,result,bootstrap)
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source-cache", type=Path)
@@ -1324,13 +1422,14 @@ def main():
     ap.add_argument("--controls", action="store_true", help="Development and paired condition checks")
     ap.add_argument("--forms", action="store_true", help="Verify supplementary format judgments")
     ap.add_argument("--aid", action="store_true", help="Verify paired supplementary P inputs and scores")
+    ap.add_argument("--luna6", action="store_true", help="Verify additional matched GPT-6 Luna run")
     args = ap.parse_args()
     log = obj(TRIAL)
     verified = verify(log, args.source_cache)
     results(log, verified, args.detail)
     if args.controls:
         diagnostics(log,verified)
-    if args.lock or args.reselect or args.complete or args.bootstrap or args.tokens or args.forms or args.aid:
+    if args.lock or args.reselect or args.complete or args.bootstrap or args.tokens or args.forms or args.aid or args.luna6:
         lock,questions=check_lock(log,verified,args.reselect)
         design(lock,args.detail)
         if args.detail:
@@ -1354,6 +1453,8 @@ def main():
             by_condition(lock["items"],questions,result,args.bootstrap)
             diagnostic_power(lock["items"],result["answers"],args.bootstrap)
             controlled(lock["items"],result["answers"],args.bootstrap)
+        if args.luna6:
+            luna6(lock,questions,verified[-1],result,args.detail,args.bootstrap,args.complete)
     elif args.preflight:
         questions = f.read(f.D / "candidate.json")
         require(len(questions) == 600, "Previous candidate")

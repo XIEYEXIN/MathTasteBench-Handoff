@@ -831,6 +831,176 @@ def feedback_profile(log):
                                for bars in ([None],marks,["each"],["late"])],2)
 
 
+def contingent_routes(log):
+    """Offline changes to information and proof horizons, separate from model scores."""
+    from itertools import product, combinations
+    from functools import lru_cache
+    from math import comb, prod
+    from fractions import Fraction
+    import re
+    fam={a["name"]:a for cohort in log["cohorts"] for a in cohort["families"]}
+    def nums(s):
+        return tuple(map(int,re.findall(r"\d+",s)))
+    def tuples(s):
+        return [nums(t) for t in re.findall(r"\([\d,]+\)",s)]
+    def code(s):
+        return "".join(sorted(s)) or "-"
+    def report(f,i,sets,actual,legend):
+        require(sets[actual]=={fam[f]["gold"][i]},"Continuation mismatch "+f)
+        print("Continuation",f,i,legend,[code(s) for s in sets],"observed",actual+1)
+
+    # Change ONLY when the case is disclosed. A row describes the first action and the
+    # exact subsequent witness, not just whether a complete answer exists.
+    for f in ("phaseclock","listminor","slaborders","neighbourroute"):
+        a=fam[f]
+        options=a["options"]
+        if f=="listminor":
+            edges=re.findall(r"\b[a-f]{2}\b",a["recap"].split("and factors")[0])
+            coeff=Counter({(0,)*6:1})
+            for edge in edges:
+                new=Counter()
+                for e,c in coeff.items():
+                    for v,s in zip(edge,[1,-1]):
+                        r=list(e)
+                        r["abcdef".index(v)]+=1
+                        new[tuple(r)]+=s*c
+                coeff=new
+            require(len(edges)==9,"Bad graph")
+        for i,text in enumerate(a["opening"]):
+            if f=="phaseclock":
+                u,=nums(text)
+                def plans(p,q):
+                    z=set()
+                    for k,opt in options.items():
+                        A,B=nums(opt)
+                        d=p*p-A*p+B
+                        if d==A*q-B-q*q:z.add((k,d))
+                    return z
+                b1,b2=plans(2,10),plans(u,u+4)
+            if f=="listminor":
+                def plans(lengths):
+                    return {(k,e[3:]) for k,opt in options.items() for e,c in coeff.items()
+                            if c and e[:3]==nums(opt) and all(v<n for v,n in zip(e[3:],lengths))}
+                b1,b2=plans(tuples(a["recap"])[0]),plans(nums(text))
+            if f=="slaborders":
+                def plans(chart):
+                    return {(k,b) for k,opt in options.items() for b in product((2,3),repeat=3)
+                            if sum(nums(opt))>=6 and all((p*r<=12 if s==2 else q*r<=6)
+                            for (p,q),r,s in zip(chart,nums(opt),b))}
+                b1,b2=plans(tuples(a["recap"])),plans(tuples(text))
+            if f=="neighbourroute":
+                sides=nums(a["recap"])[:2]
+                ordinary,wide,deep=tuples(a["recap"])
+                def plans(req):
+                    target,m=req
+                    def holds(n,t):
+                        d=sum(sides)-n
+                        return n*3**t*d**t-comb(n,4)*((m-1)*4)**t>(target-1)*(4*d)**t
+                    return {(k,n) for k,opt in options.items() for n in sides if holds(n,nums(opt)[0])}
+                b1,b2=plans(ordinary),plans(wide if "wide" in text else deep)
+            x,y=({k for k,_ in s}for s in (b1,b2))
+            report(f,i,[x,y,x&y,{k for k,_ in b1&b2}],2,"case1/case2/shared_first/shared_both")
+
+    # Check legal intermediate joins, not just extension to the final partition.
+    f="geometricjoins"
+    a=fam[f]
+    for i,text in enumerate(a["opening"]):
+        rows=dict(zip("abcdef",tuples(a["recap"])+[(2,nums(text)[0])]))
+        @lru_cache(None)
+        def stats(block):
+            n=len(block)
+            return n,Fraction(sum(rows[u][0]for u in block),n),prod(rows[u][1]for u in block)
+        @lru_cache(None)
+        def join(A,B):
+            n,x,U=stats(A)
+            m,y,V=stats(B)
+            s,t=U**m,V**n
+            return (s-t)*(x**(m*n)*s-y**(m*n)*t)<=0
+        def depth(state):
+            sizes=[1]
+            layer={state}
+            for _ in range(len(state)-1):
+                layer={(s-{A,B})|{"".join(sorted(A+B))}
+                       for s in layer for A,B in combinations(s,2) if join(A,B)}
+                sizes.append(len(layer))
+            return sizes
+        paths={}
+        for k,opt in a["options"].items():
+            v=opt[-2]
+            require(join("d",v),"Illegal first step")
+            paths[k]=depth((frozenset(rows)-{"d",v})|{"".join(sorted("d"+v))})
+        report(f,i,[{k for k,z in paths.items() if z[j]} for j in range(5)],4,"joins1..5")
+
+    # For each marked set, every admissible class fits inside a singleton or an
+    # affine line that avoids the marks. A cover gives a partition by assignment.
+    f="coverorder"
+    a=fam[f]
+    points=tuples(a["recap"])
+    universe=frozenset(range(len(points)))
+    lines={frozenset([v]) for v in universe}
+    for (x,y),(u,v) in combinations(points,2):
+        lines.add(frozenset(j for j,(b,c) in enumerate(points) if ((x-u)*(c-y)-(y-v)*(b-x))%11==0))
+    @lru_cache(None)
+    def cover(mark):
+        allowed=[t for t in lines if t.isdisjoint(mark)]
+        return any(mark|x|y|z==universe for x,y,z in product(allowed,repeat=3))
+    for i,text in enumerate(a["opening"]):
+        goal,=nums(text)
+        starts={k:nums(v)[0] for k,v in a["options"].items()}
+        paths={k:[(v,goal)]+[(v,b,goal)for b in universe-{v,goal}] for k,v in starts.items()}
+        def starts_for(test):
+            return {k for k,routes in paths.items() if any(test(r) for r in routes)}
+        def finish(p):return cover(frozenset(p))
+        report(f,i,[starts_for(lambda r:finish(r[:1])),
+                    starts_for(lambda r:len(r)==3 and finish(r[:1]) and finish(r[:2])),
+                    starts_for(finish),
+                    starts_for(lambda r:all(finish(r[:j])for j in range(1,len(r)+1)))],
+               3,"first/first_two/final_only/full")
+
+    # An online policy on phases, a policy with one digit of look-ahead, and an
+    # offline existence check by the subset construction. The last one quantifies
+    # over every finite input word. Finite branching gives an infinite path.
+    f="diagonalstream"
+    a=fam[f]
+    period=tuple(map(int,re.search(r"period (\d+)",a["recap"]).group(1)))
+    digits=range(3)
+    phases=range(len(period))
+    starts={k:nums(opt)[-1] for k,opt in a["options"].items()}
+    for i,text in enumerate(a["opening"]):
+        h,=nums(text)
+        edges={(s,d):frozenset((s+j)%len(period) for j in [h-1,h,h+1]
+                                if period[(s+j)%len(period)]!=d) for s in phases for d in digits}
+        def labels(T):return {k for k,s in starts.items()if s in T}
+        alive=set(phases)
+        layers=[]
+        while True:
+            nxt={s for s in alive if all(edges[s,d]&alive for d in digits)}
+            layers.append(labels(nxt))
+            if nxt==alive:break
+            alive=nxt
+        state=set(edges)
+        while True:
+            nxt={(s,d)for s,d in state if all(any((y,e)in state for y in edges[s,d])for e in digits)}
+            if nxt==state:break
+            state=nxt
+        look=labels({s for s in phases if all((s,d)in state for d in digits)})
+        def offline(t):
+            todo=[frozenset([t])]
+            seen=set(todo)
+            while todo:
+                cur=todo.pop()
+                for d in digits:
+                    group=frozenset().union(*(edges[s,d]for s in cur))
+                    if not group:return False
+                    if group not in seen:
+                        seen.add(group)
+                        todo.append(group)
+            return True
+        clairvoyant={k for k,s in starts.items() if offline(s)}
+        require(clairvoyant==set(starts) and layers[2]==set(starts),"Invalid side condition")
+        report(f,i,layers+[look,clairvoyant],len(layers)-1,"horizons_to_fixed_point/one_ahead/full_future")
+
+
 def review_profile(log,verified,annotated):
     """Report only finished rating triples. Developer controls keep their own denominators."""
     db,votes,answers,_,_,_=verified
@@ -1304,6 +1474,8 @@ def state(version,cache=None,exhaustive=False,reselect=False,detail=False,
                 instruction_profile([it.card(a,i) for a,i in verified[0].values()])
                 if edition=="5.2":
                     feedback_profile(log)
+                elif edition=="5.3":
+                    contingent_routes(log)
                 review_profile(log,verified,extra)
         if n==last and not locked:
             if ready:

@@ -878,6 +878,49 @@ GraphPattern 同构映射使用 easy 的 250 个样本和 mid、hard 各 50 个�
 
 全测前 270 份回执后，补充条件对照的事后诊断，所有统计独立于计分和选题。129 对均能按选项全文逐一对齐，98 对只改一个因素。每对先区分有无无效输出，再看任一题两序还原后是否不同。两题都稳定时，分成全对、固定选某一条件的优选、固定选第三项、把两个优选选反、切换但含第三项。另算每次选择的净偏好，选本条件的优选记 +1，选另一条件的优选记 −1，选第三项记 0。每对取四次的均值，有无效输出则整对只列数。无论条件怎样变都固定选同一个行动，其净偏好为零。指标只测对这两种条件的定向响应，不能单独证明模型找到了变动原因。按母题重抽样的区间仅列满 10 对的组。
 
+### 外部任务的适用性和知名度
+
+2026-12-29 09:41 至 09:45 UTC 取数。星数来自 GitHub 公开仓库的 `stargazers_count`，引用来自 OpenAlex `cited_by_count`。按论文 arXiv DOI 查询，逐一核对返回题名，只取该索引返回的一个工作条目，合并到会议版本的从其记录。可按论文编号替换 [OpenAlex 查询示例](https://api.openalex.org/works/https://doi.org/10.48550/arxiv.2412.06559?select=id,title,cited_by_count) 或按仓库名替换 [GitHub 查询示例](https://api.github.com/repos/QwenLM/ProcessBench)。数字会变。横杠表示本次未确认独立官方仓库，0 表示该记录当时的引用数。仓库范围、论文年龄、领域规模不同，不能合成单一排名。
+
+|已登记任务及出处|仓库星数|论文引用|用途和边界|
+|---|---:|---:|---|
+|[R · MATH-Perturb](https://arxiv.org/abs/2502.06453)|[9](https://github.com/Kaffaljidhmah2/MATH-Perturb)|[148](https://openalex.org/W4407359020)|同一原题下条件改变能否换方法。保留原题、简单版和难版三者的联结。|
+|[R · GraphPattern](https://arxiv.org/abs/2410.05298)|[4](https://github.com/DDigimon/GraphPattern)|[50](https://openalex.org/W4403346110)|适合检验同构，但构造双射也涉及 C。即使全对也不能据此判定抽象表示能力。|
+|[C · MathConstruct](https://arxiv.org/abs/2502.10197)|[5](https://github.com/eth-sri/mathconstruct)|[22](https://openalex.org/W4407632756)|直接生成可检查的对象。与 C 的对应强，单列检查器拒绝与格式失败。|
+|[B · ProcessBench](https://arxiv.org/abs/2412.06559)|[199](https://github.com/QwenLM/ProcessBench)|[516](https://openalex.org/W4412886965)|优先检验首错定位。若 MATH 过易，再看更难的竞赛划分。|
+|[B · ProofBench](https://arxiv.org/abs/2510.13888)|—|[31](https://openalex.org/W7092295695)|专家评分能检验论证完整性，和首错任务有区别。不把分差换算成正确率。|
+|[P · ChainSearch](https://arxiv.org/abs/2610.25464)|[6](https://github.com/samunaai/chainsearch)|[1](https://openalex.org/W7223023391)|低知名度。保留为可枚举可达性的机制对照。中途状态为自建变式，不能代表真实证明规划。|
+|[形式化证明 · miniF2F](https://arxiv.org/abs/2109.00110)|[439](https://github.com/openai/miniF2F) / [79](https://github.com/yangky11/miniF2F-lean4)|[575](https://openalex.org/W3197040007)|报告从头闭合与中途续写。分开列原库和本次实际使用的 Lean 4 移植。|
+|[自然语言证明 · IMO-Bench](https://arxiv.org/abs/2511.01846)|[861](https://github.com/google-deepmind/superhuman)|[50](https://openalex.org/W4416440274)|评审长证明。星数属 superhuman 整库，引文属整套 IMO-Bench，均不专指 Novel Problem。|
+|[综合解题 · MATH-500](https://arxiv.org/abs/2305.20050)|[2151](https://github.com/openai/prm800k)|[3261](https://openalex.org/W4379089709)|星数和引文是 PRM800K 工程和相关论文，未给 500 题划分单独记名望。|
+|[上游 · MATH](https://arxiv.org/abs/2103.03874)|[1399](https://github.com/hendrycks/math)|[8649](https://openalex.org/W3134642945)|用于辨认母库影响力。与上一行不相加。|
+|[综合解题 · Minerva](https://arxiv.org/abs/2206.14858)|—|[2583](https://openalex.org/W7133211296)|按 Minerva 论文计算，涵盖其全部工作。可复核的数学子集只作局部参照。|
+|[综合解题 · OlympiadBench](https://arxiv.org/abs/2402.14008)|[203](https://github.com/OpenBMB/OlympiadBench)|[1819](https://openalex.org/W4402671952)|有较广引用，难度适配时优先扩展有明确判分器、去重后的英文数学题。|
+
+下列是候选对照。此处只记录研究范围，不能据此推断已运行或有成绩。
+
+|待考察的替代或补充|仓库星数|论文引用|采用前要检查什么|
+|---|---:|---:|---|
+|[解题 · Omni-MATH](https://arxiv.org/abs/2410.07985)|[93](https://github.com/KbsdJames/Omni-MATH)|[571](https://openalex.org/W4403365207)|分题型细，但需同时处理和 ProcessBench 题族的重叠、答案等价性。|
+|[解题 · MathArena](https://arxiv.org/abs/2505.23281)|[307](https://github.com/eth-sri/matharena)|[385](https://openalex.org/W4416610439)|可按独立赛季检查新鲜度和数值答案。只把项目热度归于平台。|
+|[解题 · LiveBench](https://arxiv.org/abs/2406.19314)|[1366](https://github.com/LiveBench/LiveBench)|[810](https://openalex.org/W4400141990)|较新的分期数学题可作时间对照。星数和引文属全平台。|
+|[C · ComBench](https://arxiv.org/abs/2606.10479)|[13](https://github.com/Simplified-Reasoning/ComBench)|[0](https://openalex.org/W7164204358)|可比较给构造和写证明两种行为。先核实可执行检查器与开放范围，近作引文少。|
+|[P · LeanDojo](https://arxiv.org/abs/2306.15626)|[867](https://github.com/lean-dojo/LeanDojo) / [177](https://github.com/lean-dojo/LeanDojo-v2)|[899](https://openalex.org/W7133195287)|原框架提供前提选择与证明搜索，单步命中不等同规划。第二个星数为 v2 仓库。|
+|[形式化证明 · ProofNet](https://arxiv.org/abs/2302.12433)|[133](https://github.com/zhangir-azerbayev/ProofNet)|[383](https://openalex.org/W4322616316)|本科证明可补竞赛外分布，但本库有同源历史，需整族排重。|
+|[形式化证明 · PutnamBench](https://arxiv.org/abs/2407.11214)|[277](https://github.com/trishullab/PutnamBench)|[283](https://openalex.org/W4415798870)|观察长程证明下限，先检查可编译率与地板效应。|
+|[R · GSM-Symbolic](https://arxiv.org/abs/2410.05229)|[93](https://github.com/apple-aiml-research/ml-gsm-symbolic)|[1401](https://openalex.org/W4403324134)|只用于不相关数量干扰、参数稳定性诊断，需防止天花板。|
+|[P · 24 点](https://arxiv.org/abs/2305.10601)|[6107](https://github.com/princeton-nlp/tree-of-thought-llm)|[9550](https://openalex.org/W7133209886)|星数和引文来自 Tree of Thoughts 方法。可枚举但动作很短，不能借用方法引用量作为题集的影响力。|
+
+**跨版本选择规则。** 先核查数学判断和题型是否对应、是否能独立核验答案及排除同源，再看公开采用度与实测难度。保留知名公共参照和针对单项能力的专门诊断，避免因某个冷门任务正好给出合意分差就把它作为唯一依据。对于有逐题正误的外测，用去重后的正确率减去本库原序、轮换序正确率的均值，另列减去双序全对率的差。与对应主维或精确题型的差为主，整库差另报。外测高约 20 个百分点是选择参考，分差小于零、过大或天花板的结果都保留。题型、猜中概率、自由作答与多选约束仍不等价。主指标是调和均值时另报普通正确率以便看差值，等级分、相关系数和绝对误差不套用这个目标。
+
+5.1 先完成已登记主任务，再用其结果提出下一版的变化。已答的外部输入只要模型、题面、上下文与判分规则保持一致就复用。新选择应在补测前登记，用未看过结果的题族检查调整是否有效。
+
+运行 `python -X utf8 scripts/iteration_external.py --detail --bootstrap` 可得到分母、两种本库基准、差值和原始任务统计。两侧各至少 10 个母题时，把本库题目按母题、外部题目按连通分量，分别等概率有放回抽组 10,000 次，两侧种子分别为 20261229 和 20261230。每轮按抽到的完整题组算正确率，再取差值的 2.5% 与 97.5% 分位。区间仅描述已选题的抽样波动，全部答对或全错时该侧经验分布退化。任务样本不成对，不能解释为同题因果效应。旧数据作离线回归测试时，5.0 Sol 的 P 单序均值 68.00%，双序全对 53.33%，同一批 ChainSearch 的 5/6 对这两个分母分别高 15.33 和 30.00 个百分点。样本过小，仅说明计分口径的影响。
+
+**轻量模型是否还有诊断价值。** 在看过前三批结果及第四批部分结果后加这一分析。若有 k 个选项，均匀随机选一次的期望正确率是 1/k，两个顺序独立猜测时双对期望是 1/k²。但模型可能有稳定的内容偏好。再给一条参照，固定逐题实际选项及两序是否一致，若该题金标在 k 项中均匀分配，则期望双对是“两个有效行动相同”的指示量除以 k。按题取平均，另对“实际双对减该参照”按母题重抽。参照不产生任何模拟答卷，也不等同于实际猜测行为。若单序接近均匀参照、稳定行动正确率低、条件翻转的净偏好弱，还要结合理由是否指出具体障碍、独立审题证据和新母题表现，判断这个维度还能否由该模型诊断。不得只因总分低就换模型。
+
+**追加的题型标记。** 在前三批已收齐、第四批接近收齐时发现 5.1 的新增题缺少可直接对照 5.0 的摘要与路线票。追加 106 题各两份，全部在锁题后进行，沿用 5.0 盲标指令，不要求作答，不改标签和成绩。每位仅看题目、状态和行动，每包最多九题，不同条件分包。24 个 GPT-6.2-Sol medium 独立会话的清单指纹为 `83b613d9f270c9fa61f009b9866be0106cae9809afcfa435e0a688a9a8341ec5`。保留 [diagnostics.json](../outputs/v5_1/diagnostics.json)，收齐后用 `python -X utf8 scripts/iteration.py --forms` 重算。R 按既有两份摘要票都为 Y 计，旧题保留任一历史标记为双 Y 的口径。P 的路线仅两份匹配才赋码。
+
 ### 全测断点
 
 所有定量结论以完整锁题批次为准。每份答案有唯一请求编号，包含模型返回的用量。账户快照为共享周窗口，包含主会话、出题和审题等并行开销，不能逐项归因。07:17 UTC 记录已用 18%，07:47 UTC 为 20%。每批先保存本机原始回执，再校验并归档。断点时若缺号，先核对本机 s51-release 的 raw 目录。

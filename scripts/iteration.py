@@ -1082,6 +1082,145 @@ def by_condition(rows,questions,result,bootstrap=False):
                   fr.boot(clean,vals) if bootstrap and len(clean)>=10 else "")
 
 
+def diagnostic_power(rows,answers,bootstrap=False):
+    """Null expectations only. No generated response or guessed score enters the record."""
+    from statistics import mean
+    for label,pop in [("all",rows),*sorted(fr.partition(rows,lambda r:r["primary"]).items()),
+                      *sorted(fr.partition(rows,group51).items())]:
+        if not pop or any(len(answers.get(r["id"],{}))!=2 for r in pop):
+            continue
+        single,paired,stable,excess={},{},{},{}
+        for r in pop:
+            u=r["id"]
+            a,b=(answers[u][o] for o in ORDERS)
+            w=r["width"]
+            single[u]=(int(a["correct"])+int(b["correct"]))/2
+            paired[u]=int(single[u]==1)
+            stable[u]=int(a["valid"] and b["valid"] and a["restored"]==b["restored"])
+            excess[u]=paired[u]-stable[u]/w
+        vals=[mean(single.values()),mean(1/r["width"] for r in pop),
+              mean(paired.values()),mean(1/r["width"]**2 for r in pop),
+              mean(stable[r["id"]]/r["width"] for r in pop),
+              sum(paired.values())/sum(stable.values()) if sum(stable.values()) else None]
+        print("Power",label,len(pop),"stable",sum(stable.values()),
+              "[one,uniform,both,iid,uniform_given_agreement,stable_precision]",
+              [round(100*t,2) if t is not None else None for t in vals])
+        if bootstrap:
+            print("Excess over null with agreement held fixed, pp",fr.boot(pop,excess))
+
+
+# Post-lock form annotations use the old blind rubric. They do not affect scores.
+DIAGNOSTICS=HOME/"diagnostics.json"
+FORM_NAME="s51-forms"
+FORM_LOCK="83b613d9f270c9fa61f009b9866be0106cae9809afcfa435e0a688a9a8341ec5"
+
+
+def shape_jobs(batch, additions, cards):
+    """Mix conditions and keep each source problem out of its sibling's packet."""
+    hd={r["id"]:i for i,r in enumerate(fs.hle_sources()["revision"])}
+    rows={r["id"]:r for r in additions}
+    def enrich(u):
+        r=rows[u]
+        q=cards[u]
+        if r["source"]=="Papers":
+            q=dict(q,source_record={"arxiv":r["mother"]})
+        if r["source"]=="HLE":
+            q=dict(q,source_row=hd[r["mother"]])
+        require(fs.mother(q)==fr.cluster(r) and f.public_card(q,"a")==f.public_card(cards[u],"a"),
+                "Metadata must not change anonymous problem")
+        return q
+    pairs=fr.partition(additions,fr.cluster)
+    require(all(len(g)==2 for g in pairs.values()),"Pair coverage")
+    prepared={u:enrich(u) for u in rows}
+    jobs=[]
+    for who in "mn":
+        salt=batch+"/"+who+"/"
+        ordered=[sorted((r["id"] for r in group),key=lambda u:digest(salt+u))
+                 for group in pairs.values()]
+        for i in range(2):
+            side=sorted((pair[i] for pair in ordered),key=lambda u:digest(salt+"order/"+u))
+            size=(len(side)+8)//9
+            for j in range(size):
+                ids=side[j::size]
+                code=f"{batch}-{who}-{i}-{j}"
+                packet=fs.format_packet(code,[prepared[u] for u in ids])
+                jobs.append((packet,dict(code=code,rater=who,phase="v51",role="forms",ids=ids,
+                                          num=len(jobs)+1,prompt_sha256=digest(packet))))
+    return jobs
+
+
+def read_shapes(log,batch,jobs,earliest,seen,strict=False):
+    voters=defaultdict(dict)
+    usage=Counter()
+    plan=log["plan"]
+    require(plan["model"]==v.REVIEWER and plan["effort"]==LEVEL and plan["name"]==batch and
+            signature(plan["jobs"])==plan["sha256"] and plan["jobs"]==[j for _,j in jobs] and
+            before(earliest,plan["created"]),"Form annotation plan")
+    for err in log["failures"]:
+        check_response(err,batch,plan["jobs"][err["num"]-1],plan["created"],v.REVIEWER,seen,True)
+    replies={r["num"]:r for r in log["replies"]}
+    require(len(replies)==len(log["replies"]) and set(replies)<=set(range(1,len(jobs)+1)) and
+            (not strict or len(replies)==len(jobs)),"Form coverage")
+    for packet,j in jobs:
+        r=replies.get(j["num"])
+        if not r:
+            continue
+        check_response(r,batch,j,plan["created"],v.REVIEWER,seen)
+        usage.update(r["usage"])
+        keys={u:f.card_key(j["code"],u) for u in j["ids"]}
+        require(len(set(keys.values()))==len(keys),"Blind key collision")
+        for u,key in keys.items():
+            votes=voters[u]
+            require(j["rater"] not in votes,"Repeated form vote")
+            line=f.keyed(r["raw"],key).split()
+            ok=(not r.get("invalid") and len(line)==3 and line[0]==key
+                and line[1] in list("YN?") and line[2] in list("QDFLN?"))
+            votes[j["rater"]]="".join(line[1:]) if ok else "??"
+    return {u:tuple("".join(d.get(k,"??")[i] for k in "mn") for i in (0,1))
+            for u,d in voters.items()},usage
+
+
+def shapes(lock,questions,data,seen,strict=True):
+    log=obj(DIAGNOSTICS)
+    rows=lock["items"]
+    cards={q["id"]:q for q in questions}
+    fresh=[r for r in rows if not r["v5"]]
+    jobs=shape_jobs(FORM_NAME,fresh,cards)
+    require(log["release"]==LOCK and log["plan"]["sha256"]==FORM_LOCK and
+            signature({k:value for k,value in log.items() if k!="digest"})==log["digest"],
+            "Form review ledger")
+    seen=set(seen)
+    seen.update(r["reply"]["agent"] for r in f.read(ANSWERS) if "reply" in r)
+    for pack in obj(f.D/"protocol.json")["formats"].values():
+        seen.update(t["agent"] for t in pack["replies"])
+    votes,usage=read_shapes(log,FORM_NAME,jobs,lock["locked_utc"],seen,strict)
+    require(not strict or len(votes)==106,"New shapes")
+    old={r["id"]:(r["summary_votes"],r["route_votes"]) for r in obj(fs.LOCK)["items"] if r["v5"]}
+    print("Form reviews",len(log["replies"]),"of",len(jobs),"usage",dict(usage))
+    if len(log["replies"])<len(jobs):
+        return
+    for label,pop in (("new",fresh),("retained",[r for r in rows if r["v5"]]),("all",rows)):
+        for axis in ("R","P"):
+            groups=defaultdict(list)
+            for r in pop:
+                if r["primary"]!=axis:
+                    continue
+                a,b=(old if r["v5"] else votes)[r["id"]]
+                code=("summary" if r["summary"] or a=="YY" else "other") if axis=="R" else (
+                    b[0] if len(set(b))==1 and b[0]!="?" else "disagree")
+                groups[code].append(r)
+            print("Form",label,axis,{k:len(g) for k,g in sorted(groups.items())})
+            if not data["missing"]:
+                for code,g in sorted(groups.items()):
+                    p=pair_counts(g,data["answers"])
+                    print(label,axis,code,"n,both,one,neither,original,rotated",
+                          [p[z] for z in ("n","both","one","neither","original","rotated")])
+    print("New shape votes by axis")
+    for k,g in sorted(fr.partition(fresh,lambda r:r["primary"]).items()):
+        print(k,*[dict(Counter(votes[r["id"]][i] for r in g)) for i in (0,1)])
+    return votes
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source-cache", type=Path)
@@ -1093,13 +1232,14 @@ def main():
     ap.add_argument("--bootstrap", action="store_true", help="Mother-clustered uncertainty")
     ap.add_argument("--tokens", action="store_true", help="Recount with local tiktoken o200k_base")
     ap.add_argument("--controls", action="store_true", help="Development and paired condition checks")
+    ap.add_argument("--forms", action="store_true", help="Verify supplementary format judgments")
     args = ap.parse_args()
     log = obj(TRIAL)
     verified = verify(log, args.source_cache)
     results(log, verified, args.detail)
     if args.controls:
         diagnostics(log,verified)
-    if args.lock or args.reselect or args.complete or args.bootstrap or args.tokens:
+    if args.lock or args.reselect or args.complete or args.bootstrap or args.tokens or args.forms:
         lock,questions=check_lock(log,verified,args.reselect)
         design(lock,args.detail)
         if args.detail:
@@ -1114,9 +1254,12 @@ def main():
                 v.check_cli(q)
         result=check_results(lock,questions,verified[-1],f.read(ANSWERS),args.complete)
         release(lock,questions,result,args.detail,args.bootstrap)
+        if args.forms:
+            shapes(lock,questions,result,verified[-1])
         if args.detail:
             compare_runs(lock["items"],questions,result,verified,args.bootstrap)
             by_condition(lock["items"],questions,result,args.bootstrap)
+            diagnostic_power(lock["items"],result["answers"],args.bootstrap)
             controlled(lock["items"],result["answers"],args.bootstrap)
     elif args.preflight:
         questions = f.read(f.D / "candidate.json")

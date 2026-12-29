@@ -494,14 +494,79 @@ def report(manifest,base,index,detail=False,require_panels=()):
             print("Same external items",k,"Sol/Luna",dict(both))
 
 
-def matching_subjects(manifest, index):
+SUBJECTS={"m500.Algebra":{"algebra"},"m500.Intermediate Algebra":{"algebra"},
+          "m500.Number Theory":{"numbertheory"},"m500.Geometry":{"geometry"},
+          "m500.Counting & Probability":{"combinatorics","probability"},
+          "ocw.math+symbolic":{"analysis"}}
+
+
+def simplify(s):
+    return "".join(s.casefold().replace("_"," ").split())
+
+
+def gaps(manifest,index,items,responses,boot=False,exclude=()):
+    """Two benchmarks, not matched items. Keep nominal pass criteria visible."""
+    import random
+    def resample(group, seed):
+        rng=random.Random(seed)
+        clusters=list(group.values())
+        n=len(clusters)
+        pos=[sum(row) for row in clusters]
+        den=[len(row) for row in clusters]
+        for _ in range(10000):
+            idx=rng.choices(range(n),k=n)
+            yield sum(pos[i] for i in idx)/sum(den[i] for i in idx)
+    graded={u:r["score"] for (m,kind,u,_),r in index.items() if m==manifest["model"]
+            and kind=="answer" and "score" in r}
+    require(len(items)==len(responses)==600,"Missing item")
+    require(all(set(responses[r["id"]])==set(it.ORDERS) for r in items),"Missing order")
+    jobs=manifest["jobs"]
+    blocked=set(exclude)
+    def report(label,pop,test,field="correct"):
+        planned=[u for u,t in jobs.items() if test(u,t["stratum"])]
+        aligned=[u for u in planned if jobs[u]["compare"] and jobs[u]["cluster"] not in blocked]
+        observed=[u for u in aligned if u in graded]
+        if not observed or not pop:
+            return
+        inside,outside=defaultdict(list),defaultdict(list)
+        for r in pop:
+            inside[it.fr.cluster(r)].append(mean(int(v["correct"]) for v in responses[r["id"]].values()))
+        for u in observed:
+            outside[jobs[u]["cluster"]].append(int(graded[u][field]))
+        a,b=[mean(v for arr in g.values() for v in arr) for g in (inside,outside)]
+        c=mean(int(it.fr.both(responses[r["id"]])) for r in pop)
+        interval=None
+        if boot and min(len(inside),len(outside))>=10:
+            draws=sorted(100*(y-x) for x,y in zip(resample(inside,20261229),resample(outside,20261230)))
+            interval=[round(v,2) for v in (draws[249],draws[9749])]
+        print("Gap",label,field,"external",sum(graded[u][field] for u in observed),len(observed),
+              "planned_aligned",len(aligned),"clusters",len(outside),"inside",len(pop),
+              "percent [single,both,outside,delta_single,delta_both]",
+              [round(100*v,2) for v in (a,c,b,b-a,b-c)],"interval",interval)
+    for label,primary,keep in (
+            ("graph","R",lambda u,s:name(u)=="graph"),
+            ("perturb-hard","R",lambda u,s:u.startswith("perturb:hard:")),
+            ("construct","C",lambda u,s:name(u)=="mc"),
+            ("process-math","B",lambda u,s:u.startswith("process:math-")),
+            ("chain","P",lambda u,s:name(u)=="chain"),
+            ("mini-state","P",lambda u,s:s=="mini.state"),
+            ("mini-start","Lean",lambda u,s:name(u)=="mini" and s!="mini.state"),
+            ("m500","AoPS",lambda u,s:name(u)=="m500"),
+            ("ocw","all",lambda u,s:s in ("ocw.math","ocw.symbolic")),
+            ("ob","all",lambda u,s:name(u)=="ob")):
+        report(label+"/all",items,keep)
+        if primary!="all":
+            g=[r for r in items if primary in (r["primary"],r["source"])]
+            report(label+"/"+primary,g,keep)
+            if label=="chain":
+                report(label+"/P",g,keep,"viable")
+    for tag,subjects in SUBJECTS.items():
+        tags={"ocw.math","ocw.symbolic"} if tag=="ocw.math+symbolic" else {tag}
+        report(tag,[r for r in items if simplify(r["subject"]) in subjects],lambda u,s:s in tags)
+
+
+def matching_subjects(manifest, index, bootstrap=False):
     """Do not pool internal double-order judgments and external free solutions."""
-    def simplify(s):
-        return "".join(s.casefold().replace("_"," ").split())
-    labels={"m500.Algebra":{"algebra"},"m500.Intermediate Algebra":{"algebra"},
-            "m500.Number Theory":{"numbertheory"},"m500.Geometry":{"geometry"},
-            "m500.Counting & Probability":{"combinatorics","probability"},
-            "ocw.math+symbolic":{"analysis"}}
     items=obj(it.CANDIDATE)["items"]
     responses=defaultdict(dict)
     for row in read(it.ANSWERS):
@@ -515,7 +580,8 @@ def matching_subjects(manifest, index):
     jobs=manifest["jobs"]
     def stat(group):
         return sum(graded[u]["correct"] for u in group),len(group)
-    for label,subjects in labels.items():
+    gaps(manifest,index,items,responses,bootstrap)
+    for label,subjects in SUBJECTS.items():
         inside=[r for r in items if simplify(r["subject"]) in subjects]
         tags={"ocw.math","ocw.symbolic"} if label=="ocw.math+symbolic" else {label}
         eligible=[u for u,t in jobs.items() if t["stratum"] in tags]
@@ -555,14 +621,15 @@ def main():
     for field in ("root","math-python","library","perturb-library","lean","mathlib"):
         ap.add_argument("--"+field,type=Path)
     ap.add_argument("--detail",action="store_true")
+    ap.add_argument("--bootstrap",action="store_true",help="Cluster intervals for matched topic gaps")
     ap.add_argument("--require",nargs="+",default=[])
     args=ap.parse_args()
     manifest,base,data=load_study(args.root)
     records=read(ROWS)
     index=checked(manifest,base,records,args.root,data)
     report(manifest,base,index,args.detail,args.require)
-    if args.detail:
-        matching_subjects(manifest,index)
+    if args.detail or args.bootstrap:
+        matching_subjects(manifest,index,args.bootstrap)
     if args.math_python or args.lean:
         require(args.root is not None,"Specify --root")
         regrade(manifest,base,args.root,data,records,args.math_python,args.library,

@@ -3,11 +3,12 @@
 This module never sends prompts. The historical letter protocol and the first
 research cohorts retain their own checks in fifth_results and fifth_next.
 """
-from collections import Counter, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 from datetime import datetime
 from itertools import permutations, product
 from pathlib import Path
 import argparse
+import inspect
 import json
 
 import fifth as f
@@ -245,6 +246,216 @@ def results(log, verified, detail):
     print("Current new items", len(db), "pairs reviewed", reviewed, "pairs eligible", len(eligible))
     print("Development only, both/one/neither", [total[i] for i in (2,1,0)],
           "pending calls", dict(pending), "preflight excluded", dict(usage))
+
+
+# Old and new development scores have different lineages. Neither the first
+# edition's held-out results nor any later locked scores enter the selector.
+SEED = "MathTasteBench/20261229/5.1"
+SIZES = {"AoPS":180, "HLE":132, "Lean":180, "Papers":108}
+MIX = {(s,w):n for s,x,y in [("AoPS",46,134),("HLE",23,109),
+       ("Lean",0,180),("Papers",0,108)] for w,n in [(2,x),(3,y)]}
+KEYS = {(2,"A"):34,(2,"B"):35,(3,"A"):177,(3,"B"):177,(3,"C"):177}
+
+
+def stable(x):
+    return digest(SEED + "/" + str(x))
+
+
+def existing():
+    qs = f.read(f.D/"candidate.json")
+    items = [r for r in obj(f.D/"candidate.json")["items"] if r["v5"]]
+    entries = OrderedDict()
+    for r, q in zip(sorted(items, key=lambda x:x["v5"]), qs):
+        uid = r["id"]
+        require(uid == q["id"] and q["gold"] == r["key"] and len(q["options"]) == r["width"], uid)
+        e = {k:r[k] for k in ("source", "mother", "split", "primary", "secondary", "key", "rival",
+                              "width", "template", "chars", "source_chars", "paired_with",
+                              "distance", "v5", "wave", "summary", "route", "tokens")}
+        e.update(origin="5.0", id=uid, subject=q.get("subject") or r["subject"],
+                 visibility=r["visible"], depth=r["proposed_depth"], intent=r["origin_label"],
+                 initial=r["blind"], final=r["audit"], risk=r["verdicts"],
+                 single_factor=bool(r["paired_with"] and r["wave"]), card_sha256=signature(q),
+                 screen=r["dev_restored"], verified=r["adjudication"] is not None)
+        require(e["split"]=="development" or not e["screen"], "Hidden result used")
+        entries[uid] = e
+    require(len(entries)==600, "Prior edition")
+    return entries, dict(zip(entries, qs))
+
+
+def screened(a, votes, old):
+    special = old and a["name"] in ("mirror", "chains", "tiles")
+    if special:
+        # Evidence amendments and all six votes predate this iteration.
+        votes = dict(votes)
+        for i in (0,1):
+            uid = card(a, i)["id"]
+            votes["audit",uid] = votes["clarified",uid]
+    panel = v.adjudicate(a, votes)
+    if "comparison" in a or a["name"] == "pivot":
+        panel["eligible"] = False
+        panel["omit"] = "target contrast" if "comparison" in a else "recent row-order cue"
+    return panel, special
+
+
+def pool(log, verified, partial=False):
+    db, votes, answers, pending, _, _ = verified
+    if not partial:
+        require(not pending, "Incomplete review/screen")
+    prior = obj(v.OUT)
+    _, previous, _ = v.verify(prior)
+    items, cards = existing()
+    panels = []
+    for data, ratings, old in ((prior,previous,True),(log,votes,False)):
+        for group in data["cohorts"]:
+            for a in group["families"]:
+                missing = any(set(ratings.get((role,card(a,i)["id"]),{}))!=set(RATERS)
+                              for role in ("blind","audit") for i in (0,1))
+                if missing and partial:
+                    continue
+                require(not missing, "Incomplete panel " + a["name"])
+                panel, amended = screened(a, ratings, old)
+                panels.append(panel)
+                if not panel["eligible"]:
+                    continue
+                for i, r in enumerate(panel["rows"]):
+                    uid = r["id"]
+                    q = card(a,i)
+                    if amended:
+                        q = v.clarify(q)
+                    screen = None
+                    if not old and a["split"]=="development":
+                        pair = answers.get((uid,"full"),{})
+                        if not partial:
+                            require(set(pair) == set(ORDERS), "Incomplete development screen " + uid)
+                        if set(pair) == set(ORDERS):
+                            screen = "".join(pair[o].get("restored") or "-" for o in ORDERS)
+                    require(uid not in items and r["primary"] in list(f.AXES), uid)
+                    partner = panel["rows"][1-i]["id"]
+                    items[uid] = dict(origin="early" if old else group["name"], id=uid,
+                        source=f.origin(q)[0], mother=a["problem_id"], split=a["split"],
+                        primary=r["primary"], secondary=r["secondary"], key=q["gold"],
+                        rival=r["rival"], width=len(q["options"]), template=a["name"],
+                        subject=a["subject"], chars=len(q["prefix"]), source_chars=a["source_chars"],
+                        paired_with=partner, distance=r["distance"], v5=None, wave=None, summary=None,
+                        route=None, tokens=a["input_tokens"][i][0], single_factor=True,
+                        initial="".join(k or "?" for k in r["initial"]),
+                        final="".join(k or "?" for k in r["final"]), risk=r["risk"],
+                        screen=screen, card_sha256=signature(q), verified=bool(amended),
+                        intent=a["intent"], level=a["level"], depth=a.get("depth"),
+                        visibility=a["visibility"], evidence=a["hinge"])
+                    cards[uid] = q
+    return items, cards, panels
+
+
+def merit(r):
+    """Preference to keep a row. The magnitudes are selection weights, never scores."""
+    anchor = (r["distance"] or 0)>=1000
+    unanimous = len(set(r["final"]))==1
+    dev = r["screen"] if r["split"]=="development" else None
+    if r["v5"]:
+        # Preserve old pairs and long histories unless a stronger trade is available.
+        terms = dict(base=36, paired=4*bool(r["paired_with"]), distant=6*anchor,
+                     long=18*(r["chars"]>=5000)+30*(r["chars"]>=10000),
+                     proof_route=18*(r["primary"]=="P" and r["route"]=="L"),
+                     prior_agreement=3*unanimous, prior_questions=-7*(r["risk"].count("OK")<3),
+                     repeat_summary=-9*(r["summary"] and r["primary"]=="R"),
+                     passed_screen=-19*(dev==r["key"]*2), unseen=7*(dev is None))
+    else:
+        # Do not award mistakes. A joint failure is reason to review, not to admit.
+        terms = dict(pair=27, new_source=3*(r["origin"]!="early"), distant=6*anchor,
+                     strength=2*(r["level"]==3), focus=4*(r["primary"] in "RB"),
+                     agreement=3*unanimous, qualifications=-8*(r["risk"].count("OK")<3),
+                     passed_screen=-10*(dev==r["key"]*2), unseen=4*(r["split"]=="heldout"))
+    return {k:v for k,v in terms.items() if v}
+
+
+def value(r):
+    return sum(merit(r).values())*1000000 + int(stable(r["id"])[:8],16)%1000
+
+
+def constraints(items):
+    """Exact margins and whole-pair constraints. Slot numbers are not matched items."""
+    rows = list(items.values())
+    def count(filt, lo, hi=None):
+        return {i:1 for i,r in enumerate(rows) if filt(r)}, lo, lo if hi is None else hi
+    yield count(lambda r:True,600)
+    for cell,n in MIX.items():
+        yield count(lambda r:(r["source"],r["width"]) == cell, n)
+    for cell,n in KEYS.items():
+        yield count(lambda r:(r["width"],r["key"]) == cell,n)
+    for axis in f.AXES:
+        yield count(lambda r:r["primary"]==axis,150)
+    index = {u:i for i,u in enumerate(items)}
+    for i,r in enumerate(rows):
+        if r["paired_with"]:
+            j=index[r["paired_with"]]
+            require(rows[j]["paired_with"]==r["id"], "Orphan pair")
+            if i<j:
+                yield {i:1,j:-1},0,0
+    yield count(lambda r:r["split"]=="heldout",150,205)
+    yield count(lambda r:(r["distance"] or 0)>=1000,139,600)
+    yield count(lambda r:r["primary"]=="R" and r["summary"],0,22)
+    for s in f.SOURCES:
+        for k in f.AXES:
+            yield count(lambda r:r["source"]==s and r["primary"]==k,10,70)
+    # Keep the rare long contexts as well as the new short decisions.
+    for k in (5000,10000):
+        yield count(lambda r:r["chars"]>=k, sum(bool(r["v5"]) and r["chars"]>=k for r in rows), 600)
+
+
+def check_choice(items, chosen):
+    require(len(chosen)==600 and set(chosen)<=set(items), "Selection coverage")
+    x=[u in chosen for u in items]
+    for i,(terms,lo,hi) in enumerate(constraints(items)):
+        require(lo<=sum(w*x[k] for k,w in terms.items())<=hi, "Margin " + str(i))
+    splits=defaultdict(set)
+    for uid in chosen:
+        r=items[uid]
+        splits[r["source"],r["mother"]].add(r["split"])
+    require(all(len(s)==1 for s in splits.values()), "Mother split")
+    return sum(value(items[k]) for k in chosen)
+
+
+def select(items):
+    import numpy as np
+    from scipy.optimize import milp, Bounds, LinearConstraint
+    from scipy.sparse import coo_matrix
+    i,j,w,low,high=[],[],[],[],[]
+    for row,(eq,lo,hi) in enumerate(constraints(items)):
+        low.append(lo)
+        high.append(hi)
+        for k,b in eq.items():
+            i.append(row)
+            j.append(k)
+            w.append(b)
+    mat=coo_matrix((w,(i,j)),shape=(len(low),len(items))).tocsc()
+    opt=milp([-value(r) for r in items.values()], integrality=np.ones(len(items)),
+             bounds=Bounds(0,1), constraints=LinearConstraint(mat,low,high),
+             options={"mip_rel_gap":0.0})
+    require(opt.success,str(opt.message))
+    chosen={uid for uid,x in zip(items,opt.x) if x>0.5}
+    require(abs(check_choice(items,chosen)+opt.fun)<0.01, "Solver result")
+    return chosen
+
+
+def layout(items, chosen):
+    # Preserve original indices for every unchanged item, match by source and width.
+    ids = [uid for uid,r in items.items() if r["v5"]]
+    prior = ids.copy()
+    for cell in MIX:
+        inside=lambda u:(items[u]["source"],items[u]["width"])==cell
+        slots=[i for i,u in enumerate(ids) if u not in chosen and inside(u)]
+        new=sorted(u for u in chosen if not items[u]["v5"] and inside(u))
+        require(len(slots)==len(new), "Slot sizes")
+        for u in sorted(new,key=stable):
+            def preference(i):
+                r=items[ids[i]]
+                return (r["primary"]!=items[u]["primary"],r["key"]!=items[u]["key"],i)
+            i=min(slots,key=preference)
+            slots.remove(i)
+            ids[i]=u
+    require(set(ids)==set(chosen), "Placement")
+    return list(zip(prior,ids))
 
 
 def main():

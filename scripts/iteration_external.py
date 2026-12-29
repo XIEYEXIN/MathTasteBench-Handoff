@@ -21,7 +21,7 @@ UNUSED = {"proof:352","proof:384","proof:412"}
 CLOSE = "m500:test/intermediate_algebra/1300.json"
 DICE = "process:math-661"
 SWAPS = "8b41b2b31d20514415e732fac642d2f0c9c5844b621c7a79207508cbea6b5792"
-FIXED = None
+FIXED = "bc4f724b52ac25e9894d94d1fd384c51d8c1f5c08afd70c8657b6d4ada6027e0"
 
 
 def rank(uid):

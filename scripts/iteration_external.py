@@ -955,6 +955,30 @@ def paired_panels(manifest,base,second,data=None,root=None,bootstrap=False):
                   round(100*sum(gaps.values())/len(items),3),"clusters",size,interval)
 
 
+def timeout_diagnostic(manifest,base,root,data,records,lean,mathlib):
+    """Read-only replay of every original Lean timeout. Never replaces a first result."""
+    require(root and lean and mathlib, "Specify --root, --lean and --mathlib for timeout diagnosis")
+    live=extend(base,manifest)
+    compiler=x.lean_compiler(lean,mathlib,base)
+    counts=Counter()
+    for rec in records:
+        old=rec.get("score",{})
+        uid=rec["job"]["id"]
+        if name(uid)!="mini" or not old.get("timeout"):
+            continue
+        require(old["parsed"] and not old["correct"] and old["seconds"]==120 and
+                len(old["code_sha256"])==64, "Not a recorded Lean timeout")
+        new=x.rescore(root,live,data,rec,compiler)
+        require(old["code_sha256"]==new.get("code_sha256") and new.get("parsed"),
+                "Different Lean input on replay")
+        status=("timeout" if new.get("timeout") else "environment" if new.get("environment")
+                else "checked" if new["correct"] else "rejected")
+        counts[status]+=1
+        print("Timeout replay",rec["kind"],uid,status,new["seconds"],new["code_sha256"],
+              new.get("diagnostic_sha256"),new.get("axioms"))
+    print("Diagnostic only, unchanged first submissions",dict(counts))
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for field in ("root","math-python","library","perturb-library","lean","mathlib"):
@@ -962,6 +986,7 @@ def main():
     ap.add_argument("--detail",action="store_true")
     ap.add_argument("--luna6",action="store_true",help="Evaluate the matched second archive only")
     ap.add_argument("--bootstrap",action="store_true",help="Cluster intervals for matched topic gaps")
+    ap.add_argument("--diagnose-timeouts",action="store_true",help="Replay prior Lean timeouts in memory and keep the original verdicts")
     ap.add_argument("--require",nargs="+",default=[])
     args=ap.parse_args()
     manifest,base,data=load_study(args.root,args.luna6)
@@ -973,7 +998,10 @@ def main():
         matching_subjects(manifest,index,args.bootstrap)
         if args.luna6:
             paired_panels(manifest,base,index,data,args.root,args.bootstrap)
-    if args.math_python or args.lean:
+    if args.diagnose_timeouts:
+        require(not args.math_python,"Run full arithmetic regrading separately")
+        timeout_diagnostic(manifest,base,args.root,data,records,args.lean,args.mathlib)
+    elif args.math_python or args.lean:
         require(args.root is not None,"Specify --root")
         regrade(manifest,base,args.root,data,records,args.math_python,args.library,
                 args.perturb_library,args.lean,args.mathlib)

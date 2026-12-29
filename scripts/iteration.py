@@ -94,7 +94,7 @@ def family_key(a):
     return src, uid
 
 
-def check_family(a, cache):
+def check_family(a, cache, checker=verify_pair):
     uid, opts = a["name"], a["options"]
     require(a["split"] in SPLITS and a["intent"] in list(f.AXES) and a["level"] in (1, 2, 3)
             and list(opts) in [list("AB"), list("ABC")] and len(set(opts.values())) == len(opts)
@@ -117,7 +117,7 @@ def check_family(a, cache):
                 p = fr.next_prompt(z, order)
                 require(p.split("\n\n", 2)[2] == f.prompt_for(z, order).split("\n\n", 2)[2], uid)
     # Proof checkers have no answer key, rating or solver response as input.
-    found = verify_pair({k: z for k, z in a.items() if k not in ("gold", "rival", "preference_evidence")})
+    found = checker({k: z for k, z in a.items() if k not in ("gold", "rival", "preference_evidence")})
     require(found == a["gold"], "Proof " + uid)
     for i, action in enumerate(found):
         q = card(a, i)

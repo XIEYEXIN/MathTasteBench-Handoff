@@ -1,0 +1,1188 @@
+"""Finite checks for the incremental releases after 5.1. No predictions or stored keys."""
+
+
+REGISTERED = {'5.2': {'s52a': 'f98e482c4d06f1308d2c665712d0992864ac96dbd1eb5d36c6300660e93ff27d', 's52b': 'd1e5f80c2c7c1c5cbd02fc7a5edb662296ade7d7eb01a9a5ed366bd4eeec48e7', 's52c': '1b81e797d70bb49c324e0c54f923e1f7c7d8bef3435b2e9ae627e0ade02e0eae', 's52d': '566c257344adb9af486821a15b34401f9d891ec05f4962df3f9397b6f3fe299d', 's52e': '45d8e95b67f3aecf75a655ac0e327c0445f6029aaf4044776237ac32100edc7f', 's52f': 'f38ec0d36106c0aa389f2211c7139a71f21915c8ed612e924f4548b4f7079f62', 's52g': 'fc3e1b52c7b2e61b935b5440b0c87c2971cfde7d3a99d36cf37e2ec662186e30'}}
+
+
+CASES = {'chordplan': 'r52_aops', 'rootcycle': 'r52_aops', 'rosettes': 'r52_paper', 'integralsquare': 'r52_lean', 'fanloops': 'r52_hle', 'compressions': 'r52_hle', 'wireweights': 'r52_paper', 'nestings': 'r52_hle', 'slopeforms': 'r52_paper', 'squarering': 'r52_hle', 'eigenflag': 'r52_lean', 'anglecuts': 'r52_aops', 'cutedges': 'r52_paper', 'squaretracks': 'r52_lean', 'splitmass': 'r52_hle', 'holderframe': 'r52_aops', 'fieldcounts': 'r52_lean', 'reflectionpairs': 'r52_lean', 'prisms': 'r52_paper', 'relativebasis': 'r52_lean', 'weaklinks': 'r52_paper', 'conicchart': 'r52_aops', 'triadgap': 'r52_aops', 'firstreturn': 'r52_hle', 'cofactors': 'r52_paper', 'oddwindows': 'r52_lean', 'kernelorder': 'r52_lean', 'diagonaldata': 'r52_aops', 'multipliers': 'r52_hle', 'normorders': 'r52_paper', 'tails': 'r52_paper', 'boundarybarrier': 'r52_lean', 'sharedsums': 'r52_lean', 'responses': 'r52_hle', 'landings': 'r52_paper', 'resonance': 'r52_hle', 'twopencils': 'r52_aops', 'detsteps': 'r52_lean', 'colorcases': 'r52_lean', 'saddleclock': 'r52_hle', 'cubecases': 'r52_aops'}
+
+
+def r52_aops(spec):
+    """Recompute source-independent decisions from variant and action data."""
+
+
+    def check(a):
+        import re
+        from itertools import combinations, permutations, product
+        from fractions import Fraction as F
+        from functools import lru_cache
+        from math import gcd, isqrt
+
+        def nums(s):
+            return tuple(map(int,re.findall('[0-9]+',s)))
+
+        def chordplan(v, labels):
+            edges={str(i)+str(j):1<<k for k,(i,j) in enumerate(combinations(range(10),2))}
+            seed=sum(edges[z] for z in '01 12 23 34 45 56 67 78 89 09 03 13 35 39 57 58 59'.split())
+            rules=[sum(edges[str(i)+str(j)] for i,j in combinations(r,2))
+                   for r in combinations(range(10),4)]
+            goals=edges['08']|edges['17']|edges[str(v)]
+            def fresh(m):
+                return {u for q in rules if (u:=q&~m) and not u&(u-1)}
+            win=[]
+            for i,l in enumerate(labels):
+                x=edges[str(nums(l)[0])]
+                assert x in fresh(seed)
+                start=seed|x
+                assert len(fresh(start))==8 and not goals&sum(fresh(start))
+                states={start}
+                # Prune only if neither any two goals in six nor all in seven
+                # can be covered by the available remaining single steps.
+                for depth in range(2,7):
+                    states={m|u for m in states if bin(goals&~m).count('1')<=8-depth
+                            for u in fresh(m)}
+                assert all(any(m&g==g for m in states) for g in
+                           (goals^t for t in edges.values() if t&goals))
+                if any(goals&m==goals for m in states):
+                    win.append(i)
+                else:
+                    assert any(goals&~m in fresh(m) for m in states)
+            return win
+
+        def cubecases(v, labels):
+            triples=[tuple(map(int,str(t))) for t in (124,135,235,245,256,456,v)]
+            # p[i] is the rank of x_i. The two original product comparisons
+            # cancel positive common factors. Every remaining order is realizable.
+            orders=[(0,)+p for p in permutations(range(1,7)) if p[0]<p[1]<p[2]]
+            full=(1<<len(orders))-1
+            masks={ij:sum(1<<k for k,p in enumerate(orders) if p[ij[0]]<p[ij[1]])
+                   for ij in combinations(range(1,7),2)}
+            table={}
+            for i,p in enumerate(orders):
+                outcome=tuple(max(t,key=p.__getitem__) for t in triples)
+                table[outcome]=table.get(outcome,0)|(1<<i)
+            assert len(table)==29 and len(orders)==120
+            @lru_cache(None)
+            def cost(S):
+                if any(S&M==S for M in table.values()):
+                    return 1
+                return min(cost(S&M)+cost(S&~M) for M in masks.values() if S&M and S&~M)
+            counts=[]
+            for label in labels:
+                M=masks[nums(label)]
+                assert bin(M).count('1')==60
+                assert all(len({outcome[j] for outcome,bits in table.items() if bits&side})>=2
+                           for side in (M,full^M) for j in range(7))
+                counts.append(cost(M)+cost(full^M))
+            assert sorted(counts)==[33,35,36]
+            return [i for i,c in enumerate(counts) if c<=33]
+
+        def triadgap(v, labels):
+            k=F(v,100)
+            # The scaled roots x_i=a_i/sqrt(2) have sum 1, pair sum 1/4
+            # and product u/2. Discriminant (u/4)*(1-27u).
+            q=F(1,4)
+            assert q*q-4*q**3==0 and (18*q-4)/2==F(1,4)
+            h=F(1,27)
+            good=[]
+            for i,label in enumerate(labels):
+                t=F(*nums(label))
+                b,c=3-4*t*t,4+8*t
+                assert 0<t<h and b>0 and c>0 and 3-4*h>0
+                assert b+c*t==3+4*t+4*t*t
+                # Clear the denominator. Slack is concave since -k*c<0.
+                def slack(u):
+                    return (F(3811,4000)-k*(u-h/2))*(b+c*u)-(3-4*u)
+                assert -k*c<0
+                if min(slack(0),slack(h))>=0:
+                    good.append(i)
+                else:
+                    assert min(slack(h/100000),slack(h))<0
+            return good
+
+        def conicchart(v, labels):
+            # The polar matrix has determinant 60.
+            r=F(3*v+5*29-2*44,30)
+            p=(29-3*r)/2
+            q=(44-5*p)/3
+            assert (2*q+5*r,2*p+3*r,5*p+3*q)==(v,29,44) and min(p,q,r)>0
+            cond=(q*r,p*r,p*q)
+            def medial(x):
+                return tuple(sum(x)-2*t for t in x)
+            target=tuple(sum(cond)-t for t in cond)
+            u,w,z=p,q,-2*r
+            D=medial((u,w,z))
+            center=tuple(i*j for i,j in zip((u,w,z),D))
+            assert sum(center) and all(D)
+            good=[]
+            for i,s in enumerate(labels):
+                weights=medial(nums(s))
+                assert all(weights)
+                ok=len({F(a,b) for a,b in zip(weights,target)})==1
+                transformed=[F(a,b) for a,b in zip(medial(center),weights)]
+                x,y,t=transformed
+                assert (x*y+y*t+t*x==0)==ok
+                if ok:
+                    good.append(i)
+            return good
+
+        solve={'chordplan':chordplan,'cubecases':cubecases,'triadgap':triadgap,
+               'conicchart':conicchart}
+        def diagonaldata(v,labels):
+            good=[]
+            C=F(4,315)
+            for i,s in enumerate(labels):
+                M,N,P,Q=map(int,re.findall('-?[0-9]+',s.replace('−','-')))
+                H=F(-P,M)
+                assert H>1 and N<0 and Q<0 and M>0 and N!=Q
+                # a=A/cos(theta), b=B/cos(theta) in the sense A=a*c, B=b*c.
+                A=-(H-1)/(2*Q)
+                B=-(H-1)/(2*N)
+                assert A*B==C*H and A+B==-2*C*P
+                assert (A+B)/(2*A*B)==M
+                assert -(H-1)/(2*B)==N and -(H-1)/(2*A)==Q
+                # Perpendicular bisectors of AC, BD.
+                d=A/C-1/A
+                e=B/C-1/B
+                x=(d+e)/4
+                y2=C*(d-e)**2/(16*(1-C))
+                assert x==4 and y2>0
+                if 1+x*x+y2==F(v,311):
+                    good.append(i)
+            return good
+        solve['diagonaldata']=diagonaldata
+        def rootcycle(v,labels):
+            edges=(24,32,40,50,90,54)
+            m=[F(6)]
+            for x in edges[:-1]:
+                m.append(x/m[-1])
+            assert m[-1]*m[0]==edges[-1]
+            A=sum(m[::2])+(v-1)*m[0]
+            B=sum(m[1::2])
+            def point(t):
+                return [(z*t if j%2==0 else z/t)/24 for j,z in enumerate(m)]
+            t=F(1)
+            s=B/(A*t)
+            x,y=point(t),point(s)
+            assert x!=y and min(x+y)>0 and max(x+y)<1
+            for z in (x,y):
+                assert all(576*z[j]*z[(j+1)%6]==edges[j] for j in range(6))
+            assert sum(x)+(v-1)*x[0]==sum(y)+(v-1)*y[0]
+            good=[]
+            for i,label in enumerate(labels):
+                a,b,c,d=(int(j)-1 for j in re.findall(r'[1-6]',label))
+                assert a%2==b%2==0 and c%2==d%2==1
+                test=lambda z:z[a]*z[b]+z[c]*z[d]
+                # The two Laurent coefficients have the same ratio to those of H^2.
+                ok=m[a]*m[b]*B**2==m[c]*m[d]*A**2
+                assert ok==(test(x)==test(y))
+                if ok:
+                    good.append(i)
+            return good
+        solve['rootcycle']=rootcycle
+        def holderframe(v,labels):
+            w={(0,5):v,(3,5):5-v,(0,1):1,(0,3):4,(2,4):1,
+               (0,2):4,(3,4):4,(1,4):1,(1,3):4}
+            assert max(sum(t for e,t in w.items() if j in e) for j in range(6))<=16
+            def positive(rows):
+                H=[[F(0) for j in range(6)] for i in range(6)]
+                for (i,j),t in list(w.items())+[(e,-2) for e in rows]:
+                    H[i][i]+=t
+                    H[j][j]+=t
+                    H[i][j]-=t
+                    H[j][i]-=t
+                assert all(sum(r)==0 for r in H)
+                for i in range(5):
+                    if H[i][i]<=0:
+                        return False
+                    for j in range(i+1,5):
+                        for k in range(i+1,5):
+                            H[j][k]-=H[j][i]*H[i][k]/H[i][i]
+                return True
+            good=[]
+            for i,s in enumerate(labels):
+                pairs=[divmod(k,10) for k in nums(s)]
+                assert sorted(w.get(e,0) for e in pairs)==[0,1,4]
+                assert all(positive(t) for t in combinations(pairs,2))
+                if positive(pairs):
+                    good.append(i)
+                else:
+                    x=(9,4,14,5,7,1) if v==1 else (2,5,1,4,4,1)
+                    gap=sum(t*(x[j]-x[k])**2 for (j,k),t in w.items())
+                    assert gap<2*sum((x[j]-x[k])**2 for j,k in pairs)
+            return good
+        solve['holderframe']=holderframe
+        def twopencils(v,labels):
+            def fit(a,b,c):
+                det=lambda x,y:x[0]*y[1]-x[1]*y[0]
+                scale=(det(b,c),det(c,a),det(a,b))
+                assert all(scale)
+                vec=[(x*x-y*y,2*x*y) for x,y in (a,b,c)]
+                U,V=(sum(t*j for t,j in zip(scale,co)) for co in zip(*vec))
+                assert V
+                u,w=1,F(-U,V)
+                def line(p):
+                    x,y=p
+                    return 2*(u*x+w*y),2*(w*x-u*y),u*(x*x-y*y)+2*w*x*y
+                x,y,z=line(a)
+                h,i,j=line(b)
+                P=((z*i-y*j)/(x*i-y*h),(x*j-z*h)/(x*i-y*h))
+                for p in (a,b,c):
+                    m,n,k=line(p)
+                    assert k and m*P[0]+n*P[1]==k
+                return w,P
+            axis,point=fit((-5,3),(-2,4),(v,1))
+            good=[]
+            for i,s in enumerate(labels):
+                p=tuple(map(int,re.findall('-?[0-9]+',s.replace('−','-'))))
+                assert sum(t*t for t in p)==26
+                direction,crossing=fit((2,1),(-1,3),p)
+                if direction==axis and crossing!=point:
+                    good.append(i)
+            return good
+        solve['twopencils']=twopencils
+        def anglecuts(v,labels):
+            word='aaabbb'+'ab'[v-1]+'abab'
+            @lru_cache(None)
+            def shape(s):
+                return s.count('a'),s.count('b')
+            @lru_cache(None)
+            def costs(s):
+                if len(s)==1:
+                    return {frozenset()}
+                return set().union(*(join(s,k) for k in range(1,len(s))))
+            def join(s,k):
+                u,t=s[:k],s[k:]
+                pair=frozenset([tuple(sorted((shape(u),shape(t))))])
+                return {a|b|pair for a in costs(u) for b in costs(t)}
+            good=[]
+            for i,label in enumerate(labels):
+                k,=nums(label)
+                a,b=costs(word[:k]),costs(word[k:])
+                x,y=min(map(len,a)),min(map(len,b))
+                assert 1+x+y==8
+                best=min(map(len,join(word,k)))
+                assert best in (6,7)
+                if best==6:
+                    local=min(1+len(l|r) for l in a for r in b if len(l)==x and len(r)==y)
+                    assert local==6+(v==1)
+                    good.append(i)
+            return good
+        solve['anglecuts']=anglecuts
+        keys,labels=zip(*a['options'].items())
+        answer=''
+        for line in a['opening']:
+            v=nums(line)[0]
+            result=solve[a['name']](v,labels)
+            assert len(result)==1
+            answer+=keys[result[0]]
+        assert len(answer)==2 and answer[0]!=answer[1]
+        return answer
+    return check(spec)
+
+
+def r52_hle(spec):
+    """HLE mathematical verifiers, entirely offline and independent of the author's labels."""
+
+
+    def _pick(cases):
+        won=[letter for letter,eligible in cases if eligible]
+        if len(won)!=1:
+            raise ValueError("No unique action")
+        return won[0]
+
+
+    def _rank(rows):
+        from fractions import Fraction
+        piv={}
+        for row in rows:
+            r=list(map(Fraction,row))
+            for i in range(len(r)):
+                if not r[i]:
+                    continue
+                if i not in piv:
+                    piv[i]=[x/r[i] for x in r]
+                    break
+                r=[x-r[i]*y for x,y in zip(r,piv[i])]
+        return len(piv)
+
+
+    def _multipliers(a):
+        from itertools import combinations
+        def formal(indices):
+            v=[0]*17
+            for j in indices:
+                if abs(j)==18:
+                    continue
+                u=min(abs(j),36-abs(j))
+                v[u-1]+=(1 if j>0 else -1)*(1 if abs(j)<18 else -1)
+            return v
+        data=[(2,1),(2,2),(2,4),(2,5),(2,8),(4,1),(4,4)]
+        rows={letter:formal([k+i*36//d for i in range(d)]+[-d*k])
+              for letter,(d,k) in zip("abcdefg",data)}
+        targets={"common":[1,-8,-14,-16,-17], "X":[1,-2,5,-8,-13,16,-17],
+                 "Y":[1,-2,4,-5,-8,10,13,-14,-17]}
+        pairs={}
+        for name,t in targets.items():
+            triples=[]
+            for support in combinations(rows,3):
+                r=[rows[k]for k in support]
+                if _rank(r)==_rank(r+[formal(t)]):
+                    triples.append(support)
+            assert len(triples)==3 and set().union(*map(set,triples))==set(rows)
+            pairs[name]={u for p in triples for u in combinations(p,2)}
+        def choose(o):
+            works=pairs["common"] & pairs[o[-2]]
+            assert len(works)==2
+            return _pick((k,any(v[-2] in u for u in works))for k,v in a["options"].items())
+        return "".join(map(choose,a["opening"]))
+
+
+    def _compressions(a):
+        from itertools import combinations
+        moves=dict(zip("abcdefghi",("51","62","73","84","31","42","75","86","83")))
+        def works(X,Y,letters):
+            todo=[set(X)]
+            seen=set()
+            while todo:
+                A=todo.pop()
+                if frozenset(A) in seen:
+                    continue
+                seen.add(frozenset(A))
+                if len(A & set(Y))<2:
+                    return True
+                for k in letters:
+                    x,y=moves[k]
+                    if x in A and y not in A:
+                        todo.append(A-{x}|{y})
+            return False
+        def choose(o):
+            records=[("2347","3467"),("3458","3456"),("3468",o[-5:-1])]
+            legal=[{t for t in combinations(moves,4) if works(x,y,t)} for x,y in records]
+            good=set.intersection(*legal)
+            assert good
+            options={k:t.split(",")[0][-1] for k,t in a["options"].items()}
+            for u in options.values():
+                assert all(any(u in t for t in family) for family in legal)
+                for x,y in records:
+                    assert len(set(x)&set(y))==3
+                    i,j=moves[u]
+                    assert i not in x or j in x
+            return _pick((k,any(u in t for t in good)) for k,u in options.items())
+        return "".join(map(choose,a["opening"]))
+
+
+    def _resonance(a):
+        from fractions import Fraction as F
+        from math import comb
+        def moment(f,m=0):
+            return sum(F(x,j+m+1)for j,x in enumerate(f))
+        def D(f):
+            return [moment(f,m) for m in (2,1,0)]
+        W=D([6,12])
+        W[0]-=F(25,2)
+        assert not moment(W) and moment(D([1]))==F(11,12)
+        def choose(o):
+            r=int(o[-2])
+            h=[0]*(r-2)+[140*(-1)**i*comb(4,i)*(r+i)*(r+i-1)for i in range(5)]
+            c,y,z=D(h)
+            assert not y and not z and moment(D(W))==F(293,120)
+            v=[W[0]+c]+W[1:]  # v(t)=t*v
+            u0=-F(403,120)
+            u2=moment(D(v))   # (1-t)Pu=u0+t^2*u2
+            residue=u0+u2
+            assert residue in {0,-F(55,108)}
+            return _pick((k,bool(residue)==s.startswith("Rule out")) for k,s in a["options"].items())
+        return "".join(map(choose,a["opening"]))
+
+
+    def _responses(a):
+        from fractions import Fraction as F
+        def choose(o):
+            J=F(o.split("=")[1].rstrip("."))
+            K={F(5,16):F(1,15),F(11,32):F(1,18)}[J]
+            g=lambda s:F(1,s)+F(33,64)*s-J*max(s-2,0)
+            def passes(e):
+                slack=lambda s:F(1,16)+K*abs(e-s)-abs(g(s)-g(e))
+                if min(map(slack,[1,2,4]))<0:
+                    return False
+                for left,right in ((1,2),(2,4)):
+                    A=F(33,64)-(J if left==2 else 0)+(K if e<=left else -K)
+                    B=g(left)-g(e)+F(1,16)+K*abs(left-e)-F(1,left)-A*left
+                    if A*left**2<1<A*right**2 and B<0 and B*B>4*A:
+                        assert slack(F(3,2))<0
+                        return False
+                return True
+            states={e:passes(e) for e in (1,2,4)}
+            # Piecewise convexity reduces the full threshold to the maximum of these three.
+            assert sum(states.values())==2
+            return _pick((k,not states[int(v.split("{")[1][0])])for k,v in a["options"].items())
+        return "".join(map(choose,a["opening"]))
+
+
+    def _saddleclock(a):
+        from math import comb
+        from fractions import Fraction as F
+        def C(n,k):
+            return comb(n,k) if 0<=k<=n else 0
+        def seq(op,n):
+            if "(−1)" in op:
+                return sum((-1)**(n+k)*C(2*n,k)*C(4*n,3*n-k)for k in range(2*n+1))
+            if "C(n,k)²" in op:
+                return sum(C(n,k)**2*C(2*n,n) for k in range(n+1))
+            assert "3n−2k" in op
+            return sum(C(2*n,k)*C(2*n,3*n-2*k)for k in range(2*n+1))
+        def choose(o):
+            sign=-1 if "a=−1" in o else 1
+            def mul(x,y):
+                out=[0]*(len(x)+len(y)-1)
+                for i,u in enumerate(x):
+                    for j,v in enumerate(y):
+                        out[i+j]+=u*v
+                return out
+            p=[F(1,2),F(1,2)]
+            Z=[-F(1,2),F(1,2)]
+            q=mul([1,1],[(1+sign)*u+(3-sign)*v for u,v in zip(mul(p,p),mul(Z,Z))])
+            fac=mul([1,1],([1,-2,1] if sign==-1 else [1,0,1]))
+            assert q==fac
+            # Formal proof by factorization above and binomial expansion. Distinguish wrong series at n=2.
+            w=[1]
+            c=[]
+            for n in range(6):
+                c.append(w[3*n])
+                w=mul(mul(w,q),q)
+            assert all(seq(op,1)==4 for op in a["options"].values())
+            assert len({seq(op,2) for op in a["options"].values()})==3
+            return _pick((k,[seq(op,n)for n in range(len(c))]==c)for k,op in a["options"].items())
+        return "".join(map(choose,a["opening"]))
+
+
+    def _nestings(a):
+        from itertools import combinations,product
+        blocks="0246 1357 0145 2367 0347 1256 0123 4567 0257 1346 0167 2345 0356 1247".split()
+        assert all(sum(set(t)<=set(b)for b in blocks)==1 for t in combinations("01234567",3))
+        def splits(b):
+            w,x,y,z=b
+            return [{w+x,y+z},{w+y,x+z},{w+z,x+y}]
+        def covers(i,used,path):
+            if i==len(blocks):
+                assert len(used)==28
+                yield path
+                return
+            for s in splits(blocks[i]):
+                if not s & used:
+                    yield from covers(i+1,used|s,path+[s])
+        rows=list(covers(0,set(),[]))
+        records=[]
+        for r,b in product(rows,rows):
+            if "02" in r[0] and "01" in r[2] and all(x!=y for x,y in zip(r,b)):
+                rem,=[t for t in splits("2345") if t not in (r[11],b[11])]
+                records.append((b[9],rem))
+        assert len(rows)==24 and len(records)==4
+        assert all(any(t==r for _,r in records) for t in splits("2345"))
+        def choose(o):
+            blank=[r for b,r in records if o[-3:-1] in b]
+            return _pick((k,any(op.split()[2] in r for r in blank))for k,op in a["options"].items())
+        return "".join(map(choose,a["opening"]))
+
+
+    def _fanloops(a):
+        def move(j,c):
+            return c[(c.index(j)+1)%len(c)] if j in c else j
+        def choose(o):
+            m=o.split("(")[1].split(")")[0]
+            graph={str(i)+s:set()for i in range(1,7)for s in "LH"}
+            for word in (["123456"],["15",m,"13526"],["16352",m,"1623"]):
+                p={}
+                for j in "123456":
+                    v=j
+                    for c in word:
+                        v=move(v,c)
+                    graph[j+"L"].add(v+"H")
+                    graph[v+"H"].add(j+"L")
+                    p[j]=v
+                cur="1"
+                for _ in range(5):
+                    cur=p[cur]
+                    assert cur!="1"
+                assert p[cur]=="1"
+            todo=["1L"]
+            seen=set()
+            while todo:
+                i=todo.pop()
+                seen.add(i)
+                todo.extend(graph[i]-seen)
+            x="".join(sorted(v[0]for v in seen if v[1]=="L"))
+            y="".join(i for i in "123456" if i not in x)
+            assert len(x)==3
+            todo=[y[0]+"L"]
+            while todo:
+                i=todo.pop()
+                seen.add(i)
+                todo.extend(graph[i]-seen)
+            assert len(seen)==12
+            return _pick((k,x in v and y in v) for k,v in a["options"].items())
+        return "".join(map(choose,a["opening"]))
+
+
+    def _splitmass(a):
+        from fractions import Fraction as F
+        from itertools import product
+        tree=[(7,9),(7,4),(7,10),(7,2),(9,1),(9,6),(4,11),(4,12),(4,3),(10,8),(10,13),(2,5)]
+        root={7:[0]*12}
+        for i,(x,y) in enumerate(tree):
+            v=root[x].copy()
+            v[i]=1
+            root[y]=v
+        def dot(x,y):
+            return sum(a*b for a,b in zip(x,y))
+        def choose(o):
+            last=tuple(map(int,o.split("{")[1].split("}")[0].split(",")))
+            pairs=[(1,11),(12,8),last]
+            P=[[x-y for x,y in zip(root[i],root[j])]for i,j in pairs]
+            G=[[dot(r,t) for t in P]for r in P]
+            assert all(abs(x)==(4 if i==j else 1)for i,row in enumerate(G)for j,x in enumerate(row))
+            # Each Gram matrix is sign-conjugate to 5I-J or 3I+J, J the all-ones matrix.
+            pos=G[0][1]*G[1][2]*G[2][0]
+            assert any(all(G[i][j]*s[i]*s[j]==pos for i in range(3) for j in range(i))for s in product([-1,1],repeat=3))
+            penalty=F(3,16)
+            valid=penalty*(5 if pos<0 else 6)<=1
+            assert 5*penalty<1
+            def slack(h):
+                return sum((h[i]-h[j])**2 for i,j in tree)-penalty*sum((h[i]-h[j])**2 for i,j in pairs)
+            test=[]
+            for s in product([-1,1],repeat=3):
+                w=[dot(t,s)for t in zip(*P)]
+                h={i:dot(r,w)for i,r in root.items()}
+                lo,hi=min(h.values()),max(h.values())
+                test.append(slack({i:F(v-lo,hi-lo)for i,v in h.items()}))
+            assert (min(test)>=0)==valid
+            return _pick((k,v.startswith("Verify")==valid) for k,v in a["options"].items())
+        return "".join(map(choose,a["opening"]))
+
+
+    def _squarering(a):
+        from itertools import product
+        from math import isqrt
+        def codes(n):
+            return [complex(i,j)for i in range(1,isqrt(n)+1)for j in range(1,isqrt(n)+1) if i*i+j*j==n]
+        sides=[codes(n)for n in (65,250,170,325)]
+        assert list(map(len,sides))==[4,4,4,6]
+        def choose(o):
+            x0=complex(*map(int,o.split("(")[1].split(")")[0].split(",")))
+            viable=set()
+            fits=set()
+            closes=set()
+            for seq in product(*sides):
+                es=[z*1j**i for i,z in enumerate(seq)]
+                x=x0
+                corners=[]
+                for e in es:
+                    corners.extend((x,x+e,x-e*1j,x+e-e*1j))
+                    x+=e
+                if x==x0:
+                    closes.add(seq[0])
+                    assert all((e.conjugate()*f).imag>0 for e,f in zip(es,es[1:]+es[:1]))
+                if all(0<=v.real<=48 and 0<=v.imag<=48 for v in corners):
+                    fits.add(seq[0])
+                    if x==x0:
+                        viable.add(seq[0])
+            opts={k:complex(*map(int,v.split("(")[1].split(")")[0].split(",")))for k,v in a["options"].items()}
+            assert len(viable)==1 and set(opts.values())<=fits & closes
+            return _pick((k,x in viable)for k,x in opts.items())
+        return "".join(map(choose,a["opening"]))
+
+
+    def _firstreturn(a):
+        from fractions import Fraction as F
+        import re
+        rows=re.findall(r"(?m)^[A-L]\s+([+-]{7})\s+(\d+)$","\n".join(a["history"]))
+        assert len(rows)==12
+        yes=set()
+        for i,(s,n) in enumerate(rows):
+            diff=den=F(1)
+            for sign in s:
+                diff*=2 if sign=="+" else F(1,2)
+                den+=diff
+            assert 8*den==int(n)
+            if den<=9:
+                yes.add(i)
+        def cells(T,j):
+            P={i for i in T if rows[i][0][j-1]=="+"}
+            return P,T-P
+        def close(T,pool,k):
+            if not T-yes or not T&yes:
+                return True
+            return k>0 and any(all(close(t,pool-{j},k-1)for t in cells(T,j))for j in pool)
+        def choose(o):
+            allowed=set(range(1,8))-{int(o.split("lead ")[1][0])}
+            def works(j):
+                assert j in allowed
+                ts=cells(set(range(12)),j)
+                assert all(len(t)==6 and len(t&yes)==3 for t in ts)
+                nxt=allowed-{j}
+                menus=[{x for x in nxt if all(close(z,nxt-{x},1)for z in cells(t,x))}for t in ts]
+                assert any(menus) and not set.intersection(*menus)
+                return all(menus)
+            return _pick((k,works(int(s[-2])))for k,s in a["options"].items())
+        return "".join(map(choose,a["opening"]))
+
+
+    def check(a):
+        return {"multipliers":_multipliers,"compressions":_compressions,"resonance":_resonance,
+                "responses":_responses,"saddleclock":_saddleclock,"nestings":_nestings,
+                "fanloops":_fanloops,"splitmass":_splitmass,"squarering":_squarering,
+                "firstreturn":_firstreturn}[a["name"]](a)
+    return check(spec)
+
+
+def r52_lean(spec):
+    def check(a):
+        from itertools import combinations, product, permutations
+        from functools import lru_cache
+        from fractions import Fraction as F
+        from math import gcd
+        import re
+
+        def nums(s):
+            return tuple(map(int,re.findall(r'-?\d+',s.replace('−','-'))))
+
+        def rank(rows):
+            pivots = {}
+            for raw in rows:
+                row = list(map(F,raw))
+                for j in range(len(row)):
+                    if row[j] and j in pivots:
+                        row = [x-row[j]*y for x,y in zip(row,pivots[j])]
+                    elif row[j]:
+                        pivots[j] = [x/row[j] for x in row]
+                        break
+            return len(pivots)
+
+        tag = a['name']
+        opts = list(a['options'].items())
+        out = ''
+        for line in a['opening']:
+            if tag=='squaretracks':
+                r,=nums(line)
+                def orbit(v):
+                    def step(row):
+                        def tri(x,y,z):return (z,y+2*r*z,x+r*y+r*r*z)
+                        return tri(*row[:3])+tri(*row[3:])
+                    rows=[v,step(v),step(step(v))]
+                    assert rank(rows)==rank(rows+[step(rows[-1])])==3
+                    return rows
+                Q = [orbit(y) for y in [(0,-1,0,-1,1,-1),(-1,-1,1,0,-2,0)]]
+                sizes={k:[rank(orbit(nums(s))+q) for q in Q] for k,s in opts}
+                assert all(min(t)<=5 for t in sizes.values()) and max(map(max,sizes.values()))==6
+                good=[k for k,t in sizes.items() if max(t)<=5]
+            elif tag=='eigenflag':
+                h,=nums(line)
+                G=(4,6,8,10,11,12,14,15,16,17)
+                @lru_cache(None)
+                def viable(g,d):
+                    if not g:return True
+                    return any(viable(rest,d) for p,rest in moves(g,d))
+                def moves(g,d):
+                    avail=[x for x in g if x-5 not in g and x-d not in g]
+                    for p in combinations(avail,2):
+                        yield p,tuple(x for x in g if x not in p)
+                def second(p,d):
+                    g=dict(moves(G,d))[p]
+                    return {q for q,t in moves(g,d) if viable(t,d)}
+                good=[]
+                for k,s in opts:
+                    p=nums(s)
+                    one,two=second(p,1),second(p,h)
+                    assert len(one)==1 and two
+                    if one&two:good.append(k)
+            elif tag=='colorcases':
+                X=(1,1);Y=(3,0);Z=nums(line)
+                points=[(4,2),(0,2),(3,1),(1,3),(4,1),(4,3),(0,0),X,Y,Z]
+                def right(i,j,k):
+                    A,B,C=(points[l] for l in (i,j,k))
+                    return sum((x-y)*(z-y)for x,y,z in zip(A,B,C))==0
+                tri=[t for t in combinations(range(10),3) if any(right(*p) for p in permutations(t))]
+                initial=(-1,)*7+(0,1,2)
+                def children(s,i):
+                    return [s[:i]+(c,)+s[i+1:] for c in range(3)]
+                @lru_cache(None)
+                def win(s,r):
+                    if any({s[i],s[j],s[k]}=={0,1,2} for i,j,k in tri):return True
+                    return r>0 and any(all(win(t,r-1) for t in children(s,i)) for i,c in enumerate(s) if c<0)
+                good=[]
+                assert not win(initial,2)
+                for k,s in opts:
+                    idx='abcdefg'.index(s[-2])
+                    depths=[next(n for n in range(4) if win(t,n)) for t in children(initial,idx)]
+                    assert depths.count(0)==1
+                    if max(depths)<=2:good.append(k)
+            elif tag=='kernelorder':
+                h=line.split(' = ')[-1][0]
+                uvw=dict(zip('UVW',[t.split() for t in ('pq qs qr pr ps qr','pq qs ps pr rs qs','qs qs qr rs pq qs')]))
+                def edge(t):
+                    return tuple((1 if x==t[0] else -1 if x==t[1] else 0) for x in 'pqrs')
+                @lru_cache(None)
+                def dim(g,subset):
+                    return rank([edge(uvw[g][j]) for j in subset])
+                good=[]
+                for k,s in opts:
+                    i='₁₂₃₄₅₆'.index(s[5])
+                    assert dim('U',(i,))==1
+                    paths=[(i,)]
+                    for g in 'VU'+h+'VW':
+                        paths=[p+(j,) for p in paths for j in range(6) if j not in p
+                               and dim(g,tuple(sorted(p+(j,))))>dim(g,tuple(sorted(p)))]
+                        if g=='V' and paths and len(paths[0])==2:assert len(paths)==5
+                    if paths:good.append(k)
+            elif tag=='fieldcounts':
+                h,=nums(line)
+                def partitions(n,lo):
+                    if n==0:yield ()
+                    for j in range(lo,n+1):
+                        for rest in partitions(n-j,j):yield (j,)+rest
+                def cnt(p,e):return sum(gcd(j,e) for j in p)
+                Q=list(partitions(11,2))
+                assert len(Q)==14
+                good=[]
+                for k,s in opts:
+                    e,=nums(s)
+                    groups=[[p for p in Q if cnt(p,e)==c] for c in {cnt(p,e)for p in Q}]
+                    assert len(groups)==5
+                    second=[{z for z in [h,28] if len({cnt(p,z) for p in g})==len(g)} for g in groups]
+                    assert not set.intersection(*second)
+                    if all(second):good.append(k)
+            elif tag=='boundarybarrier':
+                from math import prod,comb
+                b,=nums(line)
+                good=[]
+                for k,s in opts:
+                    roots=[F(x,8) for x in (*nums(s),-8,0,8)]
+                    assert prod(2-abs(x)for x in roots)>=3 and b in roots and 0 in roots
+                    def bound(j,r):
+                        l,t=F(b*j,4),F(b*(j+1),4)
+                        return abs(sum(prod((t if z in sub else l)-x for z,x in enumerate(roots))
+                                       for sub in combinations(range(6),r))/comb(6,r))
+                    if max(bound(j,r)for j in range(4) for r in range(7))<F(9,100):
+                        good.append(k)
+                    else:
+                        assert any(prod(abs(F(i*b,16)-x) for x in roots)>=F(9,100) for i in range(1,16))
+            elif tag=='detsteps':
+                h,=nums(line)
+                X,Y=(1,2,5,7),(h,10,11,12)
+                good=[]
+                for k,s in opts:
+                    strides=nums(s)
+                    reach={0}
+                    for t in range(1,12):
+                        if any(t-j in reach for j in strides):reach.add(t)
+                    assert all(any(y-x in reach for y in Y) for x in X)
+                    assert all(any(y-x in reach for x in X) for y in Y)
+                    if any(all(y-x in reach for x,y in zip(X,Q)) for Q in permutations(Y)):
+                        good.append(k)
+                    else:
+                        def defeats(T):
+                            R=[1+any(j-x in reach for x in T) for j in range(1,13)]
+                            assert all(u<=v for t in strides for u,v in zip(R,R[t:]))
+                            return sum(R[x-1] for x in X)>sum(R[y-1] for y in Y)
+                        assert any(defeats(T) for n in range(2,5) for T in combinations(X,n))
+            elif tag=='oddwindows':
+                h,=nums(line)
+                good=[]
+                for k,s in opts:
+                    parts=nums(s.replace('−r²','−1r²').replace('−','-'))
+                    p,q,b,d,e,g=parts
+                    c=F(-p,q)
+                    def poly(r):return -c*r*r+F(b,d)*r+F(e,g)
+                    assert min(poly(F(i,2)) for i in (3,13))>0
+                    t,=[F(i,2) for i in range(3,6) if poly(F(i,2)**2)==F(i,2) and F(b,d)-2*c*F(i,2)**2==F(1,i)]
+                    assert c>1/(2*t*(1+t)**2)
+                    if abs(t*t-h)>F(3,2):good.append(k)
+                    else:
+                        assert t*t>1 and all(sum(x**(2*n)*(x+poly(-x)**2)for x in (1,-t*t))>=0 for n in [1,2,9])
+            elif tag=='relativebasis':
+                m,=nums(line)
+                A=(0,-1,1,0)
+                B=(m,1,m-m*m-1,1-m)
+                I=(1,0,0,1)
+                def mul(U,V):
+                    return tuple(sum(U[2*i+j]*V[2*j+l] for j in range(2)) for i in range(2) for l in range(2))
+                def det(t):return t[0]*t[3]-t[1]*t[2]
+                def add(u,v,sg=1):return tuple(x+sg*y for x,y in zip(u,v))
+                assert mul(A,A)==mul(mul(B,B),B)==(-1,0,0,-1)
+                basis=I,A,B,mul(A,B)
+                assert rank(basis)==4
+                good=[]
+                for k,s in opts:
+                    S=tuple(sum(x*y for x,y in zip(v,nums(s))) for v in zip(*basis))
+                    assert det(S)
+                    # P=S(xI+yA) must commute with B. Every nonzero xI+yA is invertible over Q.
+                    assert det(A)==1 and A[0]+A[3]==0
+                    if rank([add(mul(T,B),mul(B,T),-1) for T in [S,mul(S,A)]])<2:
+                        good.append(k)
+            elif tag=='reflectionpairs':
+                h,=nums(line)
+                V=[(0,0,0),(6,1,5),(4,1,6),(1,2,1),(1,5,h)]
+                def diff(P,i,j):
+                    return tuple((a-b)%7 for a,b in zip(P[i],P[j]))
+                good=[]
+                assert len({diff(V,i,j)for i,j in product(range(5),repeat=2)})==21
+                for label,s in opts:
+                    u,v=nums(s)
+                    W=[((x+u*z)%7,(y+v*z)%7) for x,y,z in V]
+                    assert len(set(W))==5
+                    failures=[]
+                    for i,j,k,l in product(range(5),repeat=4):
+                        old=diff(V,i,j)==diff(V,k,l)
+                        new=diff(W,i,j)==diff(W,k,l)
+                        if old!=new:
+                            assert new and len({i,j,k,l})==4 and 4 in (i,j,k,l)
+                            failures.append((i,j,k,l))
+                    if not failures:good.append(label)
+            elif tag=='integralsquare':
+                from math import isqrt
+                h,=nums(line)
+                good=[]
+                for k,s in opts:
+                    p,q,r,t=nums(s)
+                    assert p*t-q*r==1
+                    x,y,z,w=p+2*h*r,q+2*h*t,r,t
+                    assert x+w==158+96*h
+                    d=isqrt(x+w+2)
+                    assert d*d==x+w+2 and d
+                    a0,b,c,v=(F(i,d) for i in (x+1,y,z,w+1))
+                    assert a0*v-b*c==1
+                    assert (a0*a0+b*c,b*(a0+v),c*(a0+v),b*c+v*v)==(x,y,z,w)
+                    if all(e.denominator==1 for e in (a0,b,c,v)):good.append(k)
+            elif tag=='sharedsums':
+                m,=nums(line)
+                def solve(words,vals):
+                    rows=[[F(c in w)for c in 'abcdef']+[F(y)]for w,y in zip(words,vals)]
+                    for j in range(6):
+                        z=next(i for i in range(j,6)if rows[i][j])
+                        rows[j],rows[z]=rows[z],rows[j]
+                        rows[j]=[x/rows[j][j]for x in rows[j]]
+                        for i in range(6):
+                            if i!=j:rows[i]=[x-rows[i][j]*y for x,y in zip(rows[i],rows[j])]
+                    vec=[r[-1]for r in rows]
+                    assert all(sum(x for x,t in zip(vec,'abcdef')if t in w)==y for w,y in zip(words,vals))
+                    return vec
+                def integral(v):return len(set(v))==6 and all(x.denominator==1 for x in v)
+                good=[]
+                for k,s in opts:
+                    words=s.split('order ')[1].rstrip('.').split(', ')
+                    vals=[m**j for j in range(1,7)]
+                    v=solve(words,vals)
+                    assert len(set(v))==6
+                    if integral(v):good.append(k)
+                    for i in range(6):
+                        assert any(integral(solve(words,vals[:i]+[vals[i]+d]+vals[i+1:])) for d in range(1,6))
+            else:
+                raise KeyError(tag)
+            assert len(good)==1
+            out += good[0]
+        assert len(set(out))==len(out)==2
+        return out
+    return check(spec)
+
+
+def r52_paper(spec):
+    def check(spec):
+        from functools import lru_cache
+        from itertools import product, permutations, combinations
+        from collections import Counter
+        from math import comb
+        from fractions import Fraction as Q
+        from re import fullmatch, findall
+        tag=spec['name']
+        rows=[]
+        def unique(r):
+            low=min(r.values())
+            (key,)=[k for k,v in r.items() if v==low]
+            rows.append(key)
+        menu=spec['options']
+        if tag=='prisms':
+            axes='xyz'
+            marked={(i,j,2) for i,j in product((0,4),repeat=2)}
+            marked.update((i,2,j) for i,j in product((0,4),repeat=2) if (i,j)!=(4,4))
+            marked.update((2,i,j) for i,j in product((0,4),repeat=2) if (i,j)!=(0,4))
+            # For each new control index k, half restriction averages over the old
+            # binomial indices. Coefficients on the right half are reflected.
+            def weights(h,k):
+                if h==2:
+                    return {k:Q(1)}
+                n=k if h==0 else 4-k
+                return {(j if h==0 else 4-j):Q(comb(n,j),2**n) for j in range(n+1)}
+            minimum={}
+            for state in product(range(3),repeat=3):
+                least=1
+                for inds in product(range(5),repeat=3):
+                    a,b,c=[weights(h,k) for h,k in zip(state,inds)]
+                    mass=sum(a.get(i,0)*b.get(j,0)*c.get(k,0) for i,j,k in marked)
+                    least=min(least,1-2*mass)
+                minimum[state]=least
+            assert min(v for t,v in minimum.items() if 2 not in t)==Q(1,4)
+            assert {t for t,v in minimum.items() if 2 in t and v>=0}=={(1,2,1),(2,0,1)}
+            for opening in spec['opening']:
+                t=fullmatch(r'The archived prism proof covers xy = ([01])\1\.',opening)
+                h=int(t.group(1))
+                def split(s,i):
+                    assert s[i]==2
+                    return 1+sum(cost(s[:i]+(bit,)+s[i+1:]) for bit in range(2))
+                @lru_cache(None)
+                def cost(s):
+                    if minimum[s]>=0 or s[:2]==(h,h):
+                        return 0
+                    return min(split(s,i) for i in range(3) if s[i]==2)
+                tests={k:split((2,2,2),axes.index(fullmatch(r'Bisect in ([xyz])\.',v)[1])) for k,v in menu.items()}
+                assert sorted(tests.values())==[5,6,6]
+                # A fixed second direction in both branches always wastes one split.
+                for i,j in permutations(range(3),2):
+                    assert 1+sum(split(tuple(bit if x==i else 2 for x in range(3)),j) for bit in range(2))==6
+                unique(tests)
+        elif tag=='cofactors':
+            alphabet='UVWT'
+            cols='abcd'
+            def pair(al,x,y):
+                return ''.join(z for z in al if z in (x,y))
+            for opening in spec['opening']:
+                h=fullmatch(r'The distinguished column in the earlier UV calculation was ([bc])\.',opening)[1]
+                bank={'UV':[pair(cols,h,c) for c in cols if c!=h],
+                      'UW':['ab','ac','ad'],'UT':['ac','ad','bd'],
+                      'VW':['ab','ac','ad'],'VT':['ab','ad','cd'],'WT':['bc','bd','cd']}
+                values={}
+                for k,v in menu.items():
+                    r=fullmatch(r'Expand in row ([UVW])\.',v)[1]
+                    others=alphabet.replace(r,'')
+                    def needed(c,s):
+                        group=pair(alphabet,r,s)
+                        return {(group,pair(cols,c,z)) for z in cols if z!=c and pair(cols,c,z) not in bank[group]}
+                    opt=[];separate=[]
+                    for choice in product(others,repeat=4):
+                        req=[needed(c,s) for c,s in zip(cols,choice)]
+                        opt.append(len(set.union(*req)))
+                        separate.append(sum(map(len,req)))
+                    assert len(opt)==81 and min(separate)==3
+                    if min(opt)==2:
+                        assert opt.count(2)==1
+                    values[k]=min(opt)
+                assert sorted(values.values())==[2,3,3]
+                unique(values)
+        elif tag=='landings':
+            for opening in spec['opening']:
+                first=int(fullmatch(r'The throw at beat zero has height ([48])\.',opening)[1])
+                tests={}
+                for key,option in menu.items():
+                    nxt=int(fullmatch(r'Set the next height to ([126])\.',option)[1])
+                    remaining=[1,1,2,2,4,4,6,8,8]
+                    for v in [first,nxt,1]:
+                        remaining.remove(v)
+                    counts=Counter()
+                    for rest in sorted(set(permutations(remaining))):
+                        seq=(first,nxt)+rest[:3]+(1,)+rest[3:]
+                        to=tuple((i+h)%9 for i,h in enumerate(seq))
+                        if len(set(to))!=9:
+                            continue
+                        seen=set()
+                        i=0
+                        while i not in seen:
+                            seen.add(i)
+                            i=to[i]
+                        single=len(seen)==9
+                        spaced=not any(h>=6 and seq[to[i]]>=6 for i,h in enumerate(seq))
+                        counts.update(all=1,orbit=single,safety=spaced,both=single and spaced)
+                    assert counts['orbit'] and counts['safety'] and counts['both']<=1
+                    tests[key]=-counts['both']
+                assert sorted(tests.values())==[-1,0,0]
+                unique(tests)
+        elif tag=='wireweights':
+            baseline=set('U3 V2 V3 W1 W2 X1 X2 aW aX bU bV bX cW cX'.split())
+            for opening in spec['opening']:
+                allowed=baseline|{fullmatch(r'The extra wire accepted in the diagram was (c[UV])\.',opening)[1]}
+                triples=[]
+                for p in permutations("UVWX",3):
+                    for q in permutations("123"):
+                        arcs={x+y for x,y in zip('abc',p)} | {x+y for x,y in zip(p,q)}
+                        if arcs<=allowed:
+                            parity=sum(a>b for i,a in enumerate(q) for b in q[i+1:])%2
+                            triples.append((arcs,parity))
+                assert len(triples)==12
+                tests={}
+                for k,s in menu.items():
+                    marks=set(findall(r'[abc][UVWX]|[UVWX][123]',s))
+                    assert len(marks)==3 and marks<=baseline
+                    tests[k]=sum((len(arcs&marks)+d)%2 for arcs,d in triples)
+                assert sorted(tests.values())==[0,1,2]
+                unique(tests)
+        elif tag=='normorders':
+            def reachable(p):
+                start=tuple(range(1,10))
+                todo=[start];seen={start}
+                while todo:
+                    t=todo.pop()
+                    for i in range(8):
+                        if p[t[i]-1]<p[t[i+1]-1]:
+                            z=t[:i]+(t[i+1],t[i])+t[i+2:]
+                            if z not in seen:
+                                seen.add(z)
+                                todo.append(z)
+                return seen
+            a=reachable((3,5,2,8,7,6,10,9,4))
+            for opening in spec['opening']:
+                tau=Q(fullmatch(r'The recorded value of t is (\d+(?:/\d+)?)\.',opening)[1])
+                b=reachable((5,4,tau,7,6,9,2,10,8))
+                assert len(a)==len(b)
+                tests={}
+                for k,v in menu.items():
+                    f=tuple(map(int,fullmatch(r'Relabel the variables by (\d{9})\.',v)[1]))
+                    assert set(f)==set(range(1,10))
+                    tests[k]=len({tuple(f[z-1] for z in r)for r in a}^b)
+                assert tests and min(tests.values())==0
+                unique(tests)
+        elif tag=='tails':
+            # When the second window falls just short of the first, subtract to
+            # isolate the first term. In the remaining even/even case both window
+            # polynomials vanish at -1. The alternating logarithmic witness is
+            # slow enough to separate the strict summability threshold.
+            for opening in spec['opening']:
+                t=int(fullmatch(r'The index set for this estimate uses t = (\d+)\.',opening)[1])
+                tests={}
+                for k,v in menu.items():
+                    r,s,p=fullmatch(r'Take r = (\d+), s = (\d+), p = (t|5-t|2t)\.',v).groups()
+                    r,s,p=int(r),int(s),{'t':t,'5-t':5-t,'2t':2*t}[p]
+                    assert r==s+1 or r%2==s%2==0
+                    tests[k]=int(r!=s+1 or p<=2)
+                assert min(tests.values())==0
+                unique(tests)
+        elif tag=='weaklinks':
+            # All probabilities are thousandths. Evaluate the signed independence
+            # polynomial on every subset, using the same 1000^8 denominator.
+            for opening in spec['opening']:
+                t=int(fullmatch(r'The other endpoint of the pending edge was vertex (\d+)\.',opening)[1])
+                graph=[{(i-1)%8,(i+1)%8} for i in range(8)]
+                for x,y in [(0,2),(1,4),(t-1,6)]:
+                    graph[x].add(y)
+                    graph[y].add(x)
+                subsets=[set(i for i in range(8) if (mask>>i)&1) for mask in range(256)]
+                independent=[I for I in subsets if all(not graph[i]&I for i in I)]
+                tests={}
+                for k,v in menu.items():
+                    h=int(fullmatch(r'Improve the bound at vertex (\d+)\.',v)[1])-1
+                    def val(A):
+                        return sum((-1)**len(I)*1000**(8-len(I))*215**len(I-{h})*(137 if h in I else 1)
+                                   for I in independent if I<=A)
+                    assert min(map(val,subsets[:-1]))>0
+                    score=val(subsets[-1])
+                    assert score!=0
+                    tests[k]=int(score<0)
+                assert min(tests.values())==0
+                unique(tests)
+        elif tag=='rosettes':
+            def designs(n,pool,amount):
+                # Divide P(x)=sum x^s by Phi_n. The vector of coefficients is low first.
+                phi={60:{16:1,14:1,10:-1,8:-1,6:-1,2:1,0:1},48:{16:1,8:-1,0:1}}[n]
+                for t in combinations(pool,amount):
+                    if min(b-a for a,b in zip(t,t[1:]+(t[0]+n,)))<2:
+                        continue
+                    p=[int(i in t)for i in range(n)]
+                    for i in range(n-1,15,-1):
+                        c=p[i]
+                        for deg,value in phi.items():
+                            p[i-16+deg]-=c*value
+                    if not any(p):
+                        yield t
+            squares=list(designs(60,(4,5,12,14,18,27,28,34,35,42,44,58),4))
+            pentagons=list(designs(48,(1,3,6,7,9,14,17,25,27,28,31,33,38,39,41),6))
+            def space(A,B):
+                return min(min((a-b)%12,(b-a)%12)for a in A for b in B)
+            assert (len(squares),len(pentagons))==(9,20)
+            for opening in spec['opening']:
+                t=int(fullmatch(r'The first pentagon has offset (\d+)\.',opening)[1])
+                tests={}
+                for k,v in menu.items():
+                    h=int(fullmatch(r'Use the square at offset (\d+)\.',v)[1])
+                    clear=[space(A,B)for A in squares for B in pentagons if h in A and t in B]
+                    assert max(clear)>=1
+                    tests[k]=int(max(clear)<2)
+                assert min(tests.values())==0
+                unique(tests)
+        elif tag=='slopeforms':
+            # A strip is exhausted by advancing the left endpoint, the right
+            # endpoint, or both. Tiles have nonnegative end slopes.
+            def strips(i,j,m):
+                if i==j==m:
+                    yield ()
+                    return
+                for a,b in ((0,1),(1,0),(1,1)):
+                    if i+a<=j+b<=m and i+a<=m:
+                        for rest in strips(i+a,j+b,m):
+                            yield ((j-i,j+b-i-a,a==b),)+rest
+            for text in spec['opening']:
+                weight={'Use the same mass for every tile, namely one.':1,
+                        'Use mass equal to twice the Euclidean area of each tile.':2}[text]
+                def measure(t,plus):
+                    d=A=D=B=0
+                    for a,b,isquad in t:
+                        a+=plus
+                        b+=plus
+                        A+=a+b
+                        if isquad:
+                            d+=1
+                            D+=a+b
+                        B+=(a*a+b*b)*(weight if isquad else 1)
+                    return d,A,D,B
+                tests={}
+                for k,v in menu.items():
+                    u,w=map(int,fullmatch(r'Take \(u,v\) = \((-?\d+),(-?\d+)\)\.',v).groups())
+                    # The two columns (d,D)=(1,0),(1,2) span both parameters.
+                    # The test includes those witnesses and several larger strips.
+                    bad=0
+                    for m in range(1,6):
+                        for t in strips(0,0,m):
+                            d,A,D,B=measure(t,0)
+                            bad+=measure(t,1)!=(d,A+4*m-2*d,D+2*d,B+4*m+2*A+u*d+w*D)
+                    tests[k]=int(bad>0)
+                assert min(tests.values())==0
+                unique(tests)
+        elif tag=='cutedges':
+            # Encode simple edges as unordered pairs, contract onto the earlier
+            # letter, and ignore isolated vertices in the terminal test.
+            @lru_cache(None)
+            def terminal(G):
+                if not G:
+                    return True
+                for i in sorted(set(''.join(G))):
+                    nbr=[e.replace(i,'') for e in G if i in e]
+                    if all(''.join(sorted(x)) in G for x in combinations(nbr,2)):
+                        return terminal(tuple(e for e in G if i not in e))
+                return False
+            def branch(G,e):
+                a,b=e
+                without=tuple(x for x in G if x!=e)
+                smaller=tuple(sorted({''.join(sorted(x.replace(b,a))) for x in without}))
+                return without,smaller
+            @lru_cache(None)
+            def possible(G,n):
+                return terminal(G) or (n>0 and any(all(possible(H,n-1) for H in branch(G,e)) for e in G))
+            for text in spec['opening']:
+                extra=fullmatch(r'The edge bd is (absent|present)\.',text)[1]=='present'
+                G=tuple(sorted('ab ad af ag bc be bf cd ce cf cg de ef'.split()+['bd']*extra))
+                tests={}
+                for k,v in menu.items():
+                    e=fullmatch(r'Split on edge ([a-g]{2})\.',v)[1]
+                    assert e in G
+                    child=branch(G,e)
+                    assert not any(terminal(H)for H in child)
+                    tests[k]=int(not all(possible(H,2)for H in child))
+                assert min(tests.values())==0
+                unique(tests)
+        else:
+            raise ValueError(tag)
+        assert len(rows)==2 and rows[0]!=rows[1]
+        return ''.join(rows)
+    return check(spec)
+
+
+def verify_pair(spec):
+    checks = {'r52_aops': r52_aops, 'r52_hle': r52_hle, 'r52_lean': r52_lean, 'r52_paper': r52_paper}
+    return checks[CASES[spec["name"]]](spec)

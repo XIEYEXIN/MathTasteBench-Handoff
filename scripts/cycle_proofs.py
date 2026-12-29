@@ -7728,4 +7728,73 @@ def check_draft(spec):
                 ans+=good[0]
             return ans
         return check(spec)
+    if spec["name"]=="sowbalance":
+        def check(spec):
+            """Fixed seats and two explicit stores. Check the continuation table from terminal outcomes."""
+            import re
+            from functools import lru_cache
+            public=" ".join(spec['history'])
+            assert '1110/0013' in public and "4" in public and "0004" in public
+            rows={k:(int(x),int(y)) for k,x,y in re.findall(r"(\d{4}/\d{4})\s+\((-?\d+),\s*(-?\d+)\)",public)}
+            assert len(rows)==15
+            root=(1,1,1,0,0,0,0,1,3,0)
+            steps=(tuple(range(9)),(5,6,7,8,9,0,1,2,3))
+            def legal(b,s):
+                return [j for j in range(4) if b[5*s+j]]
+            def move(b,s,j):
+                assert j in legal(b,s)
+                seq=steps[s]
+                z=list(b)
+                hand=z[seq[j]]
+                z[seq[j]]=0
+                for i in range(hand):
+                    k=seq[(j+1+i)%9]
+                    z[k]+=1
+                if k in seq[:4] and z[k]==1 and z[8-k]:
+                    z[seq[4]]+=z[k]+z[8-k]
+                    z[k]=z[8-k]=0
+                assert sum(z)==sum(b)
+                return tuple(z),s if k==seq[4] else 1-s
+            def bank(b):
+                return b[4]-b[9]
+            def terminal(b):
+                return not legal(b,0) or not legal(b,1)
+            def finish(b,w):
+                return bank(b)+w*(sum(b[:4])-sum(b[5:9]))
+            def reduce_values(vals,s):
+                return (min if s else max)(vals)
+            @lru_cache(None)
+            def deep(b,s,w):
+                if terminal(b):
+                    return finish(b,w)
+                return reduce_values([deep(*move(b,s,j),w)for j in legal(b,s)],s)
+            used=set()
+            def via_table(b,s,w,n):
+                assert not terminal(b)
+                if not n:
+                    seq=steps[s]
+                    key=''.join(str(b[t])for t in seq[:4])+'/'+''.join(str(b[t]) for t in seq[5:])
+                    used.add(key)
+                    total=bank(b)+(1-2*s)*rows[key][w]
+                    assert total==deep(b,s,w)
+                    return total
+                return reduce_values([via_table(*move(b,s,j),w,n-1)for j in legal(b,s)],s)
+            options={int(re.search(r"pit ([123])",v)[1])-1:k for k,v in spec['options'].items()}
+            assert set(options)==set(legal(root,0))
+            result=''
+            for phrase in spec['opening']:
+                w=int(re.fullmatch('The terminal multiplier is ([01])[.]',phrase)[1])
+                vals={}
+                for j in options:
+                    b,s=move(root,0,j)
+                    assert s==1 and bank(b)==0 and legal(b,s)==[2,3]
+                    assert [bank(move(b,s,k)[0])for k in legal(b,s)]==[0,-1]
+                    assert all(move(b,s,k)[1]==0 for k in legal(b,s))
+                    vals[j]=via_table(b,s,w,2)
+                m=max(vals.values())
+                assert m==deep(root,0,w) and list(vals.values()).count(m)==1
+                result+=options[max(vals,key=vals.get)]
+            assert used==set(rows)
+            return result
+        return check(spec)
     raise ValueError("Unknown draft")

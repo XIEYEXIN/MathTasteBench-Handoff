@@ -854,6 +854,40 @@ def gaps(manifest,index,items,responses,boot=False,exclude=()):
         report(tag,[r for r in items if simplify(r["subject"]) in subjects],lambda u,s:s in tags)
 
 
+def graph_reply_profile(root,index):
+    """Describe submitted artifacts separately from correctness. No repair or regrading."""
+    from networkx.algorithms.isomorphism import GraphMatcher
+    from networkx import Graph
+    replies={u:r for (_,kind,u,_),r in index.items() if kind=="answer" and name(u)=="graph"
+             and "score" in r}
+    for level in ("easy","mid","hard"):
+        counts=Counter()
+        for i,left,right in x.graph_data(root,level):
+            uid=f"graph:{level}:{i}"
+            if uid not in replies:
+                continue
+            record=replies[uid]
+            raw=record["reply"]["raw"].strip()
+            score=record["score"]
+            require(score==x.graph_score((left,right),raw),uid)
+            if score["correct"]:
+                bucket="accepted"
+            elif score["parsed"]:
+                bucket=("listed_n_distinct_targets" if score["listed"]==score["unique_values"]==len(right)
+                        else "wrong_size_or_targets")
+            elif raw.startswith(("No valid node matching exists","No complete node matching exists")):
+                witness=next(GraphMatcher(Graph(left),Graph(right)).isomorphisms_iter(),None)
+                require(witness and x.isomorphism((left,right),witness),"Missing witness "+uid)
+                bucket="denies_mapping_with_verified_witness"
+            elif raw.startswith(("I can’t","I couldn’t","I can't","I couldn't")):
+                bucket="explicit_inability"
+            else:
+                bucket="unclassified_unparsed"
+            counts[bucket]+=1
+        if counts:
+            print("GraphPattern submissions",level,dict(counts))
+
+
 def matching_subjects(manifest, index, bootstrap=False):
     """Do not pool internal double-order judgments and external free solutions."""
     items=obj(it.CANDIDATE)["items"]
@@ -1029,6 +1063,8 @@ def main():
     report(manifest,base,index,args.detail,args.require)
     if args.detail or args.bootstrap:
         matching_subjects(manifest,index,args.bootstrap)
+        if args.root:
+            graph_reply_profile(args.root,index)
         if args.luna6:
             paired_panels(manifest,base,index,data,args.root,args.bootstrap)
     if args.ocw_delimiters:

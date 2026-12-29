@@ -239,10 +239,10 @@ def contrast_cues(log, keep=None):
                 require(all(not x[1] and not x[2] and not x[3] for x in table),"Static policy flipped")
 
 
-def structural(log,verified,base,cards,forms):
+def structural(log,verified,base,cards,forms,*,capacity=False):
     """The proposed primary must survive the independent review of both variants."""
     db,votes,answers,pending,_,_=verified
-    require(not pending,"Missing review or development results")
+    require(capacity or not pending,"Missing review or development results")
     rows=dict(base)
     questions=dict(cards)
     panels=[]
@@ -268,9 +268,9 @@ def structural(log,verified,base,cards,forms):
                 sv,rv=forms[uid]
                 screen=None
                 if a["split"]=="development":
-                    pair=answers[uid,"full"]
-                    require(set(pair)==set(ORDERS),"Missing development screen")
-                    screen="".join(pair[o].get("restored") or "-" for o in ORDERS)
+                    pair=answers.get((uid,"full"),{})
+                    require(capacity or set(pair)==set(ORDERS),"Missing development screen")
+                    screen="".join(pair[o].get("restored") or "-" for o in ORDERS if o in pair)
                 elif (uid,"full") in answers:
                     raise ValueError("Screened holdout")
                 rows[uid]=dict(id=uid,origin=cohort["name"],first=log["version"],prior_number=None,
@@ -1689,6 +1689,81 @@ def check_drafts(cache=None):
         print(tag,a["intent"],a["split"],len(it.card(a,0)["prefix"]))
 
 
+def screen_capacity(log,verified,forms,parent,questions):
+    """Structural feasibility only. Missing answers never become scores or lock inputs."""
+    import numpy as np
+    from scipy.optimize import milp,Bounds,LinearConstraint
+    from scipy.sparse import coo_matrix
+    db,votes,answers=verified[:3]
+    for uid,(a,i) in db.items():
+        require(all(set(votes[role,uid])==set(it.RATERS) for role in ("blind","audit")),
+                "Finish independent reviews before checking capacity")
+        if it.v.adjudicate(a,votes)["eligible"]:
+            require(uid in forms and "?" not in "".join(forms[uid]),"Incomplete type rating")
+    old=base_rows(parent,questions)
+    rows,_,panels=structural(log,verified,old,{q["id"]:q for q in questions},forms,capacity=True)
+    bounds=limits(log)
+    require("screen_mix" in bounds,"Design has no screening ceiling")
+    fresh={u:r for u,r in rows.items() if not r["prior_number"]}
+    blocks=Counter()
+    states={}
+    for uid,r in fresh.items():
+        mate=r["paired_with"]
+        if uid>mate:
+            continue
+        a,b=r["screen"],fresh[mate]["screen"]
+        if r["split"]=="heldout":
+            require(a is b is None,"Leaked holdout")
+            state="holdout"
+        elif "-" in (a or "")+(b or ""):
+            state="invalid"
+        elif len(a or "")+len(b or "")<4:
+            state="open"
+        elif a==2*r["key"] and b==2*fresh[mate]["key"]:
+            state="four"
+        else:
+            state="other"
+        blocks[r["primary"],state]+=1
+        states[uid]=states[mate]=state
+    print("Screen capacity in pairs. No selection or scores for missing responses.")
+    labels=("holdout","open","invalid","four","other")
+    print("Axis",*labels)
+    for k in it.f.AXES:
+        print(k,*(blocks[k,label] for label in labels))
+    print("Panel attrition",Counter(h.get("omit") or ("pass" if h["eligible"] else "review") for h in panels))
+    # Keep all fixed constraints. Unfinished screens have no easy-pair penalty yet.
+    # The second bound excludes every open family, even when one wrong reply is known.
+    for name,include_pending in (("optimistic",True),("completed-only",False)):
+        idx={u:j for j,u in enumerate(rows)}
+        active=[include_pending or states.get(u)!="open" for u in rows]
+        js,ks,ws,lo,hi=[],[],[],[],[]
+        for j,(eq,lower,upper) in enumerate(constraints(rows,bounds)):
+            lo.append(lower)
+            hi.append(upper)
+            for k,w in eq.items():
+                js.append(j)
+                ks.append(k)
+                ws.append(w)
+        mat=coo_matrix((ws,(js,ks)),shape=(len(lo),len(rows))).tocsc()
+        limits01=Bounds(0,np.array(active,dtype=int))
+        mask=np.array([int(u in fresh) for u in rows])
+        def bound(coefficients):
+            r=milp(coefficients,integrality=np.ones(len(idx)),bounds=limits01,
+                   constraints=LinearConstraint(mat,lo,hi),options={"mip_rel_gap":0.0})
+            if r.status==2:
+                return None
+            require(r.success and abs(r.fun-round(r.fun))<1e-6,"Indeterminate feasibility")
+            return round(r.fun)
+        largest=bound(-mask)
+        if largest is None:
+            print("Structural capacity",name,"infeasible")
+            continue
+        smallest=bound(mask)
+        need=bound(np.array([int(states.get(u)=="open") for u in rows]))
+        print("Structural capacity",name,"min/max changed items",smallest,-largest,
+              "minimum unfinished items needed",need)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version",default="5.2")
@@ -1703,7 +1778,15 @@ def main():
     parser.add_argument("--through",type=int,help="Restrict --actions51 to completed blocks 1..N")
     parser.add_argument("--external",action="store_true",help="Compare with graded external panels using the original 5.1 mappings")
     parser.add_argument("--check-drafts",action="store_true",help="Check only unreviewed reserve items")
+    parser.add_argument("--capacity",action="store_true",help="Bound feasible changes without selecting a draft")
     a=parser.parse_args()
+    if a.capacity:
+        require(not (a.complete or a.require_ready or a.external or a.reselect or a.actions51 or a.through
+                or a.check_drafts) and a.version=="5.3" and not (path_for(a.version)/"candidate.json").exists(),
+                "Capacity applies to the open 5.3 development screen")
+        log,parent,questions,_,verified,forms=state(a.version,a.source_cache,verbose=False)
+        screen_capacity(log,verified,forms,parent,questions)
+        return
     if a.check_drafts:
         require(not (a.complete or a.require_ready or a.external or a.reselect or a.actions51 or a.through),
                 "Drafts cannot be evaluated as a release")

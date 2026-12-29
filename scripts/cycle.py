@@ -1352,6 +1352,66 @@ def screen_check(changes,answers):
         print("Screen",b,len(g),val["both"],val["original"]+val["rotated"],val["invalid"])
 
 
+def replacement_progress(edition,model,oldrows,rows,prev,current):
+    """Account for all outcomes including slow requests. The bounds need no missingness model."""
+    gone={r["id"]for r in oldrows}-{r["id"]for r in rows}
+    new=[r for r in rows if not r["prior_number"]]
+    lost=[r for r in oldrows if r["id"]in gone]
+    same=[r for r in rows if r["prior_number"]]
+    require(len(new)==len(lost)>0 and len(new)+len(same)==600,"Replacement counts")
+    require(all(prev[r["id"]]==current[r["id"]] for r in same),"Changed inherited scores")
+    def progress(r):
+        d=current.get(r["id"],{})
+        passed=sum(int(v["correct"])for v in d.values())
+        return int(passed==2),int(len(d)==passed),passed,len(d)
+    print("Turnover",edition,model,"counts. Omitted n/both. Incoming n/lower/upper, single correct/submitted. Net bounds.")
+    for name,key in [("all",lambda r:"all"),("axis",lambda r:r["primary"]),
+                     ("source",lambda r:r["source"]),("split",lambda r:r["split"]),
+                     ("pair",lambda r:"single change" if r["single_factor"] else "pair" if r["paired_with"] else "solo"),
+                     ("prefix",lambda r:it.fr.bucket(r["chars"])),("width",lambda r:r["width"])]:
+        groups=it.fr.partition(lost+new,key)
+        for label in sorted(groups,key=repr):
+            before=[r for r in lost if key(r)==label]
+            after=[r for r in new if key(r)==label]
+            n=sum(it.fr.both(prev[r["id"]]) for r in before)
+            lo,hi,calls_ok,total=[sum(t)for t in zip((0,0,0,0),*(progress(r)for r in after))]
+            print(name,label,len(before),n,len(after),lo,hi,calls_ok,total,lo-n,hi-n)
+            if name=="all":
+                keep=sum(it.fr.both(prev[r["id"]])for r in same)
+                print("Full bounds",keep+lo,keep+hi,"retained",keep,"prior complete",keep+n)
+                require(keep+lo<=keep+hi<=600,"Bounds")
+    # Compare R after applying the SAME form annotations to both sides.
+    # Keep pre-existing and retrospectively annotated forms separate in the ledger.
+    def strata(rows):
+        return [[r for r in rows if r["primary"]=="R" and bool(r["summary"])==b]
+                for b in (True,False)]
+    oldr,newr=strata(lost),strata(new)
+    for tag,parts,data in [("dropped",oldr,prev),("incoming",newr,current)]:
+        for typ,g in zip(("summary","other"),parts):
+            rate=it.pair_counts(g,data)
+            lo,hi=(sum(it.fr.both(data[r["id"]])for r in g),)*2 if tag=="dropped" else (
+                sum(progress(r)[0]for r in g),sum(progress(r)[1]for r in g))
+            print("Representation",tag,typ,"n, lower, upper, stable rival, different actions, invalid",
+                  len(g),lo,hi,rate["same_rival"],rate["changed"],rate["invalid"])
+    if all(oldr) and sum(map(len,oldr))==sum(map(len,newr)):
+        # Small-cell standardization only. This is not the expected score of a model on new tasks.
+        def hits(g):return sum(it.fr.both(prev[r["id"]])for r in g)
+        base=sum(map(hits,oldr))
+        composition_only=sum(len(b)*hits(a)/len(a) for a,b in zip(oldr,newr))
+        print("R fixed dropped-item rates: observed old, standardized at new counts, change in hits",
+              base,round(composition_only,3),round(composition_only-base,3))
+    # Each paired item inherits a stratum based on BOTH siblings in development.
+    by={r["id"]:r for r in new}
+    def partition(r):
+        if r["split"]=="heldout":return "held out"
+        scored=[r,by[r["paired_with"]]]
+        if any("-"in t["screen"]for t in scored):return "screen invalid"
+        return str(sum(t["screen"].count(t["key"])for t in scored))+" of 4"
+    for label,group in sorted(it.fr.partition(new,partition).items()):
+        lo,hi,calls_ok,total=map(sum,zip(*(progress(r)for r in group)))
+        print("Screened families",label,len(group),lo,hi,calls_ok,total)
+
+
 def ordered_prefixes(lock,current):
     """Descriptive single-prompt counts, never select the fastest responses."""
     rows={r["id"]:r for r in lock["items"]}
@@ -1460,6 +1520,9 @@ def validate_release(log,parent,questions,records,verified,forms,seen,complete,r
         replies=read(records_for(edition,m))
         updated[m],counts[m]=join_runs(model_spec(lock,m),now,records[m],replies,seen,complete)
         consume(replies,seen)
+        if verbose and detail:
+            prior=list(base_rows(parent,questions).values())
+            replacement_progress(edition,m,prior,lock["items"],inherited(records[m]),counts[m]["answers"])
         if verbose and not counts[m]["missing"]:
             print("Lineage",m)
             composition(parent["items"],lock["items"],inherited(records[m]),

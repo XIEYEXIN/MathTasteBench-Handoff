@@ -362,6 +362,27 @@ def constraints(rows,bounds):
         yield cnt(lambda r:not r["prior_number"] and r["primary"]==k,n,150)
     for s,n in bounds.get("new_source",{}).items():
         yield cnt(lambda r:not r["prior_number"] and r["source"]==s,n,it.SIZES[s])
+    if "exclude_ids" in bounds:
+        forbid=set(bounds["exclude_ids"])
+        require(forbid<=rows.keys(),"Unknown format exclusion")
+        yield cnt(lambda r:r["id"] in forbid,0)
+    if "screen_mix" in bounds:
+        # Keep a genuine unscreened comparison. A malformed answer cannot earn difficulty credit.
+        opt=bounds["screen_mix"]
+        fresh={u:r for u,r in rows.items() if not r["prior_number"]}
+        require(all(r["paired_with"] in fresh and r["split"]==fresh[r["paired_with"]]["split"]
+                    for r in fresh.values()),"Incomplete pair in development design")
+        yield cnt(lambda r:r["id"] in fresh and "-" in (r["screen"] or ""),0)
+        for split in ("heldout","development"):
+            # At least one third of the changes from each split.
+            yield {i:3*int(r["split"]==split)-1 for i,r in enumerate(seq) if r["id"] in fresh},0,1200
+        def both_clear(r):
+            return r["screen"]==2*r["key"]
+        easy={u for u,r in fresh.items() if both_clear(r) and both_clear(fresh[r["paired_with"]])}
+        pct=opt["max_easy_percent"]
+        require(type(pct)is int and 0<=pct<=100,"Screen ceiling")
+        yield {i:100*int(r["id"] in easy)-pct for i,r in enumerate(seq)
+               if r["id"] in fresh},-60000,0
 
 
 def verify_choice(edition,rows,bounds,chosen):
@@ -1140,6 +1161,27 @@ def groups_for(rows,detail):
             yield (name,k),g
 
 
+def screen_check(changes,answers):
+    """Describe later outcomes on registered full development pairs. Never reclassify scores."""
+    paired={r["id"]:r for r in changes if r["single_factor"] and r["paired_with"]}
+    pools=defaultdict(list)
+    for u,r in paired.items():
+        v=r["paired_with"]
+        if u>=v:continue
+        group=[r,paired[v]]
+        require(paired[v]["paired_with"]==u and r["split"]==paired[v]["split"],"Paired screen")
+        bucket="unseen" if r["split"]=="heldout" else "no screen"
+        if all(t.get("screen") and len(t["screen"])==2 for t in group):
+            require(r["split"]=="development","Holdout screen")
+            bucket="invalid" if any("-" in t["screen"] for t in group) else (
+                "all four" if all(t["screen"]==2*t["key"] for t in group) else "other valid")
+        pools[bucket].extend(group)
+    print("Development strata then locked scores. Group, items, both, answers right, invalid")
+    for b,g in sorted(pools.items()):
+        val=it.pair_counts(g,answers)
+        print("Screen",b,len(g),val["both"],val["original"]+val["rotated"],val["invalid"])
+
+
 def report(lock,questions,current,detail=False,bootstrap=False):
     """Separate counts by model. Only the new calls contribute to the new usage totals."""
     rows=lock["items"]
@@ -1164,6 +1206,7 @@ def report(lock,questions,current,detail=False,bootstrap=False):
         print("Mother-weighted",it.fr.by_mother(rows,data))
         if detail:
             it.controlled(relative,data,bootstrap)
+            screen_check([r for r in rows if not r["prior_number"]],data)
         print("Group, n, both, one, neither, original, rotated, changed, invalid, same wrong, same rival")
         for k,g in groups_for(rows,detail):
             p=it.pair_counts(g,data)
@@ -1320,6 +1363,9 @@ def main():
     if a.actions51:
         lock,questions,records,_=initial(a.source_cache)
         data={m:inherited(records[m])for m in MODELS}
+        for m in MODELS:
+            print(m)
+            screen_check([r for r in lock["items"] if not r["v5"]],data[m])
         joint_actions(lock["items"],data,a.bootstrap)
         prior_rivals(lock["items"],data)
         order_evidence(list(base_rows(lock,questions).values()),data,a.bootstrap)

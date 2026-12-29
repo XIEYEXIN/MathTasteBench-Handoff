@@ -903,6 +903,80 @@ def review_profile(log,verified,annotated):
               len({t["restored"]for t in p.values()})==1 for p in masked))
 
 
+def order_evidence(rows,answers,bootstrap=False):
+    """How much can bad formatting change, and do both models pass the same cases?"""
+    def flags(r,m):
+        p=answers[m][r["id"]]
+        require(set(p)==set(ORDERS),"Order not yet observed")
+        return [p[o] for o in ORDERS]
+    for m in MODELS:
+        missing=[]
+        for r in rows:
+            pair=flags(r,m)
+            for i,s in enumerate(pair):
+                if s["valid"]:continue
+                require(not s["correct"],"Invalid submission counted correct")
+                missing.append((r["id"],ORDERS[i],pair[1-i]["valid"],pair[1-i]["correct"]))
+        # Any correctly parsed wrong answer prevents double success even if every invalid
+        # submission had been perfect. This gives an upper bound without imputing a choice.
+        susceptible={u for u,o,valid,other in missing if other or not valid}
+        print("Malformed",m,len(missing),"max extra single",len(missing),
+              "max extra double",len(susceptible),"IDs, other valid, other correct",missing)
+    def summary(pop):
+        masks={m:{r["id"]:flags(r,m)for r in pop}for m in MODELS}
+        def record(u,m):
+            a,b=masks[m][u]
+            if not (a["valid"] and b["valid"]):return "invalid"
+            if a["restored"]!=b["restored"]:return "switch"
+            return "correct" if a["correct"] else "wrong"
+        a,b=MODELS
+        item={r["id"]:(record(r["id"],a),record(r["id"],b)) for r in pop}
+        cross=Counter(item.values())
+        table=[[sum(c for v,c in cross.items() if v[j]==t)
+                for t in ("correct","wrong","switch","invalid")]for j in (0,1)]
+        require(all(sum(q)==len(pop)for q in table),"Missing class")
+        return item,table,cross
+    groups=[("all",rows)]
+    for k in it.f.AXES:
+        part=[r for r in rows if r["primary"]==k]
+        groups.append((k,part))
+        if k=="P":
+            groups.extend((("P route",s),g)for s,g in sorted(it.fr.partition(
+                          part,lambda r:r["route"] or "disputed").items()))
+            groups.extend((("P split",s),g) for s,g in sorted(it.fr.partition(part,lambda r:r["split"]).items()))
+        if k=="R":
+            groups.extend((("R summary",s),g) for s,g in sorted(it.fr.partition(
+                          part,lambda r:bool(r["summary"])).items()))
+    print("Order partitions [double correct, stable mistake, different choices, invalid]")
+    print("Intersection, union, observed minus product of marginal pass rates (pp), cluster interval")
+    for label,pop in groups:
+        if not pop:continue
+        item,table,cross=summary(pop)
+        n=len(pop)
+        joint=cross["correct","correct"]
+        a,b=[r[0] for r in table]
+        overlap=100*(joint/n-a*b/n**2)
+        interval=None
+        if bootstrap and len(it.fr.partition(pop,it.fr.cluster))>=10:
+            # Resample joint rows with their family. Keep the two margins random as well.
+            import random
+            blocks=[]
+            for members in it.fr.partition(pop,it.fr.cluster).values():
+                pair=[item[r["id"]] for r in members]
+                blocks.append((len(pair),sum(x=="correct" for x,y in pair),
+                               sum(y=="correct" for x,y in pair),pair.count(("correct","correct"))))
+            rng=random.Random(20261229)
+            values=[]
+            for _ in range(10000):
+                d,x,y,t=map(sum,zip(*rng.choices(blocks,k=len(blocks))))
+                values.append(100*(t/d-x*y/d**2))
+            values.sort()
+            interval=[round(values[i],2)for i in (249,9749)]
+        print("Overlap",label,n,table,joint,a+b-joint,round(overlap,2),interval)
+        if label=="P":
+            print("Joint P order partitions",dict(sorted(cross.items())))
+
+
 def joint_actions(items,answers,bootstrap=False):
     """Agreement on actions, separately from agreement on pass/fail. Complete pairs only."""
     def code(r,p):
@@ -1041,6 +1115,7 @@ def report(lock,questions,current,detail=False,bootstrap=False):
         data={m:current[m]["answers"]for m in MODELS}
         joint_actions(rows,data,bootstrap)
         prior_rivals(rows,data)
+        order_evidence(rows,data,bootstrap)
     a,b=[current[m]["answers"]for m in MODELS]
     print("Model comparison: n, pass both, only 5.6, only 6, neither, difference in percentage points")
     for label,g in groups_for(rows,False):
@@ -1129,6 +1204,30 @@ def state(version,cache=None,exhaustive=False,reselect=False,detail=False,
     return parent,questions,sources,seen
 
 
+def observed_blocks(last,cache=None):
+    """A descriptive snapshot only. No lineage records are produced from partial logs."""
+    require(1<=last<=12,"Block index")
+    log=obj(it.TRIAL)
+    verified=it.verify(log,cache)
+    lock,questions=it.check_lock(log,verified)
+    seen=set(verified[-1])
+    meta=it.six_spec(lock,questions,seen)
+    refs=base_rows(lock,questions)
+    ids={j["id"]for j in lock["jobs"] if j["block"]<=last}
+    subset=[r for r in lock["items"] if r["id"] in ids]
+    require(len(subset)==len(ids)==50*last,"Block size")
+    out={}
+    for plan in (lock,meta):
+        model=plan["model"]
+        ledger=read(records_for(lock["edition"],model))
+        data=it.check_results(plan,questions,seen,ledger)["answers"]
+        consume(ledger,seen)
+        require(all(set(data.get(u,{}))==set(ORDERS) for u in ids),"Block not fully observed")
+        out[model]={u:data[u]for u in ids}
+    print("Prespecified order through block",last,len(ids),"complete questions, descriptive only")
+    return subset,[refs[r["id"]]for r in subset],out
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version",default="5.2")
@@ -1140,12 +1239,21 @@ def main():
     parser.add_argument("--bootstrap",action="store_true",help="Resample by problem family")
     parser.add_argument("--reselect",action="store_true",help="Run the integer selection again")
     parser.add_argument("--actions51",action="store_true",help="Only inspect actions on the two complete 5.1 logs")
+    parser.add_argument("--through",type=int,help="Restrict --actions51 to completed blocks 1..N")
     a=parser.parse_args()
+    if a.through is not None:
+        require(a.actions51 and not a.complete,"Only for paired 5.1 snapshots")
+        rows,enriched,data=observed_blocks(a.through,a.source_cache)
+        joint_actions(rows,data,a.bootstrap)
+        prior_rivals(rows,data)
+        order_evidence(enriched,data,a.bootstrap)
+        return
     if a.actions51:
-        lock,_,records,_=initial(a.source_cache)
+        lock,questions,records,_=initial(a.source_cache)
         data={m:inherited(records[m])for m in MODELS}
         joint_actions(lock["items"],data,a.bootstrap)
         prior_rivals(lock["items"],data)
+        order_evidence(list(base_rows(lock,questions).values()),data,a.bootstrap)
         return
     state(a.version,a.source_cache,a.exhaustive,a.reselect,a.detail,a.bootstrap,a.require_ready,a.complete)
 

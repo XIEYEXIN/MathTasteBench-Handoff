@@ -1579,6 +1579,50 @@ def external_contrast(lock,records,bootstrap=False):
                   [hits[p] for p in [(1,1),(1,0),(0,1),(0,0)]])
 
 
+def check_drafts(cache=None):
+    """Inspect the reserve, without creating a registration or drawing a single response."""
+    import json
+    from itertools import permutations
+    from cycle_proofs import check_draft,REGISTERED
+    require(__debug__,"Use Python with assertions enabled")
+    data=obj(path_for("5.4")/"drafts.json")
+    require(data["status"]=="unreviewed" and data["before_screens"] and
+            data["digest"]==signature({k:v for k,v in data.items()if k!="digest"})==
+            "f5dd9e6800d14310c5e8a56e5f2cbd7f06d96192cfa4d5c0b1a2c5abdc8b4465","Draft checksum")
+    keys,names=historical()
+    for edition in ("5.2","5.3"):
+        log=obj(path_for(edition)/"iteration.json")
+        for g in log["cohorts"]:
+            require(REGISTERED[edition][g["name"]]==signature(g["families"])==g["fingerprint"],
+                    "Earlier candidates changed")
+            for a in g["families"]:
+                names.add(a["name"])
+                keys.add(it.family_key(a))
+    require(signature([(g["name"],g["fingerprint"])for g in log["cohorts"]])==data["previous_groups"],
+            "Different 5.3 cohorts")
+    scan=data["similarity"]
+    require(digest(json.dumps(data["families"],ensure_ascii=False,separators=(",",":")))==scan["items"]
+            and not any(t["hits"] for t in scan["result"].values()),"Saved comparison record")
+    print("Unreviewed drafts. Historical similarity screen on file, documents",scan["count"])
+    for a in data["families"]:
+        key=it.family_key(a)
+        tag=a["name"]
+        require(key not in keys and tag not in names and not cue_flags(a),"Reuse or action cue "+tag)
+        keys.add(key)
+        names.add(tag)
+        it.check_family(a,cache,check_draft)
+        spec={k:v for k,v in a.items()if k not in ("gold","rival","preference_evidence")}
+        require(not instruction_risk(it.card(a,0))["response"],"Old response format")
+        menu=a["options"]
+        for order in permutations(menu):
+            labels=dict(zip(menu,order))
+            items={k:menu[h]for k,h in labels.items()}
+            for flip in (1,-1):
+                actual=check_draft(dict(spec,options=items,opening=a["opening"][::flip]))
+                require("".join(labels[k]for k in actual)==a["gold"][::flip],"Answer audit "+tag)
+        print(tag,a["intent"],a["split"],len(it.card(a,0)["prefix"]))
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version",default="5.2")
@@ -1592,7 +1636,13 @@ def main():
     parser.add_argument("--actions51",action="store_true",help="Only inspect actions on the two complete 5.1 logs")
     parser.add_argument("--through",type=int,help="Restrict --actions51 to completed blocks 1..N")
     parser.add_argument("--external",action="store_true",help="Compare with graded external panels using the original 5.1 mappings")
+    parser.add_argument("--check-drafts",action="store_true",help="Check only unreviewed reserve items")
     a=parser.parse_args()
+    if a.check_drafts:
+        require(not (a.complete or a.require_ready or a.external or a.reselect or a.actions51 or a.through),
+                "Drafts cannot be evaluated as a release")
+        check_drafts(a.source_cache)
+        return
     if a.external:
         require(a.through is None,"External comparisons require complete internal responses")
         if a.actions51:

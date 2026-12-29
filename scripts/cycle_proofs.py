@@ -7377,3 +7377,323 @@ def r53_paperd(spec):
 def verify_pair(spec):
     checks = {'r52_aops': r52_aops, 'r52_aopsb': r52_aopsb, 'r52_aopsc': r52_aopsc, 'r52_aopsd': r52_aopsd, 'r52_aopse': r52_aopse, 'r52_aopsf': r52_aopsf, 'r52_hle': r52_hle, 'r52_hleb': r52_hleb, 'r52_hlec': r52_hlec, 'r52_hled': r52_hled, 'r52_hlee': r52_hlee, 'r52_hleg': r52_hleg, 'r52_lean': r52_lean, 'r52_leanb': r52_leanb, 'r52_leanc': r52_leanc, 'r52_leand': r52_leand, 'r52_leane': r52_leane, 'r52_leanf': r52_leanf, 'r52_leang': r52_leang, 'r52_paper': r52_paper, 'r52_paperb': r52_paperb, 'r52_paperc': r52_paperc, 'r52_paperd': r52_paperd, 'r52_papere': r52_papere, 'r52_paperf': r52_paperf, 'r52_paperg': r52_paperg, 'r53_aops': r53_aops, 'r53_aopsb': r53_aopsb, 'r53_aopsc': r53_aopsc, 'r53_aopsd': r53_aopsd, 'r53_aopse': r53_aopse, 'r53_aopsf': r53_aopsf, 'r53_hle': r53_hle, 'r53_hleb': r53_hleb, 'r53_hlec': r53_hlec, 'r53_hled': r53_hled, 'r53_hlee': r53_hlee, 'r53_lean': r53_lean, 'r53_leanb': r53_leanb, 'r53_leanc': r53_leanc, 'r53_leand': r53_leand, 'r53_paper': r53_paper, 'r53_paperb': r53_paperb, 'r53_paperc': r53_paperc, 'r53_paperd': r53_paperd}
     return checks[CASES[spec["name"]]](spec)
+
+
+def check_draft(spec):
+    """Unregistered drafts share no review or selection state with any release."""
+    if spec["name"]=="centroidpower":
+        """Prove the sufficient bound and construct exact counterexamples to the two other implications."""
+        def check(a):
+            from fractions import Fraction as F
+            from itertools import product
+            from re import fullmatch
+            ctx='\n'.join([a.get('problem',''),*a.get('history',[])])
+            if ctx.strip():
+                for v in ('A=(0,0)','B=(3,5/4)','C=(−3,5/4)','P=(0,8/5)','1/2+t+u,−3t+v','|v|≤6/5'):
+                    assert v in ctx
+            def dot(p,q):return sum(u*v for u,v in zip(p,q))
+            def plus(*P):return tuple(map(sum,zip(*P)))
+            def scale(p,c):return tuple(c*x for x in p)
+            def diff(p,q):return plus(p,scale(q,-1))
+            def norm(p):return dot(p,p)
+            A,B,C=(F(0),F(0)),(F(3),F(5,4)),(F(-3),F(5,4))
+            P=(F(0),F(8,5))
+            # Barycentric weights for the incenter are the three opposite side lengths.
+            sides=[F(6),F(13,4),F(13,4)]
+            assert [norm(diff(U,V)) for U,V in [(B,C),(C,A),(A,B)]]==[t*t for t in sides]
+            I=scale(plus(*(scale(V,t)for V,t in zip([A,B,C],sides))),1/sum(sides))
+            D,E,H=(F(0),B[1]),scale(C,dot(I,C)/norm(C)),scale(B,dot(I,B)/norm(B))
+            assert all(norm(diff(I,U))==F(9,25)for U in (D,E,H))
+            def reflect(U):return diff(scale(I,2),U)
+            def centroids(offset):
+                L=plus(reflect(D),offset)
+                return (scale(plus(diff(C,E),L,reflect(H)),F(1,3)),
+                        scale(plus(diff(B,H),L,reflect(E)),F(1,3)))
+            U,V=centroids(A)
+            assert diff(V,U)==(2,0) and U[0]==-1
+            R=F(6,5)
+            slopes={key:F(fullmatch(r'Retain \|u\+\((\d+/\d+)\)v\| ≤ 6/5\.',s)[1])for key,s in a['options'].items()}
+            # All three are sharp consequences on the original diamond.
+            for k in slopes.values():
+                assert 0<k<1 and max(abs(u+k*v) for u,v in [(R,0),(-R,0),(0,R),(0,-R)])==R
+            labels=[]
+            for p in a['opening']:
+                t=F(fullmatch(r'The displacement parameter is t=(\d+/\d+)\.',p)[1])
+                X=(F(1,2)+t)/3
+                Z=U[1]-t-P[1]/2
+                threshold=1-(P[1]/2)**2
+                assert Z+P[1]/2>R/3
+                def excess(u,v):
+                    left,right=centroids((F(1,2)+t+u,-3*t+v))
+                    x,y=X+u/3,Z+P[1]/2+v/3
+                    assert y>0 and left==(x-1,y) and right==(x+1,y)
+                    # Rebuild the circumcenter from its perpendicular bisector and one dot product.
+                    O=(x,(norm(left)/2-x*left[0])/y)
+                    assert norm(O)==norm(diff(O,left))==norm(diff(O,right))
+                    actual=(norm(diff(O,P))-norm(O))*y/P[1]
+                    assert actual==x*x-(y-P[1]/2)**2-threshold
+                    return actual
+                passing=[]
+                for lab,k in slopes.items():
+                    assert X+k*Z>0
+                    T=X+k*Z+R/3
+                    # Difference of squares gives an upper bound on the entire strip.
+                    # Achieve it by making k*x+z vanish at the positive support.
+                    bound=T*T/(1-k*k)-threshold
+                    v=3*(-k*T/(1-k*k)-Z)
+                    u=R-k*v
+                    assert abs(u+k*v)==R and 0<abs(v)<R and abs(u)+abs(v)>R
+                    assert excess(u,v)==bound
+                    probes=[excess(g-k*h,h) for g,h in product((-R,F(0),R),repeat=2) if g or h]
+                    assert len(probes)==8 and max(probes)<0 and max(probes)<bound
+                    if bound<=0:passing.append(lab)
+                    else:assert excess(u,v)>0
+                single,=passing
+                labels.append(single)
+            assert len(labels)==len(set(labels))==2
+            return ''.join(labels)
+        return check(spec)
+    if spec["name"]=="rolleladder":
+        def check(a):
+            """Rebuild the current polynomials after every reduction. Use no marked answers."""
+            import re
+            from math import comb
+
+            assert a['name']=='rolleladder'
+            text='\n'.join(a.get('history',[])) or a.get('recap','')
+            if text:
+                assert 'L=(2+x+x³)², M=(4+4x+3x³)², N=(1+2x+3x³)², S=(1+x)² and T=(h+3x)²' in text
+                assert all(s in text for s in ('x>0','[p,q]=p q′−p′ q','(5−3h)−36x−x²A(x)','(3h−5)(1+4x)−x²B(x)'))
+            starts={letter:re.fullmatch(r'Prove the reduction lemma with divisor ([LMN])\.',s).group(1)
+                    for letter,s in a['options'].items()}
+            assert set(starts.values())==set('LMN') and len(starts)==3
+
+            def mul(p,q):
+                r=[0]*(len(p)+len(q)-1)
+                for i,u in enumerate(p):
+                    for j,v in enumerate(q):r[i+j]+=u*v
+                return r
+
+            def divide(p,q):
+                # Exact polynomial division, used only to verify the two supplied simplifications.
+                p=p[:]
+                r=[0]*(len(p)-len(q)+1)
+                for i in reversed(range(len(r))):
+                    assert p[i+len(q)-1]%q[-1]==0
+                    r[i]=p[i+len(q)-1]//q[-1]
+                    for j,v in enumerate(q):p[i+j]-=v*r[i]
+                assert not any(p)
+                return r
+
+            def bracket(p,q):
+                out=[0]*(len(p)+len(q)-2)
+                for i,u in enumerate(p):
+                    for j,v in enumerate(q):
+                        if i!=j:out[i+j-1]+=(j-i)*u*v
+                while out and not out[-1]:out.pop()
+                return out
+
+            def clear(p):
+                # Disprove by opposite signs, or prove by direct coefficient signs on (0,infinity)
+                # or on the two halves via x=1+t and x=1/(1+t). No numerical root sampling.
+                assert p
+                b=next(u for u in p if u)
+                if b*p[-1]<0 or b*sum(p)<=0:return False
+                if all(b*v>=0 for v in p):return True
+                for q in (p,p[::-1]):
+                    for j in range(len(q)):
+                        assert b*sum(comb(i,j)*v for i,v in enumerate(q) if i>=j)>=0
+                return True
+
+            def solve(line):
+                h=int(re.search(r'h=([12])\.',line).group(1))
+                roots=dict(L=[2,1,0,1],M=[4,4,0,3],N=[1,2,0,3],S=[1,1],T=[h,3])
+                initial={k:mul(f,f) for k,f in roots.items()}
+                complete=[]
+                without_fourth=[]
+                reached=set()
+                def walk(state,used,divisors):
+                    for label,p in state.items():
+                        path=used+label
+                        n=len(path)
+                        idx=''.join(sorted(path))
+                        reached.add(idx)
+                        ok=clear(p)
+                        if idx in ('NST','MNST'):
+                            f=divisors[0]
+                            base=f if n==3 else mul(mul(f,f),divisors[1])
+                            coeff=divide(p,base)
+                            c=(5-3*h if n==3 else 3*h-5)
+                            assert coeff[0] and coeff[0]%c==0
+                            scale=coeff[0]//c
+                            assert coeff[1]==(-36 if n==3 else 4*c)*scale
+                            assert len(coeff)>2 and all(v*scale<0 for v in coeff[2:])
+                        elif n==3:
+                            assert ok==(idx in ('LMN','LMS','LST','MST'))
+                        elif n==4:
+                            if idx in ('LMNS','LMNT'):
+                                assert next(u for u in p if u)*sum(p)<0
+                            if idx=='LMST':assert next(u for u in p if u)*p[-1]<0
+                            assert ok==(idx=='LNST')
+                        if n==5:
+                            assert ok
+                            without_fourth.append(path)
+                            if clear(divisors[-1]):complete.append(path)
+                            continue
+                        if ok or n==4:
+                            walk({k:bracket(p,q)for k,q in state.items()if k!=label},path,divisors+[p])
+                walk(initial,'',[])
+                assert len(reached)==30 and 'LMT' not in reached
+                assert all(any(z[0]==k for z in without_fourth)for k in starts.values())
+                wins=[label for label,k in starts.items() if any(z[0]==k for z in complete)]
+                assert len(wins)==1
+                return wins[0]
+            return ''.join(solve(line)for line in a['opening'])
+        return check(spec)
+    if spec["name"]=="movingarc":
+        """Offline check of strength, including a moving counterexample at equality."""
+
+
+        def check(a):
+            """Read only the visible statements. The displayed labels may be permuted."""
+            from fractions import Fraction as F
+            import re
+
+            def need(condition, message):
+                if not condition:
+                    raise ValueError(message)
+
+            text = " ".join(" ".join(a["history"]).split())
+            need("central circle" in a["problem"] and "supremum" in a["task"], "trace goal")
+            for token in ("C^1", "|U_R|", "s=-1", "fixed center", "partial_s", "ds", r"d\theta",
+                          "h^{-1}", "U_R(0", "t^p", "t>0", "V_R"):
+                need(token in text, token)
+            target = re.search(r"o\(R\^\{-(\d+)\}h\^\{-(\d+/\d+)\}\)", text)
+            u, v = map(F, target.groups())
+            amp = int(re.search(r"V_R\\\|_\\infty\\le R\^\{-(\d+)\}", text)[1])
+            mass = int(re.search(r"\|V_R\|\^2\\,ds\\,d\\theta\\le R\^\{-(\d+)\}", text)[1])
+            neutral = re.search(r"partial_\\theta U_R\|\^2\\,ds\\,d\\theta\\le R\^\{-(\d+)\}", text)
+            entries = {}
+            for key, words in a["options"].items():
+                p, b = map(int, re.search(r"M_(\d+)\(U\)\\le C R\^\{-(\d+)\}", words).groups())
+                # Integrate |V|^p and use Chebyshev. All three candidate bounds are valid.
+                need(p >= 2 and b == mass + (p-2)*amp, "reference moment")
+                entries[key] = p, b
+            need(len(set(entries.values())) == len(entries) == 3, "distinct estimates")
+
+            # For psi(t)=(1-t^2)^2 on [-1,1], check the seams, the two energy
+            # integrals and a lower bound for the central half of the support.
+            psi = (1, 0, -2, 0, 1)
+            grad = tuple(i*psi[i] for i in range(1, len(psi)))
+
+            def eval_poly(poly, x):
+                return sum(c*x**j for j, c in enumerate(poly))
+
+            def norm2(poly):
+                return sum(F(2*x*y, i+j+1) for i, x in enumerate(poly)
+                           for j, y in enumerate(poly) if (i+j) % 2 == 0)
+
+            need(all(eval_poly(p, t) == 0 for p in (psi, grad) for t in (-1, 1)), "C1 seams")
+            need(eval_poly(psi, F(1, 2)) == F(9, 16) and eval_poly(psi, 0) == 1, "trace")
+            energy = norm2(psi)*norm2(grad)/16**2
+            need(0 < energy < 1, "energy constant")
+
+            def adjudicate(width):
+                # h=R^-width, H=R^-alpha. A fixed center eventually misses a bump
+                # centered at R^-1, even with the additional h/2 from the moving arc.
+                alpha = u-v*width
+                need(alpha > 0 and width > 1, "moving scale")
+                # The bump has angular width h, radial width w=h H^2 and height H/16.
+                radial = width+2*alpha
+                need(2*alpha+width-radial == 0, "radial energy")
+                if neutral:
+                    need(2*alpha+radial-width >= int(neutral[1]), "angular energy")
+                passed = {}
+                for key, (p, b) in entries.items():
+                    # A bounded weak p estimate yields the strong p integral
+                    # with at most a log loss. Radial Cauchy-Schwarz gives the
+                    # trace exponent q=1+p/2. Arc averaging costs h^(-1/q).
+                    q = 1+F(p, 2)
+                    need(q >= 2, "arc Holder exponent")
+                    sufficient = (F(b, 2)-width)/q > alpha
+                    # Independent obstruction from the explicit C1 product bump.
+                    # The weak p quantity scales like h*w*(H/16)^p from above
+                    # and below. Its normalized trace stays bounded below.
+                    obstruction = width+radial+p*alpha >= b
+                    need(sufficient != obstruction, "strict threshold and example disagree")
+                    passed[key] = sufficient
+                return [k for k, ok in passed.items() if ok]
+
+            # At the intermediate scale one bump simultaneously saturates all
+            # the reference estimates, hence no big-O alone implies the little-o.
+            critical = F(mass-4*amp, 2)
+            need(u-v*critical == amp and not adjudicate(critical), "boundary case")
+            result = []
+            for premise in a["opening"]:
+                width = int(re.search(r"h=R\^\{-(\d+)\}", premise)[1])
+                winner, = adjudicate(width)
+                result.append(winner)
+            return "".join(result)
+        return check(spec)
+    if spec["name"]=="hullchildren":
+        """Independent check of polygon closure, using two-vector certificates for membership."""
+        def check(a,details=False):
+            from itertools import combinations
+            from functools import lru_cache
+            import re
+            assert a["name"]=="hullchildren"
+            M=re.findall(r"([JKL]) = \[(-?\d+),(-?\d+)\|(-?\d+),(-?\d+|t)\]/10",a["history"][0])
+            assert len(M)==3
+            keys={re.search(r"image under ([JKL])\.",opt)[1]:key for key,opt in a["options"].items()}
+            assert set(keys)==set("JKL")
+            unit=10**7
+            origin=frozenset([(unit,0),(0,unit)])
+            def det(u,v):return u[0]*v[1]-u[1]*v[0]
+            @lru_cache(None)
+            def inside(w,S):
+                # Every point of a centrally symmetric polygon in the plane is in a
+                # triangle from zero to one of its edges. Test all signed segments.
+                if w in S or w==(0,0):return True
+                for u,v in combinations(S,2):
+                    d=det(u,v)
+                    if d and abs(det(w,v))+abs(det(u,w))<=abs(d):return True
+                return False
+            def add(S,w):
+                T=S|{w}
+                return frozenset(u for u in T if not inside(u,T-{u}))
+            result=""
+            for clue in a["opening"]:
+                t=int(re.search(r"t = (-?\d+)",clue)[1])
+                maps={k:(int(x),int(y),int(z),t if r=="t" else int(r))for k,x,y,z,r in M}
+                def image(k,u):
+                    x,y=u
+                    a1,a2,b1,b2=maps[k]
+                    A,B=a1*x+b1*y,a2*x+b2*y
+                    assert A%10==B%10==0
+                    return max((A//10,B//10),(-A//10,-B//10))
+                @lru_cache(None)
+                def options(S):
+                    possible={image(k,u) for u in S for k in maps}
+                    return {w for w in possible if not inside(w,S)}
+                lengths={}
+                for k in "JKL":
+                    w=image(k,(unit,0))
+                    assert w in options(origin)
+                    initial=add(origin,w)
+                    layer={initial:[w]}
+                    size=[]
+                    for step in range(1,7):
+                        size.append(len(layer))
+                        closed=[S for S in layer if not options(S)]
+                        if closed:
+                            lengths[k]=step
+                            if details:
+                                print(t,k,size,len(closed),layer[closed[0]],sorted(closed[0]))
+                            break
+                        if step<6:
+                            layer={add(S,z):path+[z] for S,path in layer.items() for z in options(S)}
+                assert sorted(lengths.values())==[5,6,6]
+                result+=keys[min(lengths,key=lengths.get)]
+            return result
+        return check(spec)
+    raise ValueError("Unknown draft")

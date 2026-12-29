@@ -7797,4 +7797,124 @@ def check_draft(spec):
             assert used==set(rows)
             return result
         return check(spec)
+    if spec["name"]=="orbitlifts":
+        def check(a):
+            """Enumerate the actual coefficients acting on the ideal, without a marked key."""
+            from itertools import product
+            import re
+            assert a['name']=='orbitlifts'
+            text='\n'.join(a.get('history',[])) or a.get('recap','')
+            if text:
+                assert all(t in text for t in ('𝔽₁₁[t]/(t⁴)','P(P(u))=u','P(u)≡−u modulo t²','unordered','xy'))
+                rows=re.findall(r'^([1-4]) +\{(\d+),(\d+)\} +([hr]|\d+)$',text,re.M)
+                assert len(rows)==4
+            else:
+                rows=[('1','2','5','h'),('2','1','7','7'),('3','7','10','3'),('4','3','9','r')]
+            data=[(int(x),int(y),int(Y),s)for x,y,Y,s in rows]
+            assert {x for x,y,Y,s in data}==set(range(1,5))
+            opts={i:int(re.fullmatch(r'Restore the last sum as (\d+)\.',s).group(1))for i,s in a['options'].items()}
+            mod=11
+            F=range(mod)
+            # On u=tx+t²y+t³z a polynomial reduces to the seven displayed coefficients.
+            def step(u,co):
+                x,y,z=u
+                b,c,d,e,f,g,k=co
+                return (-x%mod,(b-y+d*x+e*x*x)%mod,(c-z+d*y+f*x+2*e*x*y+g*x*x+k*x**3)%mod)
+            def twice(u,co):
+                return step(step(u,co),co)
+            # The middle coordinate of P² differs from y by -2dx regardless of b,e.
+            assert [d for d in F if twice((1,0,0),(0,0,d,0,0,0,0))[1]==0]==[0]
+            # All row sums in the middle coordinate are fixed. With d=0 they fix b,e.
+            slopes=[(b,e) for b,e in product(F,repeat=2)if all((b+e*x*x-y-Y)%mod==0 for x,y,Y,s in data)]
+            assert len(slopes)==1
+            b,e=slopes[0]
+            # c+g x² cancels on composition since x changes sign. Two test points suffice
+            # for necessity here. Verify the surviving choice over the entire ideal below.
+            lifts=[(f,k)for f,k in product(F,repeat=2)
+                   if all(twice((x,0,0),(b,0,0,e,f,0,k))==(x,0,0)for x in (1,2))]
+            assert len(lifts)==1
+            f,k=lifts[0]
+            assert all(twice(u,(b,0,0,e,f,0,k))==u for u in product(F,repeat=3))
+            # For any fixed orientation z+Z is independent of z, so start with z=0.
+            possible={}
+            for c,g in product(F,repeat=2):
+                co=b,c,0,e,f,g,k
+                reports=[]
+                for x,y,Y,s in data:
+                    marks=set()
+                    for j,l in ((y,Y),(Y,y)):
+                        q=step((x,j,0),co)
+                        assert q[:2]==(mod-x,l) and step(q,co)==(x,j,0)
+                        marks.add(q[-1])
+                    assert len(marks)==2
+                    reports.append(marks)
+                possible[c,g]=reports
+            def solve(line):
+                h=int(re.fullmatch(r'The recorded sum in row one is h=(\d+)\.',line).group(1))
+                feasible=[]
+                for i,r in opts.items():
+                    sums=[int({'h':h,'r':r}.get(s,s))for x,y,Y,s in data]
+                    failures={cg:{j for j,(v,L)in enumerate(zip(sums,row))if v not in L}for cg,row in possible.items()}
+                    # Each of the four three-row restrictions has its own polynomial witness.
+                    assert all(any(fail<={j} for fail in failures.values())for j in range(4))
+                    full=[cg for cg,fail in failures.items()if not fail]
+                    if full:
+                        assert len(full)==1
+                        feasible.append(i)
+                assert len(feasible)==1
+                return feasible[0]
+            return ''.join(solve(line)for line in a['opening'])
+        return check(spec)
+    if spec["name"]=="dualgates":
+        def check(spec):
+            """Enumerate whole triangulations. Compute actual face distances and all contingent choices."""
+            from functools import lru_cache
+            import re
+            import itertools
+            @lru_cache(None)
+            def ways(i,j):
+                # A rooted dual subtree is encoded by height, diameter and all its internal chords.
+                if j==i+1:
+                    return [(0,0,frozenset())]
+                allways=[]
+                for k in range(i+1,j):
+                    for h,d,X in ways(i,k):
+                        for t,b,Y in ways(k,j):
+                            allways.append((1+max(h,t),max(h+t,d,b),X|Y|{(i,j)}))
+                return allways
+            text="\n".join(spec["history"])
+            assert "0 through 12" in text and "side (0,12)" in text
+            packs={}
+            for key in "UVW":
+                group=re.search(key+r" forbids ([^.]+)\.",text)[1]
+                packs[key]=set((int(i),int(j)) for i,j in re.findall(r"\((\d+),(\d+)\)",group))
+                assert len(packs[key])==3
+            menu={int(re.search(r"vertex (\d+)",s)[1]):k for k,s in spec["options"].items()}
+            assert set(menu)=={5,6,7}
+            profiles={}
+            for k in sorted(menu):
+                plans=[]
+                for h,a,e in ways(0,k):
+                    for g,b,f in ways(k,12):
+                        assert len(e|f)==10
+                        plans.append((max(h+g,a,b),e|f))
+                assert len(plans)=={5:1848,6:1764,7:1848}[k]
+                assert min(x for x,c in plans)==6
+                for label,bad in list(packs.items())+[("UV",packs["U"]|packs["V"]),("UW",packs["U"]|packs["W"])]:
+                    available=[(x,c) for x,c in plans if not (c&bad)]
+                    limit=min(x for x,c in available)
+                    cuts={j for x,c in available if x==limit for j in range(1,k)
+                        if (j==1 or (0,j) in c) and (j==k-1 or (j,k) in c)}
+                    profiles[k,label]=(limit,cuts)
+            ans=""
+            for t in spec['opening']:
+                other=re.fullmatch("After the commitment the notice will be U or ([VW])[.]",t)[1]
+                best={k:max(profiles[k,k1][0] for k1 in ("U",other)) for k in menu}
+                assert sorted(best.values())==[6,7,7]
+                k=min(best,key=best.get)
+                assert profiles[k,'U'+other][0]>best[k]
+                assert not (profiles[k,'U'][1]&profiles[k,other][1])
+                ans+=menu[k]
+            return ans
+        return check(spec)
     raise ValueError("Unknown draft")

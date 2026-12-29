@@ -854,6 +854,32 @@ def gaps(manifest,index,items,responses,boot=False,exclude=()):
         report(tag,[r for r in items if simplify(r["subject"]) in subjects],lambda u,s:s in tags)
 
 
+def chain_reply_profile(index):
+    """Measure first moves against every distinct reachable next multiset, with no model sampling."""
+    pool={f"chain:{i}":a for i,a in enumerate(x.chain_pool())}
+    totals=defaultdict(Counter)
+    for (_,kind,u,_),row in index.items():
+        if kind!="answer" or u not in pool or "score" not in row:
+            continue
+        rec,sc=pool[u],row["score"]
+        require(sc==x.chain_score(rec,row["reply"]["raw"]),u)
+        require((not sc["correct"] or sc["viable"]) and
+                (not sc["viable"] or sc["first"]),"First step "+u)
+        children=set(t for a,t in x.children(rec["state"]))
+        alive=[s for s in children if rec["goal"] in x.independent_support(s)]
+        require((len(children),len(alive))==(rec["options"],rec["surviving"]),"Support "+u)
+        for label in ("all",rec["depth"]):
+            summary=totals[label]
+            summary.update(n=1,first=int(sc["first"]),viable=int(sc["viable"]),done=int(sc["correct"]),
+                           random_state=len(alive)/len(children),unique=int(len(alive)==1))
+    for lab in ("all",3,4):
+        if lab in totals:
+            summary=totals[lab]
+            print("ChainSearch continuation",lab,"n,legal,viable,done,single viable state",
+                  *(summary[k]for k in ("n","first","viable","done","unique")),
+                  "mean viable percent",round(100*summary["random_state"]/summary["n"],3))
+
+
 def graph_reply_profile(root,index):
     """Describe submitted artifacts separately from correctness. No repair or regrading."""
     from networkx.algorithms.isomorphism import GraphMatcher
@@ -1063,6 +1089,7 @@ def main():
     report(manifest,base,index,args.detail,args.require)
     if args.detail or args.bootstrap:
         matching_subjects(manifest,index,args.bootstrap)
+        chain_reply_profile(index)
         if args.root:
             graph_reply_profile(args.root,index)
         if args.luna6:

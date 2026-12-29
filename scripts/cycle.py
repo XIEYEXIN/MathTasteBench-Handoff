@@ -1651,7 +1651,7 @@ def check_drafts(cache=None):
     data=obj(path_for("5.4")/"drafts.json")
     require(data["status"]=="unreviewed" and data["before_screens"] and
             data["digest"]==signature({k:v for k,v in data.items()if k!="digest"})==
-            "bbddd887bc52d48fe6ff14bc201b5888f6085907c423ed45f1fabb189e01fd42","Draft checksum")
+            "48aa0f7b1b2f2132fe68b9d03d800fe87a10156b9d6de65b9c04eac354f1bbd2","Draft checksum")
     keys,names=historical()
     for edition in ("5.2","5.3"):
         log=obj(path_for(edition)/"iteration.json")
@@ -1668,6 +1668,12 @@ def check_drafts(cache=None):
             and signature(data["families"][:prev["family_count"]])==prev["items"],"Original reserve items")
     step=data["after_five"]
     require(step["digest"]=="3a663522c81c8fa85bbee2b7f1004901b0aa174524c66aa3c23847e279ff339b"
+            and signature(data["families"][:step["family_count"]])==step["items"],"Reserve changed")
+    step=data["after_six"]
+    require(step["digest"]=="bbddd887bc52d48fe6ff14bc201b5888f6085907c423ed45f1fabb189e01fd42"
+            and signature(data["families"][:step["family_count"]])==step["items"],"Reserve changed")
+    step=data["after_seven"]
+    require(step["digest"]=="9ccbd2db302b6b20da95efc8400a82766a959149d6ab5f84fca902f32486f0e9"
             and signature(data["families"][:step["family_count"]])==step["items"],"Reserve changed")
     scan=data["similarity"]
     require(digest(json.dumps(data["families"],ensure_ascii=False,separators=(",",":")))==scan["items"]

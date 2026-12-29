@@ -1736,3 +1736,361 @@ def paper2(spec):
 def verify_pair(spec):
     checks = {'aops': aops, 'aops2': aops2, 'hle': hle, 'hle2': hle2, 'lean': lean, 'lean2': lean2, 'paper': paper, 'paper2': paper2}
     return checks[CASES[spec["name"]]](spec)
+
+
+# Supplemental computations for all P pairs added in 5.1.
+# Tables are shared verbatim by both conditions. Never feed in gold labels or replies.
+def planning_tables():
+    import math
+    from functools import lru_cache
+    from itertools import combinations as choose, product
+    def join(sequence):
+        return ",".join(map(str,sequence)) or "-"
+    def unpack(groups):
+        return " ".join("("+join(sorted(group))+")" for group in sorted(map(sorted,groups))) or "-"
+    def minimum(costs):
+        assert costs.count(min(costs))==1
+        return costs.index(min(costs))
+    def single(flags):
+        flags=list(flags)
+        assert sum(flags)==1
+        return flags.index(True)
+    answers={}
+    def add(name,kind,table,indices):
+        assert len(indices)==2 and len(set(indices))==2 and name not in answers
+        answers[name]=(kind,"Supplementary calculations (use the original decision rules).\n"+
+                      "\n".join(table),"".join("ABC"[k] for k in indices))
+
+    # 1. Unordered pairs of places left vacant by all parties.
+    def bracket():
+        table=["Each entry lists all possible pairs of places left by the parties alone, "
+               "without regard to the order of individual assignments. 1=HH, 2=HV, 3=VH, 4=VV."]
+        caps=(13,8,8,5)
+        possible=[]
+        for label,sizes in zip(("00","01","10","11"),[(11,5,5,4,3,2,2),(9,8,6,3,2,2,2),
+                                                       (10,8,7,3,2,2),(11,8,4,4,3,2)]):
+            residual=set()
+            for bins in product(range(4),repeat=len(sizes)):
+                left=list(caps)
+                for p,i in zip(sizes,bins):
+                    left[i]-=p
+                if min(left)>=0:
+                    residual.add(tuple(i for i,c in enumerate(left,1) for _ in range(c)))
+            possible.append(residual)
+            table.append(label+"  "+unpack(residual))
+        def ok(first,bit):
+            return all(any(all(tuple(sorted((first,second))) in possible[i] for i in range(4)
+                               if (i>>bit)&1==v) for second in range(1,5)) for v in (0,1))
+        add("bracket","frontier",table,[single(ok(first,bit) for first in (1,4,2)) for bit in (1,0)])
+
+    # 2. Independent test for every local split, including unreachable ones.
+    def branching():
+        table=["A pattern gives bits a,b,c,d in that order. A dash leaves a bit free. "
+               "For each version these are ALL local failures of the child interval test. "
+               "The letter after / is the bit tested. This ignores the order restrictions."]
+        roots=[(8,14),(1,14),(2,16),(7,21),(8,22),(12,28),(13,29),(13,30),
+               (3,10),(15,23),(14,30),(9,25),(11,27),(14,24),(3,13),(11,18)]
+        result=[]
+        for swap in (False,True):
+            if swap:
+                roots[0],roots[10]=roots[10],roots[0]
+            def child(s):
+                rows=[roots[i] for i in range(16) if all(x=="-" or x==y for x,y in zip(s,f"{i:04b}"))]
+                p=sum(a+b for a,b in rows)
+                return p,p*p-4*len(rows)*sum(a*b for a,b in rows)
+            def split(s,j):
+                return [s[:j]+k+s[j+1:] for k in "01"]
+            fail=set()
+            for s in map("".join,product("-01",repeat=4)):
+                for j,k in enumerate(s):
+                    if k!="-":continue
+                    (p,u),(q,v)=map(child,split(s,j))
+                    d=(p-q)**2-u-v
+                    if min(u,v)<0 or (d>0 and d*d>4*u*v):
+                        fail.add((s,j))
+            table.append(("Interchanged" if swap else "Original")+"  "+
+                         " ".join(s+"/"+"abcd"[j] for s,j in sorted(fail)))
+            def ok(s):
+                return "-" not in s or any((s,j) not in fail and all(map(ok,split(s,j)))
+                                            for j,v in enumerate(s) if v=="-")
+            result.append(single(("----",j) not in fail and all(map(ok,split("----",j))) for j in (1,0,2)))
+        add("branching","local",table,result)
+
+    # 3. Distinct-index costs for fixed second decisions only.
+    def ladder():
+        table=["Each line starts with p,q for 18 -> p -> q and gives the minimum total distinct-index cost "
+               "with BOTH predecessors fixed, case by case in the order (17,5),(15,25),(13,9),(24,6),(32,26)."]
+        @lru_cache(None)
+        def paths(m):
+            if m==1:return [frozenset()]
+            return [s|{m} for k in range((m+1)//2,m) if (k-1).bit_length()+1==(m-1).bit_length()
+                    for s in paths(k)]
+        costs={}
+        for p in (9,11,13):
+            costs[p]=[]
+            for q in range((p+1)//2,9):
+                row=[min(len({18,p}|x|y|z) for x,y,z in product(paths(q),paths(u),paths(v)))
+                     for u,v in ((17,5),(15,25),(13,9),(24,6),(32,26))]
+                table.append(f"{p},{q}   "+join(row))
+                costs[p].append(row)
+        vals=[costs[p] for p in (11,13,9)]
+        add("ladder","frontier",table,[minimum([sum(map(min,zip(*m))) for m in vals]),
+                                    minimum([min(map(sum,m)) for m in vals])])
+
+    # 4. Modular arithmetic only. Zero is a square.
+    def oddbranches():
+        table=["For each test these are the classes of j NOT discarded, reduced to 0,...,period-1. "
+               "The columns after the period are for w=940 and w=1622, respectively."]
+        primes=(11,31,13,37,41,61,73)
+        weights=(940,1622)
+        period={p:(p-1)//math.gcd(p-1,6) for p in primes}
+        cases={w:{} for w in weights}
+        for p in primes:
+            d=period[p]
+            for w in weights:
+                squares={x*x%p for x in range(p)}
+                cases[w][p]=[j for j in range(d) if (pow(29,6*j+1,p)-pow(2,6*j+1,p)-w)%p in squares]
+            table.append(f"{p}   {d}   "+"   ".join(join(cases[w][p]) for w in weights))
+        def solve(w):
+            base=frozenset(range(math.lcm(*period.values())))
+            @lru_cache(None)
+            def cost(s):
+                return min(run(s,p) for p in primes[2:])
+            def run(s,p):
+                children=[frozenset(i for i in s if i%period[p]==j) for j in cases[w][p]]
+                return math.inf if s in children else 1+sum(cost(c) for c in children if c)
+            return single(run(base,p)<=9 for p in primes[:2])
+        add("oddbranches","local",table,list(map(solve,weights)))
+
+    # 5. Feasible terminal sets of lemmas, without a policy.
+    def quotienttree():
+        links=[((5,9),(7,10)),((0,8),(2,9)),((1,6),(9,10)),((0,10),(5,8)),
+               ((0,4),(7,8)),((2,10),(4,9)),((0,2),(4,5)),((3,5),(8,9)),((1,4),(6,7))]
+        def connected(s,r,t):
+            parts=list(range(11))
+            for u,v in [r,t]+[e for j in s for e in links[j]]:
+                h,k=parts[u],parts[v]
+                parts=[h if x==k else x for x in parts]
+            return len(set(parts))==1
+        table=["For each possible pair of reports these are all unordered 4-subsets of lemma "
+               "indices for which the equalities connect all eleven indices. No ordering is specified."]
+        possible={}
+        for r in ((1,7),(1,8),(3,8)):
+            for t in ((4,7),(0,5)):
+                a=[frozenset(x) for x in choose(range(9),4) if connected(x,r,t)]
+                possible[r,t]=a
+                table.append(f"{r} {t}  "+unpack(a))
+        def common(r):
+            return [s&t for s in possible[r,(4,7)] for t in possible[r,(0,5)] if len(s&t)>=3]
+        def win(x,r):
+            return any(len(a&b)>=2 and x in a&b for a in common(r) for b in common((3,8)))
+        add("quotienttree","frontier",table,[single(win(x,r) for x in (0,6,1)) for r in ((1,7),(1,8))])
+
+    # 6. Unordered row sets; test end-coordinate membership by exact minors.
+    def polarize():
+        nodes=(-20,-19,-14,-9,-7,-6,2,8,10,13,16,17,18)
+        pairs=({-14,10},{-14,17},{2,18})
+        def det(A):
+            if len(A)==1:return A[0][0]
+            return sum((-1)**i*t*det([r[:i]+r[i+1:] for r in A[1:]]) for i,t in enumerate(A[0]))
+        table=["Among unordered sets of four distinct nodes that contain at least one "
+               "proposed pair, the following precisely allow row-span isolation of an end "
+               "coefficient for the indicated unknown set U. No order of choice is imposed here."]
+        good=[]
+        for U in ((1,2,3,5,9),(1,5,6,8,9),(1,4,5,7,9)):
+            a=[]
+            for T in choose(nodes,4):
+                if not any(p<=set(T) for p in pairs):continue
+                cof=[det([[t**k for k in U if k!=j] for t in T]) for j in U]
+                assert any(cof)
+                if cof[0]==0 or cof[-1]==0:
+                    a.append(set(T))
+            table.append("U=("+join(U)+")  "+unpack(a))
+            good.append(a)
+        def ok(p,h):
+            return any(p<=s&t and len(s&t)>=3 for s in good[0] for t in good[h])
+        add("polarize","frontier",table,[single(ok(p,h) for p in pairs) for h in (1,2)])
+
+    # 7. Reachability from individual rotation hypotheses, not from candidate combinations.
+    def cyclecuts():
+        table=["The three rows below use the rows of hypotheses in the same order. "
+               "From R_i one may mark the cuts reached by moving forward over S or B and "
+               "backward over I or B. Each entry lists i and all cuts reachable from i alone."]
+        covers=[]
+        n=16
+        S=set(range(n))
+        for ix,row in enumerate(("SISSSSSISSSSIIBB","IBBSSBSSSIBBSIIS","BSBIBBSIBBSIIBII"),1):
+            reach=[{i} for i in range(n)]
+            for i,c in enumerate(row):
+                j=(i+1)%n
+                if c!="I":reach[i].add(j)
+                if c!="S":reach[j].add(i)
+            for j in range(n):
+                for i in range(n):
+                    if j in reach[i]:reach[i].update(reach[j])
+            table.append("Row "+str(ix)+"  "+"  ".join(f"{i}→("+join(sorted(t))+")" for i,t in enumerate(reach)))
+            covers.append(reach)
+        def win(i,j):
+            return any(all(any(g[i]|g[j]|g[k]|g[h]==S for h in S-{i,j,k}) for g in covers) for k in S-{i,j})
+        add("cyclecuts","local",table,[single(win(i,j) for j in (10,1,3)) for i in (0,8)])
+
+    # 8. Candidates at the announcement with a *single* terminal task tested at a time.
+    def momentpath():
+        base=frozenset((0,8,24,32))
+        def grow(layer):
+            return {s|{(x+y)//2} for s in layer for x,y in choose(s,2)
+                    if (x+y)%2==0 and (x+y)//2 not in s}
+        T=((7,27),(9,31),(5,23),(5,25))
+        good=[set() for _ in T]
+        for s in grow(grow(grow({base}))):
+            end=grow(grow(grow({s})))
+            assert end
+            for i,t in enumerate(T):
+                if any(set(t)<=u for u in end):
+                    good[i].add(s-base)
+        table=["For each target pair, here are ALL unordered sets of three new indices "
+               "obtainable in three steps and from which that pair alone is reachable "
+               "within another three. This does not indicate which index was added first."]
+        table.extend(f"{pair}  "+unpack(v) for pair,v in zip(T,good))
+        def win(x,i):
+            return any(u in good[0]&good[1]&good[i] for u in (s-base for s in grow(grow({base|{x}}))))
+        add("momentpath","frontier",table,[single(win(x,i) for x in (12,20,4)) for i in (2,3)])
+
+    # 9. Scores on residual forests, not scores of first marks.
+    def paint():
+        table=["Z is an independent deletion contained in at least one listed marking. "
+               "The following are residual forest scores S(F−Z), before adding the "
+               "first-round score. Columns use attachment at 6 and 1, in that order."]
+        marks=[{0,1,4,5},{0,1,6,8},{4,5,6,8}]
+        E=[(0,1),(1,2),(1,3),(3,4),(4,5),(3,6),(0,7),(6,8),(8,9),(6,10)]
+        Z=sorted({z for M in marks for n in range(1,5) for z in choose(sorted(M),n)
+                  if all(not set(e)<=set(z) for e in E)})
+        V=set(range(12))
+        def count(vertices,edges):
+            g={v:{x for x in vertices if (x,v) in edges or (v,x) in edges} for v in vertices}
+            if not any(g.values()):return len(vertices)
+            for v,nbr in g.items():
+                leaves={w for w in nbr if len(g[w])==1}
+                if not leaves or len(nbr-leaves)>1:continue
+                r=len(leaves)
+                u=max(k for k in range(r+1) if k*(k+1)<=2*r)
+                if (u+1)*(u+2)==2*r+2:
+                    return r+u+count(vertices-leaves,edges)
+                return r+u+1+count(vertices-leaves-{v},edges)
+            raise AssertionError("Missing stem")
+        value={}
+        for z in Z:
+            value[z]=[count(V-set(z),E+[(a,11)]) for a in (6,1)]
+            table.append(f"Z=({join(z)})   "+join(value[z]))
+        add("paint","frontier",table,[single(min(value[z][i]+len(M) for z in Z if set(z)<=M)>=18
+                                          for M in marks) for i in range(2)])
+
+    # 10. Coverage by offsets after a third line, not by an opening.
+    def residuerays():
+        targets={"00":(15,32,47),"01":(17,20,51),"10":(36,41,50),"11":(21,34,39)}
+        start=frozenset((0,5,7))
+        def grow(S):
+            return {S|{t} for t in {u+v for u in S for v in S}-S if t<=51}
+        def covers(S,w):
+            return all(any((t-h)%19==0 and t>=h for h in S) for t in targets[w])
+        second={x:grow(start|{x}) for x in (10,12,14)}
+        third={s for states in second.values() for p in states for s in grow(p)}
+        table=["For this table consider only offsets ≤51. For each listed pair of remaining words, "
+               "an entry is an unordered triple of new offsets reachable in three lines. "
+               "All and only the triples from which the two words can both be handled are "
+               "listed, allowing two further common lines and one final word-specific line."]
+        pairs=(("00","01"),("10","11"),("00","10"),("01","11"))
+        success=[set() for _ in pairs]
+        for s in third:
+            for fifth in {y for v in grow(s) for y in grow(v)}:
+                last=grow(fifth)
+                done={w for w in targets if covers(fifth,w) or any(covers(y,w) for y in last)}
+                for i,t in enumerate(pairs):
+                    if set(t)<=done:
+                        success[i].add(s)
+        for pair,ss in zip(pairs,success):
+            table.append("/".join(pair)+"  "+unpack(s-start for s in ss))
+        def win(x,i):
+            return any(all(grow(y)&success[k] for k in (i,i+1)) for y in second[x])
+        add("residuerays","frontier",table,[single(win(x,i) for x in (12,10,14)) for i in (0,2)])
+
+    # 11. Continuation values after X's second mark, represented without time order.
+    def replies():
+        V=frozenset(range(16))
+        X=frozenset((0,6,11))
+        O=frozenset((2,4,8))
+        free=V-X-O
+        starts={5,9,13}
+        lines=[set(range(i,i+4)) for i in (0,4,8,12)]+[set(range(i,16,4)) for i in range(4)]
+        lines.extend([{0,5,10,15},{3,6,9,12}])
+        def wins(s):
+            return any(u<=s for u in lines)
+        assert not any(wins(X|{j}) or wins(O|{j}) for j in free)
+        @lru_cache(None)
+        def value(x,y,c):
+            if wins(x):return True
+            if wins(y) or len(x)>=7:return False
+            moves=V-x-y
+            if len(x)==len(y):
+                return any(value(x|{j},y,c) for j in moves)
+            if len(y)==5:
+                moves={j for j in moves if j%4==c} or moves
+            return all(value(x,y|{j},c) for j in moves)
+        table=["Fix the unordered pair of new X marks after X's second turn (at least one "
+               "listed opening in the pair). For each pair the next two lists give every "
+               "first O reply between those turns for which the resulting position is a "
+               "guaranteed X win by turn four. Columns use column 2 and column 3, respectively. "
+               "A dash means an empty list."]
+        good={}
+        for t in choose(sorted(free),2):
+            if not starts&set(t):continue
+            good[t]=[{j for j in free-set(t) if value(X|set(t),O|{j},c)} for c in (2,3)]
+            table.append(f"({join(t)})   "+"   ".join(join(sorted(s)) for s in good[t]))
+        def win(x,i):
+            return set().union(*(rows[i] for t,rows in good.items() if x in t))==free-{x}
+        add("replies","frontier",table,[single(win(x,i) for x in (13,9,5)) for i in range(2)])
+
+    # 12. Five filled vertices, only zero-payment feasibility.
+    def orchard():
+        V=frozenset(range(12))
+        base=frozenset((4,7))
+        E=[(0,1),(0,3),(0,4),(1,2),(1,3),(1,9),(1,11),(2,6),(2,7),(2,10),(3,8),
+           (4,5),(4,6),(6,11),(7,10),(8,11),(9,11)]
+        g={i:{v for v in V if (i,v) in E or (v,i) in E} for i in V}
+        def successors(s,finish):
+            U=V-s
+            def force(nodes):
+                return set().union(*(g[v]&nodes for v in s if len(g[v]&nodes)==1))
+            if any(finish(s|{u}) for u in force(U)):
+                return True
+            parts=[]
+            unseen=set(U)
+            while unseen:
+                front={min(unseen)}
+                C=set()
+                while front:
+                    v=front.pop()
+                    C.add(v)
+                    front.update((g[v]&U)-C)
+                unseen-=C
+                parts.append(C)
+            return any(all(any(finish(s|{u}) for u in force(W)) for W in (a,b,a|b))
+                       for a,b in choose(parts,2))
+        @lru_cache(None)
+        def close(s):
+            return s==V or successors(s,close)
+        win5={s for s in (base|set(t) for t in choose(V-base,3)) if close(s)}
+        table=["For a filled set of size five containing 4 and 7, the following triples "
+               "list exactly the additional filled vertices for which the game can be "
+               "finished without further payments, including against all replies to offers.",
+               unpack(s-base for s in win5)]
+        def win(x,p):
+            s=base|{x}
+            assert not successors(s,lambda u:True)
+            return any(successors(s|{u},lambda t:t in win5) for u in {5,8,9,p}-s)
+        add("orchard","frontier",table,[single(win(x,p) for x in (0,11,6)) for p in (3,10)])
+
+    for fn in (bracket,branching,ladder,oddbranches,quotienttree,polarize,cyclecuts,momentpath,
+               paint,residuerays,replies,orchard):
+        fn()
+    return answers

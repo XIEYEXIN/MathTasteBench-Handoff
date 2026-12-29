@@ -1221,6 +1221,96 @@ def shapes(lock,questions,data,seen,strict=True):
     return votes
 
 
+AID_NAME="s51-calculation"
+AID_LOCK="a2814f347392f06c822ee5bfb4c53827abf0da6c8ff2cdcd06b0f62f35f64999"
+
+
+def aid_bundle(lock,questions):
+    from iteration_proofs import planning_tables
+    tables=planning_tables()
+    targets=[r for r in lock["items"] if not r["v5"] and r["primary"]=="P"]
+    cards={q["id"]:q for q in questions}
+    require(Counter(r["template"] for r in targets)==Counter({k:2 for k in tables}) and
+            len(targets)==24,"No post-selection of P families")
+    out={}
+    for t,group in sorted(fr.partition(targets,lambda r:r["template"]).items()):
+        kind,table,key=tables[t]
+        pair=sorted(group,key=lambda r:r["id"])
+        require(key=="".join(r["key"] for r in pair),"Intermediate table disagrees "+t)
+        for r in pair:
+            u=r["id"]
+            q=cards[u]
+            out[u]=dict(q,prefix=q["prefix"]+"\n\n"+table)
+    seen={j["prompt_sha256"] for j in lock["jobs"]}
+    jobs=[]
+    for n,j in enumerate((a for a in lock["jobs"] if a["id"] in out),1):
+        u,o=j["id"],j["order"]
+        p=fr.next_prompt(out[u],o)
+        orig=fr.next_prompt(cards[u],o)
+        require(p.replace(out[u]["prefix"],cards[u]["prefix"],1)==orig and
+                digest(orig)==j["prompt_sha256"] and digest(p) not in seen,"Bad substitution")
+        seen.add(digest(p))
+        jobs.append((p,dict(id=u,order=o,phase="v51",role="aid",source_job=j["num"],
+                            num=n,prompt_sha256=digest(p))))
+    return jobs,out,targets,{name:v[0] for name,v in tables.items()}
+
+
+def aid_results(lock,questions,observed,seen,bootstrap=False,strict=False):
+    from datetime import timedelta
+    log=obj(DIAGNOSTICS)
+    require(log["release"]==LOCK and log["digest"]==signature({k:v for k,v in log.items() if k!="digest"}),
+            "Supplementary ledger")
+    jobs,cards,rows,kinds=aid_bundle(lock,questions)
+    extra=log["aid"]
+    plan=extra["plan"]
+    require(plan["name"]==AID_NAME and plan["jobs"]==[j for _,j in jobs] and
+            plan["sha256"]==AID_LOCK==signature(plan["jobs"]) and plan["effort"]==LEVEL and
+            plan["model"]==MODEL and before(lock["locked_utc"],plan["created"]),"Aid registration")
+    used=set(seen)
+    originals=f.read(ANSWERS)
+    used.update(r["reply"]["agent"] for r in originals if "reply" in r)
+    used.update(r["agent"] for r in log["replies"])
+    if extra["records"]:
+        require(not observed["missing"],"Finish main blind evaluation first")
+        end=max(datetime.fromisoformat(r["reply"]["started"])+timedelta(seconds=r["reply"]["seconds"])
+                for r in originals)
+        starts=[r["started"] for t in extra["records"]
+                for r in t.get("failures",[])+([t["reply"]] if "reply" in t else [])]
+        require(end<=min(map(datetime.fromisoformat,starts)),"Early P diagnosis")
+    spec=dict(jobs=plan["jobs"],batch=plan["name"],locked_utc=plan["created"],model=plan["model"])
+    test=check_results(spec,list(cards.values()),used,extra["records"])
+    print("Calculation aid",48-len(test["missing"]),"/ 48, failures",test["failures"],
+          "missing",test["missing"][:8],"usage",dict(test["usage"]))
+    require(not strict or not test["missing"],"Unfinished aid controls")
+    if test["missing"]:
+        return
+    a,b=observed["answers"],test["answers"]
+    groups=[("all",rows),*sorted(fr.partition(rows,lambda r:kinds[r["template"]]).items()),
+            *sorted(fr.partition(rows,lambda r:r["split"]).items())]
+    for label,pop in groups:
+        print("P support",label,len(pop))
+        for answers in (a,b):
+            orient=orientation(pop,cards,answers)
+            print(dict(pair_counts(pop,answers)),dict(Counter(p["category"] for p in orient)),
+                  "net preference",sum(p["margin"] for p in orient if p["margin"] is not None),
+                  "/",sum(p["margin"] is not None for p in orient))
+        cases=Counter()
+        changes={}
+        for r in pop:
+            u=r["id"]
+            x,y=(sum(d[u][o]["correct"] for o in ORDERS) for d in (a,b))
+            cases[x,y]+=1
+            changes[u]=((y-x)/2,int(y==2)-int(x==2))
+        print("Baseline x aided [both,one,neither]",[[cases[x,y] for y in (2,1,0)] for x in (2,1,0)])
+        if label=="all" and bootstrap:
+            print("Aided minus original pp, single and double, clustered",
+                  [fr.boot(pop,{u:v[j] for u,v in changes.items()}) for j in (0,1)])
+    for name,pop in sorted(fr.partition(rows,lambda r:r["template"]).items()):
+        print(name,kinds[name],[[d[r["id"]][o]["restored"] for r in sorted(pop,key=lambda r:r["id"])
+                                for o in ORDERS] for d in (a,b)])
+    return test
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source-cache", type=Path)
@@ -1233,13 +1323,14 @@ def main():
     ap.add_argument("--tokens", action="store_true", help="Recount with local tiktoken o200k_base")
     ap.add_argument("--controls", action="store_true", help="Development and paired condition checks")
     ap.add_argument("--forms", action="store_true", help="Verify supplementary format judgments")
+    ap.add_argument("--aid", action="store_true", help="Verify paired supplementary P inputs and scores")
     args = ap.parse_args()
     log = obj(TRIAL)
     verified = verify(log, args.source_cache)
     results(log, verified, args.detail)
     if args.controls:
         diagnostics(log,verified)
-    if args.lock or args.reselect or args.complete or args.bootstrap or args.tokens or args.forms:
+    if args.lock or args.reselect or args.complete or args.bootstrap or args.tokens or args.forms or args.aid:
         lock,questions=check_lock(log,verified,args.reselect)
         design(lock,args.detail)
         if args.detail:
@@ -1256,6 +1347,8 @@ def main():
         release(lock,questions,result,args.detail,args.bootstrap)
         if args.forms:
             shapes(lock,questions,result,verified[-1])
+        if args.aid:
+            aid_results(lock,questions,result,verified[-1],args.bootstrap,args.complete)
         if args.detail:
             compare_runs(lock["items"],questions,result,verified,args.bootstrap)
             by_condition(lock["items"],questions,result,args.bootstrap)

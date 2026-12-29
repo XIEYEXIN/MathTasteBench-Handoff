@@ -232,6 +232,9 @@ def generate(root, base, data, stamp):
     return dict(graph_repeats=repeats,version="5.1",seed=SEED,parent=x.EXTERNAL_SHA,release=it.LOCK,
                 internal_results=digest(it.ANSWERS),model=it.MODEL,effort=it.LEVEL,
                 judge=it.v.REVIEWER,locked_utc=stamp,checked_sources=[groups0,groups1],
+                matched=dict(model=it.SIX,effort=it.LEVEL,internal_plan=it.SIX_PIN,
+                    rule="Use the same prompts and graders. Prioritize the same pilot and bridge. "
+                         "Report common completed panels separately, never replace primary responses."),
                 screened=len(data),eligible=len(valid),blocked=sorted(blocked),
                 unsupported=UNSUPPORTED,statement_check=PREFLIGHT,
                 comparison_caution=[CLOSE,DICE],linked_not_drawn=sorted(skips),
@@ -255,7 +258,7 @@ def batches(lock):
     return result
 
 
-def load_study(root=None):
+def load_study(root=None,luna6=False):
     require(FIXED and digest(FILE)==FIXED,"External manifest changed")
     base=x.verify_lock()
     manifest=obj(FILE)
@@ -266,6 +269,15 @@ def load_study(root=None):
     data=x.datasets(root) if root else None
     if root:
         require(manifest==generate(root,base,data,manifest["locked_utc"]),"Reconstructed study")
+    if luna6:
+        require(manifest["matched"]["model"]==it.SIX and manifest["matched"]["effort"]==it.LEVEL and
+                manifest["matched"]["internal_plan"]==it.SIX_PIN==digest(it.SIX_PLAN),"Secondary model")
+        prior=obj(it.CANDIDATE)
+        questions=read(it.CANDIDATE)
+        used={r["reply"]["agent"] for r in read(it.ANSWERS) if "reply"in r}
+        meta=it.six_spec(prior,questions,used)
+        it.check_results(meta,questions,used,read(it.SIX_ANSWERS),True)
+        manifest=dict(manifest,model=it.SIX)
     return manifest,base,data
 
 
@@ -301,18 +313,28 @@ def followups(root,manifest,base,data,index,kind):
     return result
 
 
-def task_panel(label):
-    return "s51x-"+label
+def archive_for(manifest):
+    require(manifest["model"] in (it.MODEL,it.SIX),"External model")
+    return ROWS if manifest["model"]==it.MODEL else ROOT/"external6.jsonl"
+
+
+def task_panel(label,model=it.MODEL):
+    require(model in (it.MODEL,it.SIX),"External namespace")
+    return ("s51x-" if model==it.MODEL else "s51y-")+label
 
 
 def checked(manifest,base,records,root=None,data=None):
     """Verify all calls, including grading calls and failed transports."""
     panels=batches(manifest)
-    jobs={task_panel(k):v for k,v in panels.items()}
+    jobs={task_panel(k,manifest["model"]):v for k,v in panels.items()}
     chain=extend(base,manifest)
     used=set()
-    for path in (it.ANSWERS,it.f.D/"external.jsonl",it.f.D/"responses.jsonl",it.f.D/"reviews.jsonl"):
-        used.update(z["reply"]["agent"] for z in read(path) if z.get("reply"))
+    other=ROOT/"external6.jsonl" if manifest["model"]==it.MODEL else ROWS
+    for path in (it.ANSWERS,it.SIX_ANSWERS,other,it.f.D/"external.jsonl",it.f.D/"responses.jsonl",it.f.D/"reviews.jsonl"):
+        for entry in read(path):
+            if entry.get("reply"):
+                used.add(entry["reply"]["agent"])
+            used.update(e["agent"] for e in entry.get("failures",[]) if e.get("agent"))
     for path in (it.TRIAL,it.v.OUT):
         used.update(z["reply"]["agent"] for b in obj(path)["batches"] for z in b["records"] if z.get("reply"))
     index={}
@@ -338,12 +360,12 @@ def checked(manifest,base,records,root=None,data=None):
             require("score" in src and kind in ("repair","judge"),"Absent source")
             if kind=="judge":
                 require(name(k)=="imo" and job.get("judge") in (1,2,3) and src["score"]["submitted"] and
-                        batch==task_panel("judge-"+primary_panel(manifest,k)) and
+                        batch==task_panel("judge-"+primary_panel(manifest,k),model) and
                         job["phase"]=="external_judge","Judge protocol")
                 who=manifest["judge"]
             else:
                 require(k in base["states"] and not src["score"]["correct"] and not src["score"].get("environment")
-                        and not src["reply"].get("invalid") and batch==task_panel("repair")
+                        and not src["reply"].get("invalid") and batch==task_panel("repair",model)
                         and job.get("judge") is None and job["phase"]=="external","Lean retry")
                 who=model
         if data is not None:
@@ -569,7 +591,7 @@ def matching_subjects(manifest, index, bootstrap=False):
     """Do not pool internal double-order judgments and external free solutions."""
     items=obj(it.CANDIDATE)["items"]
     responses=defaultdict(dict)
-    for row in read(it.ANSWERS):
+    for row in read(it.ANSWERS if manifest["model"]==it.MODEL else it.SIX_ANSWERS):
         j=row["job"]
         if "score" in row:
             responses[j["id"]][j["order"]]=row["score"]
@@ -616,20 +638,74 @@ def matching_subjects(manifest, index, bootstrap=False):
             print("ProcessBench MATH",label,dict(errors))
 
 
+def paired_panels(manifest,base,second,data=None,root=None,bootstrap=False):
+    """Restrict the descriptive contrast to entire panels completed by both models."""
+    require(manifest["model"]==it.SIX,"Second archive required")
+    main=obj(FILE)
+    require(manifest==dict(main,model=it.SIX),"Same external slate")
+    first=checked(main,base,read(ROWS),root,data)
+    indices=[first,second]
+    ready=[{k for k,t in completed(meta,base,idx).items() if not t["missing"]}
+           for meta,idx in zip((main,manifest),indices)]
+    both=ready[0]&ready[1]
+    print("Matched external panels",sorted(both))
+    ids=[j["id"]for panel,jobs in batches(main).items() if panel in both for j in jobs]
+    samples=defaultdict(list)
+    for u in ids:
+        if not main["jobs"][u]["compare"]:
+            continue
+        label=name(u)
+        if label=="mini":
+            label+=".state" if u in base["states"] else ".start"
+        if label=="perturb":
+            label+="."+u.split(":")[1]
+        if label=="process":
+            label+="."+u.split(":")[1].rsplit("-",1)[0]
+        if label=="ocw":
+            label=main["jobs"][u]["stratum"]
+        samples[label].append(u)
+    print("First submissions. n, correct both, only 5.6, only 6, neither, delta 6 minus 5.6 in pp")
+    for label,items in sorted(samples.items()):
+        if label in ("proof","imo"):
+            # Keep ordinal grades, agreement and unparsed counts in their native units.
+            for meta,index in zip((main,manifest),indices):
+                scores=subset_table(meta,base,index,items)
+                print("Shared",label,meta["model"],scores.get(label))
+            continue
+        for metric in (["correct","viable"] if label=="chain" else ["correct"]):
+            table=Counter()
+            gaps={}
+            clusters=[]
+            for u in items:
+                a,b=[int(idx[m,"answer",u,None]["score"][metric])for idx,m in
+                     zip(indices,(it.MODEL,it.SIX))]
+                table[a,b]+=1
+                gaps[u]=b-a
+                clusters.append(dict(id=u,source="external",mother=main["jobs"][u]["cluster"]))
+            size=len({k["mother"]for k in clusters})
+            interval=it.fr.boot(clusters,gaps) if bootstrap and size>=10 else ""
+            print("Shared",label,metric,len(items),[table[k]for k in [(1,1),(1,0),(0,1),(0,0)]],
+                  round(100*sum(gaps.values())/len(items),3),"clusters",size,interval)
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for field in ("root","math-python","library","perturb-library","lean","mathlib"):
         ap.add_argument("--"+field,type=Path)
     ap.add_argument("--detail",action="store_true")
+    ap.add_argument("--luna6",action="store_true",help="Evaluate the matched second archive only")
     ap.add_argument("--bootstrap",action="store_true",help="Cluster intervals for matched topic gaps")
     ap.add_argument("--require",nargs="+",default=[])
     args=ap.parse_args()
-    manifest,base,data=load_study(args.root)
-    records=read(ROWS)
+    manifest,base,data=load_study(args.root,args.luna6)
+    print("External reference",manifest["model"],manifest["effort"])
+    records=read(archive_for(manifest))
     index=checked(manifest,base,records,args.root,data)
     report(manifest,base,index,args.detail,args.require)
     if args.detail or args.bootstrap:
         matching_subjects(manifest,index,args.bootstrap)
+        if args.luna6:
+            paired_panels(manifest,base,index,data,args.root,args.bootstrap)
     if args.math_python or args.lean:
         require(args.root is not None,"Specify --root")
         regrade(manifest,base,args.root,data,records,args.math_python,args.library,

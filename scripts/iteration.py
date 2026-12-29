@@ -14,6 +14,7 @@ import json
 import fifth as f
 import fifth_next as v
 import fifth_results as fr
+import fifth_selection as fs
 from fifth import ORDERS, digest, obj, require
 from fifth_next import signature, card
 from iteration_proofs import verify_pair, REGISTERED
@@ -80,6 +81,17 @@ def probe_status(log, seen):
     require(requests == Counter({(v.SOL, "short"): 3, (MODEL, "short"): 1,
                                  ("gpt-6-luna", "short"): 1, (v.REVIEWER, "short"): 1,
                                  (MODEL, "long"): 1}), "Preflight coverage")
+
+
+def family_key(a):
+    src, uid = f.origin(card(a,0))
+    if src == "Papers":
+        uid = uid.removeprefix("arxiv/").split("v")[0]
+        require(uid==a["source_record"]["version"].split("v")[0], "arXiv alias")
+    elif src == "HLE":
+        ix = a["source_record"]["row_zero_based"]
+        require(uid==fs.hle_sources()["revision"][ix]["id"], "HLE alias")
+    return src, uid
 
 
 def check_family(a, cache):
@@ -203,15 +215,15 @@ def verify(log, cache=None):
     previous = obj(v.OUT)
     seen.update(r["reply"]["agent"] for b in previous["batches"] for r in b["records"] if "reply" in r)
     probe_status(log, seen)
-    historical = {(f.origin(q)) for q in f.cards().values()}
-    historical.update(f.origin(card(a, 0)) for c in previous["cohorts"] for a in c["families"])
+    historical = {fs.mother(q) for q in f.cards().values()}
+    historical.update(family_key(a) for c in previous["cohorts"] for a in c["families"])
     for g in log["cohorts"]:
         name, arr = g["name"], g["families"]
         require(name not in groups and signature(arr) == g["fingerprint"] == REGISTERED[name],
                 "Unexpected registration " + name)
         for a in arr:
             check_family(a, cache)
-            source = f.origin(card(a, 0))
+            source = family_key(a)
             require(source not in historical, "Source overlap")
             historical.add(source)
         sub = v.material(arr)
@@ -332,7 +344,7 @@ def pool(log, verified, partial=False):
                     require(uid not in items and r["primary"] in list(f.AXES), uid)
                     partner = panel["rows"][1-i]["id"]
                     items[uid] = dict(origin="early" if old else group["name"], id=uid,
-                        source=f.origin(q)[0], mother=a["problem_id"], split=a["split"],
+                        source=f.origin(q)[0], mother=family_key(a)[1], split=a["split"],
                         primary=r["primary"], secondary=r["secondary"], key=q["gold"],
                         rival=r["rival"], width=len(q["options"]), template=a["name"],
                         subject=a["subject"], chars=len(q["prefix"]), source_chars=a["source_chars"],
@@ -458,16 +470,419 @@ def layout(items, chosen):
     return list(zip(prior,ids))
 
 
+BATCH = "s51-release"
+VERSION = "5.1"
+MANIFEST = "brief-reason-json-v1"
+# Pin the final file after the prospective lock. Analysis code is not part of the protocol.
+LOCK = None
+
+
+def protocol_hash():
+    from evaluate import answer
+    from evaluate_paired import rotate
+    from compare_sol import CONFIG, TEMPLATES
+    procedures = [fr.next_prompt, f.prompt_for, f.history, f.challenge.render, f.challenge.v1.render,
+                  rotate, answer, f.score_choice, v.cli_answer]
+    return signature([CONFIG["instruction"], TEMPLATES,
+                      [inspect.getsource(h).strip() for h in procedures]])
+
+
+def planned(items, questions):
+    """Each 100-call block has both orders for 15/11/15/9 questions. No shared context."""
+    by_id = {q["id"]: q for q in questions}
+    require(list(by_id)==[r["id"] for r in items] and len(items)==600, "Order")
+    bins = [[] for _ in range(12)]
+    for s in f.SOURCES:
+        rows = sorted((r for r in items if r["source"]==s), key=lambda r:stable("block/"+r["id"]))
+        for i,r in enumerate(rows):
+            for o in ORDERS:
+                bins[i%12].append((r["id"],o))
+    jobs = []
+    for block, pairs in enumerate(bins,1):
+        require(len(pairs)==100, "Block size")
+        for u,o in sorted(pairs, key=lambda pair:stable("call/"+"/".join(pair))):
+            q = by_id[u]
+            prompt = fr.next_prompt(q,o)
+            require(prompt.split("\n\n",2)[2] == f.prompt_for(q,o).split("\n\n",2)[2], "Input drift")
+            jobs.append(dict(phase="official", role="locked", id=u, order=o, block=block,
+                             num=len(jobs)+1, prompt_sha256=digest(prompt)))
+    require(len({j["prompt_sha256"] for j in jobs})==1200 and
+            Counter((j["id"],j["order"]) for j in jobs)==Counter(product(by_id,ORDERS)), "Job coverage")
+    return jobs
+
+
+def lengths(questions, measure):
+    return {q["id"]:[measure(fr.next_prompt(q,o)) for o in ORDERS] for q in questions}
+
+
+def assemble(log, stamp, pool_data, chosen, tokens):
+    items,cards,panels = pool_data
+    objective = check_choice(items,chosen)
+    pairs = layout(items,chosen)
+    change = [(x,y) for x,y in pairs if x!=y]
+    selected = [cards[y] for _,y in pairs]
+    new = [cards[y] for _,y in change]
+    require(log.get("questions")==new, "Supplement does not match selection")
+    prospect, = (x for x in log["decisions"] if x.get("study")=="selection before history controls complete")
+    require(prospect["changed"]==len(new) and prospect["questions"]==f.challenge.fingerprint(selected)
+            and before(prospect["utc"],stamp) and prospect["protocol"]==protocol_hash(),
+            "Selection changed after development")
+    require(fr.NEXT_FORMAT==MANIFEST and all(
+        before(rec["reply"]["started"],stamp) for b in log["batches"] for rec in b["records"]),
+        "Invalid selection date or protocol")
+    questions = [dict(file="../v5/candidate.json", count=600, sha256=fr.LOCK_HASH),
+                 dict(file=TRIAL.name, count=len(new), sha256=digest(TRIAL),
+                      include_ids=[y for _,y in change], replace_ids=[x for x,_ in change])]
+    # Keep exclusion evidence alongside the material, with all original panels in the ledgers.
+    excluded = [u for u in panels if not u["eligible"]]
+    replaced = {y:x for x,y in change}
+    require(tokens.keys()==chosen and all(len(a)==2 and all(type(x) is int and 0<x<=196151 for x in a)
+            for a in tokens.values()),"Visible token coverage")
+    rows = [dict(items[y], number=i, replaces=replaced.get(y), weights=merit(items[y]),
+                 visible_tokens=tokens[y])
+            for i,(_,y) in enumerate(pairs,1)]
+    omitted = [dict(id=u, weights=merit(items[u]), origin=items[u]["origin"])
+               for u in items if u not in chosen]
+    jobs=planned(rows,selected)
+    require(signature(jobs)==prospect["jobs"], "Job order after development")
+    return dict(edition=VERSION, status="locked candidate", count=600, question_files=questions,
+                fingerprint=f.challenge.fingerprint(selected), locked_utc=stamp,
+                previous=fr.LOCK_HASH, seed=SEED, objective=objective, excluded=excluded, omitted=omitted,
+                metric="Both orders correct. Invalid final JSON is wrong. No length cutoff.",
+                comparator="No Sol threshold for Luna.", model=MODEL, effort=LEVEL,
+                prompt=MANIFEST, protocol_sha256=protocol_hash(), batch=BATCH, jobs=jobs,
+                jobs_sha256=signature(jobs), items=rows)
+
+
+def check_lock(log, verified, reselect=False, locked=None):
+    if locked is None:
+        require(LOCK and digest(CANDIDATE)==LOCK, "Candidate changed")
+        locked=obj(CANDIDATE)
+    data=pool(log,verified)
+    ids={r["id"] for r in locked["items"]}
+    tokens={r["id"]:r["visible_tokens"] for r in locked["items"]}
+    check_controls(log, verified)
+    require(assemble(log,locked["locked_utc"],data,ids,tokens)==locked, "Selection or plan changed")
+    if reselect:
+        require(select(data[0])==ids, "Reselection changed")
+    qs = f.read(CANDIDATE)
+    require(f.challenge.fingerprint(qs)==locked["fingerprint"], "Question fingerprint")
+    aliases={card(a,i)["id"]:family_key(a) for p in (obj(v.OUT),log)
+             for g in p["cohorts"] for a in g["families"] for i in (0,1)}
+    for q,r in zip(qs,locked["items"]):
+        require(q==data[1][r["id"]] and r["card_sha256"]==signature(q) and
+                (r["source"],r["mother"])==(fs.mother(q) if r["v5"] else aliases[r["id"]]) and
+                r["chars"]==len(q["prefix"]) and r["width"]==len(q["options"]) and
+                r["rival"] in q["options"] and r["rival"]!=r["key"]==q["gold"], q["id"])
+    return locked,qs
+
+
+def check_controls(log, verified):
+    """The last three cohorts were registered before any of their screens returned."""
+    _, votes, answers, _, _, _ = verified
+    spec, = (d for d in log["decisions"] if d.get("study")=="history controls")
+    require(spec["cohorts"]==["s51m","s51n","s51o"] and
+            spec["views"]==["short","neutral","trim","stem"], "Control registration")
+    for group in log["cohorts"]:
+        for a in group["families"]:
+            h = v.adjudicate(a, votes)
+            if a["split"]!="development" or not h["eligible"]:
+                continue
+            views = ["full"]
+            if group["name"] in spec["cohorts"]:
+                views += spec["views"]
+            elif a["name"] in ("envelopes","modes","quintics","replies"):
+                views += ["short","neutral"]
+            for i,r in enumerate(h["rows"]):
+                for view in views:
+                    if view=="stem" and i==1:
+                        continue
+                    pair=answers.get((r["id"],view),{})
+                    require(set(pair)==set(ORDERS), "Missing "+view+" "+r["id"])
+                    if view=="stem":
+                        require(all(z["correct"] is None for z in pair.values()),"Unscorable stem")
+    for b in log["batches"]:
+        if b["cohort"] in spec["cohorts"] and b["role"] in ("dev","control"):
+            require(before(spec["utc"],b["created"]), "Control registration timing")
+
+
+def record(job, q, reply, failures=()):
+    row = dict(job=job)
+    if failures:
+        row["failures"]=list(failures)
+    if reply is not None:
+        score = v.cli_answer(q,job["order"],"full",reply)
+        row.update(reply=reply, score=score, sha256=signature([reply,score]))
+    return row
+
+
+def check_results(lock, questions, used, records, complete=False):
+    """Replay every terminal answer. Missing responses never become guessed answers."""
+    cards = {q["id"]:q for q in questions}
+    used = set(used)
+    pairs, stats, order = defaultdict(dict), Counter(), []
+    failures = 0
+    for rec in records:
+        j=rec["job"]
+        n=j["num"]
+        require(1<=n<=len(lock["jobs"]) and lock["jobs"][n-1]==j, "Unknown job")
+        order.append(n)
+        uid,o=j["id"],j["order"]
+        errs=rec.get("failures",[])
+        reply=rec.get("reply")
+        t=lock["locked_utc"]
+        for err in errs:
+            check_response(err, lock["batch"], j, t, lock["model"], used, True)
+            t=err["started"]
+            failures+=1
+        require((reply is not None or errs) and rec==record(j,cards[uid],reply,errs), "Response changed")
+        if reply is not None:
+            check_response(reply, lock["batch"], j, t, lock["model"], used)
+            require(o not in pairs[uid],"Duplicate answer")
+            pairs[uid][o]=rec["score"]
+            stats.update(reply["usage"])
+    require(order==sorted(set(order)), "Repeated or unordered record")
+    missing=[j["num"] for j in lock["jobs"] if j["order"] not in pairs.get(j["id"],{})]
+    if complete:
+        require(not missing and len(pairs)==600, "Unfinished release evaluation")
+    return dict(answers=pairs, usage=stats, failures=failures, missing=missing)
+
+
+def pair_counts(rows, data):
+    results=Counter()
+    for r in rows:
+        p=data.get(r["id"],{})
+        if set(p)!=set(ORDERS):
+            results["partial"]+=1
+            continue
+        x,y=(p[o] for o in ORDERS)
+        results["n"]+=1
+        results[("neither","one","both")[int(x["correct"])+int(y["correct"])]]+=1
+        results["original"]+=int(x["correct"])
+        results["rotated"]+=int(y["correct"])
+        results["invalid"]+=int(not x["valid"])+int(not y["valid"])
+        if x["valid"] and y["valid"]:
+            results["valid_pairs"]+=1
+            if x["restored"]!=y["restored"]:
+                results["changed"]+=1
+            elif not x["correct"]:
+                results["same_wrong"]+=1
+                results["same_rival"]+=int(x["restored"]==r["rival"])
+    return results
+
+
+def contrast(rows, cards, data):
+    items={r["id"]:r for r in rows}
+    groups=Counter()
+    for u,x in items.items():
+        t=x["paired_with"]
+        if not t or t not in items or t<=u:
+            continue
+        p,q=cards[u],cards[t]
+        if set(data.get(u,{}))!=set(ORDERS) or set(data.get(t,{}))!=set(ORDERS):
+            continue
+        # Compare mathematical actions, even when the letters were reassigned.
+        def action(z,o):
+            return z["options"].get(data[z["id"]][o]["restored"])
+        require(p["options"][p["gold"]]!=q["options"][q["gold"]],"Identical best actions")
+        changes=sum(None not in (action(p,o),action(q,o)) and action(p,o)!=action(q,o) for o in ORDERS)
+        allfour=fr.both(data[u]) and fr.both(data[t])
+        require(not allfour or changes==2,"Wrong order map")
+        groups["pairs"]+=1
+        groups["four"]+=allfour
+        groups["switch"]+=changes==2
+        groups["comparable"]+=int(set(p["options"].values())==set(q["options"].values()))
+    return groups
+
+
+def coverage(rows):
+    from statistics import median
+    def stats(group, field):
+        data=sorted(r[field] for r in group if r.get(field) is not None)
+        return [len(data),median(data),data[(9*len(data)-1)//10],
+                *(sum(x>=k for x in data) for k in (1000,5000,10000))] if data else [0]
+    print("Coverage per field: n median p90 >=1k >=5k >=10k")
+    def enriched(r):
+        return dict(r, visible_input=r["visible_tokens"][0],
+                    depth_bound=min(r["depth"]) if isinstance(r["depth"],list) else r["depth"])
+    for field in ("primary","source"):
+        for k,group in sorted(fr.partition([enriched(z) for z in rows],lambda z:z[field]).items()):
+            print(k,len(group),dict(Counter(r["visibility"] for r in group)))
+            for key in ("source_chars","chars","visible_input","distance"):
+                print(" ",key,stats(group,key))
+            print("  claimed depth",dict(Counter(r["depth_bound"] for r in group)))
+    for flag in (True, False):
+        subset=[r for r in rows if bool(r["v5"])==flag]
+        print("retained" if flag else "added",len(subset),"intended rows / adjudicated columns RCBP")
+        for a in f.AXES:
+            print(a,[sum(r["intent"]==a and r["primary"]==z for r in subset) for z in f.AXES])
+        print("Secondary",dict(Counter(z["primary"]+z["secondary"] for z in subset if z["secondary"])))
+    print("Sparse source by dimension",f.AXES)
+    for s in f.SOURCES:
+        print(s,[sum(z["source"]==s and z["primary"]==k for z in rows) for k in f.AXES])
+
+
+def design(lock, detail=False):
+    items=lock["items"]
+    print("Candidate",lock["edition"],lock["model"],lock["effort"],lock["prompt"],lock["locked_utc"])
+    print("Count",len(items),"mothers",len(fr.partition(items,fr.cluster)),
+          "added",sum(not z["v5"] for z in items),"pairs",sum(bool(z["paired_with"]) for z in items)//2,
+          "holdout",sum(z["split"]=="heldout" for z in items))
+    for key in ("primary","source","width","visibility"):
+        print(key,dict(Counter(r[key] for r in items)))
+    for subset, title in [(items,"all"),([x for x in items if x["v5"]],"old"),
+                          ([x for x in items if not x["v5"]],"added")]:
+        for key in ("initial","final"):
+            value=f.abilities.agreement([r[key] for r in subset])
+            print(title,key,"unanimous",value["unanimous"],"/",len(subset),
+                  "Fleiss kappa",round(value["fleiss_kappa"],5),value["disagreements"])
+    print("Longest public prompt",max(max(r["visible_tokens"]) for r in items),
+          "input list digest",lock["jobs_sha256"])
+    if detail:
+        coverage(items)
+
+
+def release(lock, questions, result, detail=False, bootstrap=False):
+    rows=lock["items"]
+    answers=result["answers"]
+    miss=result["missing"]
+    print("Finished calls",sum(map(len,answers.values())),"missing",len(miss),miss[:12],
+          "failed attempts",result["failures"],"usage",dict(result["usage"]))
+    print("Partial" if miss else "Complete",dict(pair_counts(rows,answers)))
+    if miss:
+        return
+    print("Mother weighted",fr.by_mother(rows,answers))
+    cards={q["id"]:q for q in questions}
+    fields={"source":lambda r:r["source"],"primary":lambda r:r["primary"],
+            "split":lambda r:r["split"],"options":lambda r:r["width"],"length":lambda r:fr.bucket(r["chars"]),
+            "origin":lambda r:"retained" if r["v5"] else "earlier" if r["origin"]=="early" else "current",
+            "subject":lambda r:r["subject"],"visibility":lambda r:r["visibility"],
+            "dependency":lambda r:(r["distance"] or 0)>=1000,
+            "paired":lambda r:"new" if not r["v5"] else "v5" if r["paired_with"] else "single"}
+    if detail:
+        fields.update(mixed=lambda r:r["primary"]+(r["secondary"] or "-"),
+                      topic=lambda r:(r["primary"],r["source"]),
+                      holdout_topic=lambda r:(r["primary"],r["split"]))
+    for name, fn in fields.items():
+        for k,group in sorted(fr.partition(rows,fn).items(),key=lambda pair:str(pair[0])):
+            stats=pair_counts(group,answers)
+            print(name,k,*(stats[z] for z in ("n","both","one","neither","changed","invalid","same_wrong")))
+    print("Conditions",dict(contrast(rows,cards,answers)))
+    for title, subset in (("5.1 additions",[r for r in rows if not r["v5"]]),
+                          ("5.0 changes",[r for r in rows if r["v5"] and r["wave"]]),
+                          ("earlier",[r for r in rows if r["v5"] and not r["wave"]])):
+        print(title,dict(contrast(subset,cards,answers)))
+    if bootstrap:
+        for key,subset in [("all",rows),*fr.partition(rows,lambda r:r["primary"]).items(),
+                           *fr.partition(rows,lambda r:r["split"]).items()]:
+            scores={r["id"]:int(fr.both(answers[r["id"]])) for r in subset}
+            print(key,"cluster bootstrap",fr.boot(subset,scores))
+
+
+def diagnostics(log,verified):
+    db,votes,answers,_,_,_=verified
+    cards={u:card(a,i) for u,(a,i) in db.items()}
+    rows,panels,ratings=[],[],[]
+    for g in log["cohorts"]:
+        for a in g["families"]:
+            h=v.adjudicate(a,votes)
+            panels.append(h)
+            for i,r in enumerate(h["rows"]):
+                ratings.append(dict(r,intent=a["intent"]))
+                if not h["eligible"] or h["split"]!="development":
+                    continue
+                rows.append(dict(r, source=f.origin(cards[r["id"]])[0],
+                                 paired_with=h["rows"][1-i]["id"], name=h["name"], cohort=g["name"]))
+    print("Initial targets vs adjudicated RCBP (all new proposals)")
+    for key in f.AXES:
+        print(key,[sum(z["intent"]==key and z["primary"]==k for z in ratings) for k in f.AXES])
+    for key in ("initial","final"):
+        print(key,f.abilities.agreement(["".join(k or "?" for k in r[key]) for r in ratings]))
+    print("Risks",dict(Counter(x for r in ratings for x in r["risk"])))
+    full={r["id"]:answers.get((r["id"],"full"),{}) for r in rows}
+    print("All development",dict(pair_counts(rows,full)),dict(contrast(rows,cards,full)))
+    for key in ("primary","source"):
+        for name, subset in sorted(fr.partition(rows,lambda r:r[key]).items()):
+            print(name,dict(pair_counts(subset,full)))
+    for name, cohorts, views in (("exploratory",["s51f","s51g"],["short","neutral"]),
+                                  ("prospective",["s51m","s51n","s51o"],["short","trim","neutral"])):
+        subset=[r for r in rows if r["cohort"] in cohorts and (name=="prospective" or
+                r["name"] in ("quintics","envelopes","replies","modes"))]
+        print(name,len(subset))
+        for key in ["full"]+views:
+            data={r["id"]:answers.get((r["id"],key),{}) for r in subset}
+            matched=[r for r in subset if len(data[r["id"]])==len(full[r["id"]])==2]
+            kept=sum(fr.both(full[r["id"]]) and fr.both(data[r["id"]]) for r in matched)
+            unchanged=sum(all(data[r["id"]][o]["valid"] and
+                          data[r["id"]][o]["restored"]==full[r["id"]][o]["restored"] for o in ORDERS)
+                          for r in matched)
+            print(key,dict(pair_counts(subset,data)),dict(contrast(subset,cards,data)),
+                  "retained passes",kept,"unchanged",unchanged,"matched",len(matched))
+        if name=="prospective":
+            masked=[answers.get((r["id"],"stem"),{}) for r in subset if r["id"].endswith("-0")]
+            print("Masked, no gold",sum(len(x) for x in masked),"calls, stable actions",
+                  sum(len(x)==2 and all(v["valid"] for v in x.values()) and
+                      len({v["restored"] for v in x.values()})==1 for x in masked))
+
+
+def surface(rows,questions):
+    """No model calls. Deterministic lexical and length rules, ties by display order."""
+    from evaluate_paired import rotate
+    from re import findall
+    from unicodedata import normalize
+    def words(x):
+        return set(findall(r"[a-z]{2,}|[0-9]+|[\u4e00-\u9fff]",normalize("NFKC",x).lower()))
+    def sim(x,y):
+        return len(x&y)/max(1,len(x|y))
+    cards={q["id"]:q for q in questions}
+    tests={}
+    for u,q in cards.items():
+        statement,history=words(q["problem"]),words(q["prefix"])
+        opts=list(q["options"].values())
+        features={x:(len(x),-len(x),sim(words(x),statement),sim(words(x),history),
+                     len(findall("[0-9]+",x))) for x in opts}
+        orders=[opts,list(rotate(q)["options"].values())]
+        gold=q["options"][q["gold"]]
+        tests[u]=[all(max(seq,key=lambda x:features[x][i])==gold for seq in orders) for i in range(5)]
+    print("Rule double accuracy, numerators: longest, shortest, stem, history, numbers")
+    for group,subset in [("all",rows), ("added",[r for r in rows if not r["v5"]]),
+                         *fr.partition(rows,lambda r:r["primary"]).items()]:
+        print(group,len(subset),[sum(t) for t in zip(*(tests[r["id"]] for r in subset))])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source-cache", type=Path)
     ap.add_argument("--detail", action="store_true")
     ap.add_argument("--preflight", action="store_true", help="Offline JSON parser and rendering checks")
+    ap.add_argument("--lock", action="store_true", help="Check locked questions and manifest")
+    ap.add_argument("--reselect", action="store_true", help="Recompute the optimum using SciPy")
+    ap.add_argument("--complete", action="store_true", help="Require 1200 terminal answers")
+    ap.add_argument("--bootstrap", action="store_true", help="Mother-clustered uncertainty")
+    ap.add_argument("--tokens", action="store_true", help="Recount with local tiktoken o200k_base")
+    ap.add_argument("--controls", action="store_true", help="Development and paired condition checks")
     args = ap.parse_args()
     log = obj(TRIAL)
     verified = verify(log, args.source_cache)
     results(log, verified, args.detail)
-    if args.preflight:
+    if args.controls:
+        diagnostics(log,verified)
+    if args.lock or args.reselect or args.complete or args.bootstrap or args.tokens:
+        lock,questions=check_lock(log,verified,args.reselect)
+        design(lock,args.detail)
+        if args.detail:
+            surface(lock["items"],questions)
+        if args.tokens:
+            import tiktoken
+            enc=tiktoken.get_encoding("o200k_base")
+            require(lengths(questions,lambda x:len(enc.encode_ordinary(x)))==
+                    {r["id"]:r["visible_tokens"] for r in lock["items"]}, "Public input sizes")
+        if args.preflight:
+            for q in questions:
+                v.check_cli(q)
+        result=check_results(lock,questions,verified[-1],f.read(ANSWERS),args.complete)
+        release(lock,questions,result,args.detail,args.bootstrap)
+    elif args.preflight:
         questions = f.read(f.D / "candidate.json")
         require(len(questions) == 600, "Previous candidate")
         for q in questions:

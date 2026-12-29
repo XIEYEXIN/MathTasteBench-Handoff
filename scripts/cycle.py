@@ -1094,6 +1094,149 @@ def review_profile(log,verified,annotated):
               len({t["restored"]for t in p.values()})==1 for p in masked))
 
 
+def descent_audit(cards):
+    """Check a deceptive balanced split via bounded derivations, without using a height table."""
+    import re
+    from functools import lru_cache
+    for side in ("forward","inverse"):
+        card=cards["paper5-runs-"+side]
+        text=card["prefix"]
+        parts=text.splitlines()[1].strip().split()
+        assert list(map(len,parts))==list(range(8,0,-1))
+        word=[9]
+        for i in range(8,0,-1):
+            word.insert(parts[i-1].count("1"),i)
+        word=tuple(word)
+        def inverse(w):
+            return tuple(w.index(k)+1 for k in range(1,10))
+        inv=inverse(word)
+        assert ["".join(str(int(inv[i]>v))for v in inv[i+1:])for i in range(8)]==parts
+        assert "at most five strictly increasing" in text
+        assert ("current inverse word p" in text)==(side=="inverse")
+        def down(w):
+            return {i+1 for i in range(8) if w[i]>w[i+1]}
+        def change(w,i):
+            return w[:i-1]+(w[i],w[i-1])+w[i+1:]
+        def children(w,i):
+            return (change(w,i),inverse(change(inverse(w),i)))
+        @lru_cache(maxsize=None)
+        def closes(w,k):
+            if len(down(w if side=="forward" else inverse(w)))<=4:
+                return True
+            return k>0 and any(all(closes(x,k-1)for x in children(w,i))
+                               for i in down(w)&down(inverse(w)))
+        opts={int(re.fullmatch(r"Choose index (\d+)\.",v)[1]):t for t,v in card["options"].items()}
+        assert set(opts)=={2,4,7} and set(opts)|{5}==down(word)&down(inv)
+        assert set(children(word,4))==set(children(word,5))
+        costs={i:tuple(next(d for d in range(8) if closes(w,d))for w in children(word,i))
+               for i in sorted(opts)}
+        print("Bounded height at children",side,costs)
+        winners=[opts[i]for i,c in costs.items()if max(c)==min(map(max,costs.values()))]
+        assert winners==[card["gold"]]
+        closes.cache_clear()
+
+
+def allowance_audit(cards):
+    """Recheck the two public prediction games using bit sets, including the no-repeat rule."""
+    from functools import lru_cache
+    from itertools import combinations
+    labels="abcdef"
+    letters={c:1<<i for i,c in enumerate(labels)}
+    mask=lambda xs:sum(letters[c] for c in xs)
+    text=lambda m:"".join(c for c in labels if letters[c]&m)
+    triples=[mask(g) for g in combinations(labels,3)]
+    flags={m:1<<j for j,m in enumerate(triples)}
+    charge={(t,u):sum(1<<(letters[u]+letters[c]) for c in text(t) if c!=u)
+            for t in triples for u in text(t)}
+    near={t:[u for u in triples if bin(u&t).count("1")==2]for t in triples}
+    first=mask("abc")
+    blocked=flags[mask("adf")]|flags[mask("bef")]
+    used=charge[mask("adf"),"f"]|charge[mask("bef"),"f"]
+    def run(ban,prior,horizon,report=False,initial=used):
+        @lru_cache(None)
+        def win(t,seen,one,two,i):
+            feasible=""
+            for c in text(t):
+                hit=charge[t,c]
+                if hit&two:
+                    continue
+                if i==horizon or all(win(z,seen|flags[z],one|hit,two|(one&hit),i+1)
+                       for z in near[t] if not (seen&flags[z])
+                       and (i<2 or not z&ban)):
+                    feasible+=c
+            return feasible
+        head=(first,prior|flags[first],initial,0,1)
+        choices=win(*head)
+        def next_state(state,action,next_input):
+            t,seen,one,two,i=state
+            z=mask(next_input)
+            hit=charge[t,action]
+            assert not two&hit and not seen&flags[z] and z in near[t]
+            assert i<2 or not (z&ban)
+            return z,seen|flags[z],one|hit,two|(one&hit),i+1
+        if report:
+            for c in "abc":
+                reply={text(t):win(*next_state(head,c,text(t))) for t in triples
+                       if t in near[first] and not flags[t]&prior}
+                print("Second replies",text(ban),c,reply)
+            current=head
+            moves=[]
+            for s in ("ace","aef","abe",None) if ban==letters['d'] else ("bcd","bdf","abd",None):
+                answers=win(*current)
+                moves.append((text(current[0]),answers))
+                if s:
+                    assert len(answers)==1
+                    current=next_state(current,answers,s)
+            print("History-dependent responses",moves)
+        win.cache_clear()
+        return choices
+    for i,c in enumerate("de"):
+        card=cards["lean5-addition-errors-"+"ab"[i]]
+        body=card["prefix"]
+        assert body.startswith("From the third new test onwards, presented triples must omit "+c+".")
+        assert all(k in body for k in ("adf predicted f","bef predicted f","at most six new tests",
+            "No input may repeat","exactly two letters in common","more than two errors"))
+        result=[run(letters[c],blocked,n,n==6)for n in (5,6,7)]
+        print(c,"valid opening letters at horizons 5 to 7",result,"ablation at 6",
+              {k:run(letters[c],m,6) for k,m in [("permit both",0),("forbid only adf",flags[mask("adf")]),
+                                               ("forbid only bef",flags[mask("bef")])]},
+              "prior errors cleared",repr(run(letters[c],blocked,6,initial=0)))
+        assert result[1] and card['options'][card['gold']]=="Predict "+result[1]+"."
+    print("No late restriction",repr(run(0,blocked,6)))
+
+
+def orientation_profile(rows,oriented):
+    """Count all single-factor classifications and separate order changes from condition-invariant choices."""
+    ref={r["id"]:r for r in rows}
+    def group(axis,key):
+        groups=defaultdict(list)
+        for uid,r in oriented[0].items():
+            mate=ref[r["paired_with"]]
+            if axis and r["axis"]!=axis:
+                continue
+            groups[key(r,mate)].append(uid)
+        return sorted(groups.items())
+    def both(u):
+        return tuple(t[u]["category"] for t in oriented)
+    print("Paired response types by model. Columns four fixed third reversed other unsteady invalid")
+    for title,parts in [
+        ("axis",group(None,lambda r,s:r["axis"])),
+        ("P: agreed role on both conditions",group("P",lambda r,s:
+            r["route"] if r.get("route") and r.get("route")==s.get("route") else "?")),
+        ("P: split",group("P",lambda r,s:r["split"])),
+        ("P: origin",group("P",lambda r,s:r.get("first") or ("5.0"if r.get("v5")else "5.1")))]:
+        for label,ids in parts:
+            diag=[]
+            for t in oriented:
+                c=Counter(t[u]["category"] for u in ids)
+                counts=[c[k] for k in ("four","fixed","third","reversed","other","unsteady","invalid")]
+                require(sum(counts)==len(ids),"Unknown paired type")
+                diag.append(counts)
+            print("Paired categories",title,label,len(ids),diag,
+                  "both four",sum(both(u)==("four","four")for u in ids),
+                  "each invariant (actions may differ)",sum(all(k in ("fixed","third")for k in both(u))for u in ids))
+
+
 def response_shift(rows,cards,answers,bootstrap=False):
     """Conditional contrast with an order change on both sides of the comparison.
 
@@ -1115,6 +1258,7 @@ def response_shift(rows,cards,answers,bootstrap=False):
     oriented=[{r["id"]:r for r in it.orientation(rows,cards,answers[m]) if r["single_factor"]}
               for m in MODELS]
     require(oriented[0].keys()==oriented[1].keys(),"Pair coverage differs")
+    orientation_profile(rows,oriented)
     observations=[]
     excluded=Counter()
     for u,r in oriented[0].items():
@@ -1150,6 +1294,12 @@ def response_shift(rows,cards,answers,bootstrap=False):
                 ci.append(it.fr.boot(block,{r["id"]:r["stats"][i]for r in block})[1:])
         print("Condition shift",k,len(block),avg,"intervals excess by model, differences",ci)
     line("all",observations)
+    roles={r["id"]:r.get("route") for r in rows}
+    def shared_role(r):
+        label=roles[r["id"]]
+        return label if label and roles[r["paired_with"]]==label else "?"
+    for role,g in sorted(it.fr.partition([r for r in observations if r["axis"]=="P"],shared_role).items()):
+        line("P route "+role,g)
     for k in ("axis","source","split"):
         for name,g in sorted(it.fr.partition(observations,lambda r:r[k]).items()):
             line(name,g)
@@ -1484,6 +1634,9 @@ def report(lock,questions,current,detail=False,bootstrap=False):
         prior_rivals(rows,data)
         order_evidence(rows,data,bootstrap)
         response_shift(rows,cards,data,bootstrap)
+        if lock['edition']=='5.2':
+            allowance_audit(cards)
+            descent_audit(cards)
     a,b=[current[m]["answers"]for m in MODELS]
     print("Model comparison: n, pass both, only 5.6, only 6, neither, difference in percentage points")
     for label,g in groups_for(rows,False):
@@ -1826,7 +1979,9 @@ def main():
         joint_actions(lock["items"],data,a.bootstrap)
         prior_rivals(lock["items"],data)
         order_evidence(list(base_rows(lock,questions).values()),data,a.bootstrap)
-        response_shift(lock["items"],{q["id"]:q for q in questions},data,a.bootstrap)
+        annotated=base_rows(lock,questions)
+        impact=[dict(r,route=annotated[r["id"]]["route"],first=annotated[r["id"]]["first"])for r in lock["items"]]
+        response_shift(impact,{q["id"]:q for q in questions},data,a.bootstrap)
         return
     state(a.version,a.source_cache,a.exhaustive,a.reselect,a.detail,a.bootstrap,a.require_ready,a.complete)
 

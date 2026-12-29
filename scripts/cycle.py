@@ -1311,8 +1311,13 @@ def state(version,cache=None,exhaustive=False,reselect=False,detail=False,
                 if verbose:
                     print("Eligible pool",len(rows),targets(rows))
             return log,parent,questions,sources,verified,extra
+        # Review-only inspection of an open draft may overlap its parent's two delta runs.
+        # Choosing or reconstructing any child always requires both parent ledgers in full.
+        reviewing_child=(n+1==last and not (locked or ready or complete))
         parent,questions,sources=validate_release(log,parent,questions,sources,verified,extra,seen,
-               complete or n<last,reselect,detail,bootstrap,verbose and n==last)
+               complete or (n<last and not reviewing_child),reselect,detail,bootstrap,verbose and n==last)
+        if reviewing_child and verbose:
+            print("Draft inspection only. Parent responses on file", {m:len(t) for m,t in sources.items()})
     return parent,questions,sources,seen
 
 

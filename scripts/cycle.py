@@ -1651,7 +1651,7 @@ def check_drafts(cache=None):
     data=obj(path_for("5.4")/"drafts.json")
     require(data["status"]=="unreviewed" and data["before_screens"] and
             data["digest"]==signature({k:v for k,v in data.items()if k!="digest"})==
-            "f5dd9e6800d14310c5e8a56e5f2cbd7f06d96192cfa4d5c0b1a2c5abdc8b4465","Draft checksum")
+            "3a663522c81c8fa85bbee2b7f1004901b0aa174524c66aa3c23847e279ff339b","Draft checksum")
     keys,names=historical()
     for edition in ("5.2","5.3"):
         log=obj(path_for(edition)/"iteration.json")
@@ -1663,6 +1663,9 @@ def check_drafts(cache=None):
                 keys.add(it.family_key(a))
     require(signature([(g["name"],g["fingerprint"])for g in log["cohorts"]])==data["previous_groups"],
             "Different 5.3 cohorts")
+    prev=data["earlier"]
+    require(prev["digest"]=="f5dd9e6800d14310c5e8a56e5f2cbd7f06d96192cfa4d5c0b1a2c5abdc8b4465"
+            and signature(data["families"][:prev["family_count"]])==prev["items"],"Original reserve items")
     scan=data["similarity"]
     require(digest(json.dumps(data["families"],ensure_ascii=False,separators=(",",":")))==scan["items"]
             and not any(t["hits"] for t in scan["result"].values()),"Saved comparison record")

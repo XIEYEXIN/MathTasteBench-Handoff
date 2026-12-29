@@ -7696,4 +7696,36 @@ def check_draft(spec):
                 result+=keys[min(lengths,key=lengths.get)]
             return result
         return check(spec)
+    if spec["name"]=="mirrorheight":
+        def check(a):
+            """Compute the circumcenter from the perpendicular bisector using the squared height."""
+            from fractions import Fraction as F
+            from math import gcd
+            from collections import Counter
+            import re
+            if 'history'in a:
+                text=' '.join(a['history'])
+                assert "a ≤ 20" in text and "h² = 4ab" in text and "toward the longer base" in text
+            pars={k:F(re.search(r"t = (\d+/\d+)",v)[1]) for k,v in a['options'].items()}
+            ans=""
+            for clue in a['opening']:
+                odd=int('odd' in clue)
+                assert odd+int('even'in clue)==1
+                shapes=[(u,v)for u in range(2,21)for v in range(1,u)if u%2==odd and gcd(u,v)==1]
+                good=[]
+                for k,t in pars.items():
+                    def radius(pair):
+                        u,v=pair
+                        H=4*u*v
+                        I=F(v*v+H-u*u,2*H)
+                        M=F(1,2)-t
+                        return abs(I-M)
+                    values=Counter(map(radius,shapes))
+                    assert all(n<=2 for n in values.values())
+                    if len(values)==len(shapes):good.append(k)
+                    else:assert len(values)==len(shapes)-1
+                assert len(good)==1
+                ans+=good[0]
+            return ans
+        return check(spec)
     raise ValueError("Unknown draft")

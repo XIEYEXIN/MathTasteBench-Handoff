@@ -935,6 +935,72 @@ def compare_runs(rows,questions,result,verified,bootstrap=False):
     print("Fresh reason sample",sorted(r["number"] for r in groups["new-holdout"]))
 
 
+def common_mix(rows,data,fields,bootstrap=False):
+    """Compare different questions in the same release with the same cell weights.
+
+    Cells are fixed at observed new-question frequencies. Within each cohort an
+    independent positive multiplier per source problem keeps all siblings together.
+    Sparse or missing matches are shown, never extrapolated from another cell.
+    """
+    def cell(r):
+        return tuple(fr.bucket(r["chars"]) if k=="length" else r[k] for k in fields)
+    newer=[r for r in rows if not r["v5"]]
+    old=fr.partition([r for r in rows if r["v5"]],cell)
+    new=fr.partition(newer,cell)
+    keys=sorted(new.keys() & old.keys())
+    counts={k:len(new[k]) for k in keys}
+    n=sum(counts.values())
+    omit=len(newer)-n
+    require(n,"No common cells")
+    def avg(g):
+        return sum(fr.both(data[r["id"]]) for r in g)/len(g)
+    a,b=[sum(counts[k]*avg(g[k]) for k in keys)/n for g in (new,old)]
+    print("Matched margins",fields,"supported",n,"excluded",omit,"new vs retained",
+          round(100*a,3),round(100*b,3),"gap pp",round(100*(a-b),3))
+    if bootstrap:
+        import random
+        rng=random.Random(20261229)
+        processed=[]
+        mothers={}
+        for k in keys:
+            pair=[]
+            for g in (new[k],old[k]):
+                pair.append([(mothers.setdefault(fr.cluster(r),len(mothers)),
+                              int(fr.both(data[r["id"]]))) for r in g])
+            processed.append((counts[k],*pair))
+        diffs=[]
+        for _ in range(10000):
+            w=[rng.expovariate(1) for _ in mothers]
+            def weighted(g):
+                return sum(w[u] for u,z in g if z)/sum(w[u] for u,_ in g)
+            diffs.append(100*sum(c*(weighted(s)-weighted(t)) for c,s,t in processed)/n)
+        diffs.sort()
+        print("Cluster multiplier interval, fixed mix",round(diffs[249],3),round(diffs[9749],3))
+
+
+def controlled(rows,answers,bootstrap=False):
+    """Descriptive comparison unit: a correct pair of terminal answers."""
+    if any(len(answers.get(r["id"],{}))!=2 for r in rows):
+        return
+    first=["source","primary","width"]
+    common_mix(rows,answers,first,bootstrap)
+    common_mix(rows,answers,first+["length"],bootstrap)
+    for key in ("source","width","primary","split"):
+        partition=fr.partition(rows,lambda r:r[key])
+        for k,part in sorted(partition.items()):
+            g=pair_counts(part,answers)
+            print("Order",k,*(g[m] for m in ("n","both","original","rotated","changed",
+                                               "same_wrong","same_rival","invalid")))
+    for label,predicate in (
+        ("all",lambda r:True),("mixed",lambda r:bool(r["secondary"])),
+        ("single",lambda r:not r["secondary"]),("flip",lambda r:r["single_factor"]),
+        ("distant",lambda r:(r["distance"] or 0)>=1000),
+        ("more than 10k",lambda r:r["chars"]>=10000)):
+        g=[r for r in rows if predicate(r)]
+        p=pair_counts(g,answers)
+        print(label,"n/both/one/neither",*[p[k] for k in ("n","both","one","neither")])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source-cache", type=Path)
@@ -969,6 +1035,7 @@ def main():
         release(lock,questions,result,args.detail,args.bootstrap)
         if args.detail:
             compare_runs(lock["items"],questions,result,verified,args.bootstrap)
+            controlled(lock["items"],result["answers"],args.bootstrap)
     elif args.preflight:
         questions = f.read(f.D / "candidate.json")
         require(len(questions) == 600, "Previous candidate")

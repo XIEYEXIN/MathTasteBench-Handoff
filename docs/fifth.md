@@ -841,3 +841,41 @@ python -X utf8 scripts/iteration.py --lock --preflight --reselect
 [锁题后原始回答](../outputs/v5_1/responses.jsonl)按输入编号归档。每行含清单项、CLI 最终消息、还原映射、判分、使用量和指纹，传输失败保留在同一行。运行期间可缺号，未收齐两个顺序的题不进入当前双对分母。一次接收为一条新记录。读取旧文件只为校验和续跑，不重新请求已归档的有效传输。
 
 新增题另按决定选项的主要步骤描述。R 为变换作用、几何关系和信息损失。C 分离散配置和代数或几何相容性。B 分定量界和逻辑蕴涵。P 分信息逐步披露、对手应答和证明分支。具体母题清单在 `JUDGMENTS`，只作二级描述。边界例子仍按复核主类计分。对照单元最小仅两对，避免将组间差距当作稳定难度排序。
+
+### 外测预检和次序
+
+库内全测完成后才对外部原题发起 Luna 请求。复用[上轮来源、授权记录和评分器](#外测抽样与排重)及相同语料版本。以 [iteration_external.py](../scripts/iteration_external.py) 重建任务清单，重建时逐一核验前期 15 对和新 50 对的近邻记录。上轮的 Sol 答卷只作比较。预检不会计为 Luna 作答。
+
+- 对候选原题跑本地评分正反例，MATH‑500 500/500、MathConstruct 72/72、MATH-Perturb 321/321、Minerva 有可核验答案的子集 104/104 均通过。Minerva 只扩展数学部分，天文题限于原先的对照样本。GraphPattern 复算全部同构组及非法映射的拒绝结果。
+- **人工复核近邻。** ProcessBench 的 math-661 与 Leanstral FATE-M_108 仅因公式通道相似度 0.71721 命中。前者问两颗骰子点数和的奇偶性，后者是用给定换位分解置换，重复的连续数字造成匹配。math-661 没有其他边。保留该题以完整覆盖 MATH 划分，跨任务对照仍剔除。其余历史命中和此前的校准、排除记录全部沿用。按早期对照组优先、后续整集次之的顺序，每一连通分量只取一个母题进入对照，保留该母题的全部指定变式。
+- **Lean 环境。** 初筛后有 142 条 miniF2F 目标可供预检。按固定的 6 个导入和 Lean 4.29.0-rc6，先单独编译目标命题，再按每组不超过 36 条用原声明检查，均定位到相同 18 条不支持的声明，包括 8 条类型类实例缺失、9 条常量缺失、1 条类型不匹配。预检只用空起步识别声明错误，不计闭合。排除后再按题族选入。正式编译仍逐项限 120 秒，保留公理检查和原报错。
+- **扩展顺序。** 先完成 11 个任务各一例，再补齐上轮的 101 个共同输入。随后优先补 MATH‑500、GraphPattern 的同构映射、通过检查的 MathConstruct 和 ChainSearch 中途状态。继续扩数学、自然语言证明与 Lean，争取补齐 ProcessBench 的 MATH 子集，再按余量追加变式、评分与形式化题。所有次数按独立输入计。已提交的共同输入直接并入对应分母，不重复请求。实际覆盖数只按真实答卷公布。
+
+### 同版对照的计算方法
+
+同一模型、提示词和独立会话协议下，对新旧题作描述性比较。先按来源、主维、选项数分层，以新题的格数为权重对两组分别取平均，106 道换入题都有旧题可对照。再加前缀长度档，保留两边均有题的格子，能覆盖新题中的 96 道。后者同时报告未覆盖数。两种结果均检查，避免直接把开发筛选效果或长度差当作数学难度变化。
+
+全库双序通过率按母题抽样 10,000 次，母题的全部题目一起进出样本。固定分层权重的组间差额另用 10,000 组独立指数权重，种子 20261229，同一母题内共享权重，保留每个格子的题量占比。区间为 2.5% 和 97.5% 分位，格内只有一个母题时无法估计格内差异。区间描述题目抽样波动，不含模型重复解码、标签系统误差和模型参与筛选的偏差。
+
+### 本轮改编题源
+
+本轮两批共 50 个新母题。原始条目号、作者或数据来源、切点、改编事实和校验值见 [iteration.json 的 cohorts](../outputs/v5_1/iteration.json)。AoPS 材料来自 [NVIDIA Nemotron-Math-Proofs-v3-SFT](https://huggingface.co/datasets/nvidia/Nemotron-Math-Proofs-v3-SFT/tree/bdfde42d2d75c5f8fcc3e295bc150b15b42eaf17)，记录标注 CC BY 4.0。Lean 取自 [Goedel-Prover-V3-train 的迭代轨迹](https://huggingface.co/datasets/PrincetonPLI/Goedel-Prover-V3-train/blob/2205e193110016515f81a5a799e2526910159add/ATTRIBUTION.md)，改编按原署名与相同的 CC BY-SA 4.0 条款保留。HLE 使用 [HLE-Verified](https://huggingface.co/datasets/skylenage-ai/HLE-Verified) 中对应记录，保留原作者信息。
+
+论文只用局部数学材料，登记的推理状态经过重建或改编，不能视作对原作者真实试错过程的观察。可按母题名核对具体版本。
+
+|第一批|第二批|
+|---|---|
+|[rings](https://arxiv.org/abs/2412.05389v1)|[branching](https://arxiv.org/abs/2003.08782v1)|
+|[observation](https://arxiv.org/abs/1508.01570v3)|[paint](https://arxiv.org/abs/1612.04702v3)|
+|[uppermom](https://arxiv.org/abs/1808.09462v4)|[lineforms](https://arxiv.org/abs/1807.09604v4)|
+|[accounts](https://arxiv.org/abs/2503.03766v1)|[charges](https://arxiv.org/abs/1101.2532v3)|
+|[silhouette](https://arxiv.org/abs/1006.4449v1)|[conemap](https://arxiv.org/abs/2507.11013v1)|
+|[cargo](https://arxiv.org/abs/1801.07808v1)|[treeshapes](https://arxiv.org/abs/1702.06474v2)|
+
+### 全测断点
+
+所有定量结论以完整锁题批次为准。每份答案有唯一请求编号，包含模型返回的用量。账户快照为共享周窗口，包含主会话、出题和审题等并行开销，不能逐项归因。07:17 UTC 记录已用 18%，07:47 UTC 为 20%。每批先保存本机原始回执，再校验并归档。断点时若缺号，先核对本机 s51-release 的 raw 目录。
+
+|已收齐的前若干批|题数|双对|单序对|双错|无效作答次数|
+|---:|---:|---:|---:|---:|---:|
+|1|50|19|15|16|0|

@@ -861,6 +861,80 @@ def surface(rows,questions):
         print(group,len(subset),[sum(t) for t in zip(*(tests[r["id"]] for r in subset))])
 
 
+# Secondary descriptive groups for 5.1 additions only. They do not vote on the primary axis.
+JUDGMENTS = {
+    "R/orbit": "wallpaper filters modes quintics signfields orbitkeys rings",
+    "R/geometry": "arcscale squarepasses quarterturn pedal weave conemap",
+    "R/loss": "sheets prior observation",
+    "C/discrete": "bundles tiles queens balances chains silhouette",
+    "C/algebra": "readings eighttangents balance envelopes mirror facets",
+    "B/threshold": "cyclicloss threegaps green gap slope lineforms uppermom",
+    "B/implication": "factorialgap banks charging rigidity multiplicity accounts",
+    "P/feedback": "momentpath quotienttree bracket ladder polarize cyclecuts residuerays",
+    "P/replies": "replies orchard paint",
+    "P/branching": "oddbranches branching",
+}
+
+
+def group51(r):
+    if r["v5"]:
+        return "retained"
+    if r["origin"]=="early":
+        return "early"
+    return "new-dev" if r["split"]=="development" else "new-holdout"
+
+
+def taxonomy(rows):
+    bins=defaultdict(list)
+    assignments={k:label for label,ts in JUDGMENTS.items() for k in ts.split()}
+    counts=Counter(r["template"] for r in rows if not r["v5"])
+    require(len(assignments)==sum(len(t.split()) for t in JUDGMENTS.values()) and
+            counts==Counter({k:2 for k in assignments}),"Secondary breakdown")
+    for r in rows:
+        if r["v5"]:
+            continue
+        label=assignments[r["template"]]
+        require(label[0]==r["primary"],"Secondary and primary mismatch")
+        bins[label].append(r)
+    return bins
+
+
+def compare_runs(rows,questions,result,verified,bootstrap=False):
+    """Cross-session calibration on identical dev prompts. Never mix into release scores."""
+    answers=result["answers"]
+    cards={q["id"]:q for q in questions}
+    groups=fr.partition(rows,group51)
+    require({k:len(g) for k,g in groups.items()}==
+            {"retained":494,"early":22,"new-dev":58,"new-holdout":26},"Origin split")
+    mechanisms=taxonomy(rows)
+    if result["missing"]:
+        return
+    for key,g in [*sorted(groups.items()),*sorted(mechanisms.items())]:
+        print(key,dict(pair_counts(g,answers)),dict(contrast(g,cards,answers)))
+    dev=groups["new-dev"]
+    before={r["id"]:verified[2][r["id"],"full"] for r in dev}
+    changes=Counter()
+    shift={}
+    for r in dev:
+        u=r["id"]
+        require("".join(before[u][o]["restored"] or "-" for o in ORDERS)==r["screen"],u)
+        x,y=[sum(t[o]["correct"] for o in ORDERS) for t in (before[u],answers[u])]
+        changes[x,y]+=1
+        shift[u]=int(y==2)-int(x==2)
+    print("Dev repeat, rows before and cols after both/one/neither",
+          [[changes[x,y] for y in (2,1,0)] for x in (2,1,0)])
+    print("Matched release minus dev",sum(shift.values()),"/",len(dev),
+          "initial",dict(pair_counts(dev,before)))
+    if bootstrap:
+        print("Matched difference (pp)",fr.boot(dev,shift))
+    for name,sub in fr.partition(rows,lambda r:r["primary"]).items():
+        by_mix=fr.partition(sub,lambda r:r["secondary"] or "-")
+        for second,g in sorted(by_mix.items()):
+            stat=pair_counts(g,answers)
+            print("Tags",name,second,stat["both"],len(g))
+    print("Fresh reason sample",sorted(r["number"] for r in groups["new-holdout"]))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source-cache", type=Path)
@@ -893,6 +967,8 @@ def main():
                 v.check_cli(q)
         result=check_results(lock,questions,verified[-1],f.read(ANSWERS),args.complete)
         release(lock,questions,result,args.detail,args.bootstrap)
+        if args.detail:
+            compare_runs(lock["items"],questions,result,verified,args.bootstrap)
     elif args.preflight:
         questions = f.read(f.D / "candidate.json")
         require(len(questions) == 600, "Previous candidate")

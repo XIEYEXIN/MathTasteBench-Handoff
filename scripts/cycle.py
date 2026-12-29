@@ -458,19 +458,374 @@ def annotations(log,verified,strict=False):
     return result,usage
 
 
-def scan(args):
+MODELS=(it.MODEL,it.SIX)
+REPLIES={it.MODEL:"responses.jsonl",it.SIX:"luna6.jsonl"}
+LOCKS={}
+
+
+def records_for(edition,model):
+    return path_for(edition)/REPLIES[model]
+
+
+def consume(records,seen):
+    for rec in records:
+        for raw in rec.get("failures",[])+([rec["reply"]] if rec.get("reply") else []):
+            agent=raw.get("agent")
+            if agent:
+                require(agent not in seen,"Shared session "+agent)
+                seen.add(agent)
+
+
+def initial(cache=None):
+    """Verify the first pair of full ledgers. An incomplete parent cannot donate replies."""
+    log=obj(it.TRIAL)
+    checked=it.verify(log,cache)
+    lock,questions=it.check_lock(log,checked)
+    used=set(checked[-1])
+    other=it.six_spec(lock,questions,used)
+    for d in obj(it.DIAGNOSTICS)["replies"]:
+        require(d["agent"] not in used,"Duplicate shape reviewer")
+        used.add(d["agent"])
+    consume(obj(it.DIAGNOSTICS)["aid"]["records"],used)
+    source={}
+    for meta in (lock,other):
+        model=meta["model"]
+        rows=read(records_for(lock["edition"],model))
+        it.check_results(meta,questions,used,rows,True)
+        consume(rows,used)
+        data={(r["job"]["id"],r["job"]["order"]):(lock["edition"],r)for r in rows}
+        materialized(meta,questions,data)
+        source[model]=data
+    return lock,questions,source,used
+
+
+def scope(log,verified,forms,parent,questions):
+    before=base_rows(parent,questions)
+    require(log["version"]!="5.1" and len(before)==600 and len(questions)==600 and
+            previous_name(log["version"])==parent["edition"],"Parent count or version")
+    cards={q["id"]:q for q in questions}
+    require(not cards.keys()&verified[0].keys(),"New card reuses a prior ID")
+    rows,catalog,panels=structural(log,verified,before,cards,forms)
+    for u,row in rows.items():
+        q=catalog[u]
+        require(q["id"]==u and signature(q)==row["card_sha256"] and
+                row["key"]==q["gold"] and row["rival"] in q["options"] and
+                row["key"]!=row["rival"] and row["width"]==len(q["options"]) and
+                row["chars"]==len(q["prefix"]) and len(row["visible_tokens"])==2 and
+                all(type(n)is int and 0<n<=196151 for n in row["visible_tokens"]),"Card "+u)
+        require(not row["paired_with"] or row["paired_with"] in rows,"Orphan "+u)
+    return rows,catalog,panels
+
+
+def limits(log):
+    picked=[r for r in log["decisions"]if r.get("study") in
+            ("initial structural targets","revised structural targets")]
+    require(picked and picked[0]["study"]=="initial structural targets","No predeclared structure")
+    for a,b in zip(picked,picked[1:]):
+        require(it.before(a["utc"],b["utc"]) and b.get("reason") and
+                b.get("study")=="revised structural targets","Undocumented relaxation")
+    require(all(it.before(picked[0]["utc"],r["reply"]["started"])
+                for b in log["batches"] for r in b["records"] if "reply" in r),
+            "Structural targets were not registered first")
+    return picked[-1]["bounds"]
+
+
+def names(edition):
+    return {it.MODEL:"s"+edition.replace(".","")+"-release",
+            it.SIX:"s"+edition.replace(".","")+"-luna6"}
+
+
+def planning(log,population,chosen):
+    rows,catalog,panels=population
+    edition=log["version"]
+    bounds=limits(log)
+    score=verify_choice(edition,rows,bounds,chosen)
+    pairs=arrange(edition,rows,chosen)
+    after=[catalog[v]for _,v in pairs]
+    added=[catalog[v]for u,v in pairs if u!=v]
+    spec=dict(study="incremental selection",changed=len(added),objective=score,
+              protocol=it.protocol_hash(),models=list(MODELS),batches=names(edition),
+              questions=it.f.challenge.fingerprint(after),pool=signature(rows),bounds=bounds)
+    return pairs,after,added,spec
+
+
+def model_spec(lock,model):
+    require(model in MODELS and model in lock["runs"],"Unregistered model")
+    return dict(lock,model=model,batch=lock["runs"][model]["batch"])
+
+
+def assemble(log,parent,questions,parents,population,chosen,stamp):
+    rows,catalog,panels=population
+    edition=log["version"]
+    prev=parent["edition"]
+    pairs,after,added,spec=planning(log,population,chosen)
+    decision,=(a for a in log["decisions"]if a.get("study")=="incremental selection")
+    require(added and log["questions"]==added and decision==dict(spec,utc=decision["utc"]) and
+            it.before(decision["utc"],stamp) and
+            all(it.before(z["started"],decision["utc"]) for z in
+                [rec["reply"] for b in log["batches"] for rec in b["records"]]+
+                [t for ev in log["reviews"] for t in ev["replies"]]),"Post-selection changes")
+    jobs=spec["batches"]
+    layout=None
+    runs={}
+    for m in MODELS:
+        # Same job order in both comparisons, separate sessions and archive names.
+        meta=dict(parent,model=m)
+        current=lineage(meta,questions,parents[m],after,edition,jobs[it.MODEL])
+        if layout is not None:
+            require(current==layout,"Models do not share exactly the same paired delta")
+        layout=current
+        require(all(it.before(r["reply"]["started"],stamp) for old,r in parents[m].values()),
+                "Inherited response postdates lock")
+        runs[m]=dict(batch=jobs[m],parent_archive=digest(records_for(prev,m)),
+                     file=REPLIES[m],parent_ledger=signature([
+                         [u,o,v,r["job"]["num"],r["sha256"]]for (u,o),(v,r)in sorted(parents[m].items())]))
+    require(len(layout["jobs"])==2*len(added),"Fresh runs")
+    materials=[dict(file="../v"+prev.replace(".","_")+"/candidate.json",count=600,
+                    sha256=log["parent_lock"]),
+               dict(file="iteration.json",count=len(added),
+                    sha256=digest(path_for(edition)/"iteration.json"),
+                    include_ids=[v for u,v in pairs if u!=v],replace_ids=[u for u,v in pairs if u!=v])]
+    selected=[dict(rows[v],number=i,replaces=(u if u!=v else None),weights=merits(rows[v]))
+              for i,(u,v) in enumerate(pairs,1)]
+    require({u for u,v in pairs if u==v}==set(layout["reuse"]),"Inheritance map")
+    return dict(edition=edition,status="locked candidate",count=600,question_files=materials,
+                fingerprint=spec["questions"],locked_utc=stamp,previous=log["parent_lock"],
+                objective=spec["objective"],bounds=spec["bounds"],items=selected,
+                excluded=[p for p in panels if not p["eligible"]],
+                omitted=[dict(id=u,weights=merits(r),origin=r["origin"])
+                         for u,r in rows.items()if u not in chosen],
+                metric="Both orders correct. Invalid final JSON is wrong. No length cutoff.",
+                comparator="No Sol threshold for Luna.",model=it.MODEL,effort=it.LEVEL,
+                prompt=it.MANIFEST,protocol_sha256=it.protocol_hash(),runs=runs,**layout)
+
+
+def review_profile(log,verified,annotated):
+    """Report only finished rating triples. Developer controls keep their own denominators."""
+    db,votes,answers,_,_,_=verified
+    cards={u:it.card(*entry) for u,entry in db.items()}
+    before,after,risks=Counter(),Counter(),Counter()
+    prereview,postreview=[],[]
+    open_score=Counter()
+    flow=Counter()
+    controls=[]
+    screened=[]
+    for g in log["cohorts"]:
+        for a in g["families"]:
+            ids=[it.card(a,i)["id"]for i in (0,1)]
+            if any(len(votes["blind",u])!=3 for u in ids):
+                continue
+            flow["blind"]+=1
+            for u in ids:
+                panel=votes["blind",u]
+                labels=[panel[k].get("primary") or "?" for k in it.RATERS]
+                prereview.append("".join(labels))
+                counts=Counter(labels)
+                common=next((k for k,n in counts.items()if n>=2 and k in it.f.AXES),"?")
+                before[a["intent"],common]+=1
+                choices=[panel[k].get("choice")for k in it.RATERS]
+                open_score[sum(x==cards[u]["gold"]for x in choices)]+=1
+            if any(len(votes["audit",u])!=3 for u in ids):
+                continue
+            h=it.v.adjudicate(a,votes)
+            flow["audited"]+=1
+            for r in h["rows"]:
+                postreview.append("".join(k or "?"for k in r["final"]))
+                after[a["intent"],r["primary"] or "?"]+=1
+                risks.update(k or "?"for k in r["risk"])
+            if not h["eligible"]:
+                flow["objection or incomplete agreement"]+=1
+                continue
+            if h["rows"][0]["primary"]!=a["intent"]:
+                flow["different primary"]+=1
+            else:
+                flow["accepted-"+a["split"]]+=1
+            if a["split"]!="development":
+                continue
+            for i,r in enumerate(h["rows"]):
+                row=dict(r,source=it.family_key(a)[0],paired_with=ids[1-i],template=a["name"])
+                screened.append(row)
+                if a.get("matched_control"):
+                    controls.append(row)
+    print("Families",dict(flow),"blind item vote counts matching key",dict(sorted(open_score.items())))
+    for label,matrix,values in (("blind",before,prereview),("audit",after,postreview)):
+        if not values:
+            continue
+        print(label,"matrix, intended by majority, columns R C B P ?",len(values))
+        for k in "RCBP":
+            print(k,[matrix[k,v]for v in "RCBP?"])
+        if len(values)>=2 and len(set("".join(values))&set("RCBP"))>=2:
+            print(label,"rating agreement",it.f.abilities.agreement(values))
+    print("Audit assessments",dict(risks))
+    if annotated:
+        print("Summary votes",dict(Counter(x[0]for x in annotated.values())),
+              "planning votes",dict(Counter(x[1]for x in annotated.values())))
+    full={r["id"]:answers.get((r["id"],"full"),{})for r in screened}
+    if not any(full.values()):
+        return
+    for field in ("primary","source"):
+        for k,g in sorted(it.fr.partition(screened,lambda r:r[field]).items()):
+            print("Dev",field,k,dict(it.pair_counts(g,full)),dict(it.contrast(g,cards,full)))
+    example={r["template"]for r in controls}
+    print("Registered controls eligible",sorted(example))
+    for key in ("full","short","trim","neutral"):
+        data={r["id"]:answers.get((r["id"],key),{})for r in controls}
+        matched=[r for r in controls if len(data[r["id"]])==len(full[r["id"]])==2]
+        n=stable=gains=losses=0
+        for r in matched:
+            u=r["id"]
+            for o in ORDERS:
+                x,y=full[u][o],data[u][o]
+                if not x["valid"] or not y["valid"]:
+                    continue
+                n+=1
+                stable+=x["restored"]==y["restored"]
+                gains+=int(y["correct"] and not x["correct"])
+                losses+=int(x["correct"] and not y["correct"])
+        print("Control",key,dict(it.pair_counts(matched,data)),dict(it.contrast(matched,cards,data)),
+              "valid orders, unchanged, gain, loss",n,stable,gains,losses)
+    masked=[answers.get((r["id"],"stem"),{}) for r in controls if r["id"].endswith("-0")]
+    require(all(t["correct"] is None for pair in masked for t in pair.values()),"Masked key leakage")
+    print("Control stem, no key. Complete, same valid answer",sum(len(x)==2 for x in masked),
+          sum(len(p)==2 and all(t["valid"]for t in p.values())and
+              len({t["restored"]for t in p.values()})==1 for p in masked))
+
+
+def groups_for(rows,detail):
+    segments={"dimension":lambda r:r["primary"],"source":lambda r:r["source"],
+              "first":lambda r:r["first"],"split":lambda r:r["split"],
+              "scope":lambda r:"retained" if r["prior_number"] else "new-"+r["split"]}
+    if detail:
+        segments.update(width=lambda r:r["width"],length=lambda r:it.fr.bucket(r["chars"]),
+            dependence=lambda r:(r["distance"] or 0)>=1000,
+            pairing=lambda r:"one-change" if r["single_factor"] else "other-pair" if r["paired_with"] else "single",
+            subject=lambda r:r["subject"],source_axis=lambda r:(r["source"],r["primary"]),
+            secondary=lambda r:r["primary"]+(r["secondary"]or"-"),
+            level=lambda r:r["level"],form=lambda r:r["route"] if r["primary"]=="P" else
+            ("summary" if r["summary"] else "other-R") if r["primary"]=="R" else "other")
+    yield "all",rows
+    for name,fn in segments.items():
+        for k,g in sorted(it.fr.partition(rows,fn).items(),key=lambda pair:str(pair[0])):
+            yield (name,k),g
+
+
+def report(lock,questions,current,detail=False,bootstrap=False):
+    """Separate counts by model. Only the new calls contribute to the new usage totals."""
+    rows=lock["items"]
+    cards={q["id"]:q for q in questions}
+    print("Structure",targets({r["id"]:r for r in rows}))
+    print("Edition",lock["edition"],"reused items",len(lock["reuse"]),"new prompts per model",len(lock["jobs"]))
+    # The earlier diagnostic routines take a Boolean inclusion flag with a legacy name.
+    relative=[dict(r,v5=bool(r["prior_number"])) for r in rows]
+    if detail:
+        it.coverage(relative)
+        it.surface(relative,questions)
+    for m in MODELS:
+        rr=current[m]
+        data=rr["answers"]
+        print(m,"delta usage",dict(rr["usage"]),"failed attempts",rr["failures"],
+              "missing",len(rr["missing"]),rr["missing"][:10])
+        print(m,"full pairs only",dict(it.pair_counts(rows,data)))
+        if rr["missing"]:
+            continue
+        require(len(data)==600 and all(set(d)==set(ORDERS)for d in data.values()),"Incomplete total")
+        print("Mother-weighted",it.fr.by_mother(rows,data))
+        if detail:
+            it.controlled(relative,data,bootstrap)
+        print("Group, n, both, one, neither, original, rotated, changed, invalid, same wrong, same rival")
+        for k,g in groups_for(rows,detail):
+            p=it.pair_counts(g,data)
+            print(k,*(p[a]for a in ("n","both","one","neither","original","rotated",
+                                    "changed","invalid","same_wrong","same_rival")))
+        focus=[r for r in rows if not r["prior_number"]]
+        for k,g in (("all",rows),("new",focus),("new heldout",[r for r in focus if r["split"]=="heldout"]),
+                    ("single-factor",[r for r in rows if r["single_factor"]]),
+                    ("distant",[r for r in rows if (r["distance"]or 0)>=1000])):
+            print(k,"pairs and joint success",dict(it.contrast(g,cards,data)))
+        for axis in it.f.AXES:
+            g=[r for r in focus if r["primary"]==axis]
+            print(axis,"new",dict(it.pair_counts(g,data)),dict(it.contrast(g,cards,data)))
+    if any(t["missing"]for t in current.values()):
+        return
+    a,b=[current[m]["answers"]for m in MODELS]
+    print("Model comparison: n, pass both, only 5.6, only 6, neither, difference in percentage points")
+    for label,g in groups_for(rows,False):
+        joint=Counter()
+        delta={}
+        for r in g:
+            u=r["id"]
+            z,w=int(it.fr.both(a[u])),int(it.fr.both(b[u]))
+            delta[u]=w-z
+            joint[z,w]+=1
+        intervals=it.fr.boot(g,delta) if bootstrap and len(it.fr.partition(g,it.fr.cluster))>=10 else ""
+        print(label,len(g),*(joint[p]for p in [(1,1),(1,0),(0,1),(0,0)]),
+              round(100*sum(delta.values())/len(g),3),intervals)
+
+
+def validate_release(log,parent,questions,records,verified,forms,seen,complete,reselect,detail,bootstrap,verbose):
+    edition=log["version"]
+    folder=path_for(edition)
+    dest=folder/"candidate.json"
+    require(edition in LOCKS and digest(dest)==LOCKS[edition],"Unknown or changed release")
+    lock=obj(dest)
+    population=scope(log,verified,forms,parent,questions)
+    chosen={r["id"] for r in lock["items"]}
+    if reselect:
+        require(solve(edition,population[0],limits(log))==chosen,"Reselection")
+    require(assemble(log,parent,questions,records,population,chosen,lock["locked_utc"])==lock,
+            "Reconstruction changed")
+    now=read(dest)
+    require(now==[population[1][r["id"]]for r in lock["items"]] and
+            it.f.challenge.fingerprint(now)==lock["fingerprint"],"Materialization")
+    updated={}
+    counts={}
+    for m in MODELS:
+        replies=read(records_for(edition,m))
+        updated[m],counts[m]=join_runs(model_spec(lock,m),now,records[m],replies,seen,complete)
+        consume(replies,seen)
+        if verbose and not counts[m]["missing"]:
+            print("Lineage",m)
+            composition(parent["items"],lock["items"],inherited(records[m]),
+                        counts[m]["answers"],edition,bootstrap)
+    if verbose:
+        report(lock,now,counts,detail,bootstrap)
+    return lock,now,updated
+
+
+def state(version,cache=None,exhaustive=False,reselect=False,detail=False,
+          bootstrap=False,ready=False,complete=False,verbose=True):
+    previous_name(version)
+    last=int(version.split(".")[1])
+    locked=(path_for(version)/"candidate.json").exists()
+    require(locked or not complete,"Release missing")
     identity=historical()
-    seen=set()
-    for n in range(2,int(args.version.split(".")[1])+1):
+    prior=last>2 or locked or ready
+    if prior:
+        parent,questions,sources,seen=initial(cache)
+    else:
+        parent=questions=sources=None
+        seen=set()
+    for n in range(2,last+1):
         edition="5."+str(n)
         log=obj(path_for(edition)/"iteration.json")
         require(log["version"]==edition,"Version in ledger")
-        strict=args.require_ready or edition!=args.version
-        verified=validate_iteration(log,identity,seen,args.source_cache,strict,args.exhaustive)
+        strict=ready or n<last or locked
+        verified=validate_iteration(log,identity,seen,cache,strict,exhaustive)
         extra,cost=annotations(log,verified,strict)
-        print(edition,"source families",len(verified[0])//2,"independent shape ratings",len(extra),dict(cost))
-        it.results(log,verified,args.detail)
-    return verified
+        if verbose and n==last:
+            print(edition,"source families",len(verified[0])//2,"independent shape ratings",len(extra),dict(cost))
+            it.results(log,verified,detail)
+            if detail:
+                review_profile(log,verified,extra)
+        if n==last and not locked:
+            if ready:
+                rows,_,_=scope(log,verified,extra,parent,questions)
+                if verbose:
+                    print("Eligible pool",len(rows),targets(rows))
+            return log,parent,questions,sources,verified,extra
+        parent,questions,sources=validate_release(log,parent,questions,sources,verified,extra,seen,
+               complete or n<last,reselect,detail,bootstrap,verbose and n==last)
+    return parent,questions,sources,seen
 
 
 def main():
@@ -478,11 +833,13 @@ def main():
     parser.add_argument("--version",default="5.2")
     parser.add_argument("--source-cache",type=Path)
     parser.add_argument("--require-ready",action="store_true",help="Require all registered review and development calls")
-    parser.add_argument("--exhaustive",action="store_true",help="Swap conditions and permute the options in each independent checker")
+    parser.add_argument("--complete",action="store_true",help="Require all new answers and both assembled model scores")
+    parser.add_argument("--exhaustive",action="store_true",help="Check each option permutation and swap both early conditions")
     parser.add_argument("--detail",action="store_true")
-    args=parser.parse_args()
-    previous_name(args.version)
-    scan(args)
+    parser.add_argument("--bootstrap",action="store_true",help="Resample by problem family")
+    parser.add_argument("--reselect",action="store_true",help="Run the integer selection again")
+    a=parser.parse_args()
+    state(a.version,a.source_cache,a.exhaustive,a.reselect,a.detail,a.bootstrap,a.require_ready,a.complete)
 
 
 if __name__=="__main__":

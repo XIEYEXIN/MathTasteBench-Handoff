@@ -903,6 +903,74 @@ def review_profile(log,verified,annotated):
               len({t["restored"]for t in p.values()})==1 for p in masked))
 
 
+def response_shift(rows,cards,answers,bootstrap=False):
+    """Conditional contrast with an order change on both sides of the comparison.
+
+    A,B are the two conditions. Each margin compares the rate of action changes
+    across conditions with the rate under a fixed condition. Both comparisons
+    reverse the display order. A stable switch receives +1 even if reversed.
+    Net target preference separately tests the direction against the two keys.
+    """
+    def effect(x,y):
+        a,b=x
+        c,d=y
+        stable=((a!=b)+(c!=d))/2
+        across=((a!=d)+(c!=b))/2
+        return stable,across,across-stable
+    require(effect("aa","bb")==effect("bb","aa")== (0,1,1)
+            and effect("ab","ab")== (1,1,0)
+            and effect("ab","ba")== (1,0,-1)
+            and effect("aa","ab")== (.5,.5,0),"Change contrast algebra")
+    oriented=[{r["id"]:r for r in it.orientation(rows,cards,answers[m]) if r["single_factor"]}
+              for m in MODELS]
+    require(oriented[0].keys()==oriented[1].keys(),"Pair coverage differs")
+    observations=[]
+    excluded=Counter()
+    for u,r in oriented[0].items():
+        v=r["paired_with"]
+        a,b=cards[u],cards[v]
+        if list(a["options"].items())!=list(b["options"].items()):
+            excluded["letter map"]+=1
+            continue
+        if a["problem"]!=b["problem"]:
+            excluded["stem"]+=1
+            continue
+        if any(data[u]["margin"] is None for data in oriented):
+            excluded["invalid"]+=1
+            continue
+        values=[]
+        for m,data in zip(MODELS,oriented):
+            x,y=[[answers[m][key][o]["restored"] for o in ORDERS] for key in (u,v)]
+            same,across,extra=effect(x,y)
+            require(all(t in a["options"] for t in x+y),"Unknown semantic action")
+            require(data[u]["category"] not in ("four","reversed") or extra==1,"Stable flip missing")
+            values.extend([same,across,extra,data[u]["margin"]])
+        observations.append(dict(r,stats=values+[values[6]-values[2],values[7]-values[3]]))
+    print("Condition contrast, same stem and menu, clean single-factor pairs",len(observations),
+          "out of",len(oriented[0]),"excluded",dict(excluded))
+    print("5.6 then 6 in percent: changed within, changed across, excess, net target. "
+          "Then 6 minus 5.6 for excess and net target. Both comparisons cross orders.")
+    def line(k,block):
+        if not block:return
+        avg=[round(100*sum(z)/len(block),3)for z in zip(*(r["stats"] for r in block))]
+        ci=[]
+        if bootstrap and len(it.fr.partition(block,it.fr.cluster))>=10:
+            for i in (2,6,8,9):
+                ci.append(it.fr.boot(block,{r["id"]:r["stats"][i]for r in block})[1:])
+        print("Condition shift",k,len(block),avg,"intervals excess by model, differences",ci)
+    line("all",observations)
+    for k in ("axis","source","split"):
+        for name,g in sorted(it.fr.partition(observations,lambda r:r[k]).items()):
+            line(name,g)
+    if rows and "prior_number" in rows[0]:
+        fresh=[r for r in observations if not r["prior_number"]]
+    else:
+        fresh=[r for r in observations if not r["v5"]]
+    line("new",fresh)
+    for name,g in sorted(it.fr.partition(fresh,lambda r:r["split"]).items()):
+        line("new "+name,g)
+
+
 def order_evidence(rows,answers,bootstrap=False):
     """How much can bad formatting change, and do both models pass the same cases?"""
     def flags(r,m):
@@ -1116,6 +1184,7 @@ def report(lock,questions,current,detail=False,bootstrap=False):
         joint_actions(rows,data,bootstrap)
         prior_rivals(rows,data)
         order_evidence(rows,data,bootstrap)
+        response_shift(rows,cards,data,bootstrap)
     a,b=[current[m]["answers"]for m in MODELS]
     print("Model comparison: n, pass both, only 5.6, only 6, neither, difference in percentage points")
     for label,g in groups_for(rows,False):
@@ -1254,6 +1323,7 @@ def main():
         joint_actions(lock["items"],data,a.bootstrap)
         prior_rivals(lock["items"],data)
         order_evidence(list(base_rows(lock,questions).values()),data,a.bootstrap)
+        response_shift(lock["items"],{q["id"]:q for q in questions},data,a.bootstrap)
         return
     state(a.version,a.source_cache,a.exhaustive,a.reselect,a.detail,a.bootstrap,a.require_ready,a.complete)
 

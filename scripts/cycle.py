@@ -1345,6 +1345,42 @@ def observed_blocks(last,cache=None):
     return subset,[refs[r["id"]]for r in subset],out
 
 
+def external_contrast(lock,records,bootstrap=False):
+    """Apply the unchanged 5.1 mapping to a complete internal release. No external calls."""
+    import iteration_external as ext
+    rows=lock["items"]
+    require(len(rows)==600,"Complete internal selection needed")
+    available={}
+    called=set()
+    for model in MODELS:
+        require(len(records[model])==1200,"Complete internal result needed for both models")
+        for _,rec in records[model].values():
+            called.add(rec["reply"]["agent"])
+    for model in MODELS:
+        spec,base,_=ext.load_study(None,model==it.SIX)
+        require(spec["model"]==model and spec["effort"]==it.LEVEL,"External model mismatch")
+        outside=read(ext.archive_for(spec))
+        require(not any(t.get("agent") in called for row in outside for t in
+                        row.get("failures",[])+([row["reply"]] if "reply" in row else [])),
+                "Internal and external sessions overlap")
+        checked=ext.checked(spec,base,outside)
+        ready={k for k,b in ext.completed(spec,base,checked).items() if not b["missing"]}
+        ids={j["id"] for k,b in ext.batches(spec).items() if k in ready for j in b}
+        usable={k:v for k,v in checked.items() if k[2] in ids}
+        print("Frozen external mapping",lock["edition"],model,"complete panels",sorted(ready))
+        require("pilot" in ready,"Pilot has not finished")
+        ext.gaps(spec,usable,rows,inherited(records[model]),bootstrap)
+        available[model]={u:v["score"] for (m,kind,u,_),v in checked.items()
+                          if m==model and kind=="answer" and "score" in v}
+    left,right=[available[m] for m in MODELS]
+    for name in ("m500","graph","chain","mc","ocw","aime25","aime26"):
+        common=sorted(u for u in left.keys()&right.keys() if ext.name(u)==name)
+        hits=Counter((int(left[u]["correct"]),int(right[u]["correct"])) for u in common)
+        if common:
+            print("All overlapping graded IDs including partial panels, descriptive",name,len(common),
+                  [hits[p] for p in [(1,1),(1,0),(0,1),(0,0)]])
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version",default="5.2")
@@ -1357,7 +1393,17 @@ def main():
     parser.add_argument("--reselect",action="store_true",help="Run the integer selection again")
     parser.add_argument("--actions51",action="store_true",help="Only inspect actions on the two complete 5.1 logs")
     parser.add_argument("--through",type=int,help="Restrict --actions51 to completed blocks 1..N")
+    parser.add_argument("--external",action="store_true",help="Compare with graded external panels using the original 5.1 mappings")
     a=parser.parse_args()
+    if a.external:
+        require(a.through is None,"External comparisons require complete internal responses")
+        if a.actions51:
+            lock,questions,records,_=initial(a.source_cache)
+        else:
+            lock,questions,records,_=state(a.version,a.source_cache,a.exhaustive,a.reselect,
+                                           complete=True,verbose=False)
+        external_contrast(lock,records,a.bootstrap)
+        return
     if a.through is not None:
         require(a.actions51 and not a.complete,"Only for paired 5.1 snapshots")
         rows,enriched,data=observed_blocks(a.through,a.source_cache)

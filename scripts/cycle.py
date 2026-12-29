@@ -665,6 +665,151 @@ def assemble(log,parent,questions,parents,population,chosen,stamp):
                 prompt=it.MANIFEST,protocol_sha256=it.protocol_hash(),runs=runs,**layout)
 
 
+def instruction_risk(q):
+    """Old answer instructions and trace headings need different treatment."""
+    import re
+    outer=re.search(
+        r"\b(?:answers?|respond|reply|give|return|output|submit|print|enter|write)\b"
+        r"[^.!?\n]{0,80}?\b(?:format|comma[- ]separated|as (?:a |one )?(?:binary |digit )?string|"
+        r"Y if|T if|yes or no|true or false|without (?:explanation|spaces)|[YNTF]{4,})\b",
+        q['problem'],flags=re.I)
+    previous=re.search(r"self[ -]?evaluat|evaluation of (?:this|the|your) solution|"
+                       r"evaluate (?:this|the|your) solution",q["prefix"],flags=re.I)
+    title=re.search(r"##\s*Solution",q["prefix"],flags=re.I)
+    return dict(response=bool(outer),self_evaluation=bool(previous),heading=bool(title))
+
+
+def instruction_profile(questions):
+    flags=[instruction_risk(q) for q in questions]
+    for flag in ("response","self_evaluation","heading"):
+        ids=[q["id"]for q,row in zip(questions,flags)if row[flag]]
+        print("Quoted format",flag,len(ids),ids if flag=="response" else "")
+
+
+def feedback_profile(log):
+    """For six proof-planning pairs, vary when the next lemma is disclosed, offline.
+    Changed rules with several or no possible starts have no accuracy target.
+    """
+    import re
+    from itertools import combinations, permutations, product
+    from functools import lru_cache
+    families={a["name"]:a for g in log["cohorts"] for a in g["families"]}
+    def ints(t):
+        return tuple(map(int,re.findall(r"-?\d+",t.replace("−","-"))))
+    def display(f,a,version,sets,observed):
+        require(sets[observed]=={a["gold"][version]},"Unexpected policy "+f)
+        print("Opening sets",f,version,["".join(sorted(s)) or "-" for s in sets],"actual column",observed+1)
+    def compare(f,a,i,branches,length,deadline):
+        # There must be ONE common sequence of commitments, not just a good
+        # opening with a different decision for every as-yet unrevealed branch.
+        res=[]
+        for n in range(1,length+1):
+            prefixes=set.intersection(*[{t[:n] for t in b} for b in branches])
+            res.append({p[0] for p in prefixes})
+        display(f,a,i,res,deadline-1)
+    if "strengthening" not in families:
+        return
+    for f in ["unitrows","strengthening","medianproof","returnratios","stripdescent","movingpole"]:
+        a=families[f]
+        options=a["options"]
+        for i,clue in enumerate(a["opening"]):
+            if f=="unitrows":
+                # Every leading minor in the selected row and column order must be a unit.
+                M=dict(zip("JKLMNT",[ints(s) for s in re.findall(r"\(([^()]+)\)",a["history"][0])]))
+                @lru_cache(None)
+                def det(r,c):
+                    if not r:return 1
+                    return sum((-1)**j*M[r[0]]["xyzuvw".index(x)]*det(r[1:],c[:j]+c[j+1:])for j,x in enumerate(c))
+                first={t[-2]:k for k,t in options.items()}
+                def plans(t):
+                    columns="xyz"+t
+                    return {(first[p[0]],)+p[1:] for p in permutations(M) if p[0] in first and
+                            all(abs(det(p[:j],columns[:j]))==1 for j in range(1,7))}
+                compare(f,a,i,[plans("wuv"),plans("".join(re.findall(r"[uvw]",clue.split(" is ")[1])))],6,3)
+            elif f=="strengthening":
+                # Half-plane test on the four vertices, independent of the barycentric test.
+                def points(text):
+                    return [ints(t) for t in re.findall(r"\([−\d,]+\)",text)]
+                matrices=dict(zip(("Ash","Birch","Elm"),points(a["history"][1])))
+                _,*later=points(a["history"][2])
+                def plans(tag):
+                    A,B,C,D,E,F,d=matrices[tag]
+                    def ok(vertices):
+                        for (x,y),(u,v) in combinations(vertices,2):
+                            def side(r,s,t):
+                                return (u-x)*(s-y*t)-(v-y)*(r-x*t)
+                            z=[side(r,s,1) for r,s in vertices]
+                            w=[side(A*r+B*s+C,D*r+E*s+F,d) for r,s in vertices]
+                            if (min(z)>=0 and min(w)<0) or (max(z)<=0 and max(w)>0):
+                                return False
+                        return True
+                    return {(k,p,q) for k,t in options.items() for p,q in product(later[:3],later[3:])
+                            if ok([(0,0),points(t)[0],p,q])}
+                compare(f,a,i,[plans("Ash"),plans(clue.split()[-1][:-1])],3,2)
+            elif f=="medianproof":
+                def plans(row):
+                    rad=[(2*sum(triple)-3*x)//9 for triple in (row[:3],row[3:])for x in triple]
+                    def walk(old,path):
+                        if len(old)==1 and next(iter(old.values()))<=4*316:
+                            yield path
+                        for b,c in combinations(sorted(old),2):
+                            group="".join(sorted(b+c))
+                            action=group
+                            if not path:
+                                key=[k for k,t in options.items()if sorted(re.findall(r"\b[a-f]\b",t))==list(group)]
+                                if not key:continue
+                                action=key[0]
+                            new={k:v for k,v in old.items() if k not in (b,c)}
+                            new[group]=2*(old[b]+old[c])
+                            yield from walk(new,path+(action,))
+                    return set(walk(dict(zip("abcdef",rad)),()))
+                choices=[(84,168,36,49,103,178),(132,27,102,78,162,102),ints(clue)]
+                compare(f,a,i,list(map(plans,choices)),5,2)
+            elif f=="returnratios":
+                # A negative discriminant excludes the invariant positive interval.
+                rows=re.findall(r"(?m)^([XYZ]{3})\s+([−\d ]+)$",a["recap"])
+                require(len(rows)==6,"Missing block traces")
+                first={s[-2]:k for k,s in options.items()}
+                def plans(A,B):
+                    return {(first[t[0]],t[1],t[2]) for t,x in rows for p,q,r,s,_ in [ints(x)]
+                            if (A*p-B*r+q)**2<4*748*B}
+                t,=ints(clue)
+                compare(f,a,i,[plans(10,21),plans(t,(t-1)*(t-2)//2)],3,1)
+            elif f=="stripdescent":
+                # The positive split of each current gap is always seen on its own edge.
+                # Delay only the lemma, through 0, 1, 2 or 3 retained child choices.
+                t,=ints(clue)
+                @lru_cache(None)
+                def wins(j,g,n,lag,S):
+                    if not lag and len(S)>1:
+                        return all(wins(j,g,n,0,(s,))for s in S)
+                    if not n:
+                        return g==1 and all((j-s)%6<3 for s in S)
+                    return any(after(2*j+off,g,n,lag,S) for off in (0,1))
+                def after(j,g,n,lag,S):
+                    if not lag and len(S)>1:
+                        return all(after(j,g,n,0,(s,))for s in S)
+                    left=max(0,lag-1)
+                    return all(wins(j,u,n-1,left,S) or wins(j+1,g-u,n-1,left,S) for u in range(1,g))
+                display(f,a,i,[{k for k,x in options.items() if after(6+ints(x)[0],13,3,lag,(0,t))}
+                               for lag in range(4)],1)
+            else:
+                # Compare the unrestricted problem, a single known enduring bar,
+                # a varying announced bar and an unannounced adversarial bar.
+                marks=[frozenset(divmod(x,10))for x in (1,2,3,4,5,12,13,24,35,14 if "vertex A" in clue else 15)]
+                first={k:marks[["D(V+W)","U+W","V+W"].index(x[5:-1])] for k,x in options.items()}
+                @lru_cache(None)
+                def win(S,e,b):
+                    if len(S)==6:return True
+                    legal=[x for x in marks if x!=b and x&e and x-S]
+                    if b=="late":
+                        # The action has to survive every bar, including one placed on itself.
+                        return any(all(x!=bar for bar in marks) and win(S|x,x,b) for x in legal)
+                    return sum(win(S|x,x,b)for x in legal)>int(b=="each")
+                display(f,a,i,[{k for k,e in first.items()if all(win(e,e,x) for x in bars)}
+                               for bars in ([None],marks,["each"],["late"])],2)
+
+
 def review_profile(log,verified,annotated):
     """Report only finished rating triples. Developer controls keep their own denominators."""
     db,votes,answers,_,_,_=verified
@@ -787,6 +932,7 @@ def report(lock,questions,current,detail=False,bootstrap=False):
     if detail:
         it.coverage(relative)
         it.surface(relative,questions)
+        instruction_profile(questions)
     for m in MODELS:
         rr=current[m]
         data=rr["answers"]
@@ -884,6 +1030,12 @@ def state(version,cache=None,exhaustive=False,reselect=False,detail=False,
             it.results(log,verified,detail)
             if detail:
                 contrast_cues(log)
+                print("Parent formats")
+                instruction_profile(it.f.read(path_for(previous_name(edition))/"candidate.json"))
+                print("Proposed formats")
+                instruction_profile([it.card(a,i) for a,i in verified[0].values()])
+                if edition=="5.2":
+                    feedback_profile(log)
                 review_profile(log,verified,extra)
         if n==last and not locked:
             if ready:

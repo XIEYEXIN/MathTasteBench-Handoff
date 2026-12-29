@@ -959,7 +959,7 @@ def timeout_diagnostic(manifest,base,root,data,records,lean,mathlib):
     """Read-only replay of every original Lean timeout. Never replaces a first result."""
     require(root and lean and mathlib, "Specify --root, --lean and --mathlib for timeout diagnosis")
     live=extend(base,manifest)
-    compiler=x.lean_compiler(lean,mathlib,base)
+    compiler=x.lean_compiler(lean.resolve(),mathlib.resolve(),base)
     counts=Counter()
     for rec in records:
         old=rec.get("score",{})
@@ -979,6 +979,38 @@ def timeout_diagnostic(manifest,base,root,data,records,lean,mathlib):
     print("Diagnostic only, unchanged first submissions",dict(counts))
 
 
+def ocw_diagnostic(manifest,base,root,data,records,python,library):
+    """Post-hoc sensitivity to LaTeX math delimiters. No change to the official score."""
+    require(root and python and library, "Specify --root, --math-python and --library")
+    root,python,library=root.resolve(),python.resolve(),library.resolve()
+    live=extend(base,manifest)
+    totals=Counter()
+    for rec in records:
+        u=rec["job"]["id"]
+        if name(u)!="ocw" or "score" not in rec:
+            continue
+        raw=x.valid_text(rec["reply"])
+        a=rec["score"]
+        require(a==x.isolated_math(root,live,data,rec,python,library,None),u)
+        value=a["extracted"]
+        b=a
+        if len(value)>=4 and (value[:2],value[-2:]) in [(r"\(",r"\)"),(r"\[",r"\]")]:
+            i=raw.find("Final answer: ")
+            j=raw.find(value,i)
+            require(i>=0 and j>=i,u)
+            # No changes to units, exponents, fractions, inner whitespace or signs.
+            stripped=raw[:j]+value[2:-2]+raw[j+len(value):]
+            patched=dict(rec,reply=dict(rec["reply"],raw=stripped))
+            b=x.isolated_math(root,live,data,patched,python,library,None)
+            totals["stripped"]+=1
+        totals["n"]+=1
+        for key,c in (("as_received",a),("post_hoc",b)):
+            for field in ("parsed","correct"):
+                totals[key+"_"+field]+=int(c[field])
+        print("OCW diagnostic",u,a["mode"],a["parsed"],a["correct"],b["parsed"],b["correct"])
+    print("OCW diagnostic only",dict(totals))
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for field in ("root","math-python","library","perturb-library","lean","mathlib"):
@@ -987,6 +1019,7 @@ def main():
     ap.add_argument("--luna6",action="store_true",help="Evaluate the matched second archive only")
     ap.add_argument("--bootstrap",action="store_true",help="Cluster intervals for matched topic gaps")
     ap.add_argument("--diagnose-timeouts",action="store_true",help="Replay prior Lean timeouts in memory and keep the original verdicts")
+    ap.add_argument("--ocw-delimiters",action="store_true",help="Measure outer math delimiters without changing grades")
     ap.add_argument("--require",nargs="+",default=[])
     args=ap.parse_args()
     manifest,base,data=load_study(args.root,args.luna6)
@@ -998,13 +1031,17 @@ def main():
         matching_subjects(manifest,index,args.bootstrap)
         if args.luna6:
             paired_panels(manifest,base,index,data,args.root,args.bootstrap)
-    if args.diagnose_timeouts:
+    if args.ocw_delimiters:
+        require(not (args.diagnose_timeouts or args.lean),"Run Lean checks separately")
+        ocw_diagnostic(manifest,base,args.root,data,records,args.math_python,args.library)
+    elif args.diagnose_timeouts:
         require(not args.math_python,"Run full arithmetic regrading separately")
         timeout_diagnostic(manifest,base,args.root,data,records,args.lean,args.mathlib)
     elif args.math_python or args.lean:
         require(args.root is not None,"Specify --root")
-        regrade(manifest,base,args.root,data,records,args.math_python,args.library,
-                args.perturb_library,args.lean,args.mathlib)
+        locations=(p.resolve() if p else None for p in (args.math_python,args.library,
+                                                        args.perturb_library,args.lean,args.mathlib))
+        regrade(manifest,base,args.root.resolve(),data,records,*locations)
 
 
 if __name__=="__main__":

@@ -34,11 +34,31 @@ def before(t1, t2):
     return datetime.fromisoformat(t1) <= datetime.fromisoformat(t2)
 
 
+def verify_network_packet(r):
+    """Verify the original, including the wrapper alert, without duplicating a session."""
+    if "transport_terminal" not in r:
+        return
+    prior=dict(r)
+    package=dict(prior.pop("transport_terminal"))
+    pin=package.pop("prior_sha256")
+    faults=package.get("failure")
+    require(set(package)=={"failure","nonmessage_events"} and not prior.keys()&package.keys()
+            and isinstance(faults,list) and set(faults)=={"error"}
+            and package["nonmessage_events"]==[["error",""] for _ in faults]
+            and r.get("raw") and r.get("usage") and r.get("agent") and not r.get("invalid")
+            and any("waiting for network" in s or "tls handshake eof" in s for s in r.get("transport",[])),
+            "Not a completed transport recovery")
+    prior.update(package)
+    require(digest(json.dumps(prior,sort_keys=True,separators=(",",":"),ensure_ascii=False))==pin,
+            "Original transport record changed")
+
+
 def check_response(r, batch, job, earliest, model, used, failure=False):
     require(r["batch"] == batch and r["num"] == job["num"] and
             r["prompt_sha256"] == job["prompt_sha256"] and before(earliest, r["started"]) and
             r["model"] == model == r.get("event_model", model) and r["effort"] == LEVEL and
             r.get("strict") is True and bool(r.get("failure")) == failure, "Reply provenance")
+    verify_network_packet(r)
     if r.get("agent"):
         require(r["agent"] not in used, "Reused context")
         used.add(r["agent"])

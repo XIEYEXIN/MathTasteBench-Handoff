@@ -222,7 +222,14 @@ def generate(root, base, data, stamp):
     counts=Counter(map(name,jobs))
     require(counts["m500"]==500 and counts["graph"]==340 and counts["mc"]==72 and
             counts["chain"]==40 and sum(u.startswith("process:math-") for u in jobs)==1000,"Coverage")
-    return dict(version="5.1",seed=SEED,parent=x.EXTERNAL_SHA,release=it.LOCK,
+    positions=x.graph_records(root/"graph/input/dataset/sub_idx.pkl")
+    require(len(positions)==50 and len(set(positions))==45 and all(
+            {u for u in jobs if u.startswith("graph:"+level+":")}==
+            {"graph:"+level+":"+str(i) for i in positions} for level in ("mid","hard")),
+            "GraphPattern source positions")
+    repeats={u:n for u,n in Counter("graph:"+level+":"+str(i)
+             for level in ("mid","hard") for i in positions).items() if n>1}
+    return dict(graph_repeats=repeats,version="5.1",seed=SEED,parent=x.EXTERNAL_SHA,release=it.LOCK,
                 internal_results=digest(it.ANSWERS),model=it.MODEL,effort=it.LEVEL,
                 judge=it.v.REVIEWER,locked_utc=stamp,checked_sources=[groups0,groups1],
                 screened=len(data),eligible=len(valid),blocked=sorted(blocked),
@@ -487,6 +494,62 @@ def report(manifest,base,index,detail=False,require_panels=()):
             print("Same external items",k,"Sol/Luna",dict(both))
 
 
+def matching_subjects(manifest, index):
+    """Do not pool internal double-order judgments and external free solutions."""
+    def simplify(s):
+        return "".join(s.casefold().replace("_"," ").split())
+    labels={"m500.Algebra":{"algebra"},"m500.Intermediate Algebra":{"algebra"},
+            "m500.Number Theory":{"numbertheory"},"m500.Geometry":{"geometry"},
+            "m500.Counting & Probability":{"combinatorics","probability"},
+            "ocw.math+symbolic":{"analysis"}}
+    items=obj(it.CANDIDATE)["items"]
+    responses=defaultdict(dict)
+    for row in read(it.ANSWERS):
+        j=row["job"]
+        if "score" in row:
+            responses[j["id"]][j["order"]]=row["score"]
+    require(len(responses)==600 and all(set(o)==set(it.ORDERS) for o in responses.values()),
+            "Complete the internal evaluation first")
+    graded={u:r["score"] for (model,kind,u,_),r in index.items()
+            if kind=="answer" and "score" in r}
+    jobs=manifest["jobs"]
+    def stat(group):
+        return sum(graded[u]["correct"] for u in group),len(group)
+    for label,subjects in labels.items():
+        inside=[r for r in items if simplify(r["subject"]) in subjects]
+        tags={"ocw.math","ocw.symbolic"} if label=="ocw.math+symbolic" else {label}
+        eligible=[u for u,t in jobs.items() if t["stratum"] in tags]
+        available=[u for u in eligible if u in graded]
+        if not available:
+            continue
+        compare=[u for u in available if jobs[u]["compare"]]
+        counts=it.pair_counts(inside,responses)
+        print("Cross-task subject",label,"internal both, original, rotated, n",
+              [counts[f] for f in ("both","original","rotated","n")],
+              "outside (correct,n), planned n",stat(available),len(eligible),"aligned",stat(compare))
+    graphs={u for u in jobs if name(u)=="graph"}
+    if graphs<=graded.keys():
+        repeats=manifest["graph_repeats"]
+        for tag in ("easy","mid","hard","all"):
+            sub=[u for u in graphs if tag=="all" or jobs[u]["stratum"]=="graph."+tag]
+            weighted=[u for u in sub for i in range(repeats.get(u,1))]
+            print("GraphPattern",tag,"unique",stat(sub),"position weighted",stat(weighted))
+    for label,keep in (("all",lambda u:True),("aligned",lambda u:jobs[u]["compare"])):
+        errors=Counter()
+        for u,t in graded.items():
+            if u.startswith("process:math-") and keep(u):
+                y=t["predicted"]
+                if not t["parsed"]:
+                    errors["unparsed"]+=1
+                elif t["gold"]==-1:
+                    errors["correct.accept" if y==-1 else "correct.flag"]+=1
+                else:
+                    k="miss" if y==-1 else "early" if y<t["gold"] else "late" if y>t["gold"] else "exact"
+                    errors["error."+k]+=1
+        if errors:
+            print("ProcessBench MATH",label,dict(errors))
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for field in ("root","math-python","library","perturb-library","lean","mathlib"):
@@ -498,6 +561,8 @@ def main():
     records=read(ROWS)
     index=checked(manifest,base,records,args.root,data)
     report(manifest,base,index,args.detail,args.require)
+    if args.detail:
+        matching_subjects(manifest,index)
     if args.math_python or args.lean:
         require(args.root is not None,"Specify --root")
         regrade(manifest,base,args.root,data,records,args.math_python,args.library,

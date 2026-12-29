@@ -1025,6 +1025,63 @@ def repetition(dev,before,after,bootstrap=False):
         print("Mismatch difference, cross minus same order, pp",fr.boot(common,gaps))
 
 
+def orientation(rows, cards, data):
+    """One entry per paired mother. Preserve mathematical actions across relabelings."""
+    by={r["id"]:r for r in rows}
+    out=[]
+    for u,r in by.items():
+        t=r["paired_with"]
+        if not t or t not in by or u>=t:
+            continue
+        a,b=cards[u],cards[t]
+        s=by[t]
+        require(s["paired_with"]==u and fr.cluster(s)==fr.cluster(r) and
+                s["single_factor"]==r["single_factor"],"Inconsistent pair")
+        require(set(a["options"].values())==set(b["options"].values()),"Options differ")
+        ga,gb=[q["options"][q["gold"]] for q in (a,b)]
+        require(ga!=gb,"No change in best action")
+        if any(set(data.get(k,{}))!=set(ORDERS) for k in (u,t)):
+            continue
+        p,q=[[z["options"].get(data[z["id"]][o]["restored"]) for o in ORDERS] for z in (a,b)]
+        category="unsteady"
+        if None in p+q:
+            category="invalid"
+        elif p[0]==p[1] and q[0]==q[1]:
+            if p[0]==q[0]:
+                category="fixed" if p[0] in (ga,gb) else "third"
+            elif (p[0],q[0])==(ga,gb):
+                category="four"
+            elif (p[0],q[0])==(gb,ga):
+                category="reversed"
+            else:
+                category="other"
+        # +1 for this condition's target, -1 for its sibling's, 0 for a third action.
+        margin=None if category=="invalid" else (p.count(ga)-p.count(gb)+q.count(gb)-q.count(ga))/4
+        out.append(dict(r,axis=r["primary"] if r["primary"]==s["primary"] else "mixed",
+                        category=category,margin=margin))
+    return out
+
+
+def by_condition(rows,questions,result,bootstrap=False):
+    if result["missing"]:
+        return
+    cards={q["id"]:q for q in questions}
+    pairs=orientation(rows,cards,result["answers"])
+    require(len(pairs)*2==sum(bool(r["paired_with"]) for r in rows) and
+            sum(r["category"]=="four" for r in pairs)==
+            contrast(rows,cards,result["answers"])["four"],"Pairs or joint scores")
+    changed=[r for r in pairs if r["single_factor"]]
+    for name,part in [("pairs",pairs),("single factor",changed),
+                      *sorted(fr.partition(changed,group51).items()),
+                      *sorted(fr.partition(changed,lambda r:r["axis"]).items())]:
+        print("Pair behavior",name,len(part),dict(Counter(r["category"] for r in part)))
+        clean=[r for r in part if r["margin"] is not None]
+        if clean:
+            vals={r["id"]:r["margin"] for r in clean}
+            print(" net preference",len(clean),round(100*sum(vals.values())/len(clean),3),
+                  fr.boot(clean,vals) if bootstrap and len(clean)>=10 else "")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source-cache", type=Path)
@@ -1059,6 +1116,7 @@ def main():
         release(lock,questions,result,args.detail,args.bootstrap)
         if args.detail:
             compare_runs(lock["items"],questions,result,verified,args.bootstrap)
+            by_condition(lock["items"],questions,result,args.bootstrap)
             controlled(lock["items"],result["answers"],args.bootstrap)
     elif args.preflight:
         questions = f.read(f.D / "candidate.json")

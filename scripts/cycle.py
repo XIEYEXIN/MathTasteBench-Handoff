@@ -1352,6 +1352,31 @@ def screen_check(changes,answers):
         print("Screen",b,len(g),val["both"],val["original"]+val["rotated"],val["invalid"])
 
 
+def ordered_prefixes(lock,current):
+    """Descriptive single-prompt counts, never select the fastest responses."""
+    rows={r["id"]:r for r in lock["items"]}
+    print("Matched delta checkpoints. One observation per ordered prompt.",list(MODELS))
+    prefix=[]
+    for n,j in enumerate(lock["jobs"],1):
+        u,o=j["id"],j["order"]
+        pair=[current[m]["answers"].get(u,{}).get(o) for m in MODELS]
+        if any(v is None for v in pair):
+            print("First incomplete common job",n)
+            break
+        prefix.append((rows[u]["primary"],pair))
+        if n%40 and n!=len(lock["jobs"]):
+            continue
+        q=Counter(tuple(int(v["correct"]) for v in p) for _,p in prefix)
+        print("Common",n,"both, first only, second only, neither",
+              [q[k] for k in [(1,1),(1,0),(0,1),(0,0)]])
+        for ix,m in enumerate(MODELS):
+            stats={}
+            for axis in ["all",*it.f.AXES]:
+                obs=[p[ix] for tag,p in prefix if axis in ("all",tag)]
+                stats[axis]=[len(obs),sum(v["correct"] for v in obs),sum(not v["valid"] for v in obs)]
+            print(m,"single n, correct, invalid",stats)
+
+
 def report(lock,questions,current,detail=False,bootstrap=False):
     """Separate counts by model. Only the new calls contribute to the new usage totals."""
     rows=lock["items"]
@@ -1364,6 +1389,7 @@ def report(lock,questions,current,detail=False,bootstrap=False):
         it.coverage(relative)
         it.surface(relative,questions)
         instruction_profile(questions)
+        ordered_prefixes(lock,current)
     for m in MODELS:
         rr=current[m]
         data=rr["answers"]

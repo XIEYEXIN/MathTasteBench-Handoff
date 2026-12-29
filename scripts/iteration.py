@@ -933,6 +933,7 @@ def compare_runs(rows,questions,result,verified,bootstrap=False):
             stat=pair_counts(g,answers)
             print("Tags",name,second,stat["both"],len(g))
     print("Fresh reason sample",sorted(r["number"] for r in groups["new-holdout"]))
+    repetition(dev,before,answers,bootstrap)
 
 
 def common_mix(rows,data,fields,bootstrap=False):
@@ -999,6 +1000,29 @@ def controlled(rows,answers,bootstrap=False):
         g=[r for r in rows if predicate(r)]
         p=pair_counts(g,answers)
         print(label,"n/both/one/neither",*[p[k] for k in ("n","both","one","neither")])
+
+
+def repetition(dev,before,after,bootstrap=False):
+    """Different runs in both comparisons. Compare restored actions only when all four parse."""
+    common=[r for r in dev if all(d[r["id"]][o]["valid"] for d in (before,after) for o in ORDERS)]
+    gaps={}
+    report=Counter()
+    by_axis=defaultdict(Counter)
+    for r in common:
+        uid=r["id"]
+        a,b,c,d=[t[uid][o]["restored"] for t in (before,after) for o in ORDERS]
+        same=(a!=c)+(b!=d)
+        cross=(a!=d)+(b!=c)
+        gaps[uid]=(cross-same)/2
+        counts=dict(items=1,same=same,cross=cross,within=(a!=b)+(c!=d),all_equal=len({a,b,c,d})==1,
+                    all_gold=a==b==c==d==r["key"],same_wrong=a==b==c==d!=r["key"])
+        by_axis[r["primary"]].update(counts)
+        report.update(counts)
+    print("Repeated across runs, mismatches out of 2n",dict(report),"unparsed",len(dev)-len(common))
+    for axis,count in sorted(by_axis.items()):
+        print(axis,dict(count))
+    if common and bootstrap:
+        print("Mismatch difference, cross minus same order, pp",fr.boot(common,gaps))
 
 
 def main():

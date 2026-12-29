@@ -178,6 +178,67 @@ def base_rows(parent,questions):
     return items
 
 
+def lexical_tests(a):
+    """Independent per variant, except paired-only which has privileged access to both clues."""
+    import re, unicodedata
+    def tokens(s):
+        return set(re.findall(r"[a-z]+|[0-9]+|[\u4e00-\u9fff]",unicodedata.normalize("NFKC",s).lower()))
+    def numbers(s):
+        return set(re.findall(r"[0-9]+",unicodedata.normalize("NFKC",s)))
+    def similarity(a,b):
+        return len(a&b)/max(1,len(a|b))
+    pairs=[]
+    for i in range(2):
+        q=it.card(a,i)
+        scores=defaultdict(dict)
+        opening=a["opening"][i]
+        changed=tokens(opening)-tokens(a["opening"][1-i])
+        for k,v in q["options"].items():
+            scores["length"][k]=len(v)
+            scores["stem"][k]=similarity(tokens(q["problem"]),tokens(v))
+            scores["history"][k]=similarity(tokens(q["prefix"]),tokens(v))
+            scores["opening"][k]=similarity(tokens(opening),tokens(v))
+            scores["digits"][k]=len(numbers(opening)&numbers(v))
+            scores["paired-only"][k]=len(changed&tokens(v))
+        pairs.append({method:{k for k,z in d.items() if z==max(d.values())}
+                      for method,d in scores.items()})
+    for method in pairs[0]:
+        a0,b0=[s[method] for s in pairs]
+        first,second=a["gold"]
+        credits=((first in a0)/len(a0),(second in b0)/len(b0))
+        net=(((first in a0)-(second in a0))/len(a0)+
+             ((second in b0)-(first in b0))/len(b0))/2
+        yield method, sum(credits)/2, net, a0!=b0, credits==(1,1)
+
+
+def cue_flags(a):
+    return [rule for rule,_,_,_,both in lexical_tests(a) if both]
+
+
+def contrast_cues(log, keep=None):
+    """Inventory from text and keys only. The comparison is conditional on the option set."""
+    groups=[a for g in log["cohorts"] for a in g["families"] if keep is None or a["name"] in keep]
+    print("Surface checks on pairs, independent of displayed position. Flags mark two unique correct maxima.")
+    print("scope families binary equal lengths mean random credit")
+    for scope in ("all","development","heldout"):
+        part=[a for a in groups if scope=="all" or a["split"]==scope]
+        if not part:continue
+        base=sum(1/len(a["options"]) for a in part)/len(part)
+        print(scope,len(part),sum(len(a["options"])==2 for a in part),
+              sum(len(set(map(len,a["options"].values())))==1 for a in part),round(base,4))
+        rows=defaultdict(list)
+        for a in part:
+            for method,credit,net,changed,both in lexical_tests(a):
+                rows[method].append((credit,net,changed,both,a["name"]))
+        print("rule mean-single mean-directional changed-top-sets both-unique pair-names")
+        for method,table in rows.items():
+            flags=[x[4]for x in table if x[3]]
+            print(method,*[round(sum(x[i]for x in table)/len(table),4)for i in (0,1)],
+                  sum(x[2]for x in table),len(flags),flags)
+            if method in ("length","stem"):
+                require(all(not x[1] and not x[2] and not x[3] for x in table),"Static policy flipped")
+
+
 def structural(log,verified,base,cards,forms):
     """The proposed primary must survive the independent review of both variants."""
     db,votes,answers,pending,_,_=verified
@@ -193,6 +254,10 @@ def structural(log,verified,base,cards,forms):
                 continue
             if h["rows"][0]["primary"]!=a["intent"]:
                 h.update(eligible=False,omit="intended boundary not supported")
+                continue
+            flags=cue_flags(a)
+            if flags:
+                h.update(eligible=False,omit="surface clue recovered both variants",rules=flags)
                 continue
             for i,r in enumerate(h["rows"]):
                 uid=r["id"]
@@ -638,6 +703,8 @@ def review_profile(log,verified,annotated):
                 continue
             if h["rows"][0]["primary"]!=a["intent"]:
                 flow["different primary"]+=1
+            elif cue_flags(a):
+                flow["lexical shortcut"]+=1
             else:
                 flow["accepted-"+a["split"]]+=1
             if a["split"]!="development":
@@ -816,6 +883,7 @@ def state(version,cache=None,exhaustive=False,reselect=False,detail=False,
             print(edition,"source families",len(verified[0])//2,"independent shape ratings",len(extra),dict(cost))
             it.results(log,verified,detail)
             if detail:
+                contrast_cues(log)
                 review_profile(log,verified,extra)
         if n==last and not locked:
             if ready:

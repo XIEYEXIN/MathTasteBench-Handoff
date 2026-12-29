@@ -546,7 +546,7 @@ def annotations(log,verified,strict=False):
 
 MODELS=(it.MODEL,it.SIX)
 REPLIES={it.MODEL:"responses.jsonl",it.SIX:"luna6.jsonl"}
-LOCKS={'5.2':'f939f03227ffbef57563d98c28507f5e1c6e3ccecb224a3f2422e073ebab9f70'}
+LOCKS={'5.2':'f939f03227ffbef57563d98c28507f5e1c6e3ccecb224a3f2422e073ebab9f70','5.3':'5efa5a5aba0a8f37ea8d0ca90c051b345da624756f871b4b6becb069ccf2984b'}
 
 
 def records_for(edition,model):
@@ -1011,6 +1011,7 @@ def review_profile(log,verified,annotated):
     flow=Counter()
     controls=[]
     screened=[]
+    accepted_dev=[]
     for g in log["cohorts"]:
         for a in g["families"]:
             ids=[it.card(a,i)["id"]for i in (0,1)]
@@ -1043,6 +1044,8 @@ def review_profile(log,verified,annotated):
                 flow["lexical shortcut"]+=1
             else:
                 flow["accepted-"+a["split"]]+=1
+                if a["split"]=="development":
+                    accepted_dev.append((a["intent"],ids))
             if a["split"]!="development":
                 continue
             for i,r in enumerate(h["rows"]):
@@ -1069,6 +1072,20 @@ def review_profile(log,verified,annotated):
     for field in ("primary","source"):
         for k,g in sorted(it.fr.partition(screened,lambda r:r[field]).items()):
             print("Dev",field,k,dict(it.pair_counts(g,full)),dict(it.contrast(g,cards,full)))
+    # Restrict the second readout to families that retained the proposed label
+    # and passed the lexical check. Do not count partially answered families.
+    print("Screen by accepted proposal: planned pairs, complete pairs, both, singles, all four, invalid family")
+    for tag in ["all",*it.f.AXES]:
+        groups=[ids for axis,ids in accepted_dev if tag in ("all",axis)]
+        done=[ids for ids in groups if all(set(full[u])==set(ORDERS) for u in ids)]
+        counts=Counter()
+        for ids in done:
+            replies=[full[u][o] for u in ids for o in ORDERS]
+            counts["both"]+=sum(it.fr.both(full[u]) for u in ids)
+            counts["single"]+=sum(t["correct"] for t in replies)
+            counts["four"]+=all(t["correct"] for t in replies)
+            counts["bad"]+=not all(t["valid"] for t in replies)
+        print("Screen accepted",tag,len(groups),len(done),*(counts[k]for k in ("both","single","four","bad")))
     example={r["template"]for r in controls}
     print("Registered controls eligible",sorted(example))
     for key in ("full","short","trim","neutral"):
@@ -1607,6 +1624,15 @@ def report(lock,questions,current,detail=False,bootstrap=False):
               "missing",len(rr["missing"]),rr["missing"][:10])
         print(m,"full pairs only",dict(it.pair_counts(rows,data)))
         if rr["missing"]:
+            # A wrong answer on either order already rules out the item.
+            # A missing reply on an otherwise perfect item remains undecided.
+            for label,subset in (("all",rows),("delta",[r for r in rows if not r["prior_number"]])):
+                seen=[data.get(r["id"],{}) for r in subset]
+                low=it.pair_counts(subset,data)["both"]
+                high=sum(all(v["correct"] for v in pair.values()) for pair in seen)
+                require(0<=low<=high<=len(subset),"Inconsistent partial results")
+                print("Full bounds",m,label,low,high,"of",len(subset),"observed orders",
+                      sum(map(len,seen)),"pending",sum(2-len(p) for p in seen))
             continue
         require(len(data)==600 and all(set(d)==set(ORDERS)for d in data.values()),"Incomplete total")
         print("Mother-weighted",it.fr.by_mother(rows,data))

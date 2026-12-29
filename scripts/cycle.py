@@ -1323,7 +1323,7 @@ def groups_for(rows,detail):
             pairing=lambda r:"one-change" if r["single_factor"] else "other-pair" if r["paired_with"] else "single",
             subject=lambda r:r["subject"],source_axis=lambda r:(r["source"],r["primary"]),
             secondary=lambda r:r["primary"]+(r["secondary"]or"-"),
-            level=lambda r:r["level"],form=lambda r:r["route"] if r["primary"]=="P" else
+            level=lambda r:r.get("level","unrated"),form=lambda r:r["route"] if r["primary"]=="P" else
             ("summary" if r["summary"] else "other-R") if r["primary"]=="R" else "other")
     yield "all",rows
     for name,fn in segments.items():

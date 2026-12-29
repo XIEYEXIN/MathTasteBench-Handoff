@@ -474,7 +474,7 @@ BATCH = "s51-release"
 VERSION = "5.1"
 MANIFEST = "brief-reason-json-v1"
 # Pin the final file after the prospective lock. Analysis code is not part of the protocol.
-LOCK = None
+LOCK = "4a5fe7bb10b8cb4f0c0137b5aacb47beccbfb674153def6f8025f95a25104b9c"
 
 
 def protocol_hash():
@@ -768,6 +768,13 @@ def release(lock, questions, result, detail=False, bootstrap=False):
             stats=pair_counts(group,answers)
             print(name,k,*(stats[z] for z in ("n","both","one","neither","changed","invalid","same_wrong")))
     print("Conditions",dict(contrast(rows,cards,answers)))
+    for label, subset in [("all",rows),("recent",[r for r in rows if r["origin"].startswith("s51")])]:
+        for axis in f.AXES:
+            group=[r for r in subset if r["primary"]==axis]
+            print(label,axis,"same displayed letter",
+                  sum(all(a["valid"] for a in answers[r["id"]].values()) and
+                      len({a["choice"] for a in answers[r["id"]].values()})==1 for r in group),
+                  "within-axis",dict(contrast(group,cards,answers)))
     for title, subset in (("5.1 additions",[r for r in rows if not r["v5"]]),
                           ("5.0 changes",[r for r in rows if r["v5"] and r["wave"]]),
                           ("earlier",[r for r in rows if r["v5"] and not r["wave"]])):
@@ -803,7 +810,11 @@ def diagnostics(log,verified):
     print("All development",dict(pair_counts(rows,full)),dict(contrast(rows,cards,full)))
     for key in ("primary","source"):
         for name, subset in sorted(fr.partition(rows,lambda r:r[key]).items()):
-            print(name,dict(pair_counts(subset,full)))
+            unchanged_label=sum(len(full[r["id"]])==2 and
+                                all(a["valid"] for a in full[r["id"]].values()) and
+                                len({a["choice"] for a in full[r["id"]].values()})==1 for r in subset)
+            print(name,dict(pair_counts(subset,full)),dict(contrast(subset,cards,full)),
+                  "same displayed letter",unchanged_label)
     for name, cohorts, views in (("exploratory",["s51f","s51g"],["short","neutral"]),
                                   ("prospective",["s51m","s51n","s51o"],["short","trim","neutral"])):
         subset=[r for r in rows if r["cohort"] in cohorts and (name=="prospective" or

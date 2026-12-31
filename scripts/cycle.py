@@ -874,20 +874,121 @@ def restore_proofs(edition):
             proof_cache(a,restore=True)
 
 
-def validate_iteration(log,identity,seen,cache=None,strict=False,exhaustive=False):
+def registration_start(log,preview):
+    """Allow only the 5.5 source pool and independent reviews to precede its parent lock."""
+    version=log["version"]
+    parent=path_for(previous_name(version))/"candidate.json"
+    if preview:
+        require(version=="5.5" and log["parent_lock"] is None and not log.get("questions")
+                and not (path_for(version)/"candidate.json").exists()
+                and not any(t["study"]=="incremental selection" for t in log["decisions"]),
+                "Only unbound proposals are available here")
+    else:
+        require(log["parent_lock"]==digest(parent),"Parent lock")
+        locked=obj(parent)["locked_utc"]
+    if version!="5.5":
+        return locked
+    prior=obj(parent.with_name("iteration.json"))
+    basis=prior["cohorts"][:20]
+    require(len(basis)==20 and prior["parent_lock"]==LOCKS["5.3"] and
+            signature([(c["name"],c["utc"],c["fingerprint"])for c in basis])==
+            log["registration_basis"]=="5bf05f385e5d12219e48b33c1447e2bc0d690d375e3dfe6ccf0ea9d9049bbe0b",
+            "Previous source groups")
+    require(all(b["role"] in ("blind","audit") or
+                (not preview and it.before(locked,b["created"]))for b in log["batches"]),
+            "Development before parent lock")
+    if not preview:
+        require(all(it.before(locked,d["utc"])for d in log["decisions"]
+                    if d["study"]=="incremental selection"),"Selection before parent")
+    check_comparisons(log)
+    return max(c["utc"]for c in basis)
+
+
+def check_comparisons(log):
+    """Bind the saved similarity results to the exact drafts before tokenization."""
+    import json
+    cards={a["name"]:a for g in log["cohorts"] for a in g["families"]}
+    seen=set()
+    for scan in log["comparisons"]:
+        report=scan["result"]
+        order=list(report["source"]["best"])
+        require(set(report)=={"source","stem","context","actions"} and order and
+                all(set(t["best"])==set(order) and not t["hits"] for t in report.values())
+                and not seen.intersection(order) and set(order)<=cards.keys(),"Similarity screen")
+        drafts=[{k:v for k,v in cards[u].items()if k not in ("near","input_tokens")} for u in order]
+        require(digest(json.dumps(drafts,ensure_ascii=False,separators=(",",":")))==scan["items"],
+                "Similarity compared different texts")
+        seen.update(order)
+    require(seen==set(cards),"Unscreened drafts")
+
+
+def edited_premises(log,verbose):
+    """Replace one inner condition while holding the opening, task and actions fixed."""
+    from cycle_proofs import verify_pair, r55_aopsa
+    from itertools import permutations
+    cards={a["name"]:a for g in log["cohorts"] for a in g["families"]}
+    summary=Counter()
+    require(signature(log["comparisons"][0]["interventions"])==
+            "d5648cce68772fec15630eaeb189096298b109abb06ac9fc05f4f5dbc39dafb0","Interventions")
+    for scan in log["comparisons"]:
+        for name,(old,new) in scan.get("interventions",{}).items():
+            require(name in scan["result"]["context"]["best"],"Unknown intervention")
+            a=cards[name]
+            spec={k:a[k]for k in ("name","problem","history","task","options","opening")}
+            spec["history"]=[t.replace(old,new)for t in a["history"]]
+            margins=[]
+            for i in (0,1):
+                full=it.card(a,i)
+                alt=it.card(dict(a,history=spec["history"]),i)
+                left,sep,right=full["prefix"].partition(old)
+                require(sep and old not in right and new not in full["prefix"]
+                        and dict(full,prefix=left+new+right)==alt,"Nonlocal edit "+name)
+                margins.append((len(left),len(right)))
+            def accepted(edited):
+                if name=="reciprocalband":
+                    found,_=r55_aopsa(edited,diagnostic=True)
+                else:
+                    found=verify_pair(edited)
+                require(len(found)==2 and all(x and set(x)<=set(edited["options"])for x in found),
+                        "Edited solution sets "+name)
+                return tuple(map(frozenset,found))
+            keys=accepted(spec)
+            if verbose:
+                for order in permutations(a["options"]):
+                    remap=dict(zip(a["options"],order))
+                    opts={k:a["options"][v]for k,v in remap.items()}
+                    for direction in (1,-1):
+                        result=accepted(dict(spec,options=opts,opening=spec["opening"][::direction]))
+                        require(tuple(frozenset(remap[k]for k in s)for s in result)==keys[::direction],
+                                "Edited order sensitivity "+name)
+            k=sum(answer not in results for answer,results in zip(a["gold"],keys))
+            unique=all(len(s)==1 for s in keys)
+            if unique:
+                summary["both" if k==2 else "one" if k else "same"]+=1
+            else:
+                summary["ambiguous"]+=1
+            left,right=map(min,zip(*margins))
+            summary.update(n=1,forced=k,far_both=int(min(left,right)>=1000),
+                           far_suffix=int(right>=1000))
+            if verbose:
+                print("Inner premise",name,a["gold"],["".join(sorted(s))for s in keys],left,right)
+    if verbose:
+        print("Inner premises",dict(summary))
+
+
+def validate_iteration(log,identity,seen,cache=None,strict=False,exhaustive=False,preview=False):
     from cycle_proofs import REGISTERED, verify_pair
     require(__debug__,"Run Python without -O to retain the proof checks")
     require(log["digest"]==signature({k:z for k,z in log.items() if k!="digest"}),"Iteration checksum")
     content_checks(log)
     version=log["version"]
     prefix="s"+version.replace(".","")
-    parent=path_for(previous_name(version))/"candidate.json"
-    require(log["parent_lock"]==digest(parent) and log["model"]==it.MODEL
+    start=registration_start(log,preview)
+    require(log["model"]==it.MODEL
             and log["effort"]==it.LEVEL and log["reviewer"]==it.v.REVIEWER and
             log["prompt"]==it.MANIFEST,"Parent or research protocol")
     keys,names=identity
     groups,db={},{}
-    start=obj(parent)["locked_utc"]
     for c in log["cohorts"]:
         name,items=c["name"],c["families"]
         require(name.startswith(prefix) and name not in groups and 1<=len(items)<=6 and
@@ -918,6 +1019,8 @@ def validate_iteration(log,identity,seen,cache=None,strict=False,exhaustive=Fals
         db.update(portion)
         groups[name]=set(portion),c["utc"]
     require(groups.keys()==REGISTERED[version].keys(),"Missing registration")
+    if version=="5.5":
+        edited_premises(log,exhaustive)
     votes,answers,pending,usage=it.inspect_batches(log,db,groups,seen)
     if strict:
         require(not pending,"Missing rating or screening")
@@ -2317,6 +2420,35 @@ def external_contrast(lock,records,bootstrap=False):
                   [hits[p] for p in [(1,1),(1,0),(0,1),(0,0)]])
 
 
+def early_reviews(cache,exhaustive,detail):
+    """Replay the unbound source pool. No released item is selected or scored."""
+    from cycle_proofs import REGISTERED
+    identity=historical()
+    seen=set()
+    for n in range(2,5):
+        edition="5."+str(n)
+        old=obj(path_for(edition)/"iteration.json")
+        require(old["version"]==edition and
+                {g["name"]:signature(g["families"])for g in old["cohorts"]}==REGISTERED[edition],
+                "Historical source pool")
+        for g in old["cohorts"]:
+            for a in g["families"]:
+                identity[0].add(it.family_key(a))
+                identity[1].add(a["name"])
+        seen.update(r["reply"]["agent"]for b in old["batches"]for r in b["records"]if "reply"in r)
+        seen.update(r["agent"]for ev in old["reviews"]for r in ev["replies"])
+    log=obj(path_for("5.5")/"iteration.json")
+    checked=validate_iteration(log,identity,seen,cache,exhaustive=exhaustive,preview=True)
+    extra,usage=annotations(log,checked)
+    if any("reply" in r for b in log["batches"] for r in b["records"]):
+        limits(log)
+    print("5.5 unbound source pool",len(checked[0])//2,"families, shape ratings",len(extra),dict(usage))
+    it.results(log,checked,detail)
+    if detail:
+        for a in (a for g in log["cohorts"]for a in g["families"]):
+            print("Draft cues",a["name"],cue_flags(a),instruction_risk(it.card(a,0))["response"])
+
+
 def check_drafts(cache=None):
     """Replay the initial reserve before any registration or response was made."""
     import json
@@ -2462,7 +2594,7 @@ def main():
     parser.add_argument("--actions51",action="store_true",help="Only inspect actions on the two complete 5.1 logs")
     parser.add_argument("--through",type=int,help="Restrict --actions51 to completed blocks 1..N")
     parser.add_argument("--external",action="store_true",help="Compare with graded external panels using the original 5.1 mappings")
-    parser.add_argument("--check-drafts",action="store_true",help="Check the original 5.4 reserve snapshot")
+    parser.add_argument("--check-drafts",action="store_true",help="Check the original 5.4 reserve or the unbound 5.5 pool")
     parser.add_argument("--capacity",action="store_true",help="Bound feasible changes without selecting a draft")
     a=parser.parse_args()
     if a.restore_aops:
@@ -2479,6 +2611,8 @@ def main():
     if a.check_drafts:
         require(not (a.complete or a.require_ready or a.external or a.reselect or a.actions51 or a.through),
                 "Drafts cannot be evaluated as a release")
+        if a.version=="5.5":
+            return early_reviews(a.source_cache,a.exhaustive,a.detail)
         check_drafts(a.source_cache)
         return
     if a.external:

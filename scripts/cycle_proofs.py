@@ -1,10 +1,10 @@
 """Finite checks for the incremental releases after 5.1. No predictions or stored keys."""
 
 
-REGISTERED = {'5.2': {'s52a': 'f98e482c4d06f1308d2c665712d0992864ac96dbd1eb5d36c6300660e93ff27d', 's52b': 'd1e5f80c2c7c1c5cbd02fc7a5edb662296ade7d7eb01a9a5ed366bd4eeec48e7', 's52c': '1b81e797d70bb49c324e0c54f923e1f7c7d8bef3435b2e9ae627e0ade02e0eae', 's52d': '566c257344adb9af486821a15b34401f9d891ec05f4962df3f9397b6f3fe299d', 's52e': '45d8e95b67f3aecf75a655ac0e327c0445f6029aaf4044776237ac32100edc7f', 's52f': 'f38ec0d36106c0aa389f2211c7139a71f21915c8ed612e924f4548b4f7079f62', 's52g': 'fc3e1b52c7b2e61b935b5440b0c87c2971cfde7d3a99d36cf37e2ec662186e30', 's52h': '23343d3221f43923bd16c71e27df57e76e053056a122d16790407e5717ce00bb', 's52i': 'c8a4f761bdd05fe76e320f80da6f345c30acc32ad07ada8a48eac283af8677f5', 's52j': 'bd555bebb9bb8f0c907699b59b41508483505d7b81729de756d63935edebfedd', 's52k': '5b5c069be6d5091d88f29ac95afbfcc66ad0e527ff418709d4d88083d082b782', 's52l': 'd0b672449502b8bf98a0e00699f50c00664203380af76c740fb3af48dab16c67', 's52m': '07fc76991ddbcaccd5c50703c464a9b80927a5ec7b25efefe03661a005580d3f', 's52n': 'a8ab413b32d2a3da06cae03a3b6328ab17a9dcaaf28031eb03ef2494978e1cf7', 's52o': '6372a2bdd0ab5f913536a65af95076d940235b78597e244fb2f422d829020f43', 's52p': 'b83296c4615da510220aa2b1924ac8f0bf8d523b860a9dd2f271f5350812e9ef', 's52q': 'd09ef32211f08f5976d6861acb3d263e2261cf1a065f59ac693f3da17babce41', 's52r': '24bad300a413e86db43e3f90e6cf83a0cbaea6f0f38e3cec3232598792f5c34d', 's52s': '85bfbc9740be07de979c9084a7cdd9ee8dd4b9a1a989fc9e4f62f7778302d50b', 's52t': 'a17c348cebc02f8db51a853c7d2ceb716924dc32809fc0250443b80763a5b0e3', 's52u': '34871b75651bccd685250bf64fb4c62a2c11739f60b1f4e62e59a7ef122a47d1', 's52v': 'a049663a2eb6cc312b3a1c4a0c7556ef08097e61df276baa81d053cd44269fd0', 's52w': '93a8cf7ec1764a2ffd18bb6bdc4ef49159cd15750432e70d0c1913d4423562f5', 's52x': '04b422d434bad239afdf5f1d954c649be676c9ce65ae559746d9745e5af63b21'}, '5.3': {'s53a': 'df3b6085741ce514455caac1aa4287c7597f6b4eb6af43ffd9b7e964caa8d489', 's53b': 'da25e28655ada37f2120b5551622dc59cfb88a105c0f86e9d663fc3d37e2c561', 's53c': 'a592cff6a0960189650512f2253990bb641f0558222af02fadc57458e8869a94', 's53d': '88bf59f6d81dd0a8b657ed8ee5cac8a406f172450373e87ff310ede924c5fbef', 's53e': '70f6ac730c86f1c1df8562604db65a377f7f5c784657ca2e01b2065d6ef9c147', 's53f': '87dc2d43e27b5375119ee9e4c9650d33b3b46b07d14cbc1e4a9a8c8cf630d134', 's53g': '14ad5a2fbdea74b8515b384900daa8d394225813263e6e45d974cb281dcabb6a', 's53h': 'ef07c4a584a319816ebb31147b4c506b9e7429e335aeb8ec9d73d12ba99b48b4', 's53i': 'd78e3e2e4276fd2dcf0a6a262bd9c1bc42c22f9198b11b3031732e89235bcb51', 's53j': '5a9bd1ad18ffec45b822ec6df3ccd7f5ca9b9dcf44dceebc97094be5cbacd151', 's53k': 'bfb40c60b60036f34cdd8b105131b479eb49670b14e749d8656e7e9a6b3457d1', 's53l': '852835a9acbb9d2b8214a139f6c57407f3a96199ff0f217fda8672f701c540b7', 's53m': 'a3860b3c8df8e43209c3d958ead7e8f9eeb482216b5a3426110c720433dcb480', 's53n': 'daad39805d348996fd8c5feeeccffe0a890f6ef44d015e5827a13bb6dde0f2d6'}, '5.4': {'s54a': '6af173a24fb704ea4331d09be7343aa7e9182abf17d31c698ab4c4a2628e0ad4', 's54b': '12f8aec42615c57ca9bc5638cfd261f4434d5adbff0ae83dc9f40afae044168d', 's54c': '78b66b89da365726083f0bc9bed82f7c3c0fd5e516bc5138ad1214543737992a', 's54d': '692f8daed1c3bb80e16a070d5012a1c260fa9eb872c006c0f8b4e3aa8d7e9bea', 's54e': '0d20d03aecbf5257602042fa47735572f5ecdf6bca52aaf8c8a522e4318b3333', 's54f': 'e9d4118eda1aca000a7bdadf906531601f85caa9e3c5e6581d7bb5e7ba33fa28', 's54g': 'cfe9389da50aace44f861411c6b90bd3c5066e8a7e5ffc8434ab5fdeab97ecc4', 's54h': '616159ffff5d0f7803583d65ac1c6957150aa97d56f95e8fba95eca85d707cef', 's54i': '29d714a33cc9f3fcf2e9a10f6e79a2eab764acca2a7d308d7459045144b48478', 's54j': '57552b807d513ab6a909fa135e7de801c0e406f48a767dcf87edb1a49a0168e6', 's54k': 'fb8860eb193b4d52a7e5814e92b81af324a4675250d07fb5115fd04774555234', 's54l': 'e30d20af79b95bbea7bdb96acbbc94512751665e1420dd8c1d9da19833e2702a', 's54m': '6d19df31c491e8fce3fbfd78334f2e444e04cec12bf278c64d6c9e439f58e41c', 's54n': '391416d6f275df651e653e76daac09d8f45bd30917a609e7437e25a7a5f10304', 's54o': 'a5dd23d67a2ee48a86100cf258d79e3732ef62b5fba350791a54c7cfac77341c', 's54p': 'e44a80d2fb09f3ecc576bfdf6c01c0974a901ea1dc0540e8087dfbb3e6da5b6b', 's54q': 'ca5b2bcc9f54826a8a823ebca75671c5357abd327f4c92fda3ba30f31877d792', 's54r': '7b91b7f2ca6184e72f3b94225d339297784d3a4186e2a370f51226f9965174c9', 's54s': '2ef9949e5bbc708ced5f08f6670a1f015a3f39b9c8429b37a688bd63fe134fb1', 's54t': 'a6703c7d6bbb49ba4c5040089f3cdca86a8138c5b9f6b8badbf18b4113e3225b'}}
+REGISTERED = {'5.2': {'s52a': 'f98e482c4d06f1308d2c665712d0992864ac96dbd1eb5d36c6300660e93ff27d', 's52b': 'd1e5f80c2c7c1c5cbd02fc7a5edb662296ade7d7eb01a9a5ed366bd4eeec48e7', 's52c': '1b81e797d70bb49c324e0c54f923e1f7c7d8bef3435b2e9ae627e0ade02e0eae', 's52d': '566c257344adb9af486821a15b34401f9d891ec05f4962df3f9397b6f3fe299d', 's52e': '45d8e95b67f3aecf75a655ac0e327c0445f6029aaf4044776237ac32100edc7f', 's52f': 'f38ec0d36106c0aa389f2211c7139a71f21915c8ed612e924f4548b4f7079f62', 's52g': 'fc3e1b52c7b2e61b935b5440b0c87c2971cfde7d3a99d36cf37e2ec662186e30', 's52h': '23343d3221f43923bd16c71e27df57e76e053056a122d16790407e5717ce00bb', 's52i': 'c8a4f761bdd05fe76e320f80da6f345c30acc32ad07ada8a48eac283af8677f5', 's52j': 'bd555bebb9bb8f0c907699b59b41508483505d7b81729de756d63935edebfedd', 's52k': '5b5c069be6d5091d88f29ac95afbfcc66ad0e527ff418709d4d88083d082b782', 's52l': 'd0b672449502b8bf98a0e00699f50c00664203380af76c740fb3af48dab16c67', 's52m': '07fc76991ddbcaccd5c50703c464a9b80927a5ec7b25efefe03661a005580d3f', 's52n': 'a8ab413b32d2a3da06cae03a3b6328ab17a9dcaaf28031eb03ef2494978e1cf7', 's52o': '6372a2bdd0ab5f913536a65af95076d940235b78597e244fb2f422d829020f43', 's52p': 'b83296c4615da510220aa2b1924ac8f0bf8d523b860a9dd2f271f5350812e9ef', 's52q': 'd09ef32211f08f5976d6861acb3d263e2261cf1a065f59ac693f3da17babce41', 's52r': '24bad300a413e86db43e3f90e6cf83a0cbaea6f0f38e3cec3232598792f5c34d', 's52s': '85bfbc9740be07de979c9084a7cdd9ee8dd4b9a1a989fc9e4f62f7778302d50b', 's52t': 'a17c348cebc02f8db51a853c7d2ceb716924dc32809fc0250443b80763a5b0e3', 's52u': '34871b75651bccd685250bf64fb4c62a2c11739f60b1f4e62e59a7ef122a47d1', 's52v': 'a049663a2eb6cc312b3a1c4a0c7556ef08097e61df276baa81d053cd44269fd0', 's52w': '93a8cf7ec1764a2ffd18bb6bdc4ef49159cd15750432e70d0c1913d4423562f5', 's52x': '04b422d434bad239afdf5f1d954c649be676c9ce65ae559746d9745e5af63b21'}, '5.3': {'s53a': 'df3b6085741ce514455caac1aa4287c7597f6b4eb6af43ffd9b7e964caa8d489', 's53b': 'da25e28655ada37f2120b5551622dc59cfb88a105c0f86e9d663fc3d37e2c561', 's53c': 'a592cff6a0960189650512f2253990bb641f0558222af02fadc57458e8869a94', 's53d': '88bf59f6d81dd0a8b657ed8ee5cac8a406f172450373e87ff310ede924c5fbef', 's53e': '70f6ac730c86f1c1df8562604db65a377f7f5c784657ca2e01b2065d6ef9c147', 's53f': '87dc2d43e27b5375119ee9e4c9650d33b3b46b07d14cbc1e4a9a8c8cf630d134', 's53g': '14ad5a2fbdea74b8515b384900daa8d394225813263e6e45d974cb281dcabb6a', 's53h': 'ef07c4a584a319816ebb31147b4c506b9e7429e335aeb8ec9d73d12ba99b48b4', 's53i': 'd78e3e2e4276fd2dcf0a6a262bd9c1bc42c22f9198b11b3031732e89235bcb51', 's53j': '5a9bd1ad18ffec45b822ec6df3ccd7f5ca9b9dcf44dceebc97094be5cbacd151', 's53k': 'bfb40c60b60036f34cdd8b105131b479eb49670b14e749d8656e7e9a6b3457d1', 's53l': '852835a9acbb9d2b8214a139f6c57407f3a96199ff0f217fda8672f701c540b7', 's53m': 'a3860b3c8df8e43209c3d958ead7e8f9eeb482216b5a3426110c720433dcb480', 's53n': 'daad39805d348996fd8c5feeeccffe0a890f6ef44d015e5827a13bb6dde0f2d6'}, '5.4': {'s54a': '6af173a24fb704ea4331d09be7343aa7e9182abf17d31c698ab4c4a2628e0ad4', 's54b': '12f8aec42615c57ca9bc5638cfd261f4434d5adbff0ae83dc9f40afae044168d', 's54c': '78b66b89da365726083f0bc9bed82f7c3c0fd5e516bc5138ad1214543737992a', 's54d': '692f8daed1c3bb80e16a070d5012a1c260fa9eb872c006c0f8b4e3aa8d7e9bea', 's54e': '0d20d03aecbf5257602042fa47735572f5ecdf6bca52aaf8c8a522e4318b3333', 's54f': 'e9d4118eda1aca000a7bdadf906531601f85caa9e3c5e6581d7bb5e7ba33fa28', 's54g': 'cfe9389da50aace44f861411c6b90bd3c5066e8a7e5ffc8434ab5fdeab97ecc4', 's54h': '616159ffff5d0f7803583d65ac1c6957150aa97d56f95e8fba95eca85d707cef', 's54i': '29d714a33cc9f3fcf2e9a10f6e79a2eab764acca2a7d308d7459045144b48478', 's54j': '57552b807d513ab6a909fa135e7de801c0e406f48a767dcf87edb1a49a0168e6', 's54k': 'fb8860eb193b4d52a7e5814e92b81af324a4675250d07fb5115fd04774555234', 's54l': 'e30d20af79b95bbea7bdb96acbbc94512751665e1420dd8c1d9da19833e2702a', 's54m': '6d19df31c491e8fce3fbfd78334f2e444e04cec12bf278c64d6c9e439f58e41c', 's54n': '391416d6f275df651e653e76daac09d8f45bd30917a609e7437e25a7a5f10304', 's54o': 'a5dd23d67a2ee48a86100cf258d79e3732ef62b5fba350791a54c7cfac77341c', 's54p': 'e44a80d2fb09f3ecc576bfdf6c01c0974a901ea1dc0540e8087dfbb3e6da5b6b', 's54q': 'ca5b2bcc9f54826a8a823ebca75671c5357abd327f4c92fda3ba30f31877d792', 's54r': '7b91b7f2ca6184e72f3b94225d339297784d3a4186e2a370f51226f9965174c9', 's54s': '2ef9949e5bbc708ced5f08f6670a1f015a3f39b9c8429b37a688bd63fe134fb1', 's54t': 'a6703c7d6bbb49ba4c5040089f3cdca86a8138c5b9f6b8badbf18b4113e3225b'}, '5.5': {'s55a': '08562d0c1d4df20aa13fd17b9061b71bfe7c609fdc7f35805c2abb6c22cf65d2', 's55b': '0200ff88cd93352140f95bc190d672b6ee0d264272eb827fa6a1f2057d23abdd'}}
 
 
-CASES = {'chordplan': 'r52_aops', 'rootcycle': 'r52_aops', 'rosettes': 'r52_paper', 'integralsquare': 'r52_lean', 'fanloops': 'r52_hle', 'compressions': 'r52_hle', 'wireweights': 'r52_paper', 'nestings': 'r52_hle', 'slopeforms': 'r52_paper', 'squarering': 'r52_hle', 'eigenflag': 'r52_lean', 'anglecuts': 'r52_aops', 'cutedges': 'r52_paper', 'squaretracks': 'r52_lean', 'splitmass': 'r52_hle', 'holderframe': 'r52_aops', 'fieldcounts': 'r52_lean', 'reflectionpairs': 'r52_lean', 'prisms': 'r52_paper', 'relativebasis': 'r52_lean', 'weaklinks': 'r52_paper', 'conicchart': 'r52_aops', 'triadgap': 'r52_aops', 'firstreturn': 'r52_hle', 'cofactors': 'r52_paper', 'oddwindows': 'r52_lean', 'kernelorder': 'r52_lean', 'diagonaldata': 'r52_aops', 'multipliers': 'r52_hle', 'normorders': 'r52_paper', 'tails': 'r52_paper', 'boundarybarrier': 'r52_lean', 'sharedsums': 'r52_lean', 'responses': 'r52_hle', 'landings': 'r52_paper', 'resonance': 'r52_hle', 'twopencils': 'r52_aops', 'detsteps': 'r52_lean', 'colorcases': 'r52_lean', 'saddleclock': 'r52_hle', 'cubecases': 'r52_aops', 'quadraticlift': 'r52_leanb', 'signedlifts': 'r52_paperb', 'powerreserve': 'r52_aopsb', 'powerchart': 'r52_aopsb', 'nestedgaps': 'r52_leanb', 'crimps': 'r52_hleb', 'pixelproof': 'r52_hleb', 'sylowlabels': 'r52_leanb', 'midpointnets': 'r52_paperb', 'movingcuts': 'r52_paperb', 'jointarcs': 'r52_leanb', 'tangentslots': 'r52_paperb', 'poleframes': 'r52_hleb', 'carryjoins': 'r52_leanb', 'ceviancontact': 'r52_leanb', 'indexproof': 'r52_hleb', 'chordchart': 'r52_aopsb', 'waxbars': 'r52_hleb', 'gridorbits': 'r52_hleb', 'stopdeficit': 'r52_hleb', 'productstrip': 'r52_aopsb', 'stripproof': 'r52_paperb', 'squaremargin': 'r52_aopsb', 'orbitpolys': 'r52_leanb', 'pairing19': 'r52_paperb', 'conictransfer': 'r52_leanb', 'latticeex': 'r52_aopsb', 'compactimages': 'r52_leanb', 'roottallies': 'r52_paperb', 'conesplits': 'r52_paperc', 'rhombusreadout': 'r52_leanc', 'eulerpoint': 'r52_aopsc', 'signrows': 'r52_hlec', 'layerpacking': 'r52_leanc', 'liftorder': 'r52_aopsc', 'sidecredits': 'r52_paperc', 'jumporder': 'r52_leanc', 'gapcurves': 'r52_hlec', 'reflectedfeet': 'r52_aopsc', 'conjugatebound': 'r52_leanc', 'firefront': 'r52_paperc', 'chordfork': 'r52_aopsc', 'inversebrackets': 'r52_leanc', 'logtails': 'r52_hlec', 'jettransport': 'r52_paperc', 'ringlayers': 'r52_hlec', 'unitrows': 'r52_paperd', 'trailcodes': 'r52_hled', 'bisectorcode': 'r52_aopsd', 'stripdescent': 'r52_leand', 'squareplates': 'r52_hled', 'driftestimate': 'r52_leand', 'medianproof': 'r52_aopsd', 'middlescale': 'r52_paperd', 'returnratios': 'r52_leand', 'widthcheck': 'r52_hled', 'restrictedtype': 'r52_paperd', 'strengthening': 'r52_paperd', 'movingpole': 'r52_aopsd', 'sampledroots': 'r52_hled', 'foldedforces': 'r52_leand', 'secantbalance': 'r52_aopsd', 'turnbox': 'r52_aopse', 'celllemmas': 'r52_papere', 'stripsplice': 'r52_hlee', 'meshlemma': 'r52_papere', 'nestedtriple': 'r52_hlee', 'mellinbridge': 'r52_aopse', 'hornlift': 'r52_papere', 'tracegluing': 'r52_leane', 'badsplice': 'r52_hlee', 'fiberdescent': 'r52_leane', 'tracestability': 'r52_leane', 'cyclicweights': 'r52_aopsf', 'linetrail': 'r52_paperf', 'squarepath': 'r52_paperf', 'rollefork': 'r52_leanf', 'idealpath': 'r52_paperf', 'wordfork': 'r52_leanf', 'coverresolution': 'r52_leanf', 'factorcases': 'r52_leang', 'quotientrelay': 'r52_hleg', 'liftpencil': 'r52_leang', 'sectorreserve': 'r52_hleg', 'invariantchain': 'r52_paperg', 'evenfilter': 'r53_aopsd', 'diskgap': 'r53_hle', 'orbitextension': 'r53_leanc', 'porttorus': 'r53_hlee', 'rotatedmoments': 'r53_leand', 'turnaverages': 'r53_paper', 'ratioarchive': 'r53_aopse', 'phaseclock': 'r53_leanb', 'terminalrise': 'r53_hled', 'tracktrace': 'r53_paperd', 'doublecircle': 'r53_aopsc', 'signload': 'r53_paperc', 'geometricjoins': 'r53_lean', 'phaseedge': 'r53_hlee', 'mirrorread': 'r53_aopsc', 'quarticfield': 'r53_aops', 'pairedatoms': 'r53_paperb', 'logprobe': 'r53_hlee', 'cycleproduct': 'r53_leanb', 'shadowfour': 'r53_hlee', 'splicestart': 'r53_hlec', 'gapnecklace': 'r53_aopsd', 'shiftportrait': 'r53_paperc', 'uniformpivot': 'r53_aopsb', 'slackprofiles': 'r53_leanb', 'tracefold': 'r53_hleb', 'coverorder': 'r53_paper', 'signpass': 'r53_paper', 'activefloor': 'r53_aops', 'gapexchange': 'r53_lean', 'shiftmoment': 'r53_aops', 'splitnorm': 'r53_lean', 'waystock': 'r53_hled', 'diskchart': 'r53_paperc', 'coverradius': 'r53_aopsc', 'looprange': 'r53_hlec', 'wordimages': 'r53_leanc', 'ratioturn': 'r53_aops', 'diaglines': 'r53_hlec', 'slaborders': 'r53_paperc', 'titlerolls': 'r53_hle', 'listminor': 'r53_paperb', 'cellreturns': 'r53_hle', 'roundingmargins': 'r53_lean', 'viewslope': 'r53_paperb', 'neighbourroute': 'r53_paperd', 'reciprocalfit': 'r53_leand', 'smoothingtail': 'r53_aopsc', 'lastfixtures': 'r53_paperb', 'runvisits': 'r53_hled', 'boundarymodes': 'r53_leanb', 'branchchart': 'r53_hle', 'secantbranches': 'r53_leand', 'pedalbranch': 'r53_aopsb', 'seamslide': 'r53_hleb', 'cycliclayers': 'r53_aopsd', 'skewinventory': 'r53_paperd', 'welcome': 'r53_hleb', 'pairedtrace': 'r53_aopsb', 'diagonalstream': 'r53_leand', 'chordpeak': 'r53_aopse', 'dimerruns': 'r53_paperd', 'twistedslots': 'r53_leanc', 'arcphase': 'r53_hled', 'stripinduction': 'r53_hleb', 'primeextension': 'r53_aopsd', 'portmix': 'r53_paperd', 'pathbalance': 'r53_hled', 'twosidedmaxima': 'r53_leand', 'orthorecord': 'r53_aopse', 'tripleloss': 'r53_paperd', 'railorder': 'r53_hled', 'splitlaw': 'r53_paper', 'pathturn': 'r53_aopsd', 'cornerorder': 'r53_aopsd', 'auditpairs': 'r53_hlec', 'chainreflection': 'r53_leand', 'commonplane': 'r53_leanc', 'pentagonarea': 'r53_aopsf', 'productremainder': 'r53_aopsf', 'centroidpower': 'r54_aops', 'rolleladder': 'r54_lean', 'movingarc': 'r54_hle', 'hullchildren': 'r54_paper', 'mirrorheight': 'r54_aopsb', 'sowbalance': 'r54_hleb', 'orbitlifts': 'r54_leanc', 'dualgates': 'r54_paperc', 'antipodalcut': 'r54_aopsc', 'eulerchains': 'r54_aopsc', 'meanenvelope': 'r54_aopsc', 'chordleaders': 'r54_aopsc', 'foldedspectrum': 'r54_hlec', 'arrowbalance': 'r54_hlec', 'dirichletnoise': 'r54_hlec', 'throughbookings': 'r54_hlec', 'turntransport': 'r54_leand', 'wrapwindows': 'r54_leand', 'movingproducts': 'r54_leand', 'fifthrootgap': 'r54_leand', 'midpointmoments': 'r54_aopsd', 'sectorimplication': 'r54_aopsd', 'interceptareas': 'r54_aopsd', 'mirrorlemmas': 'r54_aopsd', 'conjugaterepair': 'r54_leane', 'rationalstride': 'r54_leane', 'cutdefect': 'r54_leane', 'chorddeficits': 'r54_leane', 'tripleorbits': 'r54_hled', 'twosidedchords': 'r54_hled', 'scaletangent': 'r54_hled', 'echopairs': 'r54_hled', 'ribbonquotient': 'r54_paperd', 'lateralstream': 'r54_hlee', 'interiordeficit': 'r54_aopse', 'tangentchain': 'r54_aopsf', 'quotientrepair': 'r54_leanf', 'unfilledset': 'r54_hlef', 'invertedprobes': 'r54_aopse', 'separatedrows': 'r54_paperd', 'neighborcaps': 'r54_leanf', 'phasepolicy': 'r54_hlee', 'centerreadings': 'r54_aopsf', 'collideraudit': 'r54_hlef', 'uniformslab': 'r54_paperd', 'reciprocalbalance': 'r54_aopsf', 'bisectorchain': 'r54_hlee', 'doubleclock': 'r54_leanf', 'trisectionwalk': 'r54_aopse', 'factorstream': 'r54_hlef', 'delayedrubbling': 'r54_paperd', 'kernelorders': 'r54_leanf', 'powerstrip': 'r54_aopsf', 'conormalphase': 'r54_hlee', 'contactratio': 'r54_aopsg', 'reflectedlevels': 'r54_aopsg', 'tracetransfer': 'r54_leang', 'taildiagonal': 'r54_leang', 'billetlevels': 'r54_hleg', 'rareeventloss': 'r54_hleg', 'sinefan': 'r54_aopsg', 'axisreuse': 'r54_aopsg', 'residuerows': 'r54_leang', 'pairedrows': 'r54_leang', 'activeblocks': 'r54_hleg', 'repairreports': 'r54_hleg', 'jointdeletion': 'r54_papere', 'attainableslopes': 'r54_papere', 'ratioinduction': 'r54_leanh', 'retractcounts': 'r54_leanh', 'arcbalance': 'r54_aopsh', 'steepcases': 'r54_aopsh', 'interlacegap': 'r54_papere', 'coefficientgrid': 'r54_papere', 'reciprocalpath': 'r54_leanh', 'shiftorders': 'r54_leanh', 'tangentsegments': 'r54_aopsh', 'complementexchange': 'r54_aopsh', 'companionremainder': 'r54_leani', 'primeoverlaps': 'r54_leani', 'palettewitness': 'r54_hleh', 'gridtransport': 'r54_hleh', 'coupledcharts': 'r54_leani', 'cubicenvelope': 'r54_leani', 'signedfactororbits': 'r54_hleh', 'cutoffbudget': 'r54_hleh', 'levelwindow': 'r54_aopsj', 'intervalweave': 'r54_aopsj', 'mixedslacks': 'r54_aopsj', 'sweepdescent': 'r54_aopsj', 'pulseaxes': 'r54_hlei', 'watershedsurvey': 'r54_hlei', 'windowedtrace': 'r54_hlei', 'spokepolicy': 'r54_hlei', 'forestoffers': 'r54_paperf', 'cosinechannels': 'r54_paperf', 'interiorremainders': 'r54_paperf', 'phaseobservations': 'r54_paperf', 'doublelift': 'r54_leanj', 'membershipfork': 'r54_leanj', 'reflectedsamples': 'r54_leanj', 'cycleweights': 'r54_leanj'}
+CASES = {'chordplan': 'r52_aops', 'rootcycle': 'r52_aops', 'rosettes': 'r52_paper', 'integralsquare': 'r52_lean', 'fanloops': 'r52_hle', 'compressions': 'r52_hle', 'wireweights': 'r52_paper', 'nestings': 'r52_hle', 'slopeforms': 'r52_paper', 'squarering': 'r52_hle', 'eigenflag': 'r52_lean', 'anglecuts': 'r52_aops', 'cutedges': 'r52_paper', 'squaretracks': 'r52_lean', 'splitmass': 'r52_hle', 'holderframe': 'r52_aops', 'fieldcounts': 'r52_lean', 'reflectionpairs': 'r52_lean', 'prisms': 'r52_paper', 'relativebasis': 'r52_lean', 'weaklinks': 'r52_paper', 'conicchart': 'r52_aops', 'triadgap': 'r52_aops', 'firstreturn': 'r52_hle', 'cofactors': 'r52_paper', 'oddwindows': 'r52_lean', 'kernelorder': 'r52_lean', 'diagonaldata': 'r52_aops', 'multipliers': 'r52_hle', 'normorders': 'r52_paper', 'tails': 'r52_paper', 'boundarybarrier': 'r52_lean', 'sharedsums': 'r52_lean', 'responses': 'r52_hle', 'landings': 'r52_paper', 'resonance': 'r52_hle', 'twopencils': 'r52_aops', 'detsteps': 'r52_lean', 'colorcases': 'r52_lean', 'saddleclock': 'r52_hle', 'cubecases': 'r52_aops', 'quadraticlift': 'r52_leanb', 'signedlifts': 'r52_paperb', 'powerreserve': 'r52_aopsb', 'powerchart': 'r52_aopsb', 'nestedgaps': 'r52_leanb', 'crimps': 'r52_hleb', 'pixelproof': 'r52_hleb', 'sylowlabels': 'r52_leanb', 'midpointnets': 'r52_paperb', 'movingcuts': 'r52_paperb', 'jointarcs': 'r52_leanb', 'tangentslots': 'r52_paperb', 'poleframes': 'r52_hleb', 'carryjoins': 'r52_leanb', 'ceviancontact': 'r52_leanb', 'indexproof': 'r52_hleb', 'chordchart': 'r52_aopsb', 'waxbars': 'r52_hleb', 'gridorbits': 'r52_hleb', 'stopdeficit': 'r52_hleb', 'productstrip': 'r52_aopsb', 'stripproof': 'r52_paperb', 'squaremargin': 'r52_aopsb', 'orbitpolys': 'r52_leanb', 'pairing19': 'r52_paperb', 'conictransfer': 'r52_leanb', 'latticeex': 'r52_aopsb', 'compactimages': 'r52_leanb', 'roottallies': 'r52_paperb', 'conesplits': 'r52_paperc', 'rhombusreadout': 'r52_leanc', 'eulerpoint': 'r52_aopsc', 'signrows': 'r52_hlec', 'layerpacking': 'r52_leanc', 'liftorder': 'r52_aopsc', 'sidecredits': 'r52_paperc', 'jumporder': 'r52_leanc', 'gapcurves': 'r52_hlec', 'reflectedfeet': 'r52_aopsc', 'conjugatebound': 'r52_leanc', 'firefront': 'r52_paperc', 'chordfork': 'r52_aopsc', 'inversebrackets': 'r52_leanc', 'logtails': 'r52_hlec', 'jettransport': 'r52_paperc', 'ringlayers': 'r52_hlec', 'unitrows': 'r52_paperd', 'trailcodes': 'r52_hled', 'bisectorcode': 'r52_aopsd', 'stripdescent': 'r52_leand', 'squareplates': 'r52_hled', 'driftestimate': 'r52_leand', 'medianproof': 'r52_aopsd', 'middlescale': 'r52_paperd', 'returnratios': 'r52_leand', 'widthcheck': 'r52_hled', 'restrictedtype': 'r52_paperd', 'strengthening': 'r52_paperd', 'movingpole': 'r52_aopsd', 'sampledroots': 'r52_hled', 'foldedforces': 'r52_leand', 'secantbalance': 'r52_aopsd', 'turnbox': 'r52_aopse', 'celllemmas': 'r52_papere', 'stripsplice': 'r52_hlee', 'meshlemma': 'r52_papere', 'nestedtriple': 'r52_hlee', 'mellinbridge': 'r52_aopse', 'hornlift': 'r52_papere', 'tracegluing': 'r52_leane', 'badsplice': 'r52_hlee', 'fiberdescent': 'r52_leane', 'tracestability': 'r52_leane', 'cyclicweights': 'r52_aopsf', 'linetrail': 'r52_paperf', 'squarepath': 'r52_paperf', 'rollefork': 'r52_leanf', 'idealpath': 'r52_paperf', 'wordfork': 'r52_leanf', 'coverresolution': 'r52_leanf', 'factorcases': 'r52_leang', 'quotientrelay': 'r52_hleg', 'liftpencil': 'r52_leang', 'sectorreserve': 'r52_hleg', 'invariantchain': 'r52_paperg', 'evenfilter': 'r53_aopsd', 'diskgap': 'r53_hle', 'orbitextension': 'r53_leanc', 'porttorus': 'r53_hlee', 'rotatedmoments': 'r53_leand', 'turnaverages': 'r53_paper', 'ratioarchive': 'r53_aopse', 'phaseclock': 'r53_leanb', 'terminalrise': 'r53_hled', 'tracktrace': 'r53_paperd', 'doublecircle': 'r53_aopsc', 'signload': 'r53_paperc', 'geometricjoins': 'r53_lean', 'phaseedge': 'r53_hlee', 'mirrorread': 'r53_aopsc', 'quarticfield': 'r53_aops', 'pairedatoms': 'r53_paperb', 'logprobe': 'r53_hlee', 'cycleproduct': 'r53_leanb', 'shadowfour': 'r53_hlee', 'splicestart': 'r53_hlec', 'gapnecklace': 'r53_aopsd', 'shiftportrait': 'r53_paperc', 'uniformpivot': 'r53_aopsb', 'slackprofiles': 'r53_leanb', 'tracefold': 'r53_hleb', 'coverorder': 'r53_paper', 'signpass': 'r53_paper', 'activefloor': 'r53_aops', 'gapexchange': 'r53_lean', 'shiftmoment': 'r53_aops', 'splitnorm': 'r53_lean', 'waystock': 'r53_hled', 'diskchart': 'r53_paperc', 'coverradius': 'r53_aopsc', 'looprange': 'r53_hlec', 'wordimages': 'r53_leanc', 'ratioturn': 'r53_aops', 'diaglines': 'r53_hlec', 'slaborders': 'r53_paperc', 'titlerolls': 'r53_hle', 'listminor': 'r53_paperb', 'cellreturns': 'r53_hle', 'roundingmargins': 'r53_lean', 'viewslope': 'r53_paperb', 'neighbourroute': 'r53_paperd', 'reciprocalfit': 'r53_leand', 'smoothingtail': 'r53_aopsc', 'lastfixtures': 'r53_paperb', 'runvisits': 'r53_hled', 'boundarymodes': 'r53_leanb', 'branchchart': 'r53_hle', 'secantbranches': 'r53_leand', 'pedalbranch': 'r53_aopsb', 'seamslide': 'r53_hleb', 'cycliclayers': 'r53_aopsd', 'skewinventory': 'r53_paperd', 'welcome': 'r53_hleb', 'pairedtrace': 'r53_aopsb', 'diagonalstream': 'r53_leand', 'chordpeak': 'r53_aopse', 'dimerruns': 'r53_paperd', 'twistedslots': 'r53_leanc', 'arcphase': 'r53_hled', 'stripinduction': 'r53_hleb', 'primeextension': 'r53_aopsd', 'portmix': 'r53_paperd', 'pathbalance': 'r53_hled', 'twosidedmaxima': 'r53_leand', 'orthorecord': 'r53_aopse', 'tripleloss': 'r53_paperd', 'railorder': 'r53_hled', 'splitlaw': 'r53_paper', 'pathturn': 'r53_aopsd', 'cornerorder': 'r53_aopsd', 'auditpairs': 'r53_hlec', 'chainreflection': 'r53_leand', 'commonplane': 'r53_leanc', 'pentagonarea': 'r53_aopsf', 'productremainder': 'r53_aopsf', 'centroidpower': 'r54_aops', 'rolleladder': 'r54_lean', 'movingarc': 'r54_hle', 'hullchildren': 'r54_paper', 'mirrorheight': 'r54_aopsb', 'sowbalance': 'r54_hleb', 'orbitlifts': 'r54_leanc', 'dualgates': 'r54_paperc', 'antipodalcut': 'r54_aopsc', 'eulerchains': 'r54_aopsc', 'meanenvelope': 'r54_aopsc', 'chordleaders': 'r54_aopsc', 'foldedspectrum': 'r54_hlec', 'arrowbalance': 'r54_hlec', 'dirichletnoise': 'r54_hlec', 'throughbookings': 'r54_hlec', 'turntransport': 'r54_leand', 'wrapwindows': 'r54_leand', 'movingproducts': 'r54_leand', 'fifthrootgap': 'r54_leand', 'midpointmoments': 'r54_aopsd', 'sectorimplication': 'r54_aopsd', 'interceptareas': 'r54_aopsd', 'mirrorlemmas': 'r54_aopsd', 'conjugaterepair': 'r54_leane', 'rationalstride': 'r54_leane', 'cutdefect': 'r54_leane', 'chorddeficits': 'r54_leane', 'tripleorbits': 'r54_hled', 'twosidedchords': 'r54_hled', 'scaletangent': 'r54_hled', 'echopairs': 'r54_hled', 'ribbonquotient': 'r54_paperd', 'lateralstream': 'r54_hlee', 'interiordeficit': 'r54_aopse', 'tangentchain': 'r54_aopsf', 'quotientrepair': 'r54_leanf', 'unfilledset': 'r54_hlef', 'invertedprobes': 'r54_aopse', 'separatedrows': 'r54_paperd', 'neighborcaps': 'r54_leanf', 'phasepolicy': 'r54_hlee', 'centerreadings': 'r54_aopsf', 'collideraudit': 'r54_hlef', 'uniformslab': 'r54_paperd', 'reciprocalbalance': 'r54_aopsf', 'bisectorchain': 'r54_hlee', 'doubleclock': 'r54_leanf', 'trisectionwalk': 'r54_aopse', 'factorstream': 'r54_hlef', 'delayedrubbling': 'r54_paperd', 'kernelorders': 'r54_leanf', 'powerstrip': 'r54_aopsf', 'conormalphase': 'r54_hlee', 'contactratio': 'r54_aopsg', 'reflectedlevels': 'r54_aopsg', 'tracetransfer': 'r54_leang', 'taildiagonal': 'r54_leang', 'billetlevels': 'r54_hleg', 'rareeventloss': 'r54_hleg', 'sinefan': 'r54_aopsg', 'axisreuse': 'r54_aopsg', 'residuerows': 'r54_leang', 'pairedrows': 'r54_leang', 'activeblocks': 'r54_hleg', 'repairreports': 'r54_hleg', 'jointdeletion': 'r54_papere', 'attainableslopes': 'r54_papere', 'ratioinduction': 'r54_leanh', 'retractcounts': 'r54_leanh', 'arcbalance': 'r54_aopsh', 'steepcases': 'r54_aopsh', 'interlacegap': 'r54_papere', 'coefficientgrid': 'r54_papere', 'reciprocalpath': 'r54_leanh', 'shiftorders': 'r54_leanh', 'tangentsegments': 'r54_aopsh', 'complementexchange': 'r54_aopsh', 'companionremainder': 'r54_leani', 'primeoverlaps': 'r54_leani', 'palettewitness': 'r54_hleh', 'gridtransport': 'r54_hleh', 'coupledcharts': 'r54_leani', 'cubicenvelope': 'r54_leani', 'signedfactororbits': 'r54_hleh', 'cutoffbudget': 'r54_hleh', 'levelwindow': 'r54_aopsj', 'intervalweave': 'r54_aopsj', 'mixedslacks': 'r54_aopsj', 'sweepdescent': 'r54_aopsj', 'pulseaxes': 'r54_hlei', 'watershedsurvey': 'r54_hlei', 'windowedtrace': 'r54_hlei', 'spokepolicy': 'r54_hlei', 'forestoffers': 'r54_paperf', 'cosinechannels': 'r54_paperf', 'interiorremainders': 'r54_paperf', 'phaseobservations': 'r54_paperf', 'doublelift': 'r54_leanj', 'membershipfork': 'r54_leanj', 'reflectedsamples': 'r54_leanj', 'cycleweights': 'r54_leanj', 'fiberrelay': 'r55_aopsa', 'signalrotation': 'r55_hlea', 'stripeports': 'r55_paperb', 'chainlabels': 'r55_leana', 'cutbalance': 'r55_aopsa', 'panelbalance': 'r55_hlea', 'pondcalendar': 'r55_hlea', 'reciprocalband': 'r55_aopsa', 'clockwisemoment': 'r55_aopsa', 'contrastwiring': 'r55_hlea', 'signtubes': 'r55_leana', 'signglue': 'r55_papera'}
 
 
 def r52_aops(spec):
@@ -11641,8 +11641,786 @@ def r54_paperf(spec):
     return check(spec)
 
 
+def r55_aopsa(spec,diagnostic=False):
+    """Read visible openings, actions and middle premises only.
+
+    check(card) recomputes the ordered decisions. check(card, diagnostic=True)
+    additionally returns costs, witnesses, shortcut tests and a middle intervention.
+    No data files or searches outside the four stated problems are used.
+    """
+    def check(a,diagnostic=False):
+        from fractions import Fraction as F
+        from functools import lru_cache
+        from itertools import combinations,product
+        from re import fullmatch,search,findall
+        ctx='\n'.join(a.get('history',[])) or a.get('recap','')
+        O=a['options']
+        openings=a['opening']
+        notes=[]
+        def middle(before,after):
+            if ctx:assert (before in ctx)!=(after in ctx)
+            return after in ctx
+        def best(cost):
+            return ''.join(k for k,v in cost.items()if v==min(cost.values()))
+        def fibers(p):
+            u=fullmatch(r'At level 4 the fibers of B and ([IJ]) coincide\.',p)[1]
+            alt=middle('applied once to AB','applied once to FH')
+            lines=findall(r'([0-4]) \[([A-J,]+)\]',ctx) if ctx else list(enumerate(
+                ['BFGH,CJ','ABCD,EFH','ABI,EFH','AE,DH','CDJ,FI,GH']))
+            names='ABCDEFGHIJ'
+            P=tuple(range(len(names)))
+            def merge(v,i,j):
+                x,y=sorted((v[i],v[j]))
+                return tuple(x if t==y else t for t in v)
+            def idx(word):return tuple(names.index(x)for x in word)
+            assert [int(k)for k,_ in lines]==list(range(5))
+            columns=[]
+            for k,groups in lines:
+                v=P
+                for g in groups.split(','):
+                    for t in g[1:]:v=merge(v,*idx(g[0]+t))
+                columns.append(v)
+            columns[4]=merge(columns[4],*idx('B'+u))
+            @lru_cache(None)
+            def moves(v):
+                # Substitute identical polynomials, then collect the independent levels.
+                L=columns
+                for i,j in enumerate(v):
+                    if i!=j:L=[merge(t,i,j)for t in L]
+                return {(i,j):sum(t[i]==t[j] for t in L)for i,j in combinations(sorted(set(v)),2)
+                        if sum(t[i]==t[j] for t in L)>=2}
+            def apply(v,w):
+                i,j=idx(w)
+                assert tuple(sorted((v[i],v[j])))in moves(v)
+                return merge(v,i,j)
+            @lru_cache(None)
+            def layers(v):
+                # Each expansion adds an identity, so successive layers give exact proof lengths.
+                W={v}
+                out=[]
+                while W:
+                    out.append(len(W))
+                    if any(z[8]==z[9] for z in W):return tuple(out)
+                    W={merge(z,*edge) for z in W for edge in moves(z)}
+                raise AssertionError('No continuation')
+            def costs(prior):
+                root=apply(P,prior)
+                counts={}
+                for k,w in O.items():
+                    pair=fullmatch(r'Apply the lemma to ([A-J]{2})\.',w)[1]
+                    assert moves(root)[tuple(sorted(root[x] for x in idx(pair)))]==2
+                    v=apply(root,pair)
+                    after=apply(v,'CJ')
+                    counts[k]=layers(v)
+                    assert len(counts[k])==1+len(layers(after))
+                cost={k:len(s)for k,s in counts.items()}
+                assert min(cost.values())==len(layers(root))-1
+                return best(cost),counts
+            label,sizes=costs('FH' if alt else 'AB')
+            if diagnostic:
+                other,edited=costs('AB'if alt else 'FH')
+                notes.append(dict(layers=sizes,shared_second='CJ admissible and optimal after each',
+                                  other_layers=edited,changed=other))
+            return label
+        def band(p):
+            h=F(fullmatch(r'The perturbation uses δ=([+−]1/6)\.',p)[1].replace('−','-'))
+            null=middle('w=q+δ(p−2) and','w=q and')
+            if ctx:assert 'P(X)=X⁶+21X⁵+(150−3p)X⁴+(385−21p−2w)X³+(150−3p)X²+21X+1' in ctx
+            bounds={k:tuple(map(int,fullmatch(r'Keep (\d+)q≤(\d+)p−(\d+)\.',w).groups())) for k,w in O.items()}
+            def evaluate(d):
+                tests={}
+                failures={}
+                for k,(den,j,l) in bounds.items():
+                    b,c=F(j,den)+d,F(l,den)+2*d
+                    # Both extremes in q are affine in p. Check coefficient
+                    # positivity, original implication and lower end at p endpoints.
+                    for r in (1,4):
+                        q=F(j*r-l,den)
+                        assert q>=F(r,2) and 0<b*r-c and 385-21*r-2*(b*r-c)>0
+                        assert abs(d*(r-2))<=F(1,3)
+                    # Every bound passes the full q interval at each integer p.
+                    for r in (1,2,3,4):assert (b*r-c)**2<r**3
+                    # Reciprocal cubic after t+1/t-7. Check exact identity at
+                    # both ends of both parameters, affine in (r,w), on >6 t.
+                    for r,u,t in product((1,4),(0,1),range(1,9)):
+                        z=t+F(1,t)-7
+                        P=t**6-21*t**5+(150-3*r)*(t**4+t*t)-(385-21*r-2*u)*t**3-21*t+1
+                        assert F(P,t**3)==z**3-3*r*z+2*u
+                    # Three distinct roots in z>-5 iff |w| < r^(3/2).
+                    # The upper-end gap is strictly convex, with critical point x.
+                    x=(2*b/3)**2
+                    assert 1<x<4 and 2**2*4<5**2
+                    tests[k]=27*c-4*b**3
+                    if tests[k]<=0:
+                        assert (b*x-c)**2>=x**3
+                        failures[k]=(x,b,c)
+                return ''.join(k for k,v in tests.items() if v>0),tests,failures
+            label,test,fail=evaluate(0 if null else h)
+            if diagnostic:
+                other,_,_=evaluate(h if null else 0)
+                evidence={}
+                if fail:
+                    # Disjoint failure intervals. Each p probes at most one loser.
+                    cut=F(7,5) if h<0 else F(7,3)
+                    assert len(fail)==2 and min(fail.values())[0]<cut<max(fail.values())[0]
+                    for k,(x,b,c) in fail.items():
+                        assert (b*cut-c)**2<cut**3
+                        at=next(t for t in (F(4,3),F(3,2),F(5,2),F(16,7))if (b*t-c)**2>t**3)
+                        evidence[k]=(str(at),str((b*at-c)**2-at**3))
+                notes.append(dict(tests={k:str(v)for k,v in test.items()},integer_domain='all pass',
+                                  separated_counterexamples=evidence,changed=other))
+            return label
+        @lru_cache(None)
+        def tile(S):
+            # Bit r*7+c means a remaining cell. Its first bit forces
+            # the top left corner of the next tile in any covering.
+            if not S:return {(0,0):1}
+            x=S&-S
+            r,c=divmod(x.bit_length()-1,7)
+            D={}
+            for block,v,h,right,down in ((129,1,0,0,1),(3,0,1,1,0),(387,0,0,1,1)):
+                t=x*block
+                if c+right>6 or r+down>6 or S&t!=t:continue
+                for (i,j),n in tile(S^t).items():
+                    k=(i+v,j+h)
+                    D[k]=D.get(k,0)+n
+            return D
+        def cuts(p):
+            alt=middle('The other fixed hole is (6,5).','The other fixed hole is (1,4).')
+            def cells(w):return [(int(i),int(j))for i,j in findall(r'\((\d),(\d)\)',w)]
+            def evaluate(extra):
+                records={}
+                for k,w in O.items():
+                    holes=cells(p)+cells(w)+[extra]
+                    assert len(holes)==len(set(holes))==5
+                    active=[(i,j)for i,j in product(range(1,8),repeat=2) if (i,j)not in holes]
+                    assert len(active)==44 and sum((-1)**(i+j)for i,j in active)==0
+                    masks=sum(1<<((i-1)*7+j-1)for i,j in active)
+                    v,h=[sum(abs(sum((-1)**(i+j)for i,j in active if (i,j)[axis]<=t))
+                             for t in range(1,7))for axis in [0,1]]
+                    D=tile(masks)
+                    assert v+h==10 and all(i>=v and j>=h for i,j in D)
+                    assert D.get((v+2,h)) and D.get((v,h+2)) and any(i+j==22 for i,j in D)
+                    records[k]=dict(tight=D.get((v,h),0),vertical_only=D[v,h+2],
+                                    horizontal_only=D[v+2,h],bound=(v,h))
+                return ''.join(k for k,row in records.items()if row['tight']),records
+            label,counts=evaluate((1,4) if alt else (6,5))
+            if diagnostic:
+                other,edited=evaluate((6,5)if alt else (1,4))
+                notes.append(dict(counts=counts,other_counts=edited,changed=other))
+            return label
+        def moment(p):
+            u=int(fullmatch(r'The extra position is u=(\d+)\.',p)[1])
+            alt=middle('Positions 0,1,5,7,8,9,10 together','Positions 0,1,5,7,8,9,6 together')
+            def evaluate(extra):
+                U={0,1,5,7,8,9,extra,u}
+                assert len(U)==8
+                collisions={}
+                for k,w in O.items():
+                    a,m=map(int,fullmatch(r'Record the entries (\d+)D_i−(\d+)f_i\.',w).groups())
+                    witnesses=[]
+                    for i in sorted(U):
+                        T=sorted((j-i)%17 for j in U if 1<=(j-i)%17<=8)
+                        for size in range(1,len(T)+1):
+                            for S in combinations(T,size):
+                                if a*sum(S)!=m*size:continue
+                                assert size==4
+                                # A realizable pair of rankings, with the same
+                                # higher known ranks, differing only across the block.
+                                B=[(i+d)%17 for d in S]
+                                tail=sorted(U-{i}-set(B))+sorted(set(range(17))-U)
+                                def vector(rank_order):
+                                    rank={x:u for u,x in enumerate(rank_order)}
+                                    H=[[d for d in range(1,9)if rank[(x+d)%17]>rank[x]]for x in range(17)]
+                                    return [len(s)for s in H],[a*sum(s)-m*len(s)for s in H]
+                                f,x=vector([i]+B+tail)
+                                g,y=vector(B+[i]+tail)
+                                assert f!=g and x==y
+                                witnesses.append((i,S))
+                    collisions[k]=witnesses
+                # If two rankings disagree at their first misplaced rank,
+                # one position loses a nonempty subset of higher neighbors.
+                return ''.join(k for k,v in collisions.items()if not v),collisions
+            label,coll=evaluate(6 if alt else 10)
+            if diagnostic:
+                other,edited=evaluate(10 if alt else 6)
+                notes.append(dict(collisions=coll,other_collisions=edited,changed=other))
+            return label
+        actions={'At':fibers,'The perturbation':band,'One fixed':cuts,'The extra':moment}
+        labels=[next(fn for key,fn in actions.items()if p.startswith(key))(p)for p in openings]
+        assert len(labels)==2
+        if diagnostic:return (''.join(labels) if all(len(s)==1 for s in labels)else tuple(labels)),notes
+        assert all(len(s)==1 for s in labels)
+        return ''.join(labels)
+    return check(spec,diagnostic=diagnostic)
+
+
+def r55_hlea(spec):
+    """Mathematical checks for the paired HLE adaptations. No draft keys or predictions are read."""
+    from fractions import Fraction as Q
+    from functools import lru_cache
+    from itertools import combinations, permutations, product
+    import re
+
+
+    MIDDLE = {
+        "contrastwiring": ("The wiring list is 321465.", "The wiring list is 425163."),
+        "panelbalance": ("The score for panel 1235 is −29/280.", "The score for panel 1235 is −22/280."),
+        "signalrotation": ("The sign lookup order is 123456.", "The sign lookup order is 135462."),
+        "pondcalendar": ("From guide 6 the destinations are 158.", "From guide 6 the destinations are 178.")
+    }
+
+
+    def unique(keys):
+        key, = keys
+        return key
+
+
+    def check(a):
+        name = a["name"]
+        hist = "\n".join(a.get("history",())) or a.get("recap","")
+        if not hist:
+            raise ValueError("The two middle settings give opposite answers. History is required.")
+        original, alternate = MIDDLE[name]
+        assert hist.count(original) + hist.count(alternate) == 1
+        opts = a["options"]
+        assert len(opts)==len(set(opts.values()))==3
+        return "".join(DISPATCH[name](x,hist,opts) for x in a["opening"])
+
+
+    def match(pattern,line):
+        m = re.fullmatch(pattern,line)
+        assert m, line
+        return m.groups()
+
+
+    def digits(s):
+        return tuple(map(int,s))
+
+
+    def dot(a,b):
+        return sum(x*y for x,y in zip(a,b))
+
+
+    @lru_cache(None)
+    def tilted_variance(a,b):
+        # A direct precision solve on the five sampled coordinates. No path invariant used.
+        w=(a,3,3,3,b)
+        diff=[tuple(int(j==i)-int(j==i+1)for j in range(5))for i in range(4)]
+        matrix=[[Q(int(i==j)+sum(row[i]*row[j]for row in diff))for j in range(5)]+[Q(w[i])]
+                for i in range(5)]
+        for j in range(5):
+            pivot=matrix[j][j]
+            assert pivot>0
+            matrix[j]=[e/pivot for e in matrix[j]]
+            for i in range(5):
+                if i!=j:
+                    matrix[i]=[u-matrix[i][j]*v for u,v in zip(matrix[i],matrix[j])]
+        return 282-dot(w,w)+dot(w,[row[-1]for row in matrix])
+
+
+    @lru_cache(None)
+    def component_signs(a,b,u,v):
+        # Simultaneous covariance matching for all subsets of a path.
+        # Use the oriented incidence rows to recover the covariance matrix.
+        rows=[tuple(int(i==j)-int(i+1==j)for j in range(5))for i in range(4)]
+        def cov(w,indices,sgns):
+            mat=[w]+[tuple(s*x for x in rows[i])for i,s in zip(indices,sgns)]
+            # The T,T entry accounts for all paths, including those not tilted.
+            return [[282 if i==j==0 else dot(x,y)for j,y in enumerate(mat)]for i,x in enumerate(mat)]
+        for k in range(5):
+            for indices in combinations(range(4),k):
+                target=cov((a,3,3,3,b),indices,[1]*k)
+                ok=any(cov((u,3,3,3,v),indices,h)==target for h in product((-1,1),repeat=k))
+                if k<4:
+                    assert ok
+                else:
+                    delta=abs(tilted_variance(a,b)-tilted_variance(u,v))
+                    assert delta==(0 if ok else Q(4,55))
+                    return ok
+
+
+    def wiring(opening,hist,opts):
+        p=digits(unique(re.findall(r"The wiring list is ([1-6]{6})\.",hist)))
+        assert sorted(p)==list(range(1,7))
+        ref=match(r"The reference uses left weights ([24]{6}) and right weights ([24]{6})\.",opening)
+        def unpack(words):
+            u,v=map(digits,words)
+            assert all(z.count(2)==3 for z in [u,v]) and dot(u+v,u+v)+18*9==282
+            return tuple((u[i],v[j-1])for i,j in enumerate(p))
+        base=unpack(ref)
+        yes=[]
+        ds=set()
+        for label,line in opts.items():
+            words=match(r"Choose endpoint strings ([24]{6}) for L and ([24]{6}) for R\.",line)
+            ds.add(sum(a!=b for a,b in zip("".join(ref),"".join(words))))
+            cand=unpack(words)
+            verdict=[component_signs(a,b,u,v)for (a,b),(u,v)in zip(base,cand)]
+            assert all(verdict[:2])
+            assert sorted(tilted_variance(*pair)for pair in base)==sorted(tilted_variance(*pair)for pair in cand)
+            if all(verdict):
+                yes.append(label)
+        assert len(ds)==1
+        return unique(yes)
+
+
+    def cost(T,t):
+        return Q(t,T*(T+1))*(Q(3,2)if T>2*t else 1)
+
+
+    @lru_cache(None)
+    def ledgers(prefix,base,obs):
+        # Enumerate all tail completions and record the set of measurements actually met.
+        panels=("469","1235","2789","2349")
+        masks=[]
+        for tail in set(permutations((1,1,2,2,3,3))):
+            z=(0,)+prefix+tail
+            pred=[]
+            for i,p in enumerate(panels):
+                entries=[z[j] for j in digits(p)]
+                pred.append(base-sum(cost(4,t)for t in entries)if i%2 else sum(entries))
+            masks.append((sum(1<<i for i in range(4)if obs[i]==pred[i]),z[1:]))
+        assert len(masks)==90
+        return masks
+
+
+    def ledger(opening,hist,opts):
+        n=int(match(r"The count for panel 469 is (\d)\.",opening)[0])
+        m=int(unique(re.findall(r"The score for panel 1235 is −(\d+)/280\.",hist)))
+        assert "2789" in hist and "2349" in hist and "−43/280" in hist
+        t=2 if "one with (T,t) equal to (6,2)" in hist else 3
+        base=sum(Q(1,T+1)for T in [7,6,4])-cost(6,t)-cost(4,1)
+        assert base==Q(9,28)
+        all_masks={}
+        for label,line in opts.items():
+            triple=tuple(map(int,match(r"Set the first three counts to \((\d),(\d),(\d)\)\.",line)))
+            assert sorted(triple)==[1,2,3]
+            all_masks[label]=ledgers(triple,base,(n,-Q(m,280),9,-Q(43,280)))
+        def possible(mask):
+            return [z for z,rows in all_masks.items()if any((m&mask)==mask for m,a in rows)]
+        for i in range(4):
+            assert len(possible(1<<i))==3
+            assert len(possible(15^(1<<i)))>=2
+        winner=unique(possible(15))
+        assert sum(m==15 for m,a in all_masks[winner])==2
+        return winner
+
+
+    @lru_cache(None)
+    def audit(h,g):
+        # Direct expected payoffs for each of 720 pure permutations, then a separate
+        # one-cycle check. Each frequency-preserving mixture is convex in these gains.
+        inds=tuple(range(6))
+        rule=tuple(x//2 for x in h)
+        def sum_payoff(p,d):
+            return sum(g[i][j]+h[i]*d[j]for i,j in enumerate(p))
+        base=sum_payoff(inds,rule)
+        assert base==12==max(sum_payoff(inds,d)for d in product((-1,1),repeat=6))
+        assert sum_payoff(inds,(1,)*6)==sum_payoff(inds,(-1,)*6)==0
+        failures=[]
+        mins={k:10**5 for k in range(2,7)}
+        for p in permutations(inds):
+            d=sum_payoff(p,rule)-base
+            changed=[i for i in inds if p[i]!=i]
+            m=len(changed)
+            assert d>=0
+            if d<4*m:
+                failures.append((m,p))
+            if changed:
+                i=changed[0]
+                orbit={i}
+                while p[i] not in orbit:
+                    i=p[i]
+                    orbit.add(i)
+                if len(orbit)==m:
+                    mins[m]=min(mins[m],d)
+        assert mins[2]==9 and mins[3]==13
+        m,p=min(failures)
+        assert m==min(k for k,v in mins.items()if v<4*k)
+        return m,tuple(mins.values())
+
+
+    def signal(opening,hist,opts):
+        positive=digits(match(r"The entries marked positive on the sign card are ([1-6]{3})\.",opening)[0])
+        order=digits(unique(re.findall(r"The sign lookup order is ([1-6]{6})\.",hist)))
+        assert sorted(order)==list(range(1,7))
+        h=tuple(2 if j in positive else -2 for j in order)
+        rows=[list(map(int,v.split())) for v in hist.splitlines()if re.fullmatch(r"\d+( \d+){5}",v)]
+        assert len(rows)==6 and all(row[i]==0 for i,row in enumerate(rows))
+        if "Increase g(4,1) from 19 to 20." in hist:
+            assert rows[3][0]==19
+            rows[3][0]+=1
+        size,mins=audit(h,tuple(map(tuple,rows)))
+        tests={label:int(match(r"Test deviations up to size (\d)\.",s)[0])for label,s in opts.items()}
+        assert sorted(tests.values())==[4,5,6]
+        return unique(z for z,k in tests.items()if size==k)
+
+
+    def pond(opening,hist,opts):
+        pairs=tuple(map(digits,match(r"The two possible reports name the lane pairs (\d\d) and (\d\d)\.",opening)))
+        edges={int(i):digits(v)for i,v in re.findall(r"(\d) → (\d{3})",hist)}
+        edges[6]=digits(unique(re.findall(r"From guide 6 the destinations are (\d{3})\.",hist)))
+        assert len(edges)==8 and len({i for pair in pairs for i in pair})==4
+        # A chronological count, including feeding from the basket as a transfer.
+        free,basket,meals=10,0,0
+        for time in range(1,33):
+            if time in (5,10,15,20,27):
+                free-=1
+                basket+=1
+            if time in (22,24,26,28):
+                basket-=1
+                meals+=1
+            if time in (10,20,30,32):
+                free-=1
+                meals+=1
+            assert 0<=basket<=4 and free+basket+meals==10
+            if time==28:
+                assert (free,basket,meals)==(3,1,6)
+        assert (free,basket,meals)==(1,1,8)
+        deadline=48 if "minute 48" in hist else 47
+        assert 32+15<=deadline<34+15
+        # Enumerate strategies (first destination, second after report 0, second after
+        # report 1). Last moves are forced. Revealing the report before the first move
+        # is explicitly checked and may not be used to select among the starts.
+        yes=[]
+        for label,line in opts.items():
+            x=int(match(r"Start at guide (\d)\.",line)[0])
+            robust=[]
+            for u in edges[x]:
+                for v,w in product(edges[u],repeat=2):
+                    if all(t in edges[z]for pair,z in zip(pairs,(v,w))for t in pair):
+                        robust.append((u,v,w))
+                        assert v!=w
+            for pair in pairs:
+                assert any(all(t in edges[v]for t in pair)for u in edges[x]for v in edges[u])
+            if robust:
+                yes.append(label)
+        return unique(yes)
+
+
+    DISPATCH=dict(contrastwiring=wiring,panelbalance=ledger,signalrotation=signal,pondcalendar=pond)
+    return check(spec)
+
+
+def r55_leana(spec):
+    def check(a):
+        from itertools import product,permutations,combinations
+        from fractions import Fraction as F
+        import re
+        history='\n'.join(a.get('history',[])) or a.get('recap','')
+        choices=a['options']
+        if a['name']=='signtubes':
+            marker='T=−1−(u+3)(u+1)(u−3)/8'
+            altered='T=−1−(−u+3)(−u+1)(−u−3)/8'
+            alt=altered in history
+            if history:assert (marker in history)!=alt and all(t in history for t in [
+                'p=X¹⁰⁰−2','u=2X²−23','P=(u+1)(u−1)(u−3h)','A=(X+1)(13u−u³)/12',
+                'B=(X+1)(u³−7u)/6','C=(X+1)(u²−5)/4, D=X−1',
+                'M₁=X(X+1)T','(F(X,iP)−(iP)⁵)²=(p P Mᵢ)²'])
+            # Dense coefficient arithmetic over Q; recompute actual restrictions.
+            class Poly(tuple):
+                def __new__(cls,v):
+                    z=list(v)
+                    while z and not z[-1]:z.pop()
+                    return tuple.__new__(cls,z)
+                def __add__(p,q):
+                    return Poly((p[i]if i<len(p)else 0)+(q[i]if i<len(q)else 0) for i in range(max(len(p),len(q))))
+                def __rmul__(p,r):return Poly(r*c for c in p)
+                def __sub__(p,q):return p+(-1)*q
+                def __mul__(p,q):
+                    z=[0]*(len(p)+len(q))
+                    for i,b in enumerate(p):
+                        if b:
+                            for j,c in enumerate(q):
+                                if c:z[i+j]+=b*c
+                    return Poly(z)
+                def __divmod__(p,q):
+                    rem=list(p);out=[0]*max(0,len(p)-len(q)+1)
+                    for i in reversed(range(len(out))):
+                        b=F(rem[i+len(q)-1],q[-1])
+                        out[i]=b
+                        for j,c in enumerate(q):rem[i+j]-=b*c
+                    return Poly(out),Poly(rem)
+            one=Poly([1]);X=Poly([0,1]);u=2*(X*X)-23*one;u2=u*u;u3=u2*u
+            fs={'A':F(1,12)*((X+one)*(13*u-u3)),'B':F(1,6)*((X+one)*(u3-7*u)),
+                'C':F(1,4)*((X+one)*(u2-5*one)),'D':X-one}
+            def sides(s):
+                names=re.search(r'=\(([A-D]{2}),([A-D]{2})\)',s).groups()
+                assert sorted(''.join(names))==list('ABCD')
+                return tuple(fs[i]*fs[j]for i,j in names)
+            def solve(line):
+                h=int(re.search(r'h=(−?1)',line)[1].replace('−','-'))
+                factors=[u+one,u-one,u-3*h*one]
+                P=factors[0]*factors[1]*factors[2]
+                winners=[]
+                for t in (u,(-1)*u):
+                    T=(-1)*one-F(1,8)*((t+3*one)*(t+one)*(t-3*one))
+                    m=X*(X+one)*T
+                    wins=[]
+                    for key,s in choices.items():
+                        b,c=sides(s);values=[b,m,c]
+                        for i,j in combinations(range(3),2):
+                            # The line J+K Y realizes i,j. The sign at j is free.
+                            for f in (1,-1):
+                                K=F(1,j-i)*(f*values[j]-values[i])
+                                J=P*(values[i]-i*K)
+                                if J and len(J)<=100:
+                                    assert J+i*(P*K)==P*values[i] and J+j*(P*K)==f*(P*values[j])
+                                    break
+                            else:raise AssertionError('pair fails')
+                        local=[set()for _ in factors];good=[]
+                        for e,f in product((1,-1),repeat=2):
+                            N=[e*b,m,f*c];delta=N[0]-2*m+N[2]
+                            for r,q in enumerate(factors):
+                                if not divmod(delta,q)[1]:local[r].add((e,f))
+                            coef,rem=divmod(delta,P)
+                            if not rem:
+                                J=P*N[0];K=m-N[0];L=F(1,2)*coef
+                                assert J and len(J)<=100
+                                for i,n in enumerate(N):
+                                    y=i*P
+                                    assert J+K*y+L*y*(y-P)==P*n
+                                good.append((e,f))
+                        assert all(len(g)==1 for g in local)
+                        assert set.intersection(*local)==set(good)
+                        if good:wins.append(key)
+                    assert len(wins)==1
+                    winners.append(wins[0])
+                assert winners[0]!=winners[1]
+                return winners[int(alt)]
+        elif a['name']=='chainlabels':
+            marker='x=(2,7,18,3) and y=(16,11,24,h)'
+            altered='x=(2,18,7,3) and y=(16,24,11,h)'
+            alt=altered in history
+            if history:assert (marker in history)!=alt and all(t in history for t in [
+                'q(s)=s₁s₂s₃s₄',
+                'q(s)(x·s), q(s)(y·s)','A_s=I+E(o,a_s)','B_s=I+E(a_s,b_s)','C_s=I+R(b_s,v_s)'])
+            signs=list(product((-1,1),repeat=4))
+            def dot(u,v):return sum(a*b for a,b in zip(u,v))
+            def q(s):return s[0]*s[1]*s[2]*s[3]
+            def low(s):return (1,*s,*(a*b for a,b in combinations(s,2)))
+            phi=list(zip(*(low(s)+tuple(q(s)*a for a in (*s,1))for s in signs)))
+            assert len(phi)==16 and all(dot(a,b)==16*(i==j)for i,a in enumerate(phi)for j,b in enumerate(phi))
+            # Any dependence is q times an affine function. Along a direction
+            # with nonzero slope each of the eight pairs contains a nonzero value.
+            for i in range(4):
+                pairs={(s[:i]+s[i+1:])for s in signs}
+                assert len(pairs)==8 and all({p[:i]+(t,)+p[i:]for t in (1,-1)}<=set(signs)for p in pairs)
+            def mul(A,B):
+                # Store only the strictly upper entries of I+A and I+B.
+                C=A.copy()
+                for ij,v in B.items():C[ij]=C.get(ij,0)+v
+                for (i,j),v in A.items():
+                    for (k,l),w in B.items():
+                        if j==k:C[i,l]=C.get((i,l),0)+v*w
+                return {ij:v for ij,v in C.items()if v}
+            def comm(A,B):
+                assert not mul(A,{ij:-v for ij,v in A.items()}) and not mul(B,{ij:-v for ij,v in B.items()})
+                return mul(mul(mul(A,B),{ij:-v for ij,v in A.items()}),{ij:-v for ij,v in B.items()})
+            def moves(text):
+                i,j,k,l=[int(r)-1 for r in re.findall(r'\d+',text)]
+                assert sorted([i,j,k,l])==list(range(4))
+                return {i:j,j:i,k:l,l:k}
+            def solve(line):
+                h=int(re.search(r'h=(\d+)',line)[1]);wins=[]
+                for idx in [(0,1,2,3),(0,2,1,3)]:
+                    x=tuple((2,7,18,3)[i]for i in idx)
+                    y=tuple((16,11,24,h)[i]for i in idx)
+                    rows={s:low(s)+(q(s)*dot(x,s),q(s)*dot(y,s))for s in signs}
+                    for j,v in enumerate(rows.values()):
+                        A={(0,j+1):1};B={(j+1,j+17):1};C={(j+17,33+r):t for r,t in enumerate(v)if t}
+                        assert comm(comm(A,B),C)=={(0,33+r):t for r,t in enumerate(v)if t}
+                    # First eleven coordinate functions are independent. Last two
+                    # lie in the orthogonal cubic span and have independent coefficients.
+                    det=x[0]*y[1]-x[1]*y[0]
+                    assert det
+                    kernel=[[q(s)for s in signs]]
+                    for i in [2,3]:
+                        n=[x[1]*y[i]-y[1]*x[i],y[0]*x[i]-x[0]*y[i],0,0]
+                        n[i]=det
+                        assert dot(x,n)==dot(y,n)==0
+                        kernel.append([q(s)*dot(n,s)for s in signs])
+                    witness=tuple((-1,8,-3,0)[i]for i in idx)
+                    rel=[q(s)*dot(witness,s)for s in signs]
+                    def result(r,order):
+                        return tuple(dot(r,col)for col in zip(*(rows[s]for s in order)))
+                    assert all(not any(result(r,signs))for r in kernel+[rel])
+                    ok=[]
+                    for key,text in choices.items():
+                        p=moves(text)
+                        order=[tuple(s[p[i]]for i in range(4))for s in signs]
+                        assert set(order)==set(signs)
+                        valid=all(not any(result(r,order))for r in kernel)
+                        assert valid==(not any(result(rel,order)))
+                        if valid:ok.append(key)
+                    assert len(ok)==1
+                    wins.append(ok[0])
+                assert wins[0]!=wins[1]
+                return wins[int(alt)]
+        else:raise KeyError(a['name'])
+        return ''.join(solve(line)for line in a['opening'])
+    return check(spec)
+
+
+def r55_papera(spec):
+    def signglue(spec):
+        import re
+        from itertools import combinations,product
+        from math import prod
+        h=" ".join(spec["history"]).replace("−","-")
+        p,q=re.search(r"weight J is ([+-]1) in the north and ([+-]1) in the south",h).groups()
+        phase=dict(north=int(p),south=int(q))
+        assert sorted(phase.values())==[-1,1]
+        assert "12, 13, 14, 23, 24, 34" in h
+        def vals(s):
+            return [tuple(map(int,r.split(',')))for r in re.findall(r"\(([-0-9,]+)\)",s.replace("−","-"))]
+        a,d,x=vals(h)
+        choices={k:vals(s)[0]for k,s in spec["options"].items()}
+        assert len(a)==len(d)==6 and x==(7,7,5,6)
+        assert set(choices.values())=={(-8,4,4,8),(4,4,-8,7),(7,5,5,-5)}
+        # Rows are conditional signed imbalances. None of the keys are action labels.
+        known={
+            -1: {x:(-2,[-18,2,-4,20,8,16,18,14]),
+                 (7,5,5,-5):(-2,[2,-12,12,6,16,2,18,12]),
+                 (4,4,-8,7):(0,[0,16,-14,-2,18,14,-16,16]),
+                 (-8,4,4,8):(0,[-16,-16,-14,-2,-18,2,-16,16])},
+            1:  {x:(-6,[-18,-2,0,20,0,28,22,6]),
+                 (7,5,5,-5):(-4,[-8,-4,10,10,26,-6,20,8]),
+                 (4,4,-8,7):(-6,[-6,2,-8,12,24,28,-22,2]),
+                 (-8,4,4,8):(4,[-8,-12,-18,-10,-34,6,-4,16])}}
+        def detpos(A):
+            # Integer symmetric elimination with exact division.
+            M=[r[:]for r in A]
+            prev=1
+            for k in range(len(M)):
+                v=M[k][k]
+                assert v>0
+                for i in range(k+1,len(M)):
+                    for j in range(k+1,len(M)):
+                        c=v*M[i][j]-M[i][k]*M[k][j]
+                        assert not c%prev
+                        M[i][j]=c//prev
+                prev=v
+        def dot(s,t):return sum(u*v for u,v in zip(s,t))
+        def core(m,idx,u=0):
+            signs=[(1,)+s for s in product((-1,1),repeat=len(idx)-1)]
+            size=len(signs)
+            mass=[16+sum(c[i]*c[j]*m[idx[i],idx[j]] for i,j in combinations(range(len(idx)),2))+u*prod(c) for c in signs]
+            assert min(mass)>=0 and sum(mass)==16*size
+            for i,j in combinations(range(len(idx)),2):
+                assert sum(w*c[i]*c[j]for c,w in zip(signs,mass))==size*m[idx[i],idx[j]]
+            return signs,mass
+        def compatible(r,signs,w,z):
+            return (all(abs(v)<=t for v,t in zip(z,w))and
+                    all(dot(z,col)==len(signs)*v for v,col in zip(r,zip(*signs))))
+        out=[]
+        for premise in spec["opening"]:
+            mode=phase[re.search(r"the (north|south) stratum",premise)[1]]
+            m={edge:i+mode*j for edge,i,j in zip(combinations(range(4),2),a,d)}
+            bounds={}
+            for r,(u,z) in known[mode].items():
+                signs,w=core(m,range(4),u)
+                assert len(z)==8 and compatible(r,signs,w,z)
+                v=tuple(1 if t>0 else -1 for t in r)
+                assert prod(v)==(1 if r==x else -1)
+                # 2 |sum s| = 3 + sum_{i<j} s_i s_j - prod(s)
+                for s in signs:
+                    t=[i*j for i,j in zip(s,v)]
+                    assert 2*abs(sum(t))==3+sum(t[i]*t[j] for i,j in m)-prod(t)
+                bounds[r]=prod(v)*(48+sum(v[i]*v[j]*val for (i,j),val in m.items())-2*dot(r,v))
+                assert (u-bounds[r])*prod(v)<=0
+            # After any removed core sign, both rows fit the same three-sign marginal.
+            for keep in combinations(range(4),3):
+                signs,w=core(m,keep)
+                for r in known[mode]:
+                    y=tuple(r[i]for i in keep)
+                    assert any(compatible(y,signs,w,[dot(y,s)+k*prod(s) for s in signs])for k in range(-40,41))
+            candidates=[]
+            for key,y in choices.items():
+                M=[[16*int(i==j) for j in range(6)]for i in range(6)]
+                for (i,j),v in m.items():M[i][j]=M[j][i]=v
+                for i in range(4):
+                    M[i][4]=M[4][i]=x[i]
+                    M[i][5]=M[5][i]=y[i]
+                detpos(M)
+                if bounds[y]>bounds[x]:continue
+                assert known[mode][y][0]==known[mode][x][0]
+                candidates.append(key)
+            key,=candidates
+            out.append(key)
+        return "".join(out)
+
+    def check(spec):
+        return {'signglue': signglue}[spec["name"]](spec)
+    return check(spec)
+
+
+def r55_paperb(spec):
+    def stripeports(spec):
+        import re
+        from itertools import combinations
+        text=" ".join(spec["history"])
+        shift=dict(zip(("upper","lower"), map(int,re.search(r"shift d = (\d+) for the upper port and d = (\d+) for the lower port",text).groups())))
+        assert sorted(shift.values())==[0,3]
+        assert all(k in text for k in ("Rᵢ − Cᵢ₊₁","Cᵢ − Lᵢ₊₁","Lᵢ − R[π(i+d)]","distinct neighbors, plus three times"))
+        N=range(13)
+        def parse(s):
+            return [tuple(map(int,x.split(",")))for x in re.findall(r"\(([-0-9,]+)\)",s.replace("−","-"))if x.count(",")==12]
+        weights=parse(text)
+        assert len(weights)==2 and all(sum(w)==0 for w in weights)
+        def cycles(p,start):
+            unseen=set(N)
+            blocks=[]
+            while unseen:
+                a=min(unseen)
+                orbit=[]
+                while a in unseen:
+                    unseen.remove(a)
+                    orbit.append(a)
+                    a=p[(a+start)%13]
+                assert a==orbit[0]
+                blocks.append(frozenset(orbit))
+            return blocks
+        def probe(p,d):
+            assert sorted(p)==list(N)
+            assert len(cycles(p,d))==len(cycles(p,d+1))==1
+            blocks=cycles(p,d+2)
+            assert sorted(map(len,blocks))==[4,4,5]
+            # Zero records are parameterized by block constants subject to a single
+            # zero total. Two independent such vectors already span the space.
+            vals=[]
+            for a,b in combinations(blocks,2):
+                R=[len(b)*(i in a)-len(a)*(i in b)for i in N]
+                C,L=R[-1:]+R[:-1],R[-2:]+R[:-2]
+                assert min(sum(x!=0 for x in v)for v in (R,C,L))>=8
+                assert all(R[i]==C[(i+1)%13] and C[i]==L[(i+1)%13] and L[i]==R[p[(i+d)%13]]for i in N)
+                # Integral scaling by 13 avoids rounding the realizing array.
+                X=[[R[i]+C[j]+L[(i+j)%13]for j in N]for i in N]
+                assert sum(map(sum,X))==0
+                assert all(sum(X[i])==13*R[i] and sum(row[i]for row in X)==13*C[i] and
+                           sum(X[j][(i-j)%13]for j in N)==13*L[i]for i in N)
+                H=[3*X[i][i]+sum(X[j][k]for j in N for k in N if (j,k)!=(i,i) and
+                              (i in (j,k) or (j+k-2*i)%13==0))for i in N]
+                vals.append([sum(x*y for x,y in zip(w,H)) for w in weights])
+            invariant=[not any(x) for x in zip(*vals)]
+            for w,ok in zip(weights,invariant):
+                q=[w[j]+w[(j+1)%13]+w[(7*(j+2))%13] for j in N]
+                assert ok==all(sum(q[i]for i in b)==0 for b in blocks)
+            return invariant,set(blocks)
+        def solve(d):
+            z={k:probe(parse(v)[0],d)for k,v in spec["options"].items()}
+            assert all(not (a[1]&b[1]) for a,b in combinations(z.values(),2))
+            assert sorted(tuple(a[0])for a in z.values())==[(False,True),(True,False),(True,True)]
+            return next(k for k,(flags,_)in z.items()if all(flags))
+        return "".join(solve(shift[re.search(r"(upper|lower) port",q)[1]])for q in spec["opening"])
+
+    def check(spec):
+        return {'stripeports': stripeports}[spec["name"]](spec)
+    return check(spec)
+
+
 def verify_pair(spec):
-    checks = {'r52_aops': r52_aops, 'r52_aopsb': r52_aopsb, 'r52_aopsc': r52_aopsc, 'r52_aopsd': r52_aopsd, 'r52_aopse': r52_aopse, 'r52_aopsf': r52_aopsf, 'r52_hle': r52_hle, 'r52_hleb': r52_hleb, 'r52_hlec': r52_hlec, 'r52_hled': r52_hled, 'r52_hlee': r52_hlee, 'r52_hleg': r52_hleg, 'r52_lean': r52_lean, 'r52_leanb': r52_leanb, 'r52_leanc': r52_leanc, 'r52_leand': r52_leand, 'r52_leane': r52_leane, 'r52_leanf': r52_leanf, 'r52_leang': r52_leang, 'r52_paper': r52_paper, 'r52_paperb': r52_paperb, 'r52_paperc': r52_paperc, 'r52_paperd': r52_paperd, 'r52_papere': r52_papere, 'r52_paperf': r52_paperf, 'r52_paperg': r52_paperg, 'r53_aops': r53_aops, 'r53_aopsb': r53_aopsb, 'r53_aopsc': r53_aopsc, 'r53_aopsd': r53_aopsd, 'r53_aopse': r53_aopse, 'r53_aopsf': r53_aopsf, 'r53_hle': r53_hle, 'r53_hleb': r53_hleb, 'r53_hlec': r53_hlec, 'r53_hled': r53_hled, 'r53_hlee': r53_hlee, 'r53_lean': r53_lean, 'r53_leanb': r53_leanb, 'r53_leanc': r53_leanc, 'r53_leand': r53_leand, 'r53_paper': r53_paper, 'r53_paperb': r53_paperb, 'r53_paperc': r53_paperc, 'r53_paperd': r53_paperd, 'r54_aops': r54_aops, 'r54_aopsb': r54_aopsb, 'r54_aopsc': r54_aopsc, 'r54_aopsd': r54_aopsd, 'r54_aopse': r54_aopse, 'r54_aopsf': r54_aopsf, 'r54_aopsg': r54_aopsg, 'r54_aopsh': r54_aopsh, 'r54_aopsj': r54_aopsj, 'r54_hle': r54_hle, 'r54_hleb': r54_hleb, 'r54_hlec': r54_hlec, 'r54_hled': r54_hled, 'r54_hlee': r54_hlee, 'r54_hlef': r54_hlef, 'r54_hleg': r54_hleg, 'r54_hleh': r54_hleh, 'r54_hlei': r54_hlei, 'r54_lean': r54_lean, 'r54_leanc': r54_leanc, 'r54_leand': r54_leand, 'r54_leane': r54_leane, 'r54_leanf': r54_leanf, 'r54_leang': r54_leang, 'r54_leanh': r54_leanh, 'r54_leani': r54_leani, 'r54_leanj': r54_leanj, 'r54_paper': r54_paper, 'r54_paperc': r54_paperc, 'r54_paperd': r54_paperd, 'r54_papere': r54_papere, 'r54_paperf': r54_paperf}
+    checks = {'r52_aops': r52_aops, 'r52_aopsb': r52_aopsb, 'r52_aopsc': r52_aopsc, 'r52_aopsd': r52_aopsd, 'r52_aopse': r52_aopse, 'r52_aopsf': r52_aopsf, 'r52_hle': r52_hle, 'r52_hleb': r52_hleb, 'r52_hlec': r52_hlec, 'r52_hled': r52_hled, 'r52_hlee': r52_hlee, 'r52_hleg': r52_hleg, 'r52_lean': r52_lean, 'r52_leanb': r52_leanb, 'r52_leanc': r52_leanc, 'r52_leand': r52_leand, 'r52_leane': r52_leane, 'r52_leanf': r52_leanf, 'r52_leang': r52_leang, 'r52_paper': r52_paper, 'r52_paperb': r52_paperb, 'r52_paperc': r52_paperc, 'r52_paperd': r52_paperd, 'r52_papere': r52_papere, 'r52_paperf': r52_paperf, 'r52_paperg': r52_paperg, 'r53_aops': r53_aops, 'r53_aopsb': r53_aopsb, 'r53_aopsc': r53_aopsc, 'r53_aopsd': r53_aopsd, 'r53_aopse': r53_aopse, 'r53_aopsf': r53_aopsf, 'r53_hle': r53_hle, 'r53_hleb': r53_hleb, 'r53_hlec': r53_hlec, 'r53_hled': r53_hled, 'r53_hlee': r53_hlee, 'r53_lean': r53_lean, 'r53_leanb': r53_leanb, 'r53_leanc': r53_leanc, 'r53_leand': r53_leand, 'r53_paper': r53_paper, 'r53_paperb': r53_paperb, 'r53_paperc': r53_paperc, 'r53_paperd': r53_paperd, 'r54_aops': r54_aops, 'r54_aopsb': r54_aopsb, 'r54_aopsc': r54_aopsc, 'r54_aopsd': r54_aopsd, 'r54_aopse': r54_aopse, 'r54_aopsf': r54_aopsf, 'r54_aopsg': r54_aopsg, 'r54_aopsh': r54_aopsh, 'r54_aopsj': r54_aopsj, 'r54_hle': r54_hle, 'r54_hleb': r54_hleb, 'r54_hlec': r54_hlec, 'r54_hled': r54_hled, 'r54_hlee': r54_hlee, 'r54_hlef': r54_hlef, 'r54_hleg': r54_hleg, 'r54_hleh': r54_hleh, 'r54_hlei': r54_hlei, 'r54_lean': r54_lean, 'r54_leanc': r54_leanc, 'r54_leand': r54_leand, 'r54_leane': r54_leane, 'r54_leanf': r54_leanf, 'r54_leang': r54_leang, 'r54_leanh': r54_leanh, 'r54_leani': r54_leani, 'r54_leanj': r54_leanj, 'r54_paper': r54_paper, 'r54_paperc': r54_paperc, 'r54_paperd': r54_paperd, 'r54_papere': r54_papere, 'r54_paperf': r54_paperf, 'r55_aopsa': r55_aopsa, 'r55_hlea': r55_hlea, 'r55_leana': r55_leana, 'r55_papera': r55_papera, 'r55_paperb': r55_paperb}
     return checks[CASES[spec["name"]]](spec)
 
 

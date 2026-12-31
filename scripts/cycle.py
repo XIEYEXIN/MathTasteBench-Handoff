@@ -1,4 +1,4 @@
-"""Incremental double-order releases. Offline reconstruction, never sends a prompt."""
+"""Incremental double-order releases. Offline unless --restore-aops is requested. Never sends a prompt."""
 import argparse
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -345,6 +345,88 @@ def cue_flags(a):
     return [rule for rule,_,_,_,both in lexical_tests(a) if both]
 
 
+def reduced_choices(a, code):
+    """Post-authoring content probes. Only the opening and choices are inputs.
+    Arithmetic rules are hand-designed for a single family, never fitted to participant replies.
+    """
+    import re
+    def keep_endgame(h,s):
+        m,n,p=map(int,re.search(r"multipliers (\d+), (\d+), (\d+) for",s).groups())
+        transitions=[(0,m),(4,n),(-h,p)]
+        bound=max(abs(d)//(m-1) for d,m in transitions)
+        pool=set(range(-bound,bound+1))
+        while pool:
+            sub={x for x in pool if any((x or d) and (x-d)%m==0 and (x-d)//m in pool
+                                        for d,m in transitions)}
+            if sub==pool:
+                return False
+            pool=sub
+        return True
+    def misses(h,s):
+        # The smaller reachable set can be spotted without the irreducibility argument.
+        times=((0,0,0,0),(0,1,2,3),(0,2,3,1),(0,3,1,2))
+        square=(0,1,3,2)
+        shift={"c":2,"d":1,"c+d":3}[s.split()[-1].rstrip(".")]
+        closure={(0,0)}
+        while True:
+            more=set(closure)
+            for r,t in closure:
+                for z in (t,t^shift):
+                    more.update(((2^r^square[r],z^square[h]),(times[r][z^times[h][square[z]]],z)))
+            if more==closure:
+                return len({r for r,_ in closure})<4
+            closure=more
+    def matches(t,s):
+        if code=="modulus":
+            r=int(re.search(r"r=(-?\d+)",t)[1])
+            return f"L(10,{-r%10})" in s
+        if code=="divisor":
+            period=5 if "sqrt" in t else 3
+            return int(re.search(r"A_\{(\d+)\}",s)[1])%period==0
+        if code=="one redundant test":
+            marker="3b" if "1,2,3,4" in t else "4c"
+            return marker not in s
+        if code=="one symmetry":
+            h=int(re.search(r"h=(\d+)",t)[1])
+            fixed=[i for i in range(12) if (2*i-h)%12==0]
+            j=2+fixed[0]%2
+            k=(6-sum(i%2==0 for i in fixed))//2
+            return f"A_{{{j}{k}}}" in s
+        if code=="terminal recurrence":
+            return keep_endgame(int(re.search(r"h=(\d+)",t)[1]),s)
+        if code=="small closure":
+            return misses(3 if "ω²" in t else 2,s)
+        raise ValueError("No reduced test")
+    answer=[]
+    for t in a["opening"]:
+        key,=(k for k,s in a["options"].items()if matches(t,s))
+        answer.append(key)
+    return "".join(answer)
+
+
+def content_checks(log):
+    plans=[d for d in log["decisions"] if d["study"]=="reduced input probes"]
+    if not plans:
+        return {}
+    plan,=plans
+    from itertools import permutations
+    masks=plan["rules"]
+    require(all(it.before(plan["utc"],d["utc"]) for d in log["decisions"]
+                if d["study"]=="incremental selection"),"Late reduced probes")
+    db={a["name"]:a for c in log["cohorts"] for a in c["families"]}
+    require(set(masks)<=db.keys(),"Missing candidate for reduced probe")
+    for name,code in masks.items():
+        a=db[name]
+        opt=a["options"]
+        for seq in permutations(opt):
+            view=dict(zip(opt,(opt[k]for k in seq)))
+            for step in (1,-1):
+                keys=reduced_choices({"opening":a["opening"][::step],"options":view},code)
+                require([view[k]for k in keys]==[opt[k]for k in a["gold"][::step]],
+                        "Irreproducible content probe "+name)
+    return masks
+
+
 def contrast_cues(log, keep=None):
     """Inventory from text and keys only. The comparison is conditional on the option set."""
     groups=[a for g in log["cohorts"] for a in g["families"] if keep is None or a["name"] in keep]
@@ -373,6 +455,7 @@ def structural(log,verified,base,cards,forms,*,capacity=False):
     """The proposed primary must survive the independent review of both variants."""
     db,votes,answers,pending,_,_=verified
     require(capacity or not pending,"Missing review or development results")
+    shortcuts=content_checks(log)
     rows=dict(base)
     questions=dict(cards)
     panels=[]
@@ -384,6 +467,10 @@ def structural(log,verified,base,cards,forms,*,capacity=False):
                 continue
             if h["rows"][0]["primary"]!=a["intent"]:
                 h.update(eligible=False,omit="intended boundary not supported")
+                continue
+            if a["name"] in shortcuts:
+                h.update(eligible=False,omit="restricted information sufficient to choose both",
+                         rules=[shortcuts[a["name"]]])
                 continue
             flags=cue_flags(a)
             if flags:
@@ -599,10 +686,91 @@ def historical():
     return keys,names
 
 
+def recover_proof(a, destination):
+    """Read one exact public record and retain only the published proof and identifiers."""
+    import re, json, gzip, subprocess, hashlib
+    ref=a["source_record"]
+    src="nvidia/Nemotron-Math-Proofs-v3-SFT"
+    rev="bdfde42d2d75c5f8fcc3e295bc150b15b42eaf17"
+    first,last,identifier,shard=(ref[x]for x in ("byte_start","byte_end","record_sha256","shard"))
+    if not (ref["dataset"]==src and ref["revision"]==rev and re.fullmatch(r"data/train-0000\d-of-00010\.jsonl",shard)
+            and 0<=first<last and last-first<=8*1024*1024 and re.fullmatch("[a-f0-9]{64}",identifier)):
+        raise ValueError("Unregistered proof location")
+    path=destination/(identifier+".jsonl.gz")
+    interval=f"{first}-{last-1}"
+    command=["curl","--fail","--silent","--location","--proto","=https","--proto-redir","=https",
+             "--range",interval,"--max-filesize",str(last-first),"--connect-timeout","15","--max-time","90",
+             "--write-out",r"\n%{http_code} %header{content-range}"]
+    command+=[f"https://huggingface.co/datasets/{src}/resolve/{rev}/{shard}"]
+    proc=subprocess.run(command,capture_output=True,timeout=100)
+    data,_,status=proc.stdout.rpartition(b"\n")
+    if (proc.returncode or len(data)!=last-first or not re.fullmatch(rb"206 bytes "+interval.encode()+rb"/\d+",status)
+            or hashlib.sha256(data).hexdigest()!=identifier):
+        raise ValueError(f"Expected the pinned single record for {a['name']}, curl status {proc.returncode}")
+    row=json.loads(data)
+    meta=row["metadata"]
+    content=row["messages"][-1]["content"]
+    if not (meta["data_type"]==ref["data_type"]=="proof" and row["source"]=="AoPS" and meta["problem_idx"]==a["problem_id"] and row["uuid"]==a["trajectory_key"] and
+            meta["problem"]==a["origin_text"] and hashlib.sha256(content.encode()).hexdigest()==a["sha256"]):
+        raise ValueError("Data and proof identifiers disagree")
+    record=dict(uuid=row["uuid"],source=row["source"],metadata={k:meta[k]for k in
+                ("data_type","problem","problem_idx","stage","round")},messages=[dict(role="assistant",content=content)])
+    bundle=dict(source=src,shard=shard,byte_start=first,byte_end=last,revision=rev,
+                license="cc-by-4.0",record_sha256=identifier,record=record)
+    payload=(json.dumps(bundle,ensure_ascii=False,separators=(",",":"))+"\n").encode()
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if path.exists():
+        if gzip.decompress(path.read_bytes())!=payload:
+            raise ValueError("Conflicting cached proof")
+    else:
+        with path.open("xb")as out:
+            out.write(gzip.compress(payload,mtime=0))
+    return path
+
+
+def proof_cache(a, restore=False, check=False):
+    """Each newly sampled AoPS item is a pinned byte range. Never load a private scratch field."""
+    import gzip, json, re
+    ref=a["source_record"]
+    key=ref.get("record_sha256")
+    if a["source"]!="aops" or not key:
+        return
+    base=ROOT.parent.parent/"tmp/five31/nemo/verified"
+    require(re.fullmatch("[a-f0-9]{64}",key) and ref["file"]=="../tmp/five31/nemo/verified/"+key+".jsonl.gz"
+            and ref["row_zero_based"]==0 and ref["data_type"]=="proof","Invalid proof address")
+    path=base/(key+".jsonl.gz")
+    if restore and not path.is_file():
+        recover_proof(a,base)
+    if check or restore:
+        row=json.loads(gzip.decompress(path.read_bytes()))
+        rec=row["record"]
+        require(row["source"]==ref["dataset"]=="nvidia/Nemotron-Math-Proofs-v3-SFT"
+                and row["revision"]=="bdfde42d2d75c5f8fcc3e295bc150b15b42eaf17"
+                and row["license"]=="cc-by-4.0" and ref["license"]=="CC BY 4.0"
+                and all(row[k]==ref[k]for k in ("revision","shard","byte_start","byte_end","record_sha256"))
+                and rec["metadata"]["data_type"]=="proof" and rec["source"]=="AoPS"
+                and rec["metadata"]["problem_idx"]==a["problem_id"] and rec["uuid"]==a["trajectory_key"]
+                and rec["metadata"]["problem"]==a["origin_text"] and len(rec["messages"])==1
+                and digest(rec["messages"][0]["content"])==a["sha256"],"Invalid proof cache")
+        if restore:
+            print("Verified public proof",a["name"],key)
+
+
+def restore_proofs(edition):
+    from cycle_proofs import REGISTERED
+    require(edition in REGISTERED,"Unregistered edition")
+    log=obj(path_for(edition)/"iteration.json")
+    for c in log["cohorts"]:
+        require(signature(c["families"])==REGISTERED[edition][c["name"]],"Unknown source group")
+        for a in c["families"]:
+            proof_cache(a,restore=True)
+
+
 def validate_iteration(log,identity,seen,cache=None,strict=False,exhaustive=False):
     from cycle_proofs import REGISTERED, verify_pair
     require(__debug__,"Run Python without -O to retain the proof checks")
     require(log["digest"]==signature({k:z for k,z in log.items() if k!="digest"}),"Iteration checksum")
+    content_checks(log)
     version=log["version"]
     prefix="s"+version.replace(".","")
     parent=path_for(previous_name(version))/"candidate.json"
@@ -623,6 +791,7 @@ def validate_iteration(log,identity,seen,cache=None,strict=False,exhaustive=Fals
             require(uid not in names and key not in keys,"Source reused "+uid)
             keys.add(key)
             names.add(uid)
+            proof_cache(a,check=bool(cache))
             it.check_family(a,cache,verify_pair)
             if exhaustive:
                 from itertools import permutations
@@ -1155,6 +1324,7 @@ def review_profile(log,verified,annotated):
     controls=[]
     screened=[]
     accepted_dev=[]
+    reduced=content_checks(log)
     for g in log["cohorts"]:
         for a in g["families"]:
             ids=[it.card(a,i)["id"]for i in (0,1)]
@@ -1183,6 +1353,8 @@ def review_profile(log,verified,annotated):
                 continue
             if h["rows"][0]["primary"]!=a["intent"]:
                 flow["different primary"]+=1
+            elif a["name"] in reduced:
+                flow["reduced probe"]+=1
             elif cue_flags(a):
                 flow["lexical shortcut"]+=1
             else:
@@ -2103,6 +2275,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version",default="5.2")
     parser.add_argument("--source-cache",type=Path)
+    parser.add_argument("--restore-aops",action="store_true",help="Fetch only the missing pinned public AoPS proof records for this edition and exit")
     parser.add_argument("--require-ready",action="store_true",help="Require all registered review and development calls")
     parser.add_argument("--complete",action="store_true",help="Require all new answers and both assembled model scores")
     parser.add_argument("--exhaustive",action="store_true",help="Check each option permutation and swap both early conditions")
@@ -2115,6 +2288,10 @@ def main():
     parser.add_argument("--check-drafts",action="store_true",help="Check the original 5.4 reserve snapshot")
     parser.add_argument("--capacity",action="store_true",help="Bound feasible changes without selecting a draft")
     a=parser.parse_args()
+    if a.restore_aops:
+        require(not any(v for k,v in vars(a).items()if k not in ("version","restore_aops")),
+                "Use --restore-aops separately from offline verification")
+        return restore_proofs(a.version)
     if a.capacity:
         require(not (a.complete or a.require_ready or a.external or a.reselect or a.actions51 or a.through
                 or a.check_drafts) and not (path_for(a.version)/"candidate.json").exists(),

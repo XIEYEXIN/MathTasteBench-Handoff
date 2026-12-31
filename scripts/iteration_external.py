@@ -290,6 +290,72 @@ def live_label(raw):
     return (letters[-1],"last") if letters else (None,"absent")
 
 
+def last_explicit_paper_choice(raw):
+    """Diagnostic only. The last box must name one option by itself."""
+    import re
+    if not raw or r"\boxed" not in raw:
+        return None
+    tail=raw.rsplit(r"\boxed",1)[-1].lstrip()
+    if not tail.startswith("{"):
+        return None
+    depth=0
+    for pos,ch in enumerate(tail):
+        depth+=(ch=="{")-(ch=="}")
+        if depth==0:
+            choice=tail[1:pos].strip()
+            break
+    else:
+        return None
+    wrapper=re.fullmatch(r"\\(?:text|mathrm)\{\s*([^{}]+?)\s*\}",choice)
+    if wrapper:
+        choice=wrapper[1].strip()
+    letter=re.fullmatch(r"\(\s*([A-E])\s*\)",choice)
+    if letter:
+        choice=letter[1]
+    return choice if choice in list("ABCDE") else None
+
+
+def paper_format_diagnostic(index,data):
+    """Inspect display labels before and after a more restrictive extraction. Original ledger is untouched."""
+    read_choice=last_explicit_paper_choice
+    for label in "ABCDE":
+        for fmt in ("{}", "({})",r"\text{{{}}}",r"\text{{({})}}",r"\mathrm{{{}}}"):
+            text=r"\boxed{"+fmt.format(label)+"} B"
+            require(read_choice(text)==label and read_choice(text+r"\boxed{A or B}") is None,
+                    "Paper wrapper probe")
+    for bad in ("", "B",r"\boxed{A",r"\boxed{\text{None of (A)–(E)}}",
+                r"\boxed{A}\boxed{\mathrm{F}}",r"\boxed{(B) x^2}"):
+        require(read_choice(bad) is None,"Invalid paper probe")
+    summary=Counter()
+    changed=[]
+    for (_,kind,u,_),row in index.items():
+        if name(u)!="lmb" or kind!="answer" or "score" not in row:
+            continue
+        task=data[u]
+        raw=x.valid_text(row["reply"])
+        prior=row["score"]
+        require(prior==topic_result(u,task,raw),"Live response "+u)
+        option=read_choice(raw)
+        report=topic_result(u,task,option or "")
+        require(option==report["predicted"],"Unexpected diagnostic mapping")
+        summary["n"]+=1
+        summary["used_last"]+=int(prior["method"]=="last")
+        for title,item in (("raw",prior),("box",report)):
+            for f in ("parsed","correct","weaker"):
+                summary[title+"_"+f]+=int(item[f])
+        if option!=prior["predicted"]:
+            changed.append((u,prior["predicted"],option))
+            summary["changed"]+=1
+            summary["changed_to_missing"]+=int(option is None)
+            summary["gained"]+=int(report["correct"] and not prior["correct"])
+            summary["lost"]+=int(prior["correct"] and not report["correct"])
+    if summary:
+        require(summary["box_correct"]-summary["raw_correct"]==summary["gained"]-summary["lost"],
+                "Inconsistent live choice diagnostic")
+        print("Paper final box diagnostic only",dict(summary))
+        print("Paper changed labels",changed)
+
+
 def university_value(raw):
     """Read the typed final value. Never evaluate generated strings as code."""
     import math,re
@@ -1187,6 +1253,7 @@ def main():
         chain_reply_profile(index)
         if args.root:
             graph_reply_profile(args.root,index)
+            paper_format_diagnostic(index,data)
         if args.luna6:
             paired_panels(manifest,base,index,data,args.root,args.bootstrap)
     if args.construct_layout:

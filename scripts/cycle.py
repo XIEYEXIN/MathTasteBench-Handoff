@@ -2104,6 +2104,71 @@ def observed_blocks(last,cache=None):
     return subset,[refs[r["id"]]for r in subset],out
 
 
+
+def paired_task_gaps(spec,rows,records,available,bootstrap=False):
+    """Report only complete panels. Resample paired model contrasts within each study."""
+    from statistics import mean
+    import random
+    jobs=spec["jobs"]
+    raw=[inherited(records[m])for m in MODELS]
+    checks=[available[m]for m in MODELS]
+    def grouped(data,cluster):
+        b=defaultdict(list)
+        for k,(lo,hi)in data.items():
+            b[cluster(k)].append(hi-lo)
+        return b
+    def stats(data):
+        a,b=map(mean,zip(*data.values()))
+        return a,b,b-a
+    def sample(b,seed):
+        rng=random.Random(seed)
+        sums=[sum(z)for z in b.values()]
+        sizes=list(map(len,b.values()))
+        k=len(sizes)
+        for _ in range(10000):
+            ind=rng.choices(range(k),k=k)
+            yield sum(sums[i]for i in ind)/sum(sizes[i]for i in ind)
+    def percent(numbers):return [round(100*x,3)for x in numbers]
+    scopes=(
+        ("R","perturb-hard","correct",lambda u,s:u.startswith("perturb:hard:")),
+        ("R","graph","correct",lambda u,s:s.startswith("graph.")),
+        ("C","construct","correct",lambda u,s:s=="mc"),
+        ("B","process-math","correct",lambda u,s:s.startswith("process.math.")),
+        ("P","chain","viable",lambda u,s:s.startswith("chain.")),
+        ("P","chain","correct",lambda u,s:s.startswith("chain.")),
+        ("AoPS","aime25+26","correct",lambda u,s:s.startswith(("aime25.","aime26."))),
+        ("AoPS","m500","correct",lambda u,s:s.startswith("m500.")),
+        ("HLE","university","correct",lambda u,s:s.startswith("tqa.")),
+        ("HLE","ocw","correct",lambda u,s:s in ("ocw.math","ocw.symbolic")),
+        ("Lean","mini-start","correct",lambda u,s:s.startswith("mini.")and s!="mini.state"),
+        ("Papers","papers","correct",lambda u,s:s=="lmb.february"),
+        ("B","papers","correct",lambda u,s:s=="lmb.february"),
+    )
+    catalog={r["id"]:r for r in rows}
+    print("Paired contrasts in pp. Each rate pair is 5.6 then 6. Intervals apply to the difference of paired changes.")
+    for target,label,metric,keep in scopes:
+        requested={u for u,j in jobs.items()if keep(u,j["stratum"])}
+        require(requested,"Unknown external comparison")
+        if not all(requested<=set(model)for model in checks):
+            continue
+        aligned=sorted(u for u in requested if jobs[u]["compare"])
+        internal={r["id"]:tuple(mean(int(m[r["id"]][o]["correct"])for o in ORDERS)for m in raw)
+                  for r in rows if target in (r["primary"],r["source"])}
+        external={u:tuple(int(m[u][metric])for m in checks)for u in aligned}
+        i=grouped(internal,lambda u:it.fr.cluster(catalog[u]))
+        e=grouped(external,lambda u:jobs[u]["cluster"])
+        inside=stats(internal)
+        outside=stats(external)
+        sep=tuple(y-x for x,y in zip(inside,outside))
+        require(abs(sep[1]-sep[0]-sep[2])<1e-10,"Unpaired differences")
+        interval=None
+        if bootstrap and min(len(i),len(e))>=10:
+            draws=sorted(b-a for a,b in zip(sample(i,20261229),sample(e,20261230)))
+            interval=percent((draws[249],draws[9749]))
+        print("Paired gap",target,label,metric,"n",len(internal),len(external),"groups",len(i),len(e),
+              "inside",percent(inside),"outside",percent(outside),"gaps,difference",percent(sep),"interval",interval)
+
+
 def external_contrast(lock,records,bootstrap=False):
     """Apply the unchanged 5.1 mapping to a complete internal release. No external calls."""
     import iteration_external as ext
@@ -2131,6 +2196,7 @@ def external_contrast(lock,records,bootstrap=False):
         ext.gaps(spec,usable,rows,inherited(records[model]),bootstrap)
         available[model]={u:v["score"] for (m,kind,u,_),v in checked.items()
                           if m==model and kind=="answer" and "score" in v}
+    paired_task_gaps(spec,rows,records,available,bootstrap)
     left,right=[available[m] for m in MODELS]
     for name in ("m500","graph","chain","mc","ocw","aime25","aime26"):
         common=sorted(u for u in left.keys()&right.keys() if ext.name(u)==name)

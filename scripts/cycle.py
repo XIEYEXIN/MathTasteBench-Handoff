@@ -2354,7 +2354,7 @@ def annotations(log,verified,strict=False):
 
 MODELS=(it.MODEL,it.SIX)
 REPLIES={it.MODEL:"responses.jsonl",it.SIX:"luna6.jsonl"}
-LOCKS={'5.2':'f939f03227ffbef57563d98c28507f5e1c6e3ccecb224a3f2422e073ebab9f70','5.3':'5efa5a5aba0a8f37ea8d0ca90c051b345da624756f871b4b6becb069ccf2984b','5.4':'44cfab83d136ccc8fe70b97629b268200c44f3a3bddfa01d69988cb1470624dd'}
+LOCKS={'5.2':'f939f03227ffbef57563d98c28507f5e1c6e3ccecb224a3f2422e073ebab9f70','5.3':'5efa5a5aba0a8f37ea8d0ca90c051b345da624756f871b4b6becb069ccf2984b','5.4':'44cfab83d136ccc8fe70b97629b268200c44f3a3bddfa01d69988cb1470624dd','5.5':'84289bbb1f9f7a9f25536ededa38099c1b4823ba5b4e1748e039611540da0d59'}
 
 
 def records_for(edition,model):

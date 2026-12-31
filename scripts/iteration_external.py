@@ -930,6 +930,7 @@ def matching_subjects(manifest, index, bootstrap=False):
     def stat(group):
         return sum(graded[u]["correct"] for u in group),len(group)
     gaps(manifest,index,items,responses,bootstrap)
+    perturb_profile(graded)
     for label,subjects in SUBJECTS.items():
         inside=[r for r in items if simplify(r["subject"]) in subjects]
         tags={"ocw.math","ocw.symbolic"} if label=="ocw.math+symbolic" else {label}
@@ -1039,12 +1040,98 @@ def timeout_diagnostic(manifest,base,root,data,records,lean,mathlib):
     print("Diagnostic only, unchanged first submissions",dict(counts))
 
 
+def construct_layout(raw):
+    """Post-hoc diagnostic. Accept only unambiguous display or repetition notation."""
+    import re
+    if not raw or len(raw)>96000:
+        return raw
+    def rows(m):
+        body=m[2]
+        if not re.fullmatch(r"[0-9,+()&. \n\r\t\\-]+",body):
+            return m[0]
+        parts=[s.strip()for s in body.split(r"\\")]
+        if any("&" in t.lstrip("&") or t.count("&")>1 for t in parts):
+            return m[0]
+        parts=[s.lstrip("&").strip()for s in parts]
+        if not all(parts) or not all(a.endswith(",")or b.startswith(",") for a,b in zip(parts,parts[1:])):
+            return m[0]
+        return "".join(parts)
+    def runs(m):
+        nums=[t.strip()for t in m[1].split(",")]
+        count=int(m[2])
+        if not (1<=count<=500)or not re.fullmatch(r"-?\d+",nums[0]):
+            return m[0]
+        if all(n==nums[0]for n in nums):
+            if len(nums)!=count:
+                return m[0]
+        elif not (len(nums)==3 and nums[1]in (r"\ldots",r"\dots") and nums[-1]==nums[0]
+                  and count>=2 and m[3]):
+            return m[0]
+        return ",".join([nums[0]]*count)
+    output=re.sub(r"\\begin\{(aligned|gathered)\}(.*?)\\end\{\1\}",rows,raw,flags=re.S)
+    output=re.sub(r"\\underbrace\{([^{}]+)\}_\{(\d{1,3})(\\text\{\s*times\s*\})?\}",runs,output)
+    return output if len(output)<=96000 else raw
+
+
+def construct_diagnostic(manifest,base,root,data,records,python,library):
+    """Never write a new reply or score. Reject any change to the upstream evaluator."""
+    require(root and python and library,"Specify --root, --math-python and --library")
+    root,python,library=root.resolve(),python.resolve(),library.resolve()
+    live=extend(base,manifest)
+    totals=Counter()
+    groups=defaultdict(list)
+    for rec in records:
+        u=rec["job"]["id"]
+        if name(u)!="mc" or "score" not in rec:
+            continue
+        a=rec["score"]
+        raw=x.valid_text(rec["reply"])
+        candidate=construct_layout(raw)
+        b=a
+        if not a["parsed"]:
+            require(a==x.isolated_math(root,live,data,rec,python,library,None),u)
+            if candidate!=raw:
+                totals["rewrapped"]+=1
+                row=dict(rec,reply=dict(rec["reply"],raw=candidate))
+                b=x.isolated_math(root,live,data,row,python,library,None)
+            print("Construct layout",u,candidate!=raw,b["parsed"],b["correct"])
+        totals["n"]+=1
+        for key,c in (("as_received",a),("post_hoc",b)):
+            for field in ("parsed","correct"):
+                totals[key+"_"+field]+=int(c[field])
+        groups[manifest["jobs"][u]["cluster"]].append((a["correct"],b["correct"]))
+    for group in groups.values():
+        if len(group)==3:
+            totals["families"]+=1
+            for col,k in enumerate(("as_received","post_hoc")):
+                totals[k+"_all_three"]+=all(z[col] for z in group)
+    print("Construct layout diagnostic only",dict(totals))
+
+
+def perturb_profile(graded):
+    """Keep original/simple/hard triples together, reporting incomplete families separately."""
+    groups=defaultdict(dict)
+    for u,v in graded.items():
+        if name(u)=="perturb":
+            _,part,k=u.split(":")
+            require(part in ("original","simple","hard") and part not in groups[k],u)
+            groups[k][part]=v["correct"]
+    if not groups:
+        return
+    order=("original","simple","hard")
+    patterns=Counter("".join(str(int(c[j])) for j in order) for c in groups.values() if len(c)==3)
+    print("Perturb original/simple/hard",dict(sorted(patterns.items())),"incomplete",
+          sum(len(c)!=3 for c in groups.values()),"hard given both",patterns["111"],"/",
+          patterns["111"]+patterns["110"])
+
+
 def ocw_diagnostic(manifest,base,root,data,records,python,library):
     """Post-hoc sensitivity to LaTeX math delimiters. No change to the official score."""
     require(root and python and library, "Specify --root, --math-python and --library")
     root,python,library=root.resolve(),python.resolve(),library.resolve()
     live=extend(base,manifest)
     totals=Counter()
+    aligned=defaultdict(Counter)
     for rec in records:
         u=rec["job"]["id"]
         if name(u)!="ocw" or "score" not in rec:
@@ -1067,8 +1154,15 @@ def ocw_diagnostic(manifest,base,root,data,records,python,library):
         for key,c in (("as_received",a),("post_hoc",b)):
             for field in ("parsed","correct"):
                 totals[key+"_"+field]+=int(c[field])
+        job=manifest["jobs"][u]
+        if job["stratum"] in {"ocw.math","ocw.symbolic"}:
+            for key in ["math+symbolic"]+(["aligned"]if job["compare"] else []):
+                aligned[key].update(n=1,original=int(a["correct"]),after=int(b["correct"]),
+                                    parsed=int(b["parsed"]),lost=int(a["correct"]and not b["correct"]))
         print("OCW diagnostic",u,a["mode"],a["parsed"],a["correct"],b["parsed"],b["correct"])
     print("OCW diagnostic only",dict(totals))
+    for k,g in sorted(aligned.items()):
+        print("OCW diagnostic only",k,dict(g))
 
 
 def main():
@@ -1080,6 +1174,7 @@ def main():
     ap.add_argument("--bootstrap",action="store_true",help="Cluster intervals for matched topic gaps")
     ap.add_argument("--diagnose-timeouts",action="store_true",help="Replay prior Lean timeouts in memory and keep the original verdicts")
     ap.add_argument("--ocw-delimiters",action="store_true",help="Measure outer math delimiters without changing grades")
+    ap.add_argument("--construct-layout",action="store_true",help="Check unparsed arrays and explicit repetition counts offline")
     ap.add_argument("--require",nargs="+",default=[])
     args=ap.parse_args()
     manifest,base,data=load_study(args.root,args.luna6)
@@ -1094,7 +1189,10 @@ def main():
             graph_reply_profile(args.root,index)
         if args.luna6:
             paired_panels(manifest,base,index,data,args.root,args.bootstrap)
-    if args.ocw_delimiters:
+    if args.construct_layout:
+        require(not (args.diagnose_timeouts or args.lean or args.ocw_delimiters),"Run each diagnostic separately")
+        construct_diagnostic(manifest,base,args.root,data,records,args.math_python,args.library)
+    elif args.ocw_delimiters:
         require(not (args.diagnose_timeouts or args.lean),"Run Lean checks separately")
         ocw_diagnostic(manifest,base,args.root,data,records,args.math_python,args.library)
     elif args.diagnose_timeouts:

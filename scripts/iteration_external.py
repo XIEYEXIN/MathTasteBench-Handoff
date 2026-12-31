@@ -1082,6 +1082,24 @@ def paired_panels(manifest,base,second,data=None,root=None,bootstrap=False):
                   round(100*sum(gaps.values())/len(items),3),"clusters",size,interval)
 
 
+    # Joint parseability is an outcome. Never condition the main comparison on it.
+    if "construct" in both:
+        groups=defaultdict(list)
+        parsed=Counter()
+        for u in samples["mc"]:
+            s,t=[idx[m,"answer",u,None]["score"]for idx,m in zip(indices,(it.MODEL,it.SIX))]
+            if s["parsed"] and t["parsed"]:
+                parsed[s["correct"],t["correct"]]+=1
+            groups[main["jobs"][u]["cluster"]].append((int(s["correct"]),int(t["correct"])))
+        require(len(groups)==24 and all(len(g)==3 for g in groups.values()),"Construction comparison")
+        successes=[tuple(map(sum,zip(*g)))for g in groups.values()]
+        stable=Counter((a==3,b==3)for a,b in successes)
+        keys=[(1,1),(1,0),(0,1),(0,0)]
+        print("Construction families passing 0,1,2,3",[[col.count(i)for i in range(4)]for col in zip(*successes)])
+        print("Construction all three, both, 5.6 only, 6 only, neither",[stable[i]for i in keys],
+              "descriptive within jointly parsed",[parsed[i]for i in keys])
+
+
 def timeout_diagnostic(manifest,base,root,data,records,lean,mathlib):
     """Read-only replay of every original Lean timeout. Never replaces a first result."""
     require(root and lean and mathlib, "Specify --root, --lean and --mathlib for timeout diagnosis")

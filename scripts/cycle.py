@@ -2139,7 +2139,8 @@ def paired_task_gaps(spec,rows,records,available,bootstrap=False):
         ("AoPS","aime25+26","correct",lambda u,s:s.startswith(("aime25.","aime26."))),
         ("AoPS","m500","correct",lambda u,s:s.startswith("m500.")),
         ("HLE","university","correct",lambda u,s:s.startswith("tqa.")),
-        ("HLE","ocw","correct",lambda u,s:s in ("ocw.math","ocw.symbolic")),
+        ("analysis","ocw","correct",lambda u,s:s in ("ocw.math","ocw.symbolic")),
+        ("analysis","university","correct",lambda u,s:s.startswith("tqa.")),
         ("Lean","mini-start","correct",lambda u,s:s.startswith("mini.")and s!="mini.state"),
         ("Papers","papers","correct",lambda u,s:s=="lmb.february"),
         ("B","papers","correct",lambda u,s:s=="lmb.february"),
@@ -2153,7 +2154,8 @@ def paired_task_gaps(spec,rows,records,available,bootstrap=False):
             continue
         aligned=sorted(u for u in requested if jobs[u]["compare"])
         internal={r["id"]:tuple(mean(int(m[r["id"]][o]["correct"])for o in ORDERS)for m in raw)
-                  for r in rows if target in (r["primary"],r["source"])}
+                  for r in rows if (target in (r["primary"],r["source"]) or
+                                    target=="analysis" and "".join(r["subject"].casefold().replace("_"," ").split())=="analysis")}
         external={u:tuple(int(m[u][metric])for m in checks)for u in aligned}
         i=grouped(internal,lambda u:it.fr.cluster(catalog[u]))
         e=grouped(external,lambda u:jobs[u]["cluster"])

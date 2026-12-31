@@ -4180,6 +4180,245 @@ def screen_capacity(log,verified,forms,parent,questions):
               "minimum unfinished items needed",need)
 
 
+def route_tables(fixed,actions,menus,target,verbose=False):
+    """All continuations, with the first action committed before the two menus separate."""
+    from itertools import combinations
+    colors="abcdef"
+    def children(s):return [s.replace(c,"")for c in s]
+    quads=["".join(x)for x in combinations(colors,4)]
+    assert len(actions)==3 and len(menus)==2 and all(len(set(m))==2 for m in menus)
+    assert set(actions).isdisjoint(fixed) and len(set(actions))==3
+    def plans(t):
+        known=set(fixed)|{t}
+        savings={u:65-(1+sum(13 if x in known else 16 for x in children(u)))for u in quads}
+        assert all(g>=0 for g in savings.values())
+        possible=[{},{}]
+        for count in range(4):
+            for choice in combinations(quads,count):
+                # Derive the final numerical certificate by the actual recursion.
+                four={q:(65-savings[q] if q in choice else 65) for q in quads}
+                five={c:1+sum(four[z] for z in children(colors.replace(c,"")))for c in colors}
+                for m,menu in enumerate(menus):
+                    total=1+sum(five[c] if c in menu else 326 for c in colors)
+                    reduced=1957-sum(savings[z]*sum(c not in z for c in menu)for z in choice)
+                    assert total==reduced
+                    possible[m][choice]=total
+        # A skipped five-colour update never helps. Both legal entries may be written.
+        assert all(len(g)==576 for g in possible)
+        return possible
+    tables={x:plans(x)for x in actions}
+    best={x:tuple(min(v.values())for v in z)for x,z in tables.items()}
+    # A fixed four-colour table must work whichever of the two menus arrives.
+    static={x:min(max(left[k],right[k])for k in left)for x,(left,right)in tables.items()}
+    viable=[{x for x in actions if best[x][i]<=target}for i in (0,1)]
+    win=viable[0]&viable[1]
+    require(all(len(t)==2 for t in viable)and len(win)==1,"A branch alone cannot settle the choice")
+    require(min(static.values())>target,"A single continuation already suffices")
+    start=next(iter(win))
+    examples=[sorted(k for k,v in z.items()if v<=target)for z in tables[start]]
+    assert not set(examples[0])&set(examples[1])
+    if verbose:print("Adapted table",sorted(fixed),menus,"bounds",best,"fixed",static,"start",start,
+          "plans",[(len(a),a[0])for a in examples])
+    return start
+
+
+def route_families():
+    """Same facts and two openings. Separate development vignettes, no release credit."""
+    source=obj(path_for("5.6")/"iteration.json")
+    mother=next(a for g in source["cohorts"]for a in g["families"]if a["name"]=="ramseyfiles")
+    opening=["The fourth certified triple is "+t+"." for t in ("bce","bde")]
+    statement=("We are certifying a bound on the size of a complete graph without a monochromatic "
+               "triangle. Edge colours are a,b,c,d,e,f. The certificate is a table indexed by "
+               "palettes, written in alphabetical order.")
+    common=[
+        "For any palette T an entry H(T) is an upper bound on the number of vertices in a subset "
+        "using only colours in T. A vertex's neighbours reached in colour i cannot be joined by "
+        "edges of colour i. Thus to update T write one plus the sum of H(T minus i) over i in T. "
+        "This is the only update rule. The defaults at sizes three, four and five are 16, 65 "
+        "and 326 respectively.",
+        "The local hypothesis in this problem is that in a subset using at most three colours "
+        "no vertex has more than four neighbours of any one colour in that subset. "
+        "This allows the bound 13 for a triple. The format credits it only to named triples "
+        "with a certificate. In addition to the fourth named in the opening, abc, acd and ace "
+        "have been certified. One further triple is to be certified.",
+        "That last triple must be entered before a notice arrives. A notice ab permits updates "
+        "to the two five-colour palettes omitting a and omitting b, respectively. A notice ae "
+        "permits the two omitting a and omitting e instead. After receiving the notice, update "
+        "at most three distinct four-colour palettes, then both permitted five-colour palettes, "
+        "then the full set once. An unwritten entry retains its default even if its children "
+        "improved. Each written entry can be used by every parent that needs it. "
+        "Success means the resulting six-colour bound is at most 1942."
+    ]
+    def family(tag,axis,task,opts,gold):
+        return dict(name="table"+tag,source=mother["source"],problem_id=mother["problem_id"],
+            subject=mother["subject"],split="development",intent=axis,problem=statement,
+            opening=opening,history=common,task=task,options=dict(zip("ABC",opts)),gold=gold,
+            preference_evidence="")
+    return [
+        family("north","R",
+            "The last triple was bcf. A stored state describes exactly two four-colour entries "
+            "to be updated. We wish to group states under a common code. Which pair can share "
+            "a code while still recovering the exact final bound for either notice, if we "
+            "stop at those two updates or add the same third entry absent from both states?",
+            ["Group {abcf,bcde} with {acde,acdf}.",
+             "Group {acdf,bcde} with {bcef,cdef}.",
+             "Group {bdef,bcde} with {abcd,acde}."],"BC"),
+        family("east","C",
+            "The last triple was bcf and the notice is ae. Which three entries can be used "
+            "together as the four-colour part of a successful certificate?",
+            ["Enter abcd,bcdf,bdef.","Enter abcf,bcdf,cdef.","Enter acdf,bcdf,bcef."],"CA"),
+        family("south","B",
+            "The last triple was bcf and the notice is ae. A draft asserts success. It records "
+            "bcdf and two other distinct four-colour updates but has lost their exact names. "
+            "Which assurance by itself is enough to justify the assertion for every possible "
+            "pair of lost names consistent with it?",
+            ["Both are in {abcd,acdf,bcef}.","Both are in {abcd,abcf,bdef}.",
+             "Both are in {abcf,bcef,bdef}."],"AB"),
+        family("west","P",
+            "Choose the last triple now. Which commitment lets you finish successfully "
+            "whichever notice arrives, with all subsequent entries still at your discretion?",
+            ["Certify the triple bcf.","Certify the triple ade.","Certify the triple bdf."],"AC")
+    ]
+
+
+def route_math(families):
+    from itertools import combinations,permutations
+    import re
+    def kids(x):return [x.replace(t,"")for t in x]
+    def value(selection,x,h,m):
+        require(len(set(selection))==len(selection)<=3 and
+                all(len(set(q))==4 and "".join(sorted(q))==q and set(q)<=set("abcdef")
+                    for q in selection),"Bad palette")
+        known={"abc","acd","ace",x,h}
+        assert len(known)==5
+        four={q:1+sum(13 if t in known else 16 for t in kids(q))for q in selection}
+        return 1+sum(326 if c not in m else 1+sum(four.get(q,65)for q in kids("abcdef".replace(c,"")))
+                     for c in "abcdef")
+    for i,h in enumerate(("bce","bde")):
+        for f in families:
+            assert f["opening"][i]=="The fourth certified triple is "+h+"."
+            mode=f["intent"]
+            if mode=="P":
+                order=[q.split()[-1][:-1]for q in f["options"].values()]
+                goal=route_tables({"abc","acd","ace",h},order,("ab","ae"),1942,False)
+            def ok(text):
+                words=re.findall(r"\b[a-f]{4}\b",text)
+                if mode=="R":
+                    u,v=words[:2],words[2:]
+                    assert len(u)==len(v)==2
+                    more=[[]]+[[y]for y in map("".join,combinations("abcdef",4))if y not in u+v]
+                    return all(value(u+w,"bcf",h,m)==value(v+w,"bcf",h,m)
+                               for w in more for m in ("ab","ae"))
+                if mode=="C":
+                    assert len(words)==3
+                    return value(words,"bcf",h,"ae")<=1942
+                if mode=="B":
+                    assert len(set(words))==3
+                    vals=[value(("bcdf",)+c,"bcf",h,"ae")for c in combinations(words,2)]
+                    require(min(vals)<=1942,"One easy rejection")
+                    return max(vals)<=1942
+                assert mode=="P"
+                return text.split()[-1][:-1]==goal
+            for p in permutations(f["options"]):
+                require([k for k in p if ok(f["options"][k])]==[f["gold"][i]],"Nonunique "+f["name"])
+            print("Matched target",mode,i,f["gold"][i])
+
+
+def route_packets():
+    from copy import deepcopy
+    families=route_families()
+    route_math(families)
+    db=it.v.material(families)
+    hidden=deepcopy(db)
+    for a,_ in hidden.values():
+        a.update(intent="UNSHOWN",gold="XX",preference_evidence="UNSHOWN")
+    work=[]
+    for i,u in enumerate(sorted(db)):
+        for rater in it.RATERS:
+            code="match"+str(i)+rater
+            task=dict(role="blind",code=code,rater=rater,ids=[u])
+            src=it.v.render(task,db,{})
+            require(src==it.v.render(task,hidden,{}) and u not in src and "UNSHOWN"not in src,
+                    "Label or identity in packet")
+            work.append((src,task))
+    work.sort(key=lambda x:digest("matched-31"+x[0]))
+    require(len({p for p,j in work})==24,"Duplicate blind assignment")
+    return db,[(src,dict(job,num=i,prompt_sha256=digest(src)))for i,(src,job)in enumerate(work,1)]
+
+
+def route_blind():
+    """No public answer text. Bind the 24 distinct direct judgements to the exact input set."""
+    db,work=route_packets()
+    batch="s56-matched31"
+    archive=path_for("5.6")/"matched.json"
+    stamp="2026-12-31T18:27:45+00:00"
+    prompts=signature([job for _,job in work])
+    require(signature(route_families())=="35698a5c95893ae6a7f5e04ed884dde8a4910002dc215f59760f25d802f33f36"
+            and prompts=="8edf89240041db4621be60ffe3106ca5bda12c3d89656e7c2114cb679f659f72","Changed task")
+    if not archive.exists():
+        print("Matched design, no reviews loaded",prompts)
+        return
+    log=obj(archive)
+    req={"batch","created","digest","prompts","replies","failures"}
+    require(set(log)==req and log["prompts"]==prompts and log["batch"]==batch and log["created"]==stamp
+            and signature({k:v for k,v in log.items()if k!="digest"})==log["digest"],"Blind record")
+    jobs={j["num"]:j for _,j in work}
+    found=set()
+    seen=set()
+    for version in ("5.5","5.6"):
+        p=obj(path_for(version)/"iteration.json")
+        seen.update(x["reply"]["agent"]for b in p["batches"]for x in b["records"]if "reply"in x)
+        seen.update(x["agent"]for b in p["reviews"]for x in b["replies"])
+        seen.update(x["agent"]for b in p.get("inner_probe",{}).get("runs",{}).values()for x in b["replies"])
+    stats=defaultdict(dict)
+    usage=Counter()
+    for group in ("failures","replies"):
+        for r in log[group]:
+            job=jobs[r["num"]]
+            fail=group=="failures"
+            it.check_response(r,batch,job,stamp,it.v.REVIEWER,seen,fail,()if fail else ("verdict",))
+            if fail:continue
+            require(job["num"]not in found,"Repeated response")
+            found.add(job["num"])
+            usage.update(r["usage"])
+            u,=job["ids"]
+            stats[u][job["rater"]]=it.decode_verdict(job,db,r["verdict"])[u]
+    require(len(found)==24 and set(stats)==set(db) and all(set(d)==set(it.RATERS)for d in stats.values()),
+            "Incomplete blind panel")
+    counts=defaultdict(Counter)
+    for u,(a,i)in sorted(db.items()):
+        ordered=[stats[u][r]for r in it.RATERS]
+        votes=[v.get("primary","?")for v in ordered]
+        answers=[v.get("choice","?")for v in ordered]
+        risk=[v.get("risk","?")for v in ordered]
+        counts[a["intent"]].update(votes)
+        print("Matched votes",u,"target",a["intent"],a["gold"][i],"primary",votes,
+              "secondary",[v.get("secondary","?")for v in ordered],"choices",answers,
+              "correct",answers.count(a["gold"][i]),"risk",risk)
+    print("Matched blind matrix",{k:dict(counts[k])for k in "RCBP"},
+          "transport failures",len(log["failures"]),"usage",dict(usage))
+
+
+def route_probe():
+    """A rejected P draft remains intact. This same-source development test produces no model score."""
+    from itertools import permutations
+    source=obj(path_for("5.6")/"iteration.json")
+    src=next(a for g in source["cohorts"]for a in g["families"]if a["name"]=="ramseyfiles")
+    actions=("bcf","ade","bdf")
+    require(src["trajectory_key"]=="t922" and src["split"]=="development" and
+            tuple(src["options"].values())==tuple(f"Certify the triple {a}."for a in actions),
+            "Changed source of route probe")
+    for fourth,winner in (("bce","bcf"),("bde","bdf")):
+        fixed={"abc","acd","ace",fourth}
+        for order in permutations(actions):
+            for menus in (("ab","ae"),("ae","ab")):
+                a=route_tables(fixed,order,menus,1942,
+                               verbose=(order==actions and menus[0]=="ab"))
+                assert a==winner
+    print("Verified route branch coverage under all action and signal orders")
+    route_blind()
+
+
 def estimate_probe():
     """Development counterexample and repair. Never adds an item or response to a release."""
     from itertools import combinations,permutations,product
@@ -4319,7 +4558,12 @@ def main():
     parser.add_argument("--private-replay",type=Path,help="Recheck public choices against original local run folders")
     parser.add_argument("--private-ledger",type=Path,help="Recompute public categorical notes from a full local ledger")
     parser.add_argument("--estimate-probe",action="store_true",help="Run the development estimate and symmetry checks")
+    parser.add_argument("--route-probe",action="store_true",help="Verify the separate contingent proof table")
     a=parser.parse_args()
+    if a.route_probe:
+        require(not any(v for k,v in vars(a).items()if k not in ("version","route_probe")),
+                "Use separate route probe on its own")
+        return route_probe()
     if a.estimate_probe:
         require(not any(v for k,v in vars(a).items()if k not in ("version","estimate_probe")),
                 "Use estimate check on its own")

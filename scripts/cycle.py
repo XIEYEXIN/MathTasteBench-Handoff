@@ -39,7 +39,7 @@ def materialized(spec,questions,ledger):
                     output["effort"]==it.LEVEL and output["num"]==origin["num"] and
                     output.get("event_model",spec["model"])==spec["model"] and output["strict"] and
                     not output.get("failure"), "Inherited protocol")
-            require(r["score"]==cli_answer(q,order,"full",output) and
+            require(r["score"]==public_choice(q,order,output) and
                     r["sha256"]==signature([output,r["score"]]),"Changed historical outcome")
             require(key not in units and output["agent"] not in stamp and h not in refs,
                     "Repeated request, context or rendered prompt")
@@ -81,11 +81,132 @@ def lineage(parent,questions,ledger,after,version,batch):
     return dict(reuse=retained,jobs=jobs,jobs_sha256=signature(jobs),batch=batch)
 
 
+def public_choice(question,order,reply):
+    """Apply the historical parser to private or older records, and the same option map to published choices."""
+    if "displayed" not in reply:
+        return cli_answer(question,order,"full",reply)
+    letter=reply["displayed"]
+    require(letter is None or type(letter) is str and letter in question["options"],"Invalid displayed letter")
+    return dict(it.f.score_choice(question,order,letter or "","full"),valid=letter is not None)
+
+
+def public_delta(row,q):
+    """Project a verified delta result. Never publish free-form answers, events or transport text."""
+    job=row["job"]
+    require(job["role"]=="delta" and job["phase"]=="official","Only for new official submissions")
+    def fields(r):
+        return {k:r[k]for k in ("batch","num","prompt_sha256","started","model","effort","strict","agent") if k in r}
+    out=dict(job=job)
+    if row.get("failures"):
+        out["failures"]=[dict(fields(r),attempt_sha256=signature(r))for r in row["failures"]]
+    if "reply" in row:
+        r=row["reply"]
+        score=cli_answer(q,job["order"],"full",r)
+        require(score==row["score"] and signature([r,score])==row["sha256"],"Unverified extraction")
+        stamp=dict(fields(r),usage=r["usage"],displayed=score["choice"] if score["valid"] else None,
+                   submission_sha256=digest(r["raw"]),packet_sha256=signature(r))
+        require(public_choice(q,job["order"],stamp)==score,"Different public score")
+        out.update(reply=stamp,score=score,sha256=signature([stamp,score]))
+    return out
+
+
+def checked_deltas(spec,questions,seen,records):
+    """Starting at 5.4 the Git archive has the extracted letter or null. Recompute every score from it."""
+    if int(spec["edition"].split(".")[1])<4:
+        return it.check_results(spec,questions,seen,records)
+    import re
+    db={q["id"]:q for q in questions}
+    answers=defaultdict(dict)
+    used=set(seen)
+    usage=Counter()
+    numbers=[]
+    failures=0
+    base={"batch","num","prompt_sha256","started","model","effort","strict","agent"}
+    counters={"input_tokens","output_tokens","reasoning_output_tokens","cached_input_tokens","cache_write_input_tokens"}
+    for rec in records:
+        j=rec["job"]
+        n=j["num"]
+        require(type(n)is int and 1<=n<=len(spec["jobs"]) and spec["jobs"][n-1]==j
+                and j["role"]=="delta" and j["phase"]=="official","Unexpected delta")
+        numbers.append(n)
+        earliest=spec["locked_utc"]
+        def provenance(t,failed):
+            extra={"attempt_sha256"} if failed else {"submission_sha256","packet_sha256","displayed","usage"}
+            fields=base|extra
+            if failed and "agent" not in t:
+                fields=fields-{"agent"}
+            require(set(t)==fields and t["model"]==spec["model"] and t["effort"]==it.LEVEL and
+                    t["strict"] is True and t["batch"]==spec["batch"] and t["num"]==n and
+                    t["prompt_sha256"]==j["prompt_sha256"] and
+                    re.fullmatch(r"[0-9TZ.:+\-]{19,36}",t["started"]) and it.before(earliest,t["started"]),
+                    "Public provenance")
+            require(all(re.fullmatch(r"[0-9a-f]{64}",t[k])for k in extra if k.endswith("_sha256")),"Digest")
+            if "agent" in t:
+                require(re.fullmatch(r"[0-9a-f]{24}",t["agent"]) and t["agent"]not in used,"Session reuse")
+                used.add(t["agent"])
+        fields={"job"}
+        if rec.get("failures"):
+            fields.add("failures")
+            for err in rec["failures"]:
+                provenance(err,True)
+                failures+=1
+                earliest=err["started"]
+        if "reply" in rec:
+            fields.update(("reply","score","sha256"))
+            t=rec["reply"]
+            provenance(t,False)
+            counts=t["usage"]
+            require(set(counts)==counters and all(type(v)is int and v>=0 for v in counts.values())
+                    and counts["input_tokens"]>=counts["cached_input_tokens"]
+                    and counts["output_tokens"]>=counts["reasoning_output_tokens"],"Token counters")
+            usage.update(counts)
+            u,o=j["id"],j["order"]
+            score=public_choice(db[u],o,t)
+            require(rec["score"]==score and rec["sha256"]==signature([t,score])
+                    and o not in answers[u],"Public score changed")
+            answers[u][o]=score
+        require(set(rec)==fields and fields!={"job"},"Unexpected public fields")
+    require(numbers==sorted(set(numbers)),"Duplicate or unordered public rows")
+    missing=[j["num"] for j in spec["jobs"] if j["order"] not in answers.get(j["id"],{})]
+    return dict(answers=answers,usage=usage,failures=failures,missing=missing)
+
+
+def replay_private(edition,root):
+    """Audit the exact submitted text locally. No private output or filenames are written."""
+    folder=path_for(edition)
+    require(edition in LOCKS and digest(folder/"candidate.json")==LOCKS[edition]
+            and int(edition.split(".")[1])>=4,"Unknown compact release")
+    lock=obj(folder/"candidate.json")
+    questions=read(folder/"candidate.json")
+    db={q["id"]:q for q in questions}
+    seen=set()
+    for m in MODELS:
+        spec=model_spec(lock,m)
+        verify_parameters(spec)
+        public=read(records_for(edition,m))
+        checked=checked_deltas(spec,questions,seen,public)
+        batch=root/spec["batch"]
+        require(batch.is_dir(),"Local submissions missing")
+        original=[]
+        errors=read(batch/"failures.jsonl")
+        for r in public:
+            j=r["job"]
+            n=j["num"]
+            packet=obj(batch/"raw"/("%04d.json"%n)) if "reply"in r else None
+            failures=[e for e in errors if e["num"]==n][:len(r.get("failures",[]))]
+            record=it.record(j,db[j["id"]],packet,failures)
+            require(public_delta(record,db[j["id"]])==r,"Submission does not match release")
+            original.append(record)
+        require(it.check_results(spec,questions,seen,original)==checked,"Original extraction did not reproduce")
+        consume(original,seen)
+        print("Private extraction matches",edition,m,len(public),"pending",len(checked["missing"]))
+
+
 def join_runs(spec,questions,source,fresh,seen,require_complete=True):
     """The on-disk results for this edition contain exactly the changed jobs."""
     verify_parameters(spec)
     require(signature(spec["jobs"])==spec["jobs_sha256"],"Delta manifest")
-    checked=it.check_results(spec,questions,seen,fresh)
+    checked=checked_deltas(spec,questions,seen,fresh)
     require(not require_complete or not checked["missing"],"Missing new answers")
     ans=checked["answers"]
     records={}
@@ -3393,7 +3514,12 @@ def main():
     parser.add_argument("--check-drafts",action="store_true",help="Check the original 5.4 reserve or an unbound 5.5 or 5.6 pool")
     parser.add_argument("--capacity",action="store_true",help="Bound feasible changes without selecting a draft")
     parser.add_argument("--inner",action="store_true",help="Replay only the separate 5.5 development contrast")
+    parser.add_argument("--private-replay",type=Path,help="Recheck public choices against original local run folders")
     a=parser.parse_args()
+    if a.private_replay:
+        require(not any(v for k,v in vars(a).items()if k not in ("version","private_replay")),
+                "Separate private recheck from public analyses")
+        return replay_private(a.version,a.private_replay)
     if a.restore_aops:
         require(not any(v for k,v in vars(a).items()if k not in ("version","restore_aops")),
                 "Use --restore-aops separately from offline verification")

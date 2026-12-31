@@ -151,6 +151,51 @@ def composition(oldrows,newrows,previous,current,latest,bootstrap=False):
               round(vals[249],3),round(vals[9749],3))
 
 
+def joint_turnover(prior,items,before,after):
+    """Count shared outcomes on the same prompts and entire changed-condition pairs."""
+    keep={r["id"]for r in prior}&{r["id"]for r in items}
+    gone=[r for r in prior if r["id"]not in keep]
+    added=[r for r in items if r["id"]not in keep]
+    same=[r for r in items if r["id"]in keep]
+    latest=max((r.get("first") or "5.0" for r in prior),key=lambda s:int(s.split(".")[1]))
+    def stable_error(pair):
+        choices={z["restored"]for z in pair.values()}
+        if len(choices)==1 and all(z["valid"] and not z["correct"]for z in pair.values()):
+            return next(iter(choices))
+    print("Joint turnover. Items, both pass, first only, second only, neither,",
+          "both stable errors, same distractor, both take rival. Models",MODELS)
+    a,b=MODELS
+    for name,block,data in (("out",gone,before),("kept",same,after),("in",added,after),
+                            ("kept-single",[r for r in same if r["single_factor"]],after),
+                            ("kept-from-"+latest,[r for r in same if r.get("first")==latest],after)):
+        def answers(r):
+            return [data[m][r["id"]]for m in (a,b)]
+        def passed(r):
+            return tuple(map(it.fr.both,answers(r)))
+        def table(values):
+            counts=Counter(values)
+            return [counts[t]for t in ((True,True),(True,False),(False,True),(False,False))]
+        by_id={r["id"]:r for r in block}
+        errors=[]
+        pairs=[]
+        positions={r["id"]:i for i,r in enumerate(prior if name=="out" else items,1)}
+        for r in block:
+            x,y=map(stable_error,answers(r))
+            if x and y:
+                errors.append((positions[r["id"]],x==y,x==y==r.get("rival")))
+            u=r["paired_with"]
+            if not r["single_factor"] or u not in by_id or r["id"]>=u:
+                continue
+            t=by_id[u]
+            require(t["paired_with"]==r["id"] and r["key"]!=t["key"],"Inconsistent paired actions")
+            pairs.append(tuple(i and j for i,j in zip(passed(r),passed(t))))
+        print("Joint turnover",name,len(block),*table(map(passed,block)),
+              len(errors),sum(z[1]for z in errors),sum(z[2]for z in errors))
+        print("All four in family",name,len(pairs),table(pairs))
+        if name in ("out","in"):
+            print("Shared stable errors",name,[z[0]for z in errors])
+
+
 def drift_study(prior,items,before,after,bootstrap=False):
     """Describe a fully observed turnover. No hypothetical model predictions."""
     old={r["id"]:r for r in prior}
@@ -242,6 +287,14 @@ def drift_study(prior,items,before,after,bootstrap=False):
     for f in ((),("primary","source","width"),("primary","source","width","split"),
               ("primary","source","width","length")):
         align(f,group,"in/kept/out")
+    # Distinguish new designs from a change in prevalence of controlled pairs.
+    latest=max((r.get("first") or "5.0" for r in prior),key=lambda s:int(s.split(".")[1]))
+    for label,ref in (("retained single-factor",[r for r in keep if r["single_factor"]]),
+                      ("retained most recent",[r for r in keep if r.get("first")==latest])):
+        if not ref:
+            continue
+        for features in (("primary","source","width"),("primary","source","width","split")):
+            align(features,(fresh,ref),"in/"+label)
     for field in ("heldout","development"):
         align(("primary","source","width"),
               [[r for r in g if r["split"]==field]for g in (fresh,lost)],field+" in/out")
@@ -2250,6 +2303,9 @@ def validate_release(log,parent,questions,records,verified,forms,seen,complete,r
             if detail:
                 drift_study(prior,lock["items"],inherited(records[m]),counts[m]["answers"],bootstrap)
     if verbose:
+        if detail and all(not c["missing"] for c in counts.values()):
+            joint_turnover(prior,lock["items"],{m:inherited(records[m])for m in MODELS},
+                           {m:counts[m]["answers"]for m in MODELS})
         if detail and reselect and all(not c["missing"] for c in counts.values()):
             selection_study(edition,population[0],limits(log),chosen,records,updated)
         report(lock,now,counts,detail,bootstrap)

@@ -909,12 +909,12 @@ def report(manifest,base,index,detail=False,require_panels=()):
                 if families:
                     print(tag,k,"clusters",len(families),"mean",mean(mean(v) for v in families.values()))
         for contest in CONTESTS:
-            values=[index[model,"answer",u,None]["score"]for u in active if name(u)==contest]
+            values=[index[model,"answer",u,None]["score"]for u in sorted(active) if name(u)==contest]
             if values:
                 print(contest,len(values),"correct",sum(t["correct"]for t in values),
                       "box only",sum(t["strict"]for t in values),"methods",dict(Counter(
                       (t["method"],t["correct"]) for t in values)))
-        papers=[index[model,"answer",u,None]["score"]for u in active if name(u)=="lmb"]
+        papers=[index[model,"answer",u,None]["score"]for u in sorted(active) if name(u)=="lmb"]
         if papers:
             print("Paper choices",len(papers),"correct",sum(t["correct"] for t in papers),
                   "weaker",sum(t["weaker"]for t in papers),"other",
@@ -928,7 +928,7 @@ def report(manifest,base,index,detail=False,require_panels=()):
                     grouped[key][kind]=index[model,"answer",u,None]["score"]["correct"]
             hits=Counter(tuple(int(v[k]) for k in ("original","simple","hard"))
                          for v in grouped.values() if len(v)==3)
-            print("MATH-Perturb (original / simple / hard)",dict(hits))
+            print("MATH-Perturb (original / simple / hard)",dict(sorted(hits.items())))
         for k in ("chain","mc","m500","graph","process","perturb","ob","mini","ocw"):
             panel=[u for u in base["order"] if name(u)==k]
             if not set(panel)<=active:
@@ -1079,6 +1079,56 @@ def chain_reply_profile(index):
             print("ChainSearch denied soluble",u," / ".join(denied[u]))
 
 
+def graph_transfer(manifest,root,indices):
+    """Check the pre-existing difficulty levels including unfinished rows as worst/best bounds."""
+    from statistics import median
+    groups=defaultdict(list)
+    submitted={m:{}for m in (it.MODEL,it.SIX)}
+    for level in ("easy","mid","hard"):
+        for i,a,b in x.graph_data(root,level):
+            uid=f"graph:{level}:{i}"
+            if not manifest["jobs"][uid]["compare"]:
+                continue
+            # One sorting pass on (degree, multiset of neighbours' degrees), without backtracking.
+            def profile(g):
+                return {v:(len(g[v]),tuple(sorted(len(g[w])for w in g[v])))for v in g}
+            left,right=profile(a),profile(b)
+            require(Counter(left.values())==Counter(right.values()),"Degree profile mismatch")
+            simple=len(set(left.values()))==len(left)
+            if simple:
+                inverse={q:v for v,q in right.items()}
+                require(x.isomorphism((a,b),{v:inverse[q]for v,q in left.items()}),"Local profile failed")
+            dense=2*sum(map(len,a.values()))>len(a)*(len(a)-1)
+            for k in (level,level+("/unique" if simple else "/tie"),level+("/dense" if dense else "/sparse")):
+                groups[k].append(uid)
+            for idx,m in zip(indices,(it.MODEL,it.SIX)):
+                rec=idx.get((m,"answer",uid,None))
+                if not rec or "score" not in rec:
+                    continue
+                score=rec["score"]
+                raw=rec["reply"]["raw"].strip()
+                require(x.graph_score((a,b),rec["reply"]["raw"])==score,"Graph scoring mismatch")
+                declined=not score["parsed"] and raw.startswith(("I can’t","I couldn’t","I can't","I couldn't"))
+                denied=not score["parsed"] and raw.startswith(("No valid node matching exists","No complete node matching exists"))
+                submitted[m][uid]=(int(score["correct"]),int(score["parsed"]),int(declined),int(denied),
+                                   rec["reply"]["usage"]["reasoning_output_tokens"])
+    print("Graph aligned, all rows. Model, group, n, submitted, correct bounds, parsed, unable, denied, reasoning median")
+    for label,ids in sorted(groups.items()):
+        for m,db in submitted.items():
+            rows=[db[u]for u in ids if u in db]
+            if not rows:
+                continue
+            hits=sum(t[0]for t in rows)
+            print("Graph alignment",m,label,len(ids),len(rows),hits,hits+len(ids)-len(rows),
+                  *(sum(t[k]for t in rows)for k in (1,2,3)),median(x[-1]for x in rows))
+        if "/"in label or not all(set(ids)<=db.keys() for db in submitted.values()):
+            continue
+        aa,bb=submitted.values()
+        for k,metric in enumerate(("accepted","parsed")):
+            tab=Counter((aa[u][k],bb[u][k])for u in ids)
+            print("Graph both, only 5.6, only 6, neither",label,metric,[tab[t]for t in ((1,1),(1,0),(0,1),(0,0))])
+
+
 def graph_reply_profile(root,index):
     """Describe submitted artifacts separately from correctness. No repair or regrading."""
     from networkx.algorithms.isomorphism import GraphMatcher
@@ -1176,6 +1226,8 @@ def paired_panels(manifest,base,second,data=None,root=None,bootstrap=False):
            for meta,idx in zip((main,manifest),indices)]
     both=ready[0]&ready[1]
     print("Matched external panels",sorted(both))
+    if root is not None:
+        graph_transfer(main,root,indices)
     ids=[j["id"]for panel,jobs in batches(main).items() if panel in both for j in jobs]
     samples=defaultdict(list)
     for u in ids:
@@ -1484,8 +1536,379 @@ def geometry_screen(root):
           "unique source indices",len(stable),"distribution",sorted((k,len(g))for k,g in stable.items()))
 
 
+def zebra_screen(grid,mc):
+    """Check solvability and dependency using two local methods. No model run and no reference export."""
+    import hashlib
+    require(__debug__,"Run ZebraLogic diagnostics with assertions enabled")
+    import pyarrow.parquet as pq
+    def load(path,sha):
+        require(hashlib.sha256(path.read_bytes()).hexdigest()==sha,"ZebraLogic snapshot changed")
+        return pq.read_table(path).to_pylist()
+    a=load(grid,"0886953f65988c2c14965192e8df0abf345dd84a31657bdb4f78fdf004907bc6")
+    mcs=load(mc,"272fb982d41e364d920f204fd942abc2cf7e380e530e110756e2ae92dffe091b")
+    import re
+    def fields(p):
+        kk=re.findall(r'(?m)^ ?- [^:]+:(.*)$',p['puzzle'])
+        attr=p['solution']['header'][1:]
+        d={k:re.findall('\x60([^\x60]+)\x60',l)for k,l in zip(attr,kk)}
+        assert len(d)==int(p['size'][2]) and all(len(d[t])==int(p['size'][0])for t in d)
+        return d
+    def hints(p):
+        s=p['puzzle'].strip().split('## Clues:')[-1].strip()
+        a=re.findall(r"(?m)^(\d+)\. (.+)$",s)
+        assert len(a)==len(s.splitlines())and [int(k)for k,x in a]==list(range(1,len(a)+1)),p['id']
+        for _,x in a:yield x.strip()[:-1].lower()
+    def parts(x):
+        m=re.fullmatch(r'(.+) is (not )?in the (\w+) house',x)
+        if m:return m[1],("!"if m[2]else '=')+m[3],None
+        m=re.fullmatch(r'there (?:is|are) (\w+) house[s]? between (.+) and (.+)',x)
+        if m:return m[2],'apart'+m[1],m[3]
+        m=re.fullmatch(r'(.+) and (.+) are next to each other',x)
+        if m:return m[1],'next',m[2]
+        m=re.fullmatch(r'(.+) is (somewhere to the|directly) (left|right) of (.+)',x)
+        if m:return m[1],m[2]+m[3],m[4]
+        if x.count(" is ")==1:
+            a,b=x.split(" is ")
+            return a,"same",b
+        return None
+    pairs=defaultdict(list)
+    bad=[]
+    for v in a:
+        f=fields(v)
+        for w in hints(v):
+            s=parts(w)
+            if not s:bad.append(w);continue
+            a1,t,b=s
+            pairs[a1].append(f)
+            if b:pairs[b].append(f)
+
+    def match(s):
+        def lower(q):return q.strip().lower().replace("-"," ")
+        f=sorted(set.intersection(*(set(fs)for fs in pairs[s])))
+        r=[]
+        for k in f:
+            items=sorted(set.intersection(*(set(fs[k]) for fs in pairs[s])))
+            candidates=[(k,l) for l in items if lower(l) in lower(s)]
+            if candidates:
+                best=max(len(l) for h,l in candidates)
+                r.extend((h,l)for h,l in candidates if len(l)==best)
+        return r
+    # The two solvers share this vocabulary. Six names do not match literally.
+    d={}
+    for word in pairs:
+        found=match(word)
+        if len(found)==1:d[word]=found[0]
+    d.update({"the person's child is named alice":("Children","Alice"),
+              "the person who loves the rose bouquet":("Flower","roses"),
+              "the swedish person":("Nationality","swede"),
+              "the person who paints as a hobby":("Hobby","painting"),
+              "the person who owns a ford f-150":("CarModel","ford f150"),
+              "the boba tea drinker":("Drink","boba tea")})
+    assert len(d)==len(set(d.values()))==150
+    for c in bad:assert sum(c.startswith(s+' is ') and c[len(s)+4:]in d for s in d)==1
+    from itertools import permutations
+    from functools import lru_cache
+    ORDINAL=("first","second","third","fourth","fifth","sixth")
+    def accepts(t,i,j):
+        if t=='same':return i==j
+        if t=='directlyleft':return i+1==j
+        if t=='somewhere to theleft':return i<j
+        if t=='somewhere to theright':return i>j
+        if t in ('next','apartone','aparttwo'):return abs(i-j)==1+('next','apartone','aparttwo').index(t)
+        assert t[0] in "!=" and t[1:] in ORDINAL
+        return (ORDINAL.index(t[1:])==i)==(t[0]=="=")
+    def read_problem(puz):
+        kv=fields(puz)
+        n,m=map(int,puz['size'].split('*'))
+        labels=[(k,val)for k,values in kv.items() for val in values]
+        tests=[]
+        for clue in hints(puz):
+            spec=parts(clue)
+            if spec is None:
+                left,=[s for s in d if clue.startswith(s+" is ")and clue[len(s)+4:] in d]
+                spec=left,'same',clue[len(left)+4:]
+            l,t,r=spec
+            tests.append((labels.index(d[l]),t,labels.index(d[r or l])))
+        return n,m,labels,tests
+    @lru_cache(None)
+    def domains(n):
+        perms=list(permutations(range(n)))
+        pos=[[sum(1<<k for k,row in enumerate(perms)if row[i]==j)for j in range(n)]for i in range(n)]
+        return perms,pos,(1<<len(perms))-1
+    @lru_cache(None)
+    def arc(n,x,t,y,same):
+        _,pos,full=domains(n)
+        out=[]
+        for i in range(n):
+            out.append((pos[x][i],sum(pos[y][j]for j in range(n)if accepts(t,i,j))))
+        if same:
+            return sum(u&v for u,v in out)
+        return out
+    def solve(data):
+        """One domain of permutations per attribute. Propagate positional support before branching."""
+        n,m,labels,tests=data
+        perm,pos,full=domains(n)
+        domains0=[full]*m
+        arcs=[]
+        for u,t,v in tests:
+            a,x=divmod(u,n);b,y=divmod(v,n)
+            info=arc(n,x,t,y,a==b)
+            if a==b:domains0[a]&=info
+            else:arcs.append((a,b,info))
+        found=[]
+        seen=0
+        def search(cols):
+            nonlocal seen
+            seen+=1
+            if not all(cols):return
+            while True:
+                changed=False
+                for a,b,pairs in arcs:
+                    u,v=cols[a],cols[b]
+                    x=y=0
+                    for j,k in pairs:
+                        if u&j and v&k:x|=j;y|=k
+                    if not x or not y:return
+                    if x&u!=u or y&v!=v:
+                        changed=True
+                        cols[a]&=x;cols[b]&=y
+                if not changed:break
+            if all(z&(z-1)==0 for z in cols):
+                solution=tuple(e for z in cols for e in perm[z.bit_length()-1])
+                assert all(accepts(t,solution[u],solution[v])for u,t,v in tests)
+                found.append(solution)
+                return
+            small=n+1
+            for a,mask in enumerate(cols):
+                if mask&(mask-1)==0:continue
+                for row in pos:
+                    trial=[mask&value for value in row if mask&value]
+                    if 1<len(trial)<small:
+                        best,assign,small=a,trial,len(trial)
+                        if small==2:break
+                if small==2:break
+            for t in assign:
+                nxt=cols.copy();nxt[best]=t
+                search(nxt)
+                if len(found)>1:return
+        search(domains0)
+        return found,seen
+
+
+    def second_search(q):
+        """Position sets and all-different elimination over individual values."""
+        n,m,labels,raw=q
+        within=[(k*n,(k+1)*n)for k in range(m)]
+        digits={"first":1,"second":2,"third":3,"fourth":4,"fifth":5,"sixth":6}
+        edges=[]; fixed=[]
+        def ok(x,k,y):
+            if k=='same':return x==y
+            if k=='next':return y-x in (-1,1)
+            if k=='directlyleft':return y-x==1
+            if k=='somewhere to theright':return x-y>=1
+            if k=='somewhere to theleft':return x-y<=-1
+            if k=='apartone':return y-x in (-2,2)
+            if k=='aparttwo':return y-x in (-3,3)
+            raise KeyError(k)
+        sites=list(range(1,n+1))
+        A=[set(sites)for _ in labels]
+        for i,tag,j in raw:
+            if tag[:1] in ('!','='):
+                assert i==j
+                h=digits[tag[1:]]
+                if tag[0]=='!':A[i].discard(h)
+                else:A[i]&={h}
+                continue
+            edges.append((i,j,[(x,y)for x in sites for y in sites if ok(x,tag,y)and(i//n!=j//n or x!=y)]))
+        solutions=[];branches=0
+        def walk(ds):
+            nonlocal branches
+            branches+=1
+            while True:
+                size=sum(map(len,ds))
+                if not all(ds):return
+                for l,r in within:
+                    group=ds[l:r]
+                    assigned=[next(iter(v))for v in group if len(v)==1]
+                    if len(assigned)!=len(set(assigned)):return
+                    for v in group:
+                        if len(v)>1:v.difference_update(assigned)
+                    for x in sites:
+                        may=[v for v in group if x in v]
+                        if not may:return
+                        if len(may)==1:may[0].intersection_update({x})
+                for i,j,s in edges:
+                    b=[(x,y)for x,y in s if x in ds[i]and y in ds[j]]
+                    if not b:return
+                    ds[i].intersection_update(x for x,y in b)
+                    ds[j].intersection_update(y for x,y in b)
+                if size==sum(map(len,ds)):break
+            if size==n*m:
+                assert all(ds)
+                solutions.append(tuple(min(v)-1 for v in ds))
+                return
+            _,k=min((len(s),i)for i,s in enumerate(ds)if len(s)>1)
+            for val in sorted(ds[k]):
+                nxt=[t.copy()for t in ds]
+                nxt[k]={val}
+                walk(nxt)
+                if len(solutions)>1:return
+        walk(A)
+        return solutions,branches
+
+    def normalized(q,answer):
+        """A unique solution supplies canonical value names, modulo house reversal."""
+        from itertools import product
+        n,m,labels,raw=q
+        def group(rev):
+            def loc(i):return n-1-answer[i] if rev else answer[i]
+            info=[]
+            for i,t,j in raw:
+                if t[0] in '!=':
+                    k=ORDINAL.index(t[1:])
+                    t=t[0]+str(n-1-k if rev else k)
+                elif t=='somewhere to theright':t='somewhere to theleft'
+                if t in ('somewhere to theleft','directlyleft')and loc(i)>loc(j):i,j=j,i
+                info.append((t,i//n,loc(i),j//n,loc(j)))
+            col=defaultdict(list)
+            for i in range(m):
+                code=[]
+                for t,c,x,b,y in info:
+                    if i==c==b and t in ("same","next","apartone","aparttwo"):
+                        code.append((t,min(x,y),max(x,y),1))
+                    elif i==c:code.append((t,x,y,int(c==b)))
+                    elif i==b:code.append((t,y,x,0))
+                col[tuple(sorted(code))].append(i)
+            def rename(order):
+                idx={v:k for k,v in enumerate(x for arr in order for x in arr)}
+                rel=[]
+                for t,c,x,b,y in info:
+                    u=(idx[c],x);v=(idx[b],y)
+                    if t in ('same','next','apartone','aparttwo')and u>v:u,v=v,u
+                    rel.append((t,u,v))
+                return tuple(sorted(rel))
+            return min(rename(order)for order in product(*(permutations(col[k])for k in sorted(col))))
+        return (n,m,min(group(False),group(True)))
+
+    def reflect(q,answer):
+        from random import Random
+        n,m,labels,tests=q
+        rng=Random(n*1000+m)
+        cols=list(range(m))
+        rng.shuffle(cols)
+        seq=[]
+        for i in cols:
+            row=list(range(i*n,(i+1)*n))
+            rng.shuffle(row)
+            seq.extend(row)
+        idx={u:i for i,u in enumerate(seq)}
+        rev=[]
+        for i,t,j in reversed(tests):
+            if t[0] in "!=":t=t[0]+ORDINAL[n-1-ORDINAL.index(t[1:])]
+            else:i,j=j,i
+            rev.append((idx[i],t,idx[j]))
+        new=tuple(n-1-answer[z]for z in seq)
+        assert all(accepts(t,new[u],new[v])for u,t,v in rev)
+        return normalized((n,m,[labels[z]for z in seq],rev),new)
+
+    byid={p["id"]:p for p in a}
+    require(len(byid)==len(a)==1000 and len(mcs)==3259,"ZebraLogic coverage")
+    require(len(set((r["puzzle"],r["question"])for r in mcs))==3259,"Duplicate query")
+    masks=Counter(v for p in a for row in p['solution']['rows']for v in row)
+    require(masks=={"___":20000},"Expected masked grid release")
+    bins=defaultdict(Counter)
+    grid_keys={}
+    search=Counter()
+    mut=total=0
+    for p in a:
+        q=read_problem(p)
+        n,c,labels,tests=q
+        x,h=solve(q)
+        y,m=second_search(q)
+        assert len(x)==len(y)==1 and x==y
+        key=normalized(q,x[0])
+        assert reflect(q,x[0])==key
+        grid_keys[p["id"]]=key
+        search[h>1,m>1]+=1
+        bins[n]["rows"]+=1
+        bins[n]["both_no_search"]+=int(h==m==1)
+        for i in range(n*c):
+            for j in range(i+1,(i//n+1)*n):
+                v=list(x[0])
+                v[i],v[j]=v[j],v[i]
+                assert not all(accepts(t,v[u],v[w])for u,t,w in tests)
+                mut+=1
+        for i,t in enumerate(tests):
+            total+=1
+            reduced=(n,c,labels,tests[:i]+tests[i+1:])
+            two,_=solve(reduced)
+            alt,_=second_search(reduced)
+            # Both keep at most two distinct witnesses. They need not return the same alternatives.
+            assert len(two)==len(alt)==len(set(two))==len(set(alt))==2
+            for v in two+alt:
+                assert all(accepts(tag,v[u],v[w])for u,tag,w in reduced[3])
+                assert all(sorted(v[j:j+n])==list(range(n))for j in range(0,n*c,n))
+                assert (v==x[0])==accepts(t[1],v[t[0]],v[t[2]])
+    print("ZebraLogic offline only. Grids, structural classes, masked cells, single deletions, rejected swaps",
+          len(a),len(set(grid_keys.values())),sum(masks.values()),total,mut)
+    print("Search required by permutation and position solvers",dict(search))
+    print("Per size",[(n,dict(t))for n,t in sorted(bins.items())])
+
+    def linked(q):
+        p=byid[q['id'].split('#')[0]]
+        assert q['puzzle']==p['puzzle']
+        z=re.fullmatch(r"What is (.+?) of the person who lives in House (\d+)\?",q['question'])
+        assert z,q['question']
+        attr=z[1];pos=int(z[2])-1
+        feats=fields(p)
+        assert attr in feats,q['question']
+        assert sorted(q['choices'])==sorted(feats[attr])
+        return p,attr,pos
+
+    def cell_summary():
+        from statistics import mean,median
+        joined=defaultdict(list)
+        for q in mcs:
+            p,k,t=linked(q)
+            joined[p['id']].append((q,k,t))
+        results=defaultdict(list)
+        labels=Counter()
+        mothers=set()
+        for pid,qs in joined.items():
+            record=byid[pid]
+            base=read_problem(record)
+            n,m,names,hints0=base
+            s,h=solve(base)
+            assert len(s)==1
+            key=normalized(base,s[0]);mothers.add(key)
+            for q,k,t in qs:
+                at,=[i for i,name in enumerate(names)if name[0]==k and s[0][i]==t]
+                wrong=(at,'!'+ORDINAL[t],at)
+                assert not solve((n,m,names,hints0+[wrong]))[0]
+                good=names[at][1]
+                rank=q['choices'].index(good)
+                labels[n,rank]+=1
+                forced=0
+                for i in range(len(hints0)):
+                    t1=hints0[:i]+hints0[i+1:]+[wrong]
+                    alts,_=solve((n,m,names,t1))
+                    if alts:
+                        assert all(v[at]!=t and all(accepts(tg,v[u],v[w])for u,tg,w in t1)for v in alts)
+                        forced+=1
+                short=any(u==at and tg.startswith('=')for u,tg,w in hints0)
+                results[n].append((forced,len(hints0),short,h==1,rank==0,rank==t))
+        allrows=sum(results.values(),[])
+        print('Grid coverage of single-cell questions, original and structural',len(joined),len(mothers))
+        print('Houses, questions, deletions, pivotal, median, mean share, direct clue, solved by permutation propagation, first option, same index, <=1 and >=4 pivotal, counts per choice')
+        for n,rows in list(sorted(results.items()))+[(0,allrows)]:
+            a,h,t,p,f,c=zip(*rows)
+            print(n,len(a),sum(h),sum(a),median(a),round(mean(k/b for k,b in zip(a,h)),3),sum(t),sum(p),sum(f),sum(c),sum(k<=1 for k in a),sum(k>=4 for k in a),[labels[n,r] for r in range(n)])
+    cell_summary()
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--zebra-cache",nargs=2,type=Path,metavar=("GRID","MC"),help="Offline ZebraLogic calibration using two local Parquet files")
     ap.add_argument("--geometry-cache",type=Path,help="Audit the local non-model DDAR pilot only")
     ap.add_argument("--paper-cache",type=Path,help="Check the option-text rule on the eight pinned monthly files only")
     for field in ("root","math-python","library","perturb-library","lean","mathlib"):
@@ -1498,6 +1921,9 @@ def main():
     ap.add_argument("--construct-layout",action="store_true",help="Check unparsed arrays and explicit repetition counts offline")
     ap.add_argument("--require",nargs="+",default=[])
     args=ap.parse_args()
+    if args.zebra_cache:
+        require(not any(v for k,v in vars(args).items()if k!="zebra_cache"),"Separate from model scores")
+        return zebra_screen(*args.zebra_cache)
     if args.paper_cache:
         require(not any(v for k,v in vars(args).items() if k!="paper_cache"),"Separate from model scores")
         return paper_months(args.paper_cache)

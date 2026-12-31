@@ -302,7 +302,7 @@ def targets(parent):
                 heldout=count(lambda r:r["split"]=="heldout"))
 
 
-def merits(r):
+def merits(r,edition):
     """Fixed before formal scoring. Two wrong development orders have no premium."""
     distance=(r["distance"] or 0)>=1000
     route=(r["primary"]=="P" and r["route"]=="L")
@@ -319,11 +319,16 @@ def merits(r):
     else:
         common.update(confirmed_pair=32,proof_boundary=4*(r["primary"]=="B"),
                       hidden=3*held)
+    if int(edition.split(".")[1])>=4:
+        # Coverage floors protect the long cases. Keep difficulty evidence restricted
+        # to the recorded development screen, including on inherited questions.
+        common.update(long=2*(r["chars"]>=5000)+3*(r["chars"]>=10000),
+                      screened_easy=-14*(r["screen"]==2*r["key"]))
     return {k:int(v) for k,v in common.items() if v}
 
 
 def value(edition,r):
-    return 1000000*sum(merits(r).values())+int(digest(edition+"/"+r["id"])[:8],16)%1000
+    return 1000000*sum(merits(r,edition).values())+int(digest(edition+"/"+r["id"])[:8],16)%1000
 
 
 def constraints(rows,bounds):
@@ -672,14 +677,14 @@ def assemble(log,parent,questions,parents,population,chosen,stamp):
                dict(file="iteration.json",count=len(added),
                     sha256=digest(path_for(edition)/"iteration.json"),
                     include_ids=[v for u,v in pairs if u!=v],replace_ids=[u for u,v in pairs if u!=v])]
-    selected=[dict(rows[v],number=i,replaces=(u if u!=v else None),weights=merits(rows[v]))
+    selected=[dict(rows[v],number=i,replaces=(u if u!=v else None),weights=merits(rows[v],edition))
               for i,(u,v) in enumerate(pairs,1)]
     require({u for u,v in pairs if u==v}==set(layout["reuse"]),"Inheritance map")
     return dict(edition=edition,status="locked candidate",count=600,question_files=materials,
                 fingerprint=spec["questions"],locked_utc=stamp,previous=log["parent_lock"],
                 objective=spec["objective"],bounds=spec["bounds"],items=selected,
                 excluded=[p for p in panels if not p["eligible"]],
-                omitted=[dict(id=u,weights=merits(r),origin=r["origin"])
+                omitted=[dict(id=u,weights=merits(r,edition),origin=r["origin"])
                          for u,r in rows.items()if u not in chosen],
                 metric="Both orders correct. Invalid final JSON is wrong. No length cutoff.",
                 comparator="No Sol threshold for Luna.",model=it.MODEL,effort=it.LEVEL,
@@ -1822,7 +1827,7 @@ def external_contrast(lock,records,bootstrap=False):
 
 
 def check_drafts(cache=None):
-    """Inspect the reserve, without creating a registration or drawing a single response."""
+    """Replay the initial reserve before any registration or response was made."""
     import json
     from itertools import permutations
     from cycle_proofs import check_draft,REGISTERED
@@ -1857,7 +1862,7 @@ def check_drafts(cache=None):
     scan=data["similarity"]
     require(digest(json.dumps(data["families"],ensure_ascii=False,separators=(",",":")))==scan["items"]
             and not any(t["hits"] for t in scan["result"].values()),"Saved comparison record")
-    print("Unreviewed drafts. Historical similarity screen on file, documents",scan["count"])
+    print("Original pre-review snapshot. Historical similarity screen on file, documents",scan["count"])
     for a in data["families"]:
         key=it.family_key(a)
         tag=a["name"]
@@ -1965,13 +1970,13 @@ def main():
     parser.add_argument("--actions51",action="store_true",help="Only inspect actions on the two complete 5.1 logs")
     parser.add_argument("--through",type=int,help="Restrict --actions51 to completed blocks 1..N")
     parser.add_argument("--external",action="store_true",help="Compare with graded external panels using the original 5.1 mappings")
-    parser.add_argument("--check-drafts",action="store_true",help="Check only unreviewed reserve items")
+    parser.add_argument("--check-drafts",action="store_true",help="Check the original 5.4 reserve snapshot")
     parser.add_argument("--capacity",action="store_true",help="Bound feasible changes without selecting a draft")
     a=parser.parse_args()
     if a.capacity:
         require(not (a.complete or a.require_ready or a.external or a.reselect or a.actions51 or a.through
-                or a.check_drafts) and a.version=="5.3" and not (path_for(a.version)/"candidate.json").exists(),
-                "Capacity applies to the open 5.3 development screen")
+                or a.check_drafts) and not (path_for(a.version)/"candidate.json").exists(),
+                "Capacity requires an open development screen")
         log,parent,questions,_,verified,forms=state(a.version,a.source_cache,verbose=False)
         screen_capacity(log,verified,forms,parent,questions)
         return

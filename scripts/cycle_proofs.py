@@ -1,10 +1,10 @@
 """Finite checks for the incremental releases after 5.1. No predictions or stored keys."""
 
 
-REGISTERED = {'5.2': {'s52a': 'f98e482c4d06f1308d2c665712d0992864ac96dbd1eb5d36c6300660e93ff27d', 's52b': 'd1e5f80c2c7c1c5cbd02fc7a5edb662296ade7d7eb01a9a5ed366bd4eeec48e7', 's52c': '1b81e797d70bb49c324e0c54f923e1f7c7d8bef3435b2e9ae627e0ade02e0eae', 's52d': '566c257344adb9af486821a15b34401f9d891ec05f4962df3f9397b6f3fe299d', 's52e': '45d8e95b67f3aecf75a655ac0e327c0445f6029aaf4044776237ac32100edc7f', 's52f': 'f38ec0d36106c0aa389f2211c7139a71f21915c8ed612e924f4548b4f7079f62', 's52g': 'fc3e1b52c7b2e61b935b5440b0c87c2971cfde7d3a99d36cf37e2ec662186e30', 's52h': '23343d3221f43923bd16c71e27df57e76e053056a122d16790407e5717ce00bb', 's52i': 'c8a4f761bdd05fe76e320f80da6f345c30acc32ad07ada8a48eac283af8677f5', 's52j': 'bd555bebb9bb8f0c907699b59b41508483505d7b81729de756d63935edebfedd', 's52k': '5b5c069be6d5091d88f29ac95afbfcc66ad0e527ff418709d4d88083d082b782', 's52l': 'd0b672449502b8bf98a0e00699f50c00664203380af76c740fb3af48dab16c67', 's52m': '07fc76991ddbcaccd5c50703c464a9b80927a5ec7b25efefe03661a005580d3f', 's52n': 'a8ab413b32d2a3da06cae03a3b6328ab17a9dcaaf28031eb03ef2494978e1cf7', 's52o': '6372a2bdd0ab5f913536a65af95076d940235b78597e244fb2f422d829020f43', 's52p': 'b83296c4615da510220aa2b1924ac8f0bf8d523b860a9dd2f271f5350812e9ef', 's52q': 'd09ef32211f08f5976d6861acb3d263e2261cf1a065f59ac693f3da17babce41', 's52r': '24bad300a413e86db43e3f90e6cf83a0cbaea6f0f38e3cec3232598792f5c34d', 's52s': '85bfbc9740be07de979c9084a7cdd9ee8dd4b9a1a989fc9e4f62f7778302d50b', 's52t': 'a17c348cebc02f8db51a853c7d2ceb716924dc32809fc0250443b80763a5b0e3', 's52u': '34871b75651bccd685250bf64fb4c62a2c11739f60b1f4e62e59a7ef122a47d1', 's52v': 'a049663a2eb6cc312b3a1c4a0c7556ef08097e61df276baa81d053cd44269fd0', 's52w': '93a8cf7ec1764a2ffd18bb6bdc4ef49159cd15750432e70d0c1913d4423562f5', 's52x': '04b422d434bad239afdf5f1d954c649be676c9ce65ae559746d9745e5af63b21'}, '5.3': {'s53a': 'df3b6085741ce514455caac1aa4287c7597f6b4eb6af43ffd9b7e964caa8d489', 's53b': 'da25e28655ada37f2120b5551622dc59cfb88a105c0f86e9d663fc3d37e2c561', 's53c': 'a592cff6a0960189650512f2253990bb641f0558222af02fadc57458e8869a94', 's53d': '88bf59f6d81dd0a8b657ed8ee5cac8a406f172450373e87ff310ede924c5fbef', 's53e': '70f6ac730c86f1c1df8562604db65a377f7f5c784657ca2e01b2065d6ef9c147', 's53f': '87dc2d43e27b5375119ee9e4c9650d33b3b46b07d14cbc1e4a9a8c8cf630d134', 's53g': '14ad5a2fbdea74b8515b384900daa8d394225813263e6e45d974cb281dcabb6a', 's53h': 'ef07c4a584a319816ebb31147b4c506b9e7429e335aeb8ec9d73d12ba99b48b4', 's53i': 'd78e3e2e4276fd2dcf0a6a262bd9c1bc42c22f9198b11b3031732e89235bcb51', 's53j': '5a9bd1ad18ffec45b822ec6df3ccd7f5ca9b9dcf44dceebc97094be5cbacd151', 's53k': 'bfb40c60b60036f34cdd8b105131b479eb49670b14e749d8656e7e9a6b3457d1', 's53l': '852835a9acbb9d2b8214a139f6c57407f3a96199ff0f217fda8672f701c540b7', 's53m': 'a3860b3c8df8e43209c3d958ead7e8f9eeb482216b5a3426110c720433dcb480', 's53n': 'daad39805d348996fd8c5feeeccffe0a890f6ef44d015e5827a13bb6dde0f2d6'}}
+REGISTERED = {'5.2': {'s52a': 'f98e482c4d06f1308d2c665712d0992864ac96dbd1eb5d36c6300660e93ff27d', 's52b': 'd1e5f80c2c7c1c5cbd02fc7a5edb662296ade7d7eb01a9a5ed366bd4eeec48e7', 's52c': '1b81e797d70bb49c324e0c54f923e1f7c7d8bef3435b2e9ae627e0ade02e0eae', 's52d': '566c257344adb9af486821a15b34401f9d891ec05f4962df3f9397b6f3fe299d', 's52e': '45d8e95b67f3aecf75a655ac0e327c0445f6029aaf4044776237ac32100edc7f', 's52f': 'f38ec0d36106c0aa389f2211c7139a71f21915c8ed612e924f4548b4f7079f62', 's52g': 'fc3e1b52c7b2e61b935b5440b0c87c2971cfde7d3a99d36cf37e2ec662186e30', 's52h': '23343d3221f43923bd16c71e27df57e76e053056a122d16790407e5717ce00bb', 's52i': 'c8a4f761bdd05fe76e320f80da6f345c30acc32ad07ada8a48eac283af8677f5', 's52j': 'bd555bebb9bb8f0c907699b59b41508483505d7b81729de756d63935edebfedd', 's52k': '5b5c069be6d5091d88f29ac95afbfcc66ad0e527ff418709d4d88083d082b782', 's52l': 'd0b672449502b8bf98a0e00699f50c00664203380af76c740fb3af48dab16c67', 's52m': '07fc76991ddbcaccd5c50703c464a9b80927a5ec7b25efefe03661a005580d3f', 's52n': 'a8ab413b32d2a3da06cae03a3b6328ab17a9dcaaf28031eb03ef2494978e1cf7', 's52o': '6372a2bdd0ab5f913536a65af95076d940235b78597e244fb2f422d829020f43', 's52p': 'b83296c4615da510220aa2b1924ac8f0bf8d523b860a9dd2f271f5350812e9ef', 's52q': 'd09ef32211f08f5976d6861acb3d263e2261cf1a065f59ac693f3da17babce41', 's52r': '24bad300a413e86db43e3f90e6cf83a0cbaea6f0f38e3cec3232598792f5c34d', 's52s': '85bfbc9740be07de979c9084a7cdd9ee8dd4b9a1a989fc9e4f62f7778302d50b', 's52t': 'a17c348cebc02f8db51a853c7d2ceb716924dc32809fc0250443b80763a5b0e3', 's52u': '34871b75651bccd685250bf64fb4c62a2c11739f60b1f4e62e59a7ef122a47d1', 's52v': 'a049663a2eb6cc312b3a1c4a0c7556ef08097e61df276baa81d053cd44269fd0', 's52w': '93a8cf7ec1764a2ffd18bb6bdc4ef49159cd15750432e70d0c1913d4423562f5', 's52x': '04b422d434bad239afdf5f1d954c649be676c9ce65ae559746d9745e5af63b21'}, '5.3': {'s53a': 'df3b6085741ce514455caac1aa4287c7597f6b4eb6af43ffd9b7e964caa8d489', 's53b': 'da25e28655ada37f2120b5551622dc59cfb88a105c0f86e9d663fc3d37e2c561', 's53c': 'a592cff6a0960189650512f2253990bb641f0558222af02fadc57458e8869a94', 's53d': '88bf59f6d81dd0a8b657ed8ee5cac8a406f172450373e87ff310ede924c5fbef', 's53e': '70f6ac730c86f1c1df8562604db65a377f7f5c784657ca2e01b2065d6ef9c147', 's53f': '87dc2d43e27b5375119ee9e4c9650d33b3b46b07d14cbc1e4a9a8c8cf630d134', 's53g': '14ad5a2fbdea74b8515b384900daa8d394225813263e6e45d974cb281dcabb6a', 's53h': 'ef07c4a584a319816ebb31147b4c506b9e7429e335aeb8ec9d73d12ba99b48b4', 's53i': 'd78e3e2e4276fd2dcf0a6a262bd9c1bc42c22f9198b11b3031732e89235bcb51', 's53j': '5a9bd1ad18ffec45b822ec6df3ccd7f5ca9b9dcf44dceebc97094be5cbacd151', 's53k': 'bfb40c60b60036f34cdd8b105131b479eb49670b14e749d8656e7e9a6b3457d1', 's53l': '852835a9acbb9d2b8214a139f6c57407f3a96199ff0f217fda8672f701c540b7', 's53m': 'a3860b3c8df8e43209c3d958ead7e8f9eeb482216b5a3426110c720433dcb480', 's53n': 'daad39805d348996fd8c5feeeccffe0a890f6ef44d015e5827a13bb6dde0f2d6'}, '5.4': {'s54a': '6af173a24fb704ea4331d09be7343aa7e9182abf17d31c698ab4c4a2628e0ad4', 's54b': '12f8aec42615c57ca9bc5638cfd261f4434d5adbff0ae83dc9f40afae044168d', 's54c': '78b66b89da365726083f0bc9bed82f7c3c0fd5e516bc5138ad1214543737992a', 's54d': '692f8daed1c3bb80e16a070d5012a1c260fa9eb872c006c0f8b4e3aa8d7e9bea'}}
 
 
-CASES = {'chordplan': 'r52_aops', 'rootcycle': 'r52_aops', 'rosettes': 'r52_paper', 'integralsquare': 'r52_lean', 'fanloops': 'r52_hle', 'compressions': 'r52_hle', 'wireweights': 'r52_paper', 'nestings': 'r52_hle', 'slopeforms': 'r52_paper', 'squarering': 'r52_hle', 'eigenflag': 'r52_lean', 'anglecuts': 'r52_aops', 'cutedges': 'r52_paper', 'squaretracks': 'r52_lean', 'splitmass': 'r52_hle', 'holderframe': 'r52_aops', 'fieldcounts': 'r52_lean', 'reflectionpairs': 'r52_lean', 'prisms': 'r52_paper', 'relativebasis': 'r52_lean', 'weaklinks': 'r52_paper', 'conicchart': 'r52_aops', 'triadgap': 'r52_aops', 'firstreturn': 'r52_hle', 'cofactors': 'r52_paper', 'oddwindows': 'r52_lean', 'kernelorder': 'r52_lean', 'diagonaldata': 'r52_aops', 'multipliers': 'r52_hle', 'normorders': 'r52_paper', 'tails': 'r52_paper', 'boundarybarrier': 'r52_lean', 'sharedsums': 'r52_lean', 'responses': 'r52_hle', 'landings': 'r52_paper', 'resonance': 'r52_hle', 'twopencils': 'r52_aops', 'detsteps': 'r52_lean', 'colorcases': 'r52_lean', 'saddleclock': 'r52_hle', 'cubecases': 'r52_aops', 'quadraticlift': 'r52_leanb', 'signedlifts': 'r52_paperb', 'powerreserve': 'r52_aopsb', 'powerchart': 'r52_aopsb', 'nestedgaps': 'r52_leanb', 'crimps': 'r52_hleb', 'pixelproof': 'r52_hleb', 'sylowlabels': 'r52_leanb', 'midpointnets': 'r52_paperb', 'movingcuts': 'r52_paperb', 'jointarcs': 'r52_leanb', 'tangentslots': 'r52_paperb', 'poleframes': 'r52_hleb', 'carryjoins': 'r52_leanb', 'ceviancontact': 'r52_leanb', 'indexproof': 'r52_hleb', 'chordchart': 'r52_aopsb', 'waxbars': 'r52_hleb', 'gridorbits': 'r52_hleb', 'stopdeficit': 'r52_hleb', 'productstrip': 'r52_aopsb', 'stripproof': 'r52_paperb', 'squaremargin': 'r52_aopsb', 'orbitpolys': 'r52_leanb', 'pairing19': 'r52_paperb', 'conictransfer': 'r52_leanb', 'latticeex': 'r52_aopsb', 'compactimages': 'r52_leanb', 'roottallies': 'r52_paperb', 'conesplits': 'r52_paperc', 'rhombusreadout': 'r52_leanc', 'eulerpoint': 'r52_aopsc', 'signrows': 'r52_hlec', 'layerpacking': 'r52_leanc', 'liftorder': 'r52_aopsc', 'sidecredits': 'r52_paperc', 'jumporder': 'r52_leanc', 'gapcurves': 'r52_hlec', 'reflectedfeet': 'r52_aopsc', 'conjugatebound': 'r52_leanc', 'firefront': 'r52_paperc', 'chordfork': 'r52_aopsc', 'inversebrackets': 'r52_leanc', 'logtails': 'r52_hlec', 'jettransport': 'r52_paperc', 'ringlayers': 'r52_hlec', 'unitrows': 'r52_paperd', 'trailcodes': 'r52_hled', 'bisectorcode': 'r52_aopsd', 'stripdescent': 'r52_leand', 'squareplates': 'r52_hled', 'driftestimate': 'r52_leand', 'medianproof': 'r52_aopsd', 'middlescale': 'r52_paperd', 'returnratios': 'r52_leand', 'widthcheck': 'r52_hled', 'restrictedtype': 'r52_paperd', 'strengthening': 'r52_paperd', 'movingpole': 'r52_aopsd', 'sampledroots': 'r52_hled', 'foldedforces': 'r52_leand', 'secantbalance': 'r52_aopsd', 'turnbox': 'r52_aopse', 'celllemmas': 'r52_papere', 'stripsplice': 'r52_hlee', 'meshlemma': 'r52_papere', 'nestedtriple': 'r52_hlee', 'mellinbridge': 'r52_aopse', 'hornlift': 'r52_papere', 'tracegluing': 'r52_leane', 'badsplice': 'r52_hlee', 'fiberdescent': 'r52_leane', 'tracestability': 'r52_leane', 'cyclicweights': 'r52_aopsf', 'linetrail': 'r52_paperf', 'squarepath': 'r52_paperf', 'rollefork': 'r52_leanf', 'idealpath': 'r52_paperf', 'wordfork': 'r52_leanf', 'coverresolution': 'r52_leanf', 'factorcases': 'r52_leang', 'quotientrelay': 'r52_hleg', 'liftpencil': 'r52_leang', 'sectorreserve': 'r52_hleg', 'invariantchain': 'r52_paperg', 'evenfilter': 'r53_aopsd', 'diskgap': 'r53_hle', 'orbitextension': 'r53_leanc', 'porttorus': 'r53_hlee', 'rotatedmoments': 'r53_leand', 'turnaverages': 'r53_paper', 'ratioarchive': 'r53_aopse', 'phaseclock': 'r53_leanb', 'terminalrise': 'r53_hled', 'tracktrace': 'r53_paperd', 'doublecircle': 'r53_aopsc', 'signload': 'r53_paperc', 'geometricjoins': 'r53_lean', 'phaseedge': 'r53_hlee', 'mirrorread': 'r53_aopsc', 'quarticfield': 'r53_aops', 'pairedatoms': 'r53_paperb', 'logprobe': 'r53_hlee', 'cycleproduct': 'r53_leanb', 'shadowfour': 'r53_hlee', 'splicestart': 'r53_hlec', 'gapnecklace': 'r53_aopsd', 'shiftportrait': 'r53_paperc', 'uniformpivot': 'r53_aopsb', 'slackprofiles': 'r53_leanb', 'tracefold': 'r53_hleb', 'coverorder': 'r53_paper', 'signpass': 'r53_paper', 'activefloor': 'r53_aops', 'gapexchange': 'r53_lean', 'shiftmoment': 'r53_aops', 'splitnorm': 'r53_lean', 'waystock': 'r53_hled', 'diskchart': 'r53_paperc', 'coverradius': 'r53_aopsc', 'looprange': 'r53_hlec', 'wordimages': 'r53_leanc', 'ratioturn': 'r53_aops', 'diaglines': 'r53_hlec', 'slaborders': 'r53_paperc', 'titlerolls': 'r53_hle', 'listminor': 'r53_paperb', 'cellreturns': 'r53_hle', 'roundingmargins': 'r53_lean', 'viewslope': 'r53_paperb', 'neighbourroute': 'r53_paperd', 'reciprocalfit': 'r53_leand', 'smoothingtail': 'r53_aopsc', 'lastfixtures': 'r53_paperb', 'runvisits': 'r53_hled', 'boundarymodes': 'r53_leanb', 'branchchart': 'r53_hle', 'secantbranches': 'r53_leand', 'pedalbranch': 'r53_aopsb', 'seamslide': 'r53_hleb', 'cycliclayers': 'r53_aopsd', 'skewinventory': 'r53_paperd', 'welcome': 'r53_hleb', 'pairedtrace': 'r53_aopsb', 'diagonalstream': 'r53_leand', 'chordpeak': 'r53_aopse', 'dimerruns': 'r53_paperd', 'twistedslots': 'r53_leanc', 'arcphase': 'r53_hled', 'stripinduction': 'r53_hleb', 'primeextension': 'r53_aopsd', 'portmix': 'r53_paperd', 'pathbalance': 'r53_hled', 'twosidedmaxima': 'r53_leand', 'orthorecord': 'r53_aopse', 'tripleloss': 'r53_paperd', 'railorder': 'r53_hled', 'splitlaw': 'r53_paper', 'pathturn': 'r53_aopsd', 'cornerorder': 'r53_aopsd', 'auditpairs': 'r53_hlec', 'chainreflection': 'r53_leand', 'commonplane': 'r53_leanc', 'pentagonarea': 'r53_aopsf', 'productremainder': 'r53_aopsf'}
+CASES = {'chordplan': 'r52_aops', 'rootcycle': 'r52_aops', 'rosettes': 'r52_paper', 'integralsquare': 'r52_lean', 'fanloops': 'r52_hle', 'compressions': 'r52_hle', 'wireweights': 'r52_paper', 'nestings': 'r52_hle', 'slopeforms': 'r52_paper', 'squarering': 'r52_hle', 'eigenflag': 'r52_lean', 'anglecuts': 'r52_aops', 'cutedges': 'r52_paper', 'squaretracks': 'r52_lean', 'splitmass': 'r52_hle', 'holderframe': 'r52_aops', 'fieldcounts': 'r52_lean', 'reflectionpairs': 'r52_lean', 'prisms': 'r52_paper', 'relativebasis': 'r52_lean', 'weaklinks': 'r52_paper', 'conicchart': 'r52_aops', 'triadgap': 'r52_aops', 'firstreturn': 'r52_hle', 'cofactors': 'r52_paper', 'oddwindows': 'r52_lean', 'kernelorder': 'r52_lean', 'diagonaldata': 'r52_aops', 'multipliers': 'r52_hle', 'normorders': 'r52_paper', 'tails': 'r52_paper', 'boundarybarrier': 'r52_lean', 'sharedsums': 'r52_lean', 'responses': 'r52_hle', 'landings': 'r52_paper', 'resonance': 'r52_hle', 'twopencils': 'r52_aops', 'detsteps': 'r52_lean', 'colorcases': 'r52_lean', 'saddleclock': 'r52_hle', 'cubecases': 'r52_aops', 'quadraticlift': 'r52_leanb', 'signedlifts': 'r52_paperb', 'powerreserve': 'r52_aopsb', 'powerchart': 'r52_aopsb', 'nestedgaps': 'r52_leanb', 'crimps': 'r52_hleb', 'pixelproof': 'r52_hleb', 'sylowlabels': 'r52_leanb', 'midpointnets': 'r52_paperb', 'movingcuts': 'r52_paperb', 'jointarcs': 'r52_leanb', 'tangentslots': 'r52_paperb', 'poleframes': 'r52_hleb', 'carryjoins': 'r52_leanb', 'ceviancontact': 'r52_leanb', 'indexproof': 'r52_hleb', 'chordchart': 'r52_aopsb', 'waxbars': 'r52_hleb', 'gridorbits': 'r52_hleb', 'stopdeficit': 'r52_hleb', 'productstrip': 'r52_aopsb', 'stripproof': 'r52_paperb', 'squaremargin': 'r52_aopsb', 'orbitpolys': 'r52_leanb', 'pairing19': 'r52_paperb', 'conictransfer': 'r52_leanb', 'latticeex': 'r52_aopsb', 'compactimages': 'r52_leanb', 'roottallies': 'r52_paperb', 'conesplits': 'r52_paperc', 'rhombusreadout': 'r52_leanc', 'eulerpoint': 'r52_aopsc', 'signrows': 'r52_hlec', 'layerpacking': 'r52_leanc', 'liftorder': 'r52_aopsc', 'sidecredits': 'r52_paperc', 'jumporder': 'r52_leanc', 'gapcurves': 'r52_hlec', 'reflectedfeet': 'r52_aopsc', 'conjugatebound': 'r52_leanc', 'firefront': 'r52_paperc', 'chordfork': 'r52_aopsc', 'inversebrackets': 'r52_leanc', 'logtails': 'r52_hlec', 'jettransport': 'r52_paperc', 'ringlayers': 'r52_hlec', 'unitrows': 'r52_paperd', 'trailcodes': 'r52_hled', 'bisectorcode': 'r52_aopsd', 'stripdescent': 'r52_leand', 'squareplates': 'r52_hled', 'driftestimate': 'r52_leand', 'medianproof': 'r52_aopsd', 'middlescale': 'r52_paperd', 'returnratios': 'r52_leand', 'widthcheck': 'r52_hled', 'restrictedtype': 'r52_paperd', 'strengthening': 'r52_paperd', 'movingpole': 'r52_aopsd', 'sampledroots': 'r52_hled', 'foldedforces': 'r52_leand', 'secantbalance': 'r52_aopsd', 'turnbox': 'r52_aopse', 'celllemmas': 'r52_papere', 'stripsplice': 'r52_hlee', 'meshlemma': 'r52_papere', 'nestedtriple': 'r52_hlee', 'mellinbridge': 'r52_aopse', 'hornlift': 'r52_papere', 'tracegluing': 'r52_leane', 'badsplice': 'r52_hlee', 'fiberdescent': 'r52_leane', 'tracestability': 'r52_leane', 'cyclicweights': 'r52_aopsf', 'linetrail': 'r52_paperf', 'squarepath': 'r52_paperf', 'rollefork': 'r52_leanf', 'idealpath': 'r52_paperf', 'wordfork': 'r52_leanf', 'coverresolution': 'r52_leanf', 'factorcases': 'r52_leang', 'quotientrelay': 'r52_hleg', 'liftpencil': 'r52_leang', 'sectorreserve': 'r52_hleg', 'invariantchain': 'r52_paperg', 'evenfilter': 'r53_aopsd', 'diskgap': 'r53_hle', 'orbitextension': 'r53_leanc', 'porttorus': 'r53_hlee', 'rotatedmoments': 'r53_leand', 'turnaverages': 'r53_paper', 'ratioarchive': 'r53_aopse', 'phaseclock': 'r53_leanb', 'terminalrise': 'r53_hled', 'tracktrace': 'r53_paperd', 'doublecircle': 'r53_aopsc', 'signload': 'r53_paperc', 'geometricjoins': 'r53_lean', 'phaseedge': 'r53_hlee', 'mirrorread': 'r53_aopsc', 'quarticfield': 'r53_aops', 'pairedatoms': 'r53_paperb', 'logprobe': 'r53_hlee', 'cycleproduct': 'r53_leanb', 'shadowfour': 'r53_hlee', 'splicestart': 'r53_hlec', 'gapnecklace': 'r53_aopsd', 'shiftportrait': 'r53_paperc', 'uniformpivot': 'r53_aopsb', 'slackprofiles': 'r53_leanb', 'tracefold': 'r53_hleb', 'coverorder': 'r53_paper', 'signpass': 'r53_paper', 'activefloor': 'r53_aops', 'gapexchange': 'r53_lean', 'shiftmoment': 'r53_aops', 'splitnorm': 'r53_lean', 'waystock': 'r53_hled', 'diskchart': 'r53_paperc', 'coverradius': 'r53_aopsc', 'looprange': 'r53_hlec', 'wordimages': 'r53_leanc', 'ratioturn': 'r53_aops', 'diaglines': 'r53_hlec', 'slaborders': 'r53_paperc', 'titlerolls': 'r53_hle', 'listminor': 'r53_paperb', 'cellreturns': 'r53_hle', 'roundingmargins': 'r53_lean', 'viewslope': 'r53_paperb', 'neighbourroute': 'r53_paperd', 'reciprocalfit': 'r53_leand', 'smoothingtail': 'r53_aopsc', 'lastfixtures': 'r53_paperb', 'runvisits': 'r53_hled', 'boundarymodes': 'r53_leanb', 'branchchart': 'r53_hle', 'secantbranches': 'r53_leand', 'pedalbranch': 'r53_aopsb', 'seamslide': 'r53_hleb', 'cycliclayers': 'r53_aopsd', 'skewinventory': 'r53_paperd', 'welcome': 'r53_hleb', 'pairedtrace': 'r53_aopsb', 'diagonalstream': 'r53_leand', 'chordpeak': 'r53_aopse', 'dimerruns': 'r53_paperd', 'twistedslots': 'r53_leanc', 'arcphase': 'r53_hled', 'stripinduction': 'r53_hleb', 'primeextension': 'r53_aopsd', 'portmix': 'r53_paperd', 'pathbalance': 'r53_hled', 'twosidedmaxima': 'r53_leand', 'orthorecord': 'r53_aopse', 'tripleloss': 'r53_paperd', 'railorder': 'r53_hled', 'splitlaw': 'r53_paper', 'pathturn': 'r53_aopsd', 'cornerorder': 'r53_aopsd', 'auditpairs': 'r53_hlec', 'chainreflection': 'r53_leand', 'commonplane': 'r53_leanc', 'pentagonarea': 'r53_aopsf', 'productremainder': 'r53_aopsf', 'centroidpower': 'r54_aops', 'rolleladder': 'r54_lean', 'movingarc': 'r54_hle', 'hullchildren': 'r54_paper', 'mirrorheight': 'r54_aopsb', 'sowbalance': 'r54_hleb', 'orbitlifts': 'r54_leanc', 'dualgates': 'r54_paperc', 'antipodalcut': 'r54_aopsc', 'eulerchains': 'r54_aopsc', 'meanenvelope': 'r54_aopsc', 'chordleaders': 'r54_aopsc', 'foldedspectrum': 'r54_hlec', 'arrowbalance': 'r54_hlec', 'dirichletnoise': 'r54_hlec', 'throughbookings': 'r54_hlec', 'turntransport': 'r54_leand', 'wrapwindows': 'r54_leand', 'movingproducts': 'r54_leand', 'fifthrootgap': 'r54_leand'}
 
 
 def r52_aops(spec):
@@ -7374,547 +7374,1065 @@ def r53_paperd(spec):
     return check(spec)
 
 
+def r54_aops(spec):
+    """Prove the sufficient bound and construct exact counterexamples to the two other implications."""
+    def check(a):
+        from fractions import Fraction as F
+        from itertools import product
+        from re import fullmatch
+        ctx='\n'.join([a.get('problem',''),*a.get('history',[])])
+        if ctx.strip():
+            for v in ('A=(0,0)','B=(3,5/4)','C=(−3,5/4)','P=(0,8/5)','1/2+t+u,−3t+v','|v|≤6/5'):
+                assert v in ctx
+        def dot(p,q):return sum(u*v for u,v in zip(p,q))
+        def plus(*P):return tuple(map(sum,zip(*P)))
+        def scale(p,c):return tuple(c*x for x in p)
+        def diff(p,q):return plus(p,scale(q,-1))
+        def norm(p):return dot(p,p)
+        A,B,C=(F(0),F(0)),(F(3),F(5,4)),(F(-3),F(5,4))
+        P=(F(0),F(8,5))
+        # Barycentric weights for the incenter are the three opposite side lengths.
+        sides=[F(6),F(13,4),F(13,4)]
+        assert [norm(diff(U,V)) for U,V in [(B,C),(C,A),(A,B)]]==[t*t for t in sides]
+        I=scale(plus(*(scale(V,t)for V,t in zip([A,B,C],sides))),1/sum(sides))
+        D,E,H=(F(0),B[1]),scale(C,dot(I,C)/norm(C)),scale(B,dot(I,B)/norm(B))
+        assert all(norm(diff(I,U))==F(9,25)for U in (D,E,H))
+        def reflect(U):return diff(scale(I,2),U)
+        def centroids(offset):
+            L=plus(reflect(D),offset)
+            return (scale(plus(diff(C,E),L,reflect(H)),F(1,3)),
+                    scale(plus(diff(B,H),L,reflect(E)),F(1,3)))
+        U,V=centroids(A)
+        assert diff(V,U)==(2,0) and U[0]==-1
+        R=F(6,5)
+        slopes={key:F(fullmatch(r'Retain \|u\+\((\d+/\d+)\)v\| ≤ 6/5\.',s)[1])for key,s in a['options'].items()}
+        # All three are sharp consequences on the original diamond.
+        for k in slopes.values():
+            assert 0<k<1 and max(abs(u+k*v) for u,v in [(R,0),(-R,0),(0,R),(0,-R)])==R
+        labels=[]
+        for p in a['opening']:
+            t=F(fullmatch(r'The displacement parameter is t=(\d+/\d+)\.',p)[1])
+            X=(F(1,2)+t)/3
+            Z=U[1]-t-P[1]/2
+            threshold=1-(P[1]/2)**2
+            assert Z+P[1]/2>R/3
+            def excess(u,v):
+                left,right=centroids((F(1,2)+t+u,-3*t+v))
+                x,y=X+u/3,Z+P[1]/2+v/3
+                assert y>0 and left==(x-1,y) and right==(x+1,y)
+                # Rebuild the circumcenter from its perpendicular bisector and one dot product.
+                O=(x,(norm(left)/2-x*left[0])/y)
+                assert norm(O)==norm(diff(O,left))==norm(diff(O,right))
+                actual=(norm(diff(O,P))-norm(O))*y/P[1]
+                assert actual==x*x-(y-P[1]/2)**2-threshold
+                return actual
+            passing=[]
+            for lab,k in slopes.items():
+                assert X+k*Z>0
+                T=X+k*Z+R/3
+                # Difference of squares gives an upper bound on the entire strip.
+                # Achieve it by making k*x+z vanish at the positive support.
+                bound=T*T/(1-k*k)-threshold
+                v=3*(-k*T/(1-k*k)-Z)
+                u=R-k*v
+                assert abs(u+k*v)==R and 0<abs(v)<R and abs(u)+abs(v)>R
+                assert excess(u,v)==bound
+                probes=[excess(g-k*h,h) for g,h in product((-R,F(0),R),repeat=2) if g or h]
+                assert len(probes)==8 and max(probes)<0 and max(probes)<bound
+                if bound<=0:passing.append(lab)
+                else:assert excess(u,v)>0
+            single,=passing
+            labels.append(single)
+        assert len(labels)==len(set(labels))==2
+        return ''.join(labels)
+    return check(spec)
+
+
+def r54_aopsb(spec):
+    def check(a):
+        """Compute the circumcenter from the perpendicular bisector using the squared height."""
+        from fractions import Fraction as F
+        from math import gcd
+        from collections import Counter
+        import re
+        if 'history'in a:
+            text=' '.join(a['history'])
+            assert "a ≤ 20" in text and "h² = 4ab" in text and "toward the longer base" in text
+        pars={k:F(re.search(r"t = (\d+/\d+)",v)[1]) for k,v in a['options'].items()}
+        ans=""
+        for clue in a['opening']:
+            odd=int('odd' in clue)
+            assert odd+int('even'in clue)==1
+            shapes=[(u,v)for u in range(2,21)for v in range(1,u)if u%2==odd and gcd(u,v)==1]
+            good=[]
+            for k,t in pars.items():
+                def radius(pair):
+                    u,v=pair
+                    H=4*u*v
+                    I=F(v*v+H-u*u,2*H)
+                    M=F(1,2)-t
+                    return abs(I-M)
+                values=Counter(map(radius,shapes))
+                assert all(n<=2 for n in values.values())
+                if len(values)==len(shapes):good.append(k)
+                else:assert len(values)==len(shapes)-1
+            assert len(good)==1
+            ans+=good[0]
+        return ans
+    return check(spec)
+
+
+def r54_aopsc(spec):
+    """Four checks from the visible premises and actions, with rational and finite witnesses."""
+    def check(a):
+        from fractions import Fraction as F
+        from functools import lru_cache
+        from itertools import product, combinations
+        from re import fullmatch
+        ctx='\n'.join([a.get('problem',''),*a.get('history',[])])
+        def arcs(p,s):
+            if ctx.strip():assert 'AA′, AB, A′B, BB′, CC′ and CB′' in ctx
+            high=fullmatch('The counterclockwise arc from A to C is (shorter|longer) than a semicircle.',p)[1]=='longer'
+            pts=('A','A′','B','C','C′','B′')
+            table={pts[i]+pts[j]:(i,j) for i,j in combinations(range(6),2)}
+            g=[table[x]for x in ('AA′','AB','A′B','BB′','CC′','CB′',*fullmatch(r'Add (\S+) and (\S+)\.',s).groups())]
+            cuts=[]
+            for r in range(1,6):
+                for S in combinations(range(1,6),r):
+                    edges=[(i,j) for i,j in g if (i in S)!=(j in S)]
+                    assert len(edges)>=2
+                    if all(i<u<j<v or u<i<v<j for (i,j),(u,v)in combinations(edges,2)):
+                        cuts.append((S,edges))
+            assert cuts
+            for S,edges in cuts:
+                # Any two lifts have an ordered midpoint whose crossing edges are diameters.
+                if any((i==0 and j>=3 or i>=3) if high else j<=3 for i,j in edges):continue
+                for z in combinations(range(1,16),5):
+                    M=(0,)+z
+                    if M[3]==8 or (M[3]>8)!=high or any(M[j]-M[i]!=8 for i,j in edges):continue
+                    def rec(sign):
+                        R=[4*x+sign*int(i in S) for i,x in enumerate(M)]
+                        assert R[0]==0 and all(x<y for x,y in zip(R,R[1:]+[64])) and (R[3]>32)==high
+                        return [min(R[j]-R[i],64-R[j]+R[i])for i,j in g]
+                    assert rec(1)==rec(-1)
+                    return False
+                raise AssertionError('Unresolved diameter placement')
+            return True
+        def chains(p,s):
+            if ctx.strip():assert 'PX·PX*=840' in ctx and '(11,4), (6,7), (3,16)' in ctx
+            h=int(fullmatch(r'The final reading of the second chain is (\d+)\.',p)[1])
+            x=int(fullmatch(r'Set the reading to (\d+)\.',s)[1])
+            rows=[(11,4,x),(6,7,h),(3,16,14)]
+            # Squared norm of 3(O-G) in the two unit directions of angle 60 degrees.
+            def test(r,t):
+                b,c=F(r-t,2),F(t-r,2)
+                return (b*b-b*c+c*c)*4/3
+            def next_r(r,j,d):
+                q=840/r if j==1 else r
+                values=[q+d,q-d]
+                for w in values:
+                    if w>0:
+                        assert test(q,w)==d*d
+                        yield 840/w if j==1 else w
+            def end(start,rows):
+                S={start}
+                for j,d in rows:
+                    S={w for r in S for w in next_r(r,j,d)}
+                return S
+            paths=[list(enumerate(row))for row in rows]
+            T=[end(F(24),q)for q in paths]
+            for i in range(3):
+                allowed=T[(i+1)%3]&T[(i+2)%3]
+                assert allowed
+                for j in range(3):
+                    # After one deletion, fill either fragment from its anchored end.
+                    assert end(F(24),paths[i][:j])
+                    assert any(end(z,paths[i][j+1:][::-1])for z in allowed)
+            return bool(set.intersection(*T))
+        def mean(p,s):
+            if ctx.strip():assert '(75m−17)/1000' in ctx and '1/10≤a_i≤2' in ctx
+            m=F(fullmatch(r'The prescribed mean is m=(\d+/\d+)\.',p)[1])
+            q,r=map(int,fullmatch(r'Use 5\+12bc ≤ 17\+\(3/5\)a\((\d+)a−(\d+)\)\.',s).groups())
+            assert r*r+(40-q)**2<=1600 and (3*r)**2<4*85*3*q
+            D=lambda x:85-3*r*x+3*q*x*x
+            g=lambda x:5*x*x/D(x)
+            K=(75*m-17)/1000
+            def mix(x):
+                w=(2-m)/(2-x)
+                assert 0<w<1 and w*x+(1-w)*2==m
+                return w*g(x)+(1-w)*g(F(2))
+            assert g(m)>K and mix(F(1,10))>K
+            b=(g(F(2))-K)/(2-m)
+            c=K-b*m
+            u,v,w=3*q*b,6*q*b-5-3*r*b+3*q*c,-85*c/2
+            for x in range(4):
+                assert 5*x*x-(b*x+c)*D(x)==(2-x)*(u*x*x+v*x+w)
+            if u>0 and 4*u*w>v*v:return True
+            assert any(mix(z)<K for z in [F(1,2),F(5,12),F(1,3)])
+            return False
+        def leaders(p):
+            if ctx.strip():assert '(0,1,2,5,6)' in ctx and 'pairwise distinct' in ctx
+            low,high=map(int,fullmatch(r'The angle ratio satisfies (\d+)<β/d<(\d+)\.',p).groups())
+            qs=list(combinations(range(10),2))
+            cases={}
+            # W=4w, T each mark times two, U=8u. Sample each open cell.
+            for W in range(4*low+1,4*high,2):
+                T=[4*n+W*f for f in (0,1)for n in (0,1,2,5,6)]
+                cuts=sorted({T[i]+T[j]for i,j in qs})
+                for U in [2*cuts[0]-1]+[2*x+1 for x in cuts]:
+                    dist=[abs(U-4*x)for x in T]
+                    assert len(set(dist))==10
+                    win=tuple(min(range(k,k+5),key=dist.__getitem__)for k in [0,5])
+                    row=tuple((i,j) for i,j in qs if dist[i]<dist[j])
+                    assert cases.setdefault(row,win)==win
+            masks={q:sum(1<<i for i,row in enumerate(cases)if q in row)for q in qs}
+            labels=[sum(1<<i for i,t in enumerate(cases.values())if t==w)for w in set(cases.values())]
+            full=(1<<len(cases))-1
+            def count(S):return sum(bool(W&S)for W in labels)
+            tests=set(masks.values())-{0,full}
+            @lru_cache(None)
+            def can(S,h):
+                if count(S)<=1:return True
+                if count(S)>2**h:return False
+                return any(can(S&T,h-1) and can(S&~T,h-1)for T in tests if S&T and S&~T)
+            ans=[]
+            for key,s in a['options'].items():
+                x,y=fullmatch(r'Compare L([₀-₄]) with R([₀-₄])\.',s).groups()
+                M=masks[ord(x)-ord('₀'),5+ord(y)-ord('₀')]
+                sides=[M,full^M]
+                assert all(1<count(z)<=8 and can(z,4)for z in sides)
+                if all(can(z,3)for z in sides):ans.append(key)
+            can.cache_clear()
+            return ans
+        out=[]
+        for p in a['opening']:
+            if p.startswith('The angle ratio'):wins=leaders(p)
+            else:
+                method,=[fn for stem,fn in [('The counterclockwise',arcs),('The final reading',chains),('The prescribed',mean)] if p.startswith(stem)]
+                wins=[key for key,s in a['options'].items()if method(p,s)]
+            label,=wins
+            out.append(label)
+        assert len(set(out))==len(out)==2
+        return ''.join(out)
+    return check(spec)
+
+
+def r54_hle(spec):
+    """Offline check of strength, including a moving counterexample at equality."""
+
+
+    def check(a):
+        """Read only the visible statements. The displayed labels may be permuted."""
+        from fractions import Fraction as F
+        import re
+
+        def need(condition, message):
+            if not condition:
+                raise ValueError(message)
+
+        text = " ".join(" ".join(a["history"]).split())
+        need("central circle" in a["problem"] and "supremum" in a["task"], "trace goal")
+        for token in ("C^1", "|U_R|", "s=-1", "fixed center", "partial_s", "ds", r"d\theta",
+                      "h^{-1}", "U_R(0", "t^p", "t>0", "V_R"):
+            need(token in text, token)
+        target = re.search(r"o\(R\^\{-(\d+)\}h\^\{-(\d+/\d+)\}\)", text)
+        u, v = map(F, target.groups())
+        amp = int(re.search(r"V_R\\\|_\\infty\\le R\^\{-(\d+)\}", text)[1])
+        mass = int(re.search(r"\|V_R\|\^2\\,ds\\,d\\theta\\le R\^\{-(\d+)\}", text)[1])
+        neutral = re.search(r"partial_\\theta U_R\|\^2\\,ds\\,d\\theta\\le R\^\{-(\d+)\}", text)
+        entries = {}
+        for key, words in a["options"].items():
+            p, b = map(int, re.search(r"M_(\d+)\(U\)\\le C R\^\{-(\d+)\}", words).groups())
+            # Integrate |V|^p and use Chebyshev. All three candidate bounds are valid.
+            need(p >= 2 and b == mass + (p-2)*amp, "reference moment")
+            entries[key] = p, b
+        need(len(set(entries.values())) == len(entries) == 3, "distinct estimates")
+
+        # For psi(t)=(1-t^2)^2 on [-1,1], check the seams, the two energy
+        # integrals and a lower bound for the central half of the support.
+        psi = (1, 0, -2, 0, 1)
+        grad = tuple(i*psi[i] for i in range(1, len(psi)))
+
+        def eval_poly(poly, x):
+            return sum(c*x**j for j, c in enumerate(poly))
+
+        def norm2(poly):
+            return sum(F(2*x*y, i+j+1) for i, x in enumerate(poly)
+                       for j, y in enumerate(poly) if (i+j) % 2 == 0)
+
+        need(all(eval_poly(p, t) == 0 for p in (psi, grad) for t in (-1, 1)), "C1 seams")
+        need(eval_poly(psi, F(1, 2)) == F(9, 16) and eval_poly(psi, 0) == 1, "trace")
+        energy = norm2(psi)*norm2(grad)/16**2
+        need(0 < energy < 1, "energy constant")
+
+        def adjudicate(width):
+            # h=R^-width, H=R^-alpha. A fixed center eventually misses a bump
+            # centered at R^-1, even with the additional h/2 from the moving arc.
+            alpha = u-v*width
+            need(alpha > 0 and width > 1, "moving scale")
+            # The bump has angular width h, radial width w=h H^2 and height H/16.
+            radial = width+2*alpha
+            need(2*alpha+width-radial == 0, "radial energy")
+            if neutral:
+                need(2*alpha+radial-width >= int(neutral[1]), "angular energy")
+            passed = {}
+            for key, (p, b) in entries.items():
+                # A bounded weak p estimate yields the strong p integral
+                # with at most a log loss. Radial Cauchy-Schwarz gives the
+                # trace exponent q=1+p/2. Arc averaging costs h^(-1/q).
+                q = 1+F(p, 2)
+                need(q >= 2, "arc Holder exponent")
+                sufficient = (F(b, 2)-width)/q > alpha
+                # Independent obstruction from the explicit C1 product bump.
+                # The weak p quantity scales like h*w*(H/16)^p from above
+                # and below. Its normalized trace stays bounded below.
+                obstruction = width+radial+p*alpha >= b
+                need(sufficient != obstruction, "strict threshold and example disagree")
+                passed[key] = sufficient
+            return [k for k, ok in passed.items() if ok]
+
+        # At the intermediate scale one bump simultaneously saturates all
+        # the reference estimates, hence no big-O alone implies the little-o.
+        critical = F(mass-4*amp, 2)
+        need(u-v*critical == amp and not adjudicate(critical), "boundary case")
+        result = []
+        for premise in a["opening"]:
+            width = int(re.search(r"h=R\^\{-(\d+)\}", premise)[1])
+            winner, = adjudicate(width)
+            result.append(winner)
+        return "".join(result)
+    return check(spec)
+
+
+def r54_hleb(spec):
+    def check(spec):
+        """Fixed seats and two explicit stores. Check the continuation table from terminal outcomes."""
+        import re
+        from functools import lru_cache
+        public=" ".join(spec['history'])
+        assert '1110/0013' in public and "4" in public and "0004" in public
+        rows={k:(int(x),int(y)) for k,x,y in re.findall(r"(\d{4}/\d{4})\s+\((-?\d+),\s*(-?\d+)\)",public)}
+        assert len(rows)==15
+        root=(1,1,1,0,0,0,0,1,3,0)
+        steps=(tuple(range(9)),(5,6,7,8,9,0,1,2,3))
+        def legal(b,s):
+            return [j for j in range(4) if b[5*s+j]]
+        def move(b,s,j):
+            assert j in legal(b,s)
+            seq=steps[s]
+            z=list(b)
+            hand=z[seq[j]]
+            z[seq[j]]=0
+            for i in range(hand):
+                k=seq[(j+1+i)%9]
+                z[k]+=1
+            if k in seq[:4] and z[k]==1 and z[8-k]:
+                z[seq[4]]+=z[k]+z[8-k]
+                z[k]=z[8-k]=0
+            assert sum(z)==sum(b)
+            return tuple(z),s if k==seq[4] else 1-s
+        def bank(b):
+            return b[4]-b[9]
+        def terminal(b):
+            return not legal(b,0) or not legal(b,1)
+        def finish(b,w):
+            return bank(b)+w*(sum(b[:4])-sum(b[5:9]))
+        def reduce_values(vals,s):
+            return (min if s else max)(vals)
+        @lru_cache(None)
+        def deep(b,s,w):
+            if terminal(b):
+                return finish(b,w)
+            return reduce_values([deep(*move(b,s,j),w)for j in legal(b,s)],s)
+        used=set()
+        def via_table(b,s,w,n):
+            assert not terminal(b)
+            if not n:
+                seq=steps[s]
+                key=''.join(str(b[t])for t in seq[:4])+'/'+''.join(str(b[t]) for t in seq[5:])
+                used.add(key)
+                total=bank(b)+(1-2*s)*rows[key][w]
+                assert total==deep(b,s,w)
+                return total
+            return reduce_values([via_table(*move(b,s,j),w,n-1)for j in legal(b,s)],s)
+        options={int(re.search(r"pit ([123])",v)[1])-1:k for k,v in spec['options'].items()}
+        assert set(options)==set(legal(root,0))
+        result=''
+        for phrase in spec['opening']:
+            w=int(re.fullmatch('The terminal multiplier is ([01])[.]',phrase)[1])
+            vals={}
+            for j in options:
+                b,s=move(root,0,j)
+                assert s==1 and bank(b)==0 and legal(b,s)==[2,3]
+                assert [bank(move(b,s,k)[0])for k in legal(b,s)]==[0,-1]
+                assert all(move(b,s,k)[1]==0 for k in legal(b,s))
+                vals[j]=via_table(b,s,w,2)
+            m=max(vals.values())
+            assert m==deep(root,0,w) and list(vals.values()).count(m)==1
+            result+=options[max(vals,key=vals.get)]
+        assert used==set(rows)
+        return result
+    return check(spec)
+
+
+def r54_hlec(spec):
+    """Offline mathematical recomputation for the four paired adaptations."""
+    from fractions import Fraction as Q
+    from functools import lru_cache
+    from itertools import combinations, permutations, product
+    from math import gcd
+    import re
+
+
+    def unique(keys):
+        key, = keys
+        return key
+
+
+    def check(a):
+        solver = DISPATCH[a["name"]]
+        hist = "\n".join(a["history"])
+        assert len(a["options"]) == 3 and len(set(a["options"].values())) == 3
+        return "".join(solver(x, hist, a["options"]) for x in a["opening"])
+
+
+    def kernel(rows):
+        A = [list(map(Q, row)) for row in rows]
+        n = len(A[0])
+        pivots = []
+        for j in range(n):
+            i = len(pivots)
+            u = next((t for t in range(i, len(A)) if A[t][j]), None)
+            if u is None:
+                continue
+            pivots.append(j)
+            A[i], A[u] = A[u], A[i]
+            A[i] = [x/A[i][j] for x in A[i]]
+            for t,row in enumerate(A):
+                if t != i and row[j]:
+                    A[t] = [x-row[j]*y for x,y in zip(row,A[i])]
+        for j in sorted(set(range(n))-set(pivots)):
+            v = [Q(0)]*n
+            v[j] = Q(1)
+            for i,c in enumerate(pivots):
+                v[c] = -A[i][j]
+            d = 1
+            for x in v:
+                d = d*x.denominator//gcd(d,x.denominator)
+            yield tuple(int(x*d) for x in v)
+
+
+    def folded(m, s):
+        key = [min((2*j-s)%(2*m), (s-2*j)%(2*m)) for j in range(11)]
+        return [[int(a == t) for a in key] for t in sorted(set(key))]
+
+
+    def recover(opening,hist,opts):
+        assert r"\cos(\pi(2H-sI)/m)" in hist and "L(8,r)" in hist
+        r = int(re.search(r"r=(-?\d+)", opening)[1])
+        ok = []
+        for key,text in opts.items():
+            m,s = map(int,re.search(r"L\((\d+),(\d+)\)", text).groups())
+            rows = folded(8,r)+folded(m,s)
+            assert len(rows) == 9 and len(list(kernel(rows))) == 3
+            rows += [[j**k for j in range(11)] for k in (1,3)]
+            v, = kernel(rows)
+            assert all(sum(x*y for x,y in zip(row,v)) == 0 for row in rows)
+            rows.append([j**4 for j in range(11)])
+            delta = sum(x*y for x,y in zip(rows[-1],v))
+            assert bool(delta) == (not list(kernel(rows)))
+            if delta:
+                ok.append(key)
+            else:
+                p,q = ([Q(1,11)+d*Q(x,10000) for x in v] for d in (-1,1))
+                assert p != q and sum(p) == sum(q) == 1
+                assert all(Q(1,20) < x < Q(1,6) for x in p+q)
+                assert all(sum(x*(y-z) for x,y,z in zip(row,p,q)) == 0 for row in rows)
+        return unique(ok)
+
+
+    @lru_cache(None)
+    def balanced():
+        # Independent exhaustive check. Assign all representative rows before testing sums.
+        result = []
+        for pick in product(permutations(range(3)), repeat=5):
+            A = [None]*10
+            for i,row in zip((0,2,3,4,5),pick):
+                A[i] = row
+                A[(1-i)%10] = tuple((-x)%3 for x in reversed(row))
+            if all(len({A[(j+1)%10][0], A[(j-5)%10][1], A[(j-1)%10][2]}) == 3 for j in range(10)):
+                result.append(tuple(A))
+        assert len(result) == 36
+        return tuple(result)
+
+
+    def arrows(opening,hist,opts):
+        ratio = {"1":0, r"\omega":1}[opening.split("=")[1].split("\\)")[0]]
+        A = balanced()
+        B = [a for a in A if (a[2][0]-a[3][1])%3 == ratio]
+        assert len(B) == 12 and "1-j" in hist
+        if r"r_2\ne r_5" in hist:
+            B = [a for a in B if a[2][2] != a[5][2]]
+        ok = []
+        for key,text in opts.items():
+            proposal = tuple(map(int,re.findall(r"\d",text)))
+            assert len(proposal) == 3
+            def matches(a,drop=None):
+                return all(a[i][1] == x for i,x in zip((0,4,5),proposal) if i != drop)
+            assert any(matches(a) for a in A)
+            assert all(any(matches(a,i) for a in B) for i in (0,4,5))
+            count = sum(matches(a) for a in B)
+            assert count <= 1
+            if count:
+                ok.append(key)
+        return unique(ok)
+
+
+    def noise(opening,hist,opts):
+        assert "N=M^6" in hist and "M^{-14}h" in hist
+        # K=1/h=M^a. The two sums are K^-2 * sum_{k<=K} k^(p-2)
+        # and sum_{K<k<N} k^(p-4). A zero relative power is inconclusive
+        # until tested against the independent-band construction.
+        a = 6-int(re.search(r"J=M\^(\d+)", opening)[1])
+        assert 0 < a < 6
+        ok = []
+        for key,text in opts.items():
+            p,b = map(int,re.search(r"D\((\d+),(\d+)\)",text).groups())
+            assert 1 <= p <= 3 and 3*p-b == -8
+            low = -2*a+max(0,a*(p-1))
+            high = a*(p-3) if p < 3 else 0
+            assert low == high
+            gain = (-14-a)-(-b+max(low,high))
+            # On odd [K/4,K/2] the counterexample variance divided by the
+            # proposed mode budget scales as M^(b-14+(2-p)a).
+            band = b-14+(2-p)*a
+            assert gain == band
+            if gain > 0:
+                ok.append(key)
+            else:
+                assert band <= 0
+                for M in (4,8):
+                    K = M**a
+                    kk = range(K//4+1,K//2+1,2)
+                    assert len(kk) == K//8 and K < M**6
+                    assert all(k%2 and K <= 4*k <= 2*K for k in kk)
+                    assert all(Q(k*k,M**14) <= 4*Q(k**p,M**b) for k in kk)
+                    # sin^2 >= 1/2, lambda <= 10 k^2, every counted term >= 1/(50 K^2 M^14).
+                    assert len(kk)*Q(1,50*K*K*M**14) == Q(1,400*K*M**14)
+        return unique(ok)
+
+
+    def choices(state,req):
+        n = int(req[0])
+        for f in req[1:]:
+            j = "WXYZ".index(f)
+            if state[j] >= n:
+                nxt = list(state)
+                nxt[j] -= n
+                yield f,tuple(nxt)
+
+
+    def bookings(opening,hist,opts):
+        reserved = re.search(r"flight ([WXYZ])\.",opening)[1]
+        base = tuple(3-(f == reserved) for f in "WXYZ")
+        last = "1W" if "Restrict the final" in hist else "1WX"
+        menus = ((("1WZ","2XY","2W"),("2WY","2YZ","2X")),
+                 (("1WZ","1X","2Z"),("2YZ","1Z",last)))
+        assert "2XZ" in hist and all(req in hist for m in menus for z in m for req in z)
+        ok = []
+        for key,text in opts.items():
+            f = re.search(r"flight ([WXY])\.",text)[1]
+            v = dict(choices(base,"1WXY"))[f]
+            wins = []
+            for menu in menus:
+                # Perfect information permits a different second and third flight per leaf.
+                for third,z1,z2 in menu:
+                    for last_req in (z1,z2):
+                        states = {v}
+                        for req in ("2XZ",third,last_req):
+                            states = {new for old in states for _,new in choices(old,req)}
+                        assert states
+                # With the actual revelation order, one second flight per schedule
+                # and one third flight per visible request must cover both final leaves.
+                def third_ok(u,t,x,y):
+                    return any(all(list(choices(w,final)) for final in (x,y))
+                               for _,w in choices(u,t))
+                wins.append({g for g,u in choices(v,"2XZ")
+                             if all(third_ok(u,*path) for path in menu)})
+            assert any(wins) and not set.intersection(*wins)
+            if all(wins):
+                ok.append(key)
+        return unique(ok)
+
+
+    DISPATCH = dict(foldedspectrum=recover, arrowbalance=arrows,
+                    dirichletnoise=noise, throughbookings=bookings)
+    return check(spec)
+
+
+def r54_lean(spec):
+    def check(a):
+        """Rebuild the current polynomials after every reduction. Use no marked answers."""
+        import re
+        from math import comb
+
+        assert a['name']=='rolleladder'
+        text='\n'.join(a.get('history',[])) or a.get('recap','')
+        if text:
+            assert 'L=(2+x+x³)², M=(4+4x+3x³)², N=(1+2x+3x³)², S=(1+x)² and T=(h+3x)²' in text
+            assert all(s in text for s in ('x>0','[p,q]=p q′−p′ q','(5−3h)−36x−x²A(x)','(3h−5)(1+4x)−x²B(x)'))
+        starts={letter:re.fullmatch(r'Prove the reduction lemma with divisor ([LMN])\.',s).group(1)
+                for letter,s in a['options'].items()}
+        assert set(starts.values())==set('LMN') and len(starts)==3
+
+        def mul(p,q):
+            r=[0]*(len(p)+len(q)-1)
+            for i,u in enumerate(p):
+                for j,v in enumerate(q):r[i+j]+=u*v
+            return r
+
+        def divide(p,q):
+            # Exact polynomial division, used only to verify the two supplied simplifications.
+            p=p[:]
+            r=[0]*(len(p)-len(q)+1)
+            for i in reversed(range(len(r))):
+                assert p[i+len(q)-1]%q[-1]==0
+                r[i]=p[i+len(q)-1]//q[-1]
+                for j,v in enumerate(q):p[i+j]-=v*r[i]
+            assert not any(p)
+            return r
+
+        def bracket(p,q):
+            out=[0]*(len(p)+len(q)-2)
+            for i,u in enumerate(p):
+                for j,v in enumerate(q):
+                    if i!=j:out[i+j-1]+=(j-i)*u*v
+            while out and not out[-1]:out.pop()
+            return out
+
+        def clear(p):
+            # Disprove by opposite signs, or prove by direct coefficient signs on (0,infinity)
+            # or on the two halves via x=1+t and x=1/(1+t). No numerical root sampling.
+            assert p
+            b=next(u for u in p if u)
+            if b*p[-1]<0 or b*sum(p)<=0:return False
+            if all(b*v>=0 for v in p):return True
+            for q in (p,p[::-1]):
+                for j in range(len(q)):
+                    assert b*sum(comb(i,j)*v for i,v in enumerate(q) if i>=j)>=0
+            return True
+
+        def solve(line):
+            h=int(re.search(r'h=([12])\.',line).group(1))
+            roots=dict(L=[2,1,0,1],M=[4,4,0,3],N=[1,2,0,3],S=[1,1],T=[h,3])
+            initial={k:mul(f,f) for k,f in roots.items()}
+            complete=[]
+            without_fourth=[]
+            reached=set()
+            def walk(state,used,divisors):
+                for label,p in state.items():
+                    path=used+label
+                    n=len(path)
+                    idx=''.join(sorted(path))
+                    reached.add(idx)
+                    ok=clear(p)
+                    if idx in ('NST','MNST'):
+                        f=divisors[0]
+                        base=f if n==3 else mul(mul(f,f),divisors[1])
+                        coeff=divide(p,base)
+                        c=(5-3*h if n==3 else 3*h-5)
+                        assert coeff[0] and coeff[0]%c==0
+                        scale=coeff[0]//c
+                        assert coeff[1]==(-36 if n==3 else 4*c)*scale
+                        assert len(coeff)>2 and all(v*scale<0 for v in coeff[2:])
+                    elif n==3:
+                        assert ok==(idx in ('LMN','LMS','LST','MST'))
+                    elif n==4:
+                        if idx in ('LMNS','LMNT'):
+                            assert next(u for u in p if u)*sum(p)<0
+                        if idx=='LMST':assert next(u for u in p if u)*p[-1]<0
+                        assert ok==(idx=='LNST')
+                    if n==5:
+                        assert ok
+                        without_fourth.append(path)
+                        if clear(divisors[-1]):complete.append(path)
+                        continue
+                    if ok or n==4:
+                        walk({k:bracket(p,q)for k,q in state.items()if k!=label},path,divisors+[p])
+            walk(initial,'',[])
+            assert len(reached)==30 and 'LMT' not in reached
+            assert all(any(z[0]==k for z in without_fourth)for k in starts.values())
+            wins=[label for label,k in starts.items() if any(z[0]==k for z in complete)]
+            assert len(wins)==1
+            return wins[0]
+        return ''.join(solve(line)for line in a['opening'])
+    return check(spec)
+
+
+def r54_leanc(spec):
+    def check(a):
+        """Enumerate the actual coefficients acting on the ideal, without a marked key."""
+        from itertools import product
+        import re
+        assert a['name']=='orbitlifts'
+        text='\n'.join(a.get('history',[])) or a.get('recap','')
+        if text:
+            assert all(t in text for t in ('𝔽₁₁[t]/(t⁴)','P(P(u))=u','P(u)≡−u modulo t²','unordered','xy'))
+            rows=re.findall(r'^([1-4]) +\{(\d+),(\d+)\} +([hr]|\d+)$',text,re.M)
+            assert len(rows)==4
+        else:
+            rows=[('1','2','5','h'),('2','1','7','7'),('3','7','10','3'),('4','3','9','r')]
+        data=[(int(x),int(y),int(Y),s)for x,y,Y,s in rows]
+        assert {x for x,y,Y,s in data}==set(range(1,5))
+        opts={i:int(re.fullmatch(r'Restore the last sum as (\d+)\.',s).group(1))for i,s in a['options'].items()}
+        mod=11
+        F=range(mod)
+        # On u=tx+t²y+t³z a polynomial reduces to the seven displayed coefficients.
+        def step(u,co):
+            x,y,z=u
+            b,c,d,e,f,g,k=co
+            return (-x%mod,(b-y+d*x+e*x*x)%mod,(c-z+d*y+f*x+2*e*x*y+g*x*x+k*x**3)%mod)
+        def twice(u,co):
+            return step(step(u,co),co)
+        # The middle coordinate of P² differs from y by -2dx regardless of b,e.
+        assert [d for d in F if twice((1,0,0),(0,0,d,0,0,0,0))[1]==0]==[0]
+        # All row sums in the middle coordinate are fixed. With d=0 they fix b,e.
+        slopes=[(b,e) for b,e in product(F,repeat=2)if all((b+e*x*x-y-Y)%mod==0 for x,y,Y,s in data)]
+        assert len(slopes)==1
+        b,e=slopes[0]
+        # c+g x² cancels on composition since x changes sign. Two test points suffice
+        # for necessity here. Verify the surviving choice over the entire ideal below.
+        lifts=[(f,k)for f,k in product(F,repeat=2)
+               if all(twice((x,0,0),(b,0,0,e,f,0,k))==(x,0,0)for x in (1,2))]
+        assert len(lifts)==1
+        f,k=lifts[0]
+        assert all(twice(u,(b,0,0,e,f,0,k))==u for u in product(F,repeat=3))
+        # For any fixed orientation z+Z is independent of z, so start with z=0.
+        possible={}
+        for c,g in product(F,repeat=2):
+            co=b,c,0,e,f,g,k
+            reports=[]
+            for x,y,Y,s in data:
+                marks=set()
+                for j,l in ((y,Y),(Y,y)):
+                    q=step((x,j,0),co)
+                    assert q[:2]==(mod-x,l) and step(q,co)==(x,j,0)
+                    marks.add(q[-1])
+                assert len(marks)==2
+                reports.append(marks)
+            possible[c,g]=reports
+        def solve(line):
+            h=int(re.fullmatch(r'The recorded sum in row one is h=(\d+)\.',line).group(1))
+            feasible=[]
+            for i,r in opts.items():
+                sums=[int({'h':h,'r':r}.get(s,s))for x,y,Y,s in data]
+                failures={cg:{j for j,(v,L)in enumerate(zip(sums,row))if v not in L}for cg,row in possible.items()}
+                # Each of the four three-row restrictions has its own polynomial witness.
+                assert all(any(fail<={j} for fail in failures.values())for j in range(4))
+                full=[cg for cg,fail in failures.items()if not fail]
+                if full:
+                    assert len(full)==1
+                    feasible.append(i)
+            assert len(feasible)==1
+            return feasible[0]
+        return ''.join(solve(line)for line in a['opening'])
+    return check(spec)
+
+
+def r54_leand(spec):
+    def check(a):
+        import re
+        from itertools import product, combinations, permutations
+        from fractions import Fraction as F
+        history='\n'.join(a.get('history',[])) or a.get('recap','')
+        choices=a['options']
+
+        if a['name']=='turntransport':
+            def pairs(s):
+                links=[tuple(map(int,g))for g in re.findall(r'(\d\d)-(\d\d)',s)]
+                d={x:y for i,j in links for x,y in ((i,j),(j,i))}
+                assert len(links)==12 and set(d)==set(range(24))
+                return [d[j]for j in range(24)]
+            t=pairs(history or '00-04 01-18 02-16 03-09 05-20 06-13 07-11 08-10 12-19 14-15 17-22 21-23')
+            def turn(h):return [i//3*3+(i+h)%3 for i in range(24)]
+            def cycle(x):
+                pool=set(range(24));out=[]
+                while pool:
+                    v=min(pool);n=0
+                    while v in pool:pool.remove(v);v=x[v];n+=1
+                    out.append(n)
+                return sorted(out)
+            def local(s,t):
+                w=[s[t[i]]for i in range(24)]
+                assert cycle(w)==[1,2,6,15] and cycle([w[s.index(t[i])]for i in range(24)])==[2,2,10,10]
+                fixed=[i for i in range(24)if s[i]==t[i]]
+                assert len(fixed)==1
+                root=fixed[0];seen=[root]
+                for q in seen:
+                    for v in (s[q],t[q]):
+                        if v not in seen:seen.append(v)
+                assert len(seen)==24
+                return root
+            def equivalent(s,u):
+                r=turn(1)
+                x,y=local(s,t),local(r,u)
+                todo=[x];labels={x:y}
+                for v in todo:
+                    for old,new in ((s,r),(t,u)):
+                        i,j=old[v],new[labels[v]]
+                        if i not in labels:labels[i]=j;todo.append(i)
+                        if labels[i]!=j:return False
+                return len(set(labels.values()))==24
+            def solve(line):
+                s=turn(1 if 'h=+1.'in line else -1)
+                assert 'h=+1.'in line or 'h=−1.'in line
+                matches=[]
+                for i,val in choices.items():
+                    u=pairs(val)
+                    if equivalent(s,u):matches.append(i)
+                    elif not equivalent([s.index(x) for x in range(24)],u):
+                        # Reversing only the second block of the source gives an
+                        # isomorphism once independent block reversals are allowed.
+                        z=turn(1)
+                        z[3:6]=turn(-1)[3:6]
+                        assert equivalent(z,u)
+                assert len(matches)==1
+                return matches[0]
+
+        elif a['name']=='wrapwindows':
+            if history:
+                assert all(s in history for s in ('17n','D(x−r)<1','D(y−h)<1','D(z)<1','D(x+2y+3z)<1','D(−x+3y+2z)<1'))
+            v=((1,-1),(2,3),(3,2),(-1,0),(0,-1))
+            def det(a,b):return a[0]*b[1]-a[1]*b[0]
+            def center(x):return (x+8)%17-8
+            def possible(h,r):
+                t=(center(r+2*h),center(-r+3*h))
+                # Each coordinate has only one possible representative. Omitting
+                # a bound makes its error free, leaving a single projection.
+                for col in v:
+                    assert abs(center(det(col,t)))<sum(abs(det(col,w))for w in v)
+                assert max(map(abs,t))<7
+                # For an interior target, the plane slice of the closed cube has
+                # vertices with three saturated coordinates. Their mean is interior
+                # precisely if every coordinate can avoid both respective endpoints.
+                vertices=[]
+                for i,j in combinations(range(5),2):
+                    rest=[k for k in range(5)if k not in (i,j)]
+                    for values in product((-1,1),repeat=3):
+                        y=dict(zip(rest,values))
+                        w=tuple(-t[k]-sum(y[l]*v[l][k]for l in rest)for k in range(2))
+                        y[i]=F(det(w,v[j]),det(v[i],v[j]))
+                        y[j]=F(det(v[i],w),det(v[i],v[j]))
+                        if max(map(abs,y.values()))<=1:vertices.append(y)
+                return bool(vertices) and all(abs(sum(y[k]for y in vertices))<len(vertices)for k in range(5))
+            def solve(line):
+                h=int(re.search(r'h=(\d+)',line).group(1))
+                win=[k for k,s in choices.items()if possible(h,int(re.search(r'r=(\d+)',s).group(1)))]
+                assert len(win)==1
+                return win[0]
+
+        elif a['name']=='movingproducts':
+            if history:
+                assert all(z in history for z in ('t(1+at)/(1+bt)','(X−rY)(Y−sX)','Q(m(2h,3),m(3h,5))','X²+Y²=O(t⁻³)'))
+            def order(u,v):
+                # Denominators have constant term 1, so compare exact numerator orders.
+                a,b=u;c,d=v
+                return 2 if a+d!=b+c else 3 if a*d!=b*c else 99
+            def m(p,t):return t*(1+p[0]*t)/(1+p[1]*t)
+            def solve(line):
+                h=int(re.search(r'h=(\d+)',line).group(1))
+                target=[(2*h,3),(3*h,5)]
+                wins=[];coverage=[]
+                for i,s in choices.items():
+                    nums=list(map(int,re.findall(r'\d+',s)))
+                    assert len(nums)==8
+                    slopes=[tuple(nums[k:k+2])for k in range(0,8,2)]
+                    ok=[]
+                    for j in (0,1):
+                        first,second=slopes[j],slopes[j+2]
+                        width=order(first,second)
+                        assert width<=3
+                        safe=order(first,target[j])>=width
+                        ok.append(safe)
+                        if not safe:
+                            vals=[]
+                            for t in (F(1,100),F(1,1000),F(1,10000)):
+                                r=m(first,t);w=1/(2*abs(r-m(second,t)))
+                                q=lambda u,v:abs((r-m(u,t))*(1-r*m(v,t)))*w
+                                assert all(q(slopes[k+j],slopes[k+1-j])<=1 for k in (0,2))
+                                vals.append(q(target[j],target[1-j]))
+                            assert vals[2]>5*vals[1]>25*vals[0]
+                    coverage.append(ok)
+                    if all(ok):wins.append(i)
+                assert len(wins)==1 and all(sum(b)==2 for b in zip(*coverage))
+                return wins[0]
+
+        elif a['name']=='fifthrootgap':
+            if history:
+                assert all(z in history for z in ('y a^h−ω','Q(0,Z)=3/8','1−G(a/y)','G(T)=(1+T+T²+T³+T⁴)/5'))
+            def times(p,q):
+                return [sum(p[i]*q[j]for i in range(len(p))for j in range(len(q))if i+j==k)
+                        for k in range(len(p)+len(q)-1)]
+            p=[0,1,0,0,1];q=[F(3,8),0,0,F(3,2),0,0,1]
+            gap=[i-j for i,j in zip(times(times(p,p),p),times(q,q))]
+            assert gap==[-F(9,64),0,0,-F(1,8)]+[0]*9
+            # The radical count excludes every possible gcd degree under a small gap.
+            for c in range(4):
+                for d in range(c+1):assert 12-d+1>3+6+c-d
+            def solve(line):
+                h=int(re.search(r'h=(\d+)',line).group(1));wins=[]
+                for key,s in choices.items():
+                    y=int(re.search(r'ω\^(\d+)',s).group(1))
+                    direct=0;blocked=0;derivative=set()
+                    for x in range(5):
+                        # Compute G in the basis 1,w,w²,w³ with w⁴=−1−w−w²−w³.
+                        counts=[sum((j*(x-y))%5==k for j in range(5))for k in range(5)]
+                        co=[F(n-counts[4],5)for n in counts[:4]]
+                        assert co[1:]==[0,0,0]
+                        b=1-co[0]
+                        if 1-b*b:
+                            assert 3*4>2*5 and b==0
+                            direct+=1
+                        elif (y+x*h)%5!=1:
+                            derivative.add((y+x*h)%5)
+                        else:
+                            assert p[1]==q[6]==1 and q[0]==F(3,8)
+                            blocked+=1
+                    assert direct==1 and len(derivative)+blocked==4 and len(derivative)>=3
+                    if not blocked:wins.append(key)
+                assert len(wins)==1
+                return wins[0]
+
+        else:
+            raise KeyError(a['name'])
+        return ''.join(solve(line)for line in a['opening'])
+    return check(spec)
+
+
+def r54_paper(spec):
+    """Independent check of polygon closure, using two-vector certificates for membership."""
+    def check(a,details=False):
+        from itertools import combinations
+        from functools import lru_cache
+        import re
+        assert a["name"]=="hullchildren"
+        M=re.findall(r"([JKL]) = \[(-?\d+),(-?\d+)\|(-?\d+),(-?\d+|t)\]/10",a["history"][0])
+        assert len(M)==3
+        keys={re.search(r"image under ([JKL])\.",opt)[1]:key for key,opt in a["options"].items()}
+        assert set(keys)==set("JKL")
+        unit=10**7
+        origin=frozenset([(unit,0),(0,unit)])
+        def det(u,v):return u[0]*v[1]-u[1]*v[0]
+        @lru_cache(None)
+        def inside(w,S):
+            # Every point of a centrally symmetric polygon in the plane is in a
+            # triangle from zero to one of its edges. Test all signed segments.
+            if w in S or w==(0,0):return True
+            for u,v in combinations(S,2):
+                d=det(u,v)
+                if d and abs(det(w,v))+abs(det(u,w))<=abs(d):return True
+            return False
+        def add(S,w):
+            T=S|{w}
+            return frozenset(u for u in T if not inside(u,T-{u}))
+        result=""
+        for clue in a["opening"]:
+            t=int(re.search(r"t = (-?\d+)",clue)[1])
+            maps={k:(int(x),int(y),int(z),t if r=="t" else int(r))for k,x,y,z,r in M}
+            def image(k,u):
+                x,y=u
+                a1,a2,b1,b2=maps[k]
+                A,B=a1*x+b1*y,a2*x+b2*y
+                assert A%10==B%10==0
+                return max((A//10,B//10),(-A//10,-B//10))
+            @lru_cache(None)
+            def options(S):
+                possible={image(k,u) for u in S for k in maps}
+                return {w for w in possible if not inside(w,S)}
+            lengths={}
+            for k in "JKL":
+                w=image(k,(unit,0))
+                assert w in options(origin)
+                initial=add(origin,w)
+                layer={initial:[w]}
+                size=[]
+                for step in range(1,7):
+                    size.append(len(layer))
+                    closed=[S for S in layer if not options(S)]
+                    if closed:
+                        lengths[k]=step
+                        if details:
+                            print(t,k,size,len(closed),layer[closed[0]],sorted(closed[0]))
+                        break
+                    if step<6:
+                        layer={add(S,z):path+[z] for S,path in layer.items() for z in options(S)}
+            assert sorted(lengths.values())==[5,6,6]
+            result+=keys[min(lengths,key=lengths.get)]
+        return result
+    return check(spec)
+
+
+def r54_paperc(spec):
+    def check(spec):
+        """Enumerate whole triangulations. Compute actual face distances and all contingent choices."""
+        from functools import lru_cache
+        import re
+        import itertools
+        @lru_cache(None)
+        def ways(i,j):
+            # A rooted dual subtree is encoded by height, diameter and all its internal chords.
+            if j==i+1:
+                return [(0,0,frozenset())]
+            allways=[]
+            for k in range(i+1,j):
+                for h,d,X in ways(i,k):
+                    for t,b,Y in ways(k,j):
+                        allways.append((1+max(h,t),max(h+t,d,b),X|Y|{(i,j)}))
+            return allways
+        text="\n".join(spec["history"])
+        assert "0 through 12" in text and "side (0,12)" in text
+        packs={}
+        for key in "UVW":
+            group=re.search(key+r" forbids ([^.]+)\.",text)[1]
+            packs[key]=set((int(i),int(j)) for i,j in re.findall(r"\((\d+),(\d+)\)",group))
+            assert len(packs[key])==3
+        menu={int(re.search(r"vertex (\d+)",s)[1]):k for k,s in spec["options"].items()}
+        assert set(menu)=={5,6,7}
+        profiles={}
+        for k in sorted(menu):
+            plans=[]
+            for h,a,e in ways(0,k):
+                for g,b,f in ways(k,12):
+                    assert len(e|f)==10
+                    plans.append((max(h+g,a,b),e|f))
+            assert len(plans)=={5:1848,6:1764,7:1848}[k]
+            assert min(x for x,c in plans)==6
+            for label,bad in list(packs.items())+[("UV",packs["U"]|packs["V"]),("UW",packs["U"]|packs["W"])]:
+                available=[(x,c) for x,c in plans if not (c&bad)]
+                limit=min(x for x,c in available)
+                cuts={j for x,c in available if x==limit for j in range(1,k)
+                    if (j==1 or (0,j) in c) and (j==k-1 or (j,k) in c)}
+                profiles[k,label]=(limit,cuts)
+        ans=""
+        for t in spec['opening']:
+            other=re.fullmatch("After the commitment the notice will be U or ([VW])[.]",t)[1]
+            best={k:max(profiles[k,k1][0] for k1 in ("U",other)) for k in menu}
+            assert sorted(best.values())==[6,7,7]
+            k=min(best,key=best.get)
+            assert profiles[k,'U'+other][0]>best[k]
+            assert not (profiles[k,'U'][1]&profiles[k,other][1])
+            ans+=menu[k]
+        return ans
+    return check(spec)
+
+
 def verify_pair(spec):
-    checks = {'r52_aops': r52_aops, 'r52_aopsb': r52_aopsb, 'r52_aopsc': r52_aopsc, 'r52_aopsd': r52_aopsd, 'r52_aopse': r52_aopse, 'r52_aopsf': r52_aopsf, 'r52_hle': r52_hle, 'r52_hleb': r52_hleb, 'r52_hlec': r52_hlec, 'r52_hled': r52_hled, 'r52_hlee': r52_hlee, 'r52_hleg': r52_hleg, 'r52_lean': r52_lean, 'r52_leanb': r52_leanb, 'r52_leanc': r52_leanc, 'r52_leand': r52_leand, 'r52_leane': r52_leane, 'r52_leanf': r52_leanf, 'r52_leang': r52_leang, 'r52_paper': r52_paper, 'r52_paperb': r52_paperb, 'r52_paperc': r52_paperc, 'r52_paperd': r52_paperd, 'r52_papere': r52_papere, 'r52_paperf': r52_paperf, 'r52_paperg': r52_paperg, 'r53_aops': r53_aops, 'r53_aopsb': r53_aopsb, 'r53_aopsc': r53_aopsc, 'r53_aopsd': r53_aopsd, 'r53_aopse': r53_aopse, 'r53_aopsf': r53_aopsf, 'r53_hle': r53_hle, 'r53_hleb': r53_hleb, 'r53_hlec': r53_hlec, 'r53_hled': r53_hled, 'r53_hlee': r53_hlee, 'r53_lean': r53_lean, 'r53_leanb': r53_leanb, 'r53_leanc': r53_leanc, 'r53_leand': r53_leand, 'r53_paper': r53_paper, 'r53_paperb': r53_paperb, 'r53_paperc': r53_paperc, 'r53_paperd': r53_paperd}
+    checks = {'r52_aops': r52_aops, 'r52_aopsb': r52_aopsb, 'r52_aopsc': r52_aopsc, 'r52_aopsd': r52_aopsd, 'r52_aopse': r52_aopse, 'r52_aopsf': r52_aopsf, 'r52_hle': r52_hle, 'r52_hleb': r52_hleb, 'r52_hlec': r52_hlec, 'r52_hled': r52_hled, 'r52_hlee': r52_hlee, 'r52_hleg': r52_hleg, 'r52_lean': r52_lean, 'r52_leanb': r52_leanb, 'r52_leanc': r52_leanc, 'r52_leand': r52_leand, 'r52_leane': r52_leane, 'r52_leanf': r52_leanf, 'r52_leang': r52_leang, 'r52_paper': r52_paper, 'r52_paperb': r52_paperb, 'r52_paperc': r52_paperc, 'r52_paperd': r52_paperd, 'r52_papere': r52_papere, 'r52_paperf': r52_paperf, 'r52_paperg': r52_paperg, 'r53_aops': r53_aops, 'r53_aopsb': r53_aopsb, 'r53_aopsc': r53_aopsc, 'r53_aopsd': r53_aopsd, 'r53_aopse': r53_aopse, 'r53_aopsf': r53_aopsf, 'r53_hle': r53_hle, 'r53_hleb': r53_hleb, 'r53_hlec': r53_hlec, 'r53_hled': r53_hled, 'r53_hlee': r53_hlee, 'r53_lean': r53_lean, 'r53_leanb': r53_leanb, 'r53_leanc': r53_leanc, 'r53_leand': r53_leand, 'r53_paper': r53_paper, 'r53_paperb': r53_paperb, 'r53_paperc': r53_paperc, 'r53_paperd': r53_paperd, 'r54_aops': r54_aops, 'r54_aopsb': r54_aopsb, 'r54_aopsc': r54_aopsc, 'r54_hle': r54_hle, 'r54_hleb': r54_hleb, 'r54_hlec': r54_hlec, 'r54_lean': r54_lean, 'r54_leanc': r54_leanc, 'r54_leand': r54_leand, 'r54_paper': r54_paper, 'r54_paperc': r54_paperc}
     return checks[CASES[spec["name"]]](spec)
 
 
 def check_draft(spec):
-    """Unregistered drafts share no review or selection state with any release."""
-    if spec["name"]=="centroidpower":
-        """Prove the sufficient bound and construct exact counterexamples to the two other implications."""
-        def check(a):
-            from fractions import Fraction as F
-            from itertools import product
-            from re import fullmatch
-            ctx='\n'.join([a.get('problem',''),*a.get('history',[])])
-            if ctx.strip():
-                for v in ('A=(0,0)','B=(3,5/4)','C=(−3,5/4)','P=(0,8/5)','1/2+t+u,−3t+v','|v|≤6/5'):
-                    assert v in ctx
-            def dot(p,q):return sum(u*v for u,v in zip(p,q))
-            def plus(*P):return tuple(map(sum,zip(*P)))
-            def scale(p,c):return tuple(c*x for x in p)
-            def diff(p,q):return plus(p,scale(q,-1))
-            def norm(p):return dot(p,p)
-            A,B,C=(F(0),F(0)),(F(3),F(5,4)),(F(-3),F(5,4))
-            P=(F(0),F(8,5))
-            # Barycentric weights for the incenter are the three opposite side lengths.
-            sides=[F(6),F(13,4),F(13,4)]
-            assert [norm(diff(U,V)) for U,V in [(B,C),(C,A),(A,B)]]==[t*t for t in sides]
-            I=scale(plus(*(scale(V,t)for V,t in zip([A,B,C],sides))),1/sum(sides))
-            D,E,H=(F(0),B[1]),scale(C,dot(I,C)/norm(C)),scale(B,dot(I,B)/norm(B))
-            assert all(norm(diff(I,U))==F(9,25)for U in (D,E,H))
-            def reflect(U):return diff(scale(I,2),U)
-            def centroids(offset):
-                L=plus(reflect(D),offset)
-                return (scale(plus(diff(C,E),L,reflect(H)),F(1,3)),
-                        scale(plus(diff(B,H),L,reflect(E)),F(1,3)))
-            U,V=centroids(A)
-            assert diff(V,U)==(2,0) and U[0]==-1
-            R=F(6,5)
-            slopes={key:F(fullmatch(r'Retain \|u\+\((\d+/\d+)\)v\| ≤ 6/5\.',s)[1])for key,s in a['options'].items()}
-            # All three are sharp consequences on the original diamond.
-            for k in slopes.values():
-                assert 0<k<1 and max(abs(u+k*v) for u,v in [(R,0),(-R,0),(0,R),(0,-R)])==R
-            labels=[]
-            for p in a['opening']:
-                t=F(fullmatch(r'The displacement parameter is t=(\d+/\d+)\.',p)[1])
-                X=(F(1,2)+t)/3
-                Z=U[1]-t-P[1]/2
-                threshold=1-(P[1]/2)**2
-                assert Z+P[1]/2>R/3
-                def excess(u,v):
-                    left,right=centroids((F(1,2)+t+u,-3*t+v))
-                    x,y=X+u/3,Z+P[1]/2+v/3
-                    assert y>0 and left==(x-1,y) and right==(x+1,y)
-                    # Rebuild the circumcenter from its perpendicular bisector and one dot product.
-                    O=(x,(norm(left)/2-x*left[0])/y)
-                    assert norm(O)==norm(diff(O,left))==norm(diff(O,right))
-                    actual=(norm(diff(O,P))-norm(O))*y/P[1]
-                    assert actual==x*x-(y-P[1]/2)**2-threshold
-                    return actual
-                passing=[]
-                for lab,k in slopes.items():
-                    assert X+k*Z>0
-                    T=X+k*Z+R/3
-                    # Difference of squares gives an upper bound on the entire strip.
-                    # Achieve it by making k*x+z vanish at the positive support.
-                    bound=T*T/(1-k*k)-threshold
-                    v=3*(-k*T/(1-k*k)-Z)
-                    u=R-k*v
-                    assert abs(u+k*v)==R and 0<abs(v)<R and abs(u)+abs(v)>R
-                    assert excess(u,v)==bound
-                    probes=[excess(g-k*h,h) for g,h in product((-R,F(0),R),repeat=2) if g or h]
-                    assert len(probes)==8 and max(probes)<0 and max(probes)<bound
-                    if bound<=0:passing.append(lab)
-                    else:assert excess(u,v)>0
-                single,=passing
-                labels.append(single)
-            assert len(labels)==len(set(labels))==2
-            return ''.join(labels)
-        return check(spec)
-    if spec["name"]=="rolleladder":
-        def check(a):
-            """Rebuild the current polynomials after every reduction. Use no marked answers."""
-            import re
-            from math import comb
-
-            assert a['name']=='rolleladder'
-            text='\n'.join(a.get('history',[])) or a.get('recap','')
-            if text:
-                assert 'L=(2+x+x³)², M=(4+4x+3x³)², N=(1+2x+3x³)², S=(1+x)² and T=(h+3x)²' in text
-                assert all(s in text for s in ('x>0','[p,q]=p q′−p′ q','(5−3h)−36x−x²A(x)','(3h−5)(1+4x)−x²B(x)'))
-            starts={letter:re.fullmatch(r'Prove the reduction lemma with divisor ([LMN])\.',s).group(1)
-                    for letter,s in a['options'].items()}
-            assert set(starts.values())==set('LMN') and len(starts)==3
-
-            def mul(p,q):
-                r=[0]*(len(p)+len(q)-1)
-                for i,u in enumerate(p):
-                    for j,v in enumerate(q):r[i+j]+=u*v
-                return r
-
-            def divide(p,q):
-                # Exact polynomial division, used only to verify the two supplied simplifications.
-                p=p[:]
-                r=[0]*(len(p)-len(q)+1)
-                for i in reversed(range(len(r))):
-                    assert p[i+len(q)-1]%q[-1]==0
-                    r[i]=p[i+len(q)-1]//q[-1]
-                    for j,v in enumerate(q):p[i+j]-=v*r[i]
-                assert not any(p)
-                return r
-
-            def bracket(p,q):
-                out=[0]*(len(p)+len(q)-2)
-                for i,u in enumerate(p):
-                    for j,v in enumerate(q):
-                        if i!=j:out[i+j-1]+=(j-i)*u*v
-                while out and not out[-1]:out.pop()
-                return out
-
-            def clear(p):
-                # Disprove by opposite signs, or prove by direct coefficient signs on (0,infinity)
-                # or on the two halves via x=1+t and x=1/(1+t). No numerical root sampling.
-                assert p
-                b=next(u for u in p if u)
-                if b*p[-1]<0 or b*sum(p)<=0:return False
-                if all(b*v>=0 for v in p):return True
-                for q in (p,p[::-1]):
-                    for j in range(len(q)):
-                        assert b*sum(comb(i,j)*v for i,v in enumerate(q) if i>=j)>=0
-                return True
-
-            def solve(line):
-                h=int(re.search(r'h=([12])\.',line).group(1))
-                roots=dict(L=[2,1,0,1],M=[4,4,0,3],N=[1,2,0,3],S=[1,1],T=[h,3])
-                initial={k:mul(f,f) for k,f in roots.items()}
-                complete=[]
-                without_fourth=[]
-                reached=set()
-                def walk(state,used,divisors):
-                    for label,p in state.items():
-                        path=used+label
-                        n=len(path)
-                        idx=''.join(sorted(path))
-                        reached.add(idx)
-                        ok=clear(p)
-                        if idx in ('NST','MNST'):
-                            f=divisors[0]
-                            base=f if n==3 else mul(mul(f,f),divisors[1])
-                            coeff=divide(p,base)
-                            c=(5-3*h if n==3 else 3*h-5)
-                            assert coeff[0] and coeff[0]%c==0
-                            scale=coeff[0]//c
-                            assert coeff[1]==(-36 if n==3 else 4*c)*scale
-                            assert len(coeff)>2 and all(v*scale<0 for v in coeff[2:])
-                        elif n==3:
-                            assert ok==(idx in ('LMN','LMS','LST','MST'))
-                        elif n==4:
-                            if idx in ('LMNS','LMNT'):
-                                assert next(u for u in p if u)*sum(p)<0
-                            if idx=='LMST':assert next(u for u in p if u)*p[-1]<0
-                            assert ok==(idx=='LNST')
-                        if n==5:
-                            assert ok
-                            without_fourth.append(path)
-                            if clear(divisors[-1]):complete.append(path)
-                            continue
-                        if ok or n==4:
-                            walk({k:bracket(p,q)for k,q in state.items()if k!=label},path,divisors+[p])
-                walk(initial,'',[])
-                assert len(reached)==30 and 'LMT' not in reached
-                assert all(any(z[0]==k for z in without_fourth)for k in starts.values())
-                wins=[label for label,k in starts.items() if any(z[0]==k for z in complete)]
-                assert len(wins)==1
-                return wins[0]
-            return ''.join(solve(line)for line in a['opening'])
-        return check(spec)
-    if spec["name"]=="movingarc":
-        """Offline check of strength, including a moving counterexample at equality."""
-
-
-        def check(a):
-            """Read only the visible statements. The displayed labels may be permuted."""
-            from fractions import Fraction as F
-            import re
-
-            def need(condition, message):
-                if not condition:
-                    raise ValueError(message)
-
-            text = " ".join(" ".join(a["history"]).split())
-            need("central circle" in a["problem"] and "supremum" in a["task"], "trace goal")
-            for token in ("C^1", "|U_R|", "s=-1", "fixed center", "partial_s", "ds", r"d\theta",
-                          "h^{-1}", "U_R(0", "t^p", "t>0", "V_R"):
-                need(token in text, token)
-            target = re.search(r"o\(R\^\{-(\d+)\}h\^\{-(\d+/\d+)\}\)", text)
-            u, v = map(F, target.groups())
-            amp = int(re.search(r"V_R\\\|_\\infty\\le R\^\{-(\d+)\}", text)[1])
-            mass = int(re.search(r"\|V_R\|\^2\\,ds\\,d\\theta\\le R\^\{-(\d+)\}", text)[1])
-            neutral = re.search(r"partial_\\theta U_R\|\^2\\,ds\\,d\\theta\\le R\^\{-(\d+)\}", text)
-            entries = {}
-            for key, words in a["options"].items():
-                p, b = map(int, re.search(r"M_(\d+)\(U\)\\le C R\^\{-(\d+)\}", words).groups())
-                # Integrate |V|^p and use Chebyshev. All three candidate bounds are valid.
-                need(p >= 2 and b == mass + (p-2)*amp, "reference moment")
-                entries[key] = p, b
-            need(len(set(entries.values())) == len(entries) == 3, "distinct estimates")
-
-            # For psi(t)=(1-t^2)^2 on [-1,1], check the seams, the two energy
-            # integrals and a lower bound for the central half of the support.
-            psi = (1, 0, -2, 0, 1)
-            grad = tuple(i*psi[i] for i in range(1, len(psi)))
-
-            def eval_poly(poly, x):
-                return sum(c*x**j for j, c in enumerate(poly))
-
-            def norm2(poly):
-                return sum(F(2*x*y, i+j+1) for i, x in enumerate(poly)
-                           for j, y in enumerate(poly) if (i+j) % 2 == 0)
-
-            need(all(eval_poly(p, t) == 0 for p in (psi, grad) for t in (-1, 1)), "C1 seams")
-            need(eval_poly(psi, F(1, 2)) == F(9, 16) and eval_poly(psi, 0) == 1, "trace")
-            energy = norm2(psi)*norm2(grad)/16**2
-            need(0 < energy < 1, "energy constant")
-
-            def adjudicate(width):
-                # h=R^-width, H=R^-alpha. A fixed center eventually misses a bump
-                # centered at R^-1, even with the additional h/2 from the moving arc.
-                alpha = u-v*width
-                need(alpha > 0 and width > 1, "moving scale")
-                # The bump has angular width h, radial width w=h H^2 and height H/16.
-                radial = width+2*alpha
-                need(2*alpha+width-radial == 0, "radial energy")
-                if neutral:
-                    need(2*alpha+radial-width >= int(neutral[1]), "angular energy")
-                passed = {}
-                for key, (p, b) in entries.items():
-                    # A bounded weak p estimate yields the strong p integral
-                    # with at most a log loss. Radial Cauchy-Schwarz gives the
-                    # trace exponent q=1+p/2. Arc averaging costs h^(-1/q).
-                    q = 1+F(p, 2)
-                    need(q >= 2, "arc Holder exponent")
-                    sufficient = (F(b, 2)-width)/q > alpha
-                    # Independent obstruction from the explicit C1 product bump.
-                    # The weak p quantity scales like h*w*(H/16)^p from above
-                    # and below. Its normalized trace stays bounded below.
-                    obstruction = width+radial+p*alpha >= b
-                    need(sufficient != obstruction, "strict threshold and example disagree")
-                    passed[key] = sufficient
-                return [k for k, ok in passed.items() if ok]
-
-            # At the intermediate scale one bump simultaneously saturates all
-            # the reference estimates, hence no big-O alone implies the little-o.
-            critical = F(mass-4*amp, 2)
-            need(u-v*critical == amp and not adjudicate(critical), "boundary case")
-            result = []
-            for premise in a["opening"]:
-                width = int(re.search(r"h=R\^\{-(\d+)\}", premise)[1])
-                winner, = adjudicate(width)
-                result.append(winner)
-            return "".join(result)
-        return check(spec)
-    if spec["name"]=="hullchildren":
-        """Independent check of polygon closure, using two-vector certificates for membership."""
-        def check(a,details=False):
-            from itertools import combinations
-            from functools import lru_cache
-            import re
-            assert a["name"]=="hullchildren"
-            M=re.findall(r"([JKL]) = \[(-?\d+),(-?\d+)\|(-?\d+),(-?\d+|t)\]/10",a["history"][0])
-            assert len(M)==3
-            keys={re.search(r"image under ([JKL])\.",opt)[1]:key for key,opt in a["options"].items()}
-            assert set(keys)==set("JKL")
-            unit=10**7
-            origin=frozenset([(unit,0),(0,unit)])
-            def det(u,v):return u[0]*v[1]-u[1]*v[0]
-            @lru_cache(None)
-            def inside(w,S):
-                # Every point of a centrally symmetric polygon in the plane is in a
-                # triangle from zero to one of its edges. Test all signed segments.
-                if w in S or w==(0,0):return True
-                for u,v in combinations(S,2):
-                    d=det(u,v)
-                    if d and abs(det(w,v))+abs(det(u,w))<=abs(d):return True
-                return False
-            def add(S,w):
-                T=S|{w}
-                return frozenset(u for u in T if not inside(u,T-{u}))
-            result=""
-            for clue in a["opening"]:
-                t=int(re.search(r"t = (-?\d+)",clue)[1])
-                maps={k:(int(x),int(y),int(z),t if r=="t" else int(r))for k,x,y,z,r in M}
-                def image(k,u):
-                    x,y=u
-                    a1,a2,b1,b2=maps[k]
-                    A,B=a1*x+b1*y,a2*x+b2*y
-                    assert A%10==B%10==0
-                    return max((A//10,B//10),(-A//10,-B//10))
-                @lru_cache(None)
-                def options(S):
-                    possible={image(k,u) for u in S for k in maps}
-                    return {w for w in possible if not inside(w,S)}
-                lengths={}
-                for k in "JKL":
-                    w=image(k,(unit,0))
-                    assert w in options(origin)
-                    initial=add(origin,w)
-                    layer={initial:[w]}
-                    size=[]
-                    for step in range(1,7):
-                        size.append(len(layer))
-                        closed=[S for S in layer if not options(S)]
-                        if closed:
-                            lengths[k]=step
-                            if details:
-                                print(t,k,size,len(closed),layer[closed[0]],sorted(closed[0]))
-                            break
-                        if step<6:
-                            layer={add(S,z):path+[z] for S,path in layer.items() for z in options(S)}
-                assert sorted(lengths.values())==[5,6,6]
-                result+=keys[min(lengths,key=lengths.get)]
-            return result
-        return check(spec)
-    if spec["name"]=="mirrorheight":
-        def check(a):
-            """Compute the circumcenter from the perpendicular bisector using the squared height."""
-            from fractions import Fraction as F
-            from math import gcd
-            from collections import Counter
-            import re
-            if 'history'in a:
-                text=' '.join(a['history'])
-                assert "a ≤ 20" in text and "h² = 4ab" in text and "toward the longer base" in text
-            pars={k:F(re.search(r"t = (\d+/\d+)",v)[1]) for k,v in a['options'].items()}
-            ans=""
-            for clue in a['opening']:
-                odd=int('odd' in clue)
-                assert odd+int('even'in clue)==1
-                shapes=[(u,v)for u in range(2,21)for v in range(1,u)if u%2==odd and gcd(u,v)==1]
-                good=[]
-                for k,t in pars.items():
-                    def radius(pair):
-                        u,v=pair
-                        H=4*u*v
-                        I=F(v*v+H-u*u,2*H)
-                        M=F(1,2)-t
-                        return abs(I-M)
-                    values=Counter(map(radius,shapes))
-                    assert all(n<=2 for n in values.values())
-                    if len(values)==len(shapes):good.append(k)
-                    else:assert len(values)==len(shapes)-1
-                assert len(good)==1
-                ans+=good[0]
-            return ans
-        return check(spec)
-    if spec["name"]=="sowbalance":
-        def check(spec):
-            """Fixed seats and two explicit stores. Check the continuation table from terminal outcomes."""
-            import re
-            from functools import lru_cache
-            public=" ".join(spec['history'])
-            assert '1110/0013' in public and "4" in public and "0004" in public
-            rows={k:(int(x),int(y)) for k,x,y in re.findall(r"(\d{4}/\d{4})\s+\((-?\d+),\s*(-?\d+)\)",public)}
-            assert len(rows)==15
-            root=(1,1,1,0,0,0,0,1,3,0)
-            steps=(tuple(range(9)),(5,6,7,8,9,0,1,2,3))
-            def legal(b,s):
-                return [j for j in range(4) if b[5*s+j]]
-            def move(b,s,j):
-                assert j in legal(b,s)
-                seq=steps[s]
-                z=list(b)
-                hand=z[seq[j]]
-                z[seq[j]]=0
-                for i in range(hand):
-                    k=seq[(j+1+i)%9]
-                    z[k]+=1
-                if k in seq[:4] and z[k]==1 and z[8-k]:
-                    z[seq[4]]+=z[k]+z[8-k]
-                    z[k]=z[8-k]=0
-                assert sum(z)==sum(b)
-                return tuple(z),s if k==seq[4] else 1-s
-            def bank(b):
-                return b[4]-b[9]
-            def terminal(b):
-                return not legal(b,0) or not legal(b,1)
-            def finish(b,w):
-                return bank(b)+w*(sum(b[:4])-sum(b[5:9]))
-            def reduce_values(vals,s):
-                return (min if s else max)(vals)
-            @lru_cache(None)
-            def deep(b,s,w):
-                if terminal(b):
-                    return finish(b,w)
-                return reduce_values([deep(*move(b,s,j),w)for j in legal(b,s)],s)
-            used=set()
-            def via_table(b,s,w,n):
-                assert not terminal(b)
-                if not n:
-                    seq=steps[s]
-                    key=''.join(str(b[t])for t in seq[:4])+'/'+''.join(str(b[t]) for t in seq[5:])
-                    used.add(key)
-                    total=bank(b)+(1-2*s)*rows[key][w]
-                    assert total==deep(b,s,w)
-                    return total
-                return reduce_values([via_table(*move(b,s,j),w,n-1)for j in legal(b,s)],s)
-            options={int(re.search(r"pit ([123])",v)[1])-1:k for k,v in spec['options'].items()}
-            assert set(options)==set(legal(root,0))
-            result=''
-            for phrase in spec['opening']:
-                w=int(re.fullmatch('The terminal multiplier is ([01])[.]',phrase)[1])
-                vals={}
-                for j in options:
-                    b,s=move(root,0,j)
-                    assert s==1 and bank(b)==0 and legal(b,s)==[2,3]
-                    assert [bank(move(b,s,k)[0])for k in legal(b,s)]==[0,-1]
-                    assert all(move(b,s,k)[1]==0 for k in legal(b,s))
-                    vals[j]=via_table(b,s,w,2)
-                m=max(vals.values())
-                assert m==deep(root,0,w) and list(vals.values()).count(m)==1
-                result+=options[max(vals,key=vals.get)]
-            assert used==set(rows)
-            return result
-        return check(spec)
-    if spec["name"]=="orbitlifts":
-        def check(a):
-            """Enumerate the actual coefficients acting on the ideal, without a marked key."""
-            from itertools import product
-            import re
-            assert a['name']=='orbitlifts'
-            text='\n'.join(a.get('history',[])) or a.get('recap','')
-            if text:
-                assert all(t in text for t in ('𝔽₁₁[t]/(t⁴)','P(P(u))=u','P(u)≡−u modulo t²','unordered','xy'))
-                rows=re.findall(r'^([1-4]) +\{(\d+),(\d+)\} +([hr]|\d+)$',text,re.M)
-                assert len(rows)==4
-            else:
-                rows=[('1','2','5','h'),('2','1','7','7'),('3','7','10','3'),('4','3','9','r')]
-            data=[(int(x),int(y),int(Y),s)for x,y,Y,s in rows]
-            assert {x for x,y,Y,s in data}==set(range(1,5))
-            opts={i:int(re.fullmatch(r'Restore the last sum as (\d+)\.',s).group(1))for i,s in a['options'].items()}
-            mod=11
-            F=range(mod)
-            # On u=tx+t²y+t³z a polynomial reduces to the seven displayed coefficients.
-            def step(u,co):
-                x,y,z=u
-                b,c,d,e,f,g,k=co
-                return (-x%mod,(b-y+d*x+e*x*x)%mod,(c-z+d*y+f*x+2*e*x*y+g*x*x+k*x**3)%mod)
-            def twice(u,co):
-                return step(step(u,co),co)
-            # The middle coordinate of P² differs from y by -2dx regardless of b,e.
-            assert [d for d in F if twice((1,0,0),(0,0,d,0,0,0,0))[1]==0]==[0]
-            # All row sums in the middle coordinate are fixed. With d=0 they fix b,e.
-            slopes=[(b,e) for b,e in product(F,repeat=2)if all((b+e*x*x-y-Y)%mod==0 for x,y,Y,s in data)]
-            assert len(slopes)==1
-            b,e=slopes[0]
-            # c+g x² cancels on composition since x changes sign. Two test points suffice
-            # for necessity here. Verify the surviving choice over the entire ideal below.
-            lifts=[(f,k)for f,k in product(F,repeat=2)
-                   if all(twice((x,0,0),(b,0,0,e,f,0,k))==(x,0,0)for x in (1,2))]
-            assert len(lifts)==1
-            f,k=lifts[0]
-            assert all(twice(u,(b,0,0,e,f,0,k))==u for u in product(F,repeat=3))
-            # For any fixed orientation z+Z is independent of z, so start with z=0.
-            possible={}
-            for c,g in product(F,repeat=2):
-                co=b,c,0,e,f,g,k
-                reports=[]
-                for x,y,Y,s in data:
-                    marks=set()
-                    for j,l in ((y,Y),(Y,y)):
-                        q=step((x,j,0),co)
-                        assert q[:2]==(mod-x,l) and step(q,co)==(x,j,0)
-                        marks.add(q[-1])
-                    assert len(marks)==2
-                    reports.append(marks)
-                possible[c,g]=reports
-            def solve(line):
-                h=int(re.fullmatch(r'The recorded sum in row one is h=(\d+)\.',line).group(1))
-                feasible=[]
-                for i,r in opts.items():
-                    sums=[int({'h':h,'r':r}.get(s,s))for x,y,Y,s in data]
-                    failures={cg:{j for j,(v,L)in enumerate(zip(sums,row))if v not in L}for cg,row in possible.items()}
-                    # Each of the four three-row restrictions has its own polynomial witness.
-                    assert all(any(fail<={j} for fail in failures.values())for j in range(4))
-                    full=[cg for cg,fail in failures.items()if not fail]
-                    if full:
-                        assert len(full)==1
-                        feasible.append(i)
-                assert len(feasible)==1
-                return feasible[0]
-            return ''.join(solve(line)for line in a['opening'])
-        return check(spec)
-    if spec["name"]=="dualgates":
-        def check(spec):
-            """Enumerate whole triangulations. Compute actual face distances and all contingent choices."""
-            from functools import lru_cache
-            import re
-            import itertools
-            @lru_cache(None)
-            def ways(i,j):
-                # A rooted dual subtree is encoded by height, diameter and all its internal chords.
-                if j==i+1:
-                    return [(0,0,frozenset())]
-                allways=[]
-                for k in range(i+1,j):
-                    for h,d,X in ways(i,k):
-                        for t,b,Y in ways(k,j):
-                            allways.append((1+max(h,t),max(h+t,d,b),X|Y|{(i,j)}))
-                return allways
-            text="\n".join(spec["history"])
-            assert "0 through 12" in text and "side (0,12)" in text
-            packs={}
-            for key in "UVW":
-                group=re.search(key+r" forbids ([^.]+)\.",text)[1]
-                packs[key]=set((int(i),int(j)) for i,j in re.findall(r"\((\d+),(\d+)\)",group))
-                assert len(packs[key])==3
-            menu={int(re.search(r"vertex (\d+)",s)[1]):k for k,s in spec["options"].items()}
-            assert set(menu)=={5,6,7}
-            profiles={}
-            for k in sorted(menu):
-                plans=[]
-                for h,a,e in ways(0,k):
-                    for g,b,f in ways(k,12):
-                        assert len(e|f)==10
-                        plans.append((max(h+g,a,b),e|f))
-                assert len(plans)=={5:1848,6:1764,7:1848}[k]
-                assert min(x for x,c in plans)==6
-                for label,bad in list(packs.items())+[("UV",packs["U"]|packs["V"]),("UW",packs["U"]|packs["W"])]:
-                    available=[(x,c) for x,c in plans if not (c&bad)]
-                    limit=min(x for x,c in available)
-                    cuts={j for x,c in available if x==limit for j in range(1,k)
-                        if (j==1 or (0,j) in c) and (j==k-1 or (j,k) in c)}
-                    profiles[k,label]=(limit,cuts)
-            ans=""
-            for t in spec['opening']:
-                other=re.fullmatch("After the commitment the notice will be U or ([VW])[.]",t)[1]
-                best={k:max(profiles[k,k1][0] for k1 in ("U",other)) for k in menu}
-                assert sorted(best.values())==[6,7,7]
-                k=min(best,key=best.get)
-                assert profiles[k,'U'+other][0]>best[k]
-                assert not (profiles[k,'U'][1]&profiles[k,other][1])
-                ans+=menu[k]
-            return ans
-        return check(spec)
-    raise ValueError("Unknown draft")
+    """Replay the original pre-review snapshot with the registered arithmetic."""
+    if spec["name"] not in ('centroidpower', 'rolleladder', 'movingarc', 'hullchildren', 'mirrorheight', 'sowbalance', 'orbitlifts', 'dualgates'):
+        raise ValueError("Unknown draft")
+    return verify_pair(spec)

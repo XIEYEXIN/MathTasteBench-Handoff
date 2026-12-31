@@ -196,6 +196,64 @@ def joint_turnover(prior,items,before,after):
             print("Shared stable errors",name,[z[0]for z in errors])
 
 
+def masked_ceiling(edition,rows,questions,data):
+    """Post-hoc diagnostic, no calls. Condition-free guesses see only the common stem and ordered choices."""
+    import re
+    from evaluate_paired import rotate
+    qmap={q["id"]:q for q in questions}
+    require(set(qmap)=={r["id"]for r in rows},"Masked coverage")
+    by_input=defaultdict(list)
+    surface=defaultdict(list)
+    for r in rows:
+        q=qmap[r["id"]]
+        require(q["gold"]==r["key"],"Masked gold")
+        stem=it.f.history(q,"stem")
+        view=tuple(it.fr.next_prompt(stem,o).encode("utf-8")for o in ORDERS)
+        code=(q["gold"],rotate(q)["gold"])
+        by_input[view].append((r,code))
+        for label,s in q["options"].items():
+            clean=" ".join(s.casefold().split())
+            record=((r["source"],r["mother"]),r["id"],label==q["gold"])
+            surface["option",clean].append(record)
+            words=re.findall(r"[a-z]+",clean)
+            for n in range(3,7):
+                for j in range(len(words)-n+1):
+                    surface["phrase"," ".join(words[j:j+n])].append(record)
+    for variant in ("option","phrase"):
+        counts=Counter()
+        for (kind,s),arr in surface.items():
+            if variant!=kind:
+                continue
+            support=len({z[0]for z in arr})
+            counts["distinct"]+=1
+            counts["max"]=max(counts["max"],support)
+            for t in (2,3,6,10):
+                if support<t:
+                    continue
+                counts[t]+=1
+                if len({z[2]for z in arr})==1:
+                    role="always"if arr[0][2]else "never"
+                    counts[role,t]+=1
+                    if t==6:
+                        print("Surface flag",edition,kind,role,support,repr(s[:90]))
+        print("Surface",edition,variant,counts["distinct"],"max mothers",counts["max"],
+              "support: total/always/never",{t:(counts[t],counts["always",t],counts["never",t])for t in (2,3,6,10)})
+    for part in ("new","all"):
+        cells=[[v for v in arr if part=="all"or v[0]["first"]==edition]for arr in by_input.values()]
+        cells=[c for c in cells if c]
+        total=sum(map(len,cells))
+        bound=sum(max(Counter(z[1]for z in c).values())for c in cells)
+        pairs=[(c[0][0],c[1][0])for c in cells if len(c)==2 and all(x!=y for x,y in zip(c[0][1],c[1][1]))]
+        same=sum(a["paired_with"]==b["id"] and b["paired_with"]==a["id"]for a,b in pairs)
+        print("Masked",edition,part,total,"sizes",dict(Counter(map(len,cells))),"bound",bound,
+              "opposed",len(pairs),"registered",same)
+        for m in MODELS:
+            passed=lambda r:int(it.fr.both(data[m][r["id"]]))
+            dist=Counter(passed(a)+passed(b)for a,b in pairs)
+            print("Masked comparison",edition,part,m,"real",sum(passed(r)for c in cells for r,code in c),
+                  "pair 0/1/2",[dist[i]for i in range(3)])
+
+
 def alternative_appeal(edition,log,rows,questions,data,bootstrap=False):
     """Count wrong actions by mathematical role in three-option pairs, independently of errors used in screening."""
     lookup={r["id"]:r for r in rows if r.get("first")==edition}
@@ -1134,7 +1192,7 @@ def check_comparisons(log):
 
 def edited_premises(log,verbose):
     """Replace one inner condition while holding the opening, task and actions fixed."""
-    from cycle_proofs import verify_pair, r55_aopsa
+    from cycle_proofs import verify_pair, r55_aopsa, r55_aopsd
     from itertools import permutations
     cards={a["name"]:a for g in log["cohorts"] for a in g["families"]}
     summary=Counter()
@@ -1165,6 +1223,11 @@ def edited_premises(log,verbose):
                 return tuple(map(frozenset,found))
             keys=accepted(spec)
             if verbose:
+                if name=="middleunit":
+                    for view in (dict(spec,history=a["history"]),spec):
+                        checked,report=r55_aopsd(view,diagnostic=True)
+                        require(checked==verify_pair(view),"Independent endpoint verification")
+                        print("Positive recurrence",[(e["endpoints"],e["odd"])for e in report["analysis"]])
                 for order in permutations(a["options"]):
                     remap=dict(zip(a["options"],order))
                     opts={k:a["options"][v]for k,v in remap.items()}
@@ -2481,6 +2544,7 @@ def validate_release(log,parent,questions,records,verified,forms,seen,complete,r
             joint_turnover(prior,lock["items"],{m:inherited(records[m])for m in MODELS},
                            {m:counts[m]["answers"]for m in MODELS})
             alternative_appeal(edition,log,lock["items"],now,{m:counts[m]["answers"]for m in MODELS},bootstrap)
+            masked_ceiling(edition,lock["items"],now,{m:counts[m]["answers"]for m in MODELS})
         if detail and reselect and all(not c["missing"] for c in counts.values()):
             selection_study(edition,population[0],limits(log),chosen,records,updated)
         report(lock,now,counts,detail,bootstrap)
@@ -2889,6 +2953,7 @@ def main():
         order_evidence(list(base_rows(lock,questions).values()),data,a.bootstrap)
         annotated=base_rows(lock,questions)
         alternative_appeal("5.1",obj(it.TRIAL),list(annotated.values()),questions,data,a.bootstrap)
+        masked_ceiling("5.1",list(annotated.values()),questions,data)
         impact=[dict(r,route=annotated[r["id"]]["route"],first=annotated[r["id"]]["first"])for r in lock["items"]]
         response_shift(impact,{q["id"]:q for q in questions},data,a.bootstrap)
         return

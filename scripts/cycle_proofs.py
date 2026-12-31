@@ -12245,7 +12245,7 @@ def r55_aopsc(spec):
     return check(spec)
 
 
-def r55_aopsd(spec):
+def r55_aopsd(spec,diagnostic=False):
     """Read the visible state. Diagnostic mode also verifies lifted positive witnesses."""
     MIDDLES={
         'rootledger':['The center is h=0.','The center is h=1.'],
@@ -12400,7 +12400,34 @@ def r55_aopsd(spec):
                 if diagnostic:
                     for w in set(L+R):lift(w,k)
                     note[key]=(k,L,R)
-            if diagnostic:logs.append(dict(matrix=[[A,B],[C,D]],tests=note))
+            if diagnostic:
+                # t_i=2^i a_i satisfies t_{i+2}=t_{i+1}+8t_i. Eliminate t_1.
+                # This proof needs no assumption on the first change of valuation.
+                F=[0,1]
+                for _ in range(N-1):
+                    F.append(F[-1]+8*F[-2])
+                assert all(x%2 for x in F[1:])
+                assert 8*(F[N]*F[m-1]-F[m]*F[N-1])==(-8)**m*F[N-m]
+                assert (-8)**m==1<<N
+                for start in range(1,64,2):
+                    for end in range(1,64,2):
+                        h=(pow(F[N],-1,64)*(F[m]*end+F[N-m]*start))%64
+                        assert h==(49*start+33*end)%64
+                        w=((D*start-B*end)*pow(det,-1,64))%64
+                        assert (A*w+B*h)%64==start and (C*w+D*h)%64==end
+                # Fix a_0 exactly and solve for a positive a_1, then run the original recurrence.
+                modulus=1<<(N+6)
+                t1=((last<<N)-8*F[N-1]*first)*pow(F[N],-1,modulus)%modulus
+                assert t1%2==0
+                vals=[first,(t1 or modulus)//2]
+                for _ in range(N-1):
+                    z=vals[-1]+4*vals[-2]
+                    assert z>0 and z%2==0
+                    vals.append(z//2)
+                assert vals[-1]%64==last and vals[m]%(1<<(2*m+1))==0
+                odd=(vals[m]>>(2*m+1))%32
+                assert odd%2 and good==''.join(k for k,v in actions.items()if v==f"Require u≡{odd} modulo 32.")
+                logs.append(dict(matrix=[[A,B],[C,D]],tests=note,endpoints=(first,last),odd=odd))
             return good
         def line(main,v):
             u=F(fullmatch(r'The left endpoint is u=([0-9/]+)\.',main)[1])
@@ -12459,7 +12486,7 @@ def r55_aopsd(spec):
             old,new=(after,before)if after in ctx else (before,after)
             return ''.join(y),dict(edit=(old,new),distance=(ctx.index(old),len(ctx)-ctx.index(old)-len(old))if ctx else None,analysis=logs)
         return ''.join(y)
-    return check(spec)
+    return check(spec,diagnostic=diagnostic)
 
 
 def r55_aopse(spec):

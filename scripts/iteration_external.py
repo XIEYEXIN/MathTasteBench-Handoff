@@ -1317,6 +1317,127 @@ def matching_subjects(manifest, index, bootstrap=False):
             print("ProcessBench MATH",label,dict(errors))
 
 
+def proof_ranking(main,indices,bootstrap=False):
+    """Ordinal diagnostics on independently graded proofs. Whole families only."""
+    from itertools import combinations
+    jobs=main["jobs"]
+    ids=sorted(k for k,v in jobs.items()if k.startswith("proof:")and v["compare"])
+    require(len(ids)==414,"Changed ProofBench frame")
+    grouped=defaultdict(list)
+    for u in ids:grouped[jobs[u]["cluster"]].append(u)
+    require(len(grouped)==138 and all(len(z)==3 for z in grouped.values()),"Missing expert triplet")
+    def results(index,model):
+        return {u:index[model,"answer",u,None]["score"] for u in ids}
+    a,b=[results(ix,m)for ix,m in zip(indices,(it.MODEL,it.SIX))]
+    require(all(a[u]["expert"]==b[u]["expert"] for u in ids),"Expert grade mismatch")
+    records={}
+    for k,v in sorted(grouped.items()):
+        expert=[a[u]["expert"]for u in v]
+        require(all(type(x)is int and 0<=x<=7 for x in expert),"Expert grading scale")
+        rating=[[t[u]["rating"]for u in v]for t in (a,b)]
+        require(all(x is None or type(x)is int and 0<=x<=7 for z in rating for x in z),"Model grading scale")
+        gap=sorted(expert)[-1]-sorted(expert)[-2]
+        records[k]=expert,rating,gap
+    gaps=Counter(x[-1]for x in records.values())
+    print("ProofBench expert margins",sorted(gaps.items()))
+    for tag,ok in (("all",lambda d:d>=0),("unique",lambda d:d>0),
+                   ("one point",lambda d:d==1),("larger",lambda d:d>=2),
+                   ("tied",lambda d:d==0)):
+        sub={k:r for k,r in records.items()if ok(r[2])}
+        if not sub:continue
+        totals=[Counter(),Counter()]
+        shared=Counter()
+        classified=[]
+        for key,(x,scores,d) in sub.items():
+            top={j for j,v in enumerate(x)if v==max(x)}
+            states=[]
+            diffs=[]
+            for counts,y in zip(totals,scores):
+                if None in y:
+                    counts["missing"]+=1
+                    states.append(False)
+                    diffs.append(None)
+                    continue
+                diff=[j-i for i,j in zip(x,y)]
+                counts["bias"]+=sum(diff)
+                counts["absolute"]+=sum(map(abs,diff))
+                diffs.append((sum(diff)/3,sum(map(abs,diff))/3))
+                chosen={j for j,v in enumerate(y)if v==max(y)}
+                state=("same" if chosen==top else "subset" if chosen<top else
+                       "includes inferior" if chosen&top else "no expert maximum")
+                counts[state]+=1
+                states.append(state=="same")
+                for i,j in combinations(range(3),2):
+                    if x[i]==x[j]:
+                        counts["expert ties retained" if y[i]==y[j] else "expert ties split"]+=1
+                    elif y[i]==y[j]:counts["distinct tied"]+=1
+                    elif (x[i]-x[j])*(y[i]-y[j])>0:counts["ordered"]+=1
+                    else:counts["inverted"]+=1
+            shared[tuple(states)]+=1
+            if None not in diffs:
+                classified.append([diffs[1][0]-diffs[0][0],diffs[1][1]-diffs[0][1],
+                                   int(states[1])-int(states[0])])
+        print("ProofBench rank",tag,len(sub),"same best set both, 5.6, 6, neither",
+              [shared[t]for t in ((True,True),(True,False),(False,True),(False,False))])
+        for m,c in zip((it.MODEL,it.SIX),totals):
+            n=3*(len(sub)-c["missing"])
+            bias,mae=c.pop("bias",0),c.pop("absolute",0)
+            require(sum(c[u]for u in ("same","subset","includes inferior","no expert maximum","missing"))==len(sub)
+                    and sum(c[u]for u in ("expert ties retained","expert ties split","distinct tied",
+                                          "ordered","inverted"))==n,"Incomplete ranking")
+            print("ProofBench grade",tag,m,"valid bias and MAE",
+                  [round(bias/n,4),round(mae/n,4)]if n else None,dict(c))
+        if bootstrap and len(classified)>=10:
+            import numpy as np
+            data=np.asarray(classified,float)
+            ix=np.random.default_rng(3112).integers(len(data),size=(10000,len(data)))
+            ci=np.sort(data[ix].mean(axis=1),axis=0)[[249,9749]].T
+            print("ProofBench paired 6 minus 5.6",tag,len(data),"bias, MAE, same best fraction",
+                  np.round(data.mean(axis=0),4).tolist(),np.round(ci,4).tolist())
+
+
+def process_location(main,indices,bootstrap=False):
+    """Separate acceptance, error detection and exact location on the frozen MATH frame."""
+    jobs=main["jobs"]
+    for tag,keep in (("aligned",True),("excluded",False)):
+        ids=sorted(u for u,t in jobs.items() if u.startswith("process:math-")and bool(t["compare"])==keep)
+        require(len(ids)==(751 if keep else 249),"Unexpected ProcessBench coverage")
+        def outcome(x):
+            y,g,n=x["predicted"],x["gold"],x["steps"]
+            require(-1<=g<n and x["correct"]==(y==g),"ProcessBench step numbering")
+            if not x["parsed"]:return "missing"
+            if not -1<=y<n:return "outside"
+            if y==g:return "accept" if g==-1 else "locate"
+            if g==-1:return "reject"
+            if y==-1:return "miss"
+            return "early" if y<g else "late"
+        tab=defaultdict(dict)
+        for u in ids:
+            r,q=[d[m,"answer",u,None]["score"]for d,m in zip(indices,(it.MODEL,it.SIX))]
+            g,n=r["gold"],r["steps"]
+            require((g,n)==(q["gold"],q["steps"]),"ProcessBench labels")
+            bind="clean" if g==-1 else "first" if g==0 else "front" if 2*g<n else "back"
+            states=(outcome(r),outcome(q))
+            tab[bind][u]=states
+            if g>=0:tab["erroneous"][u]=states
+            tab["all"][u]=states
+        assert len(tab["all"])==len(ids)==len(tab["clean"])+len(tab["erroneous"])
+        for scope,data in sorted(tab.items()):
+            tables=[Counter(x)for x in zip(*data.values())]
+            def detected(v):return int(v in ("locate","early","late","accept"))
+            def right(v):return int(v in ("locate","accept"))
+            sums=[[sum(f(x)*k for x,k in t.items())for f in (detected,right)]for t in tables]
+            share=Counter(pair for pair in data.values()if pair[0]==pair[1])
+            print("ProcessBench location",tag,scope,len(data),"flag/accept, exact",sums,
+                  "outcomes",[dict(t)for t in tables],"same category",{x:v for (x,_),v in share.items()})
+            if bootstrap and keep and len(data)>=10:
+                clusters=[dict(id=u,source="external",mother=jobs[u]["cluster"])for u in data]
+                require(len({t["mother"]for t in clusters})==len(clusters),"Expected independent aligned problems")
+                diffs={u:right(b)-right(a) for u,(a,b)in data.items()}
+                print("ProcessBench exact change 6 minus 5.6 pp",scope,
+                      round(100*sum(diffs.values())/len(data),3),it.fr.boot(clusters,diffs))
+
+
 def paired_panels(manifest,base,second,data=None,root=None,bootstrap=False,private=None):
     """Restrict the descriptive contrast to entire panels completed by both models."""
     require(manifest["model"]==it.SIX,"Second archive required")
@@ -1328,6 +1449,8 @@ def paired_panels(manifest,base,second,data=None,root=None,bootstrap=False,priva
            for meta,idx in zip((main,manifest),indices)]
     both=ready[0]&ready[1]
     print("Matched external panels",sorted(both))
+    if {"pilot","bridge","proof"}<=both:proof_ranking(main,indices,bootstrap)
+    if {"pilot","bridge","critique"}<=both:process_location(main,indices,bootstrap)
     if root is not None:
         graph_transfer(main,root,indices)
     ids=[j["id"]for panel,jobs in batches(main).items() if panel in both for j in jobs]

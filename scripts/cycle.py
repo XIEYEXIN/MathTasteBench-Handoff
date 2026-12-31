@@ -1932,6 +1932,7 @@ def inner_replay(log,votes,answers,seen,*,verbose=False,complete=False,bootstrap
             require(ready or not complete,"Original controls pending")
             if ready and verbose:
                 inner_summary(db,answers,scores,bootstrap)
+                intervention_grid(log,db,answers,scores)
 
 
 def inspect_inner_objections(db):
@@ -2034,6 +2035,73 @@ def inspect_inner_objections(db):
         if routes:steps[x]=min(routes)
     require(list(steps)==[q["gold"]],"Common rotation prefix")
     print("Common prefix, extensions to Fixed and South by removed blocks",steps)
+
+
+def intervention_grid(log,db,answers,scores):
+    """Diagnostics for the registered 12-family two-by-two change. Never modifies grading."""
+    from itertools import product
+    names={x["name"]:x for g in log["cohorts"]for x in g["families"]}
+    families=defaultdict(dict)
+    for u,(item,i)in db.items():
+        src=names[item["name"]]
+        require(src["split"]=="development" and i in (0,1) and src["options"]==item["options"],
+                "Changed design")
+        for middle,one in enumerate((src,item)):
+            row=answers[u,"full"]if not middle else scores[u]
+            choices=tuple(row[o]["restored"]if row[o]["valid"]else None for o in ORDERS)
+            gold=it.card(one,i)["gold"]
+            require(all((x==gold)==row[o]["correct"]for x,o in zip(choices,ORDERS)),"Restored grid")
+            families[item["name"]][i,middle]=gold,choices
+    assert len(families)==12
+    overall=Counter()
+    bounds=Counter()
+    per_order=Counter()
+    by_support=defaultdict(Counter)
+    for k,g in sorted(families.items()):
+        cells=list(product((0,1),repeat=2))
+        assert set(g)==set(cells)
+        keys=[g[s][0] for s in cells]
+        actions=tuple(names[k]["options"])
+        require(len(actions)==3 and set(keys)<=set(actions) and
+                all(keys[i]!=keys[i^j]for i in range(4)for j in (1,2)),"Both edits must change the answer")
+        # A deterministic answer using either condition alone covers at most two cells.
+        # Check the ceiling directly instead of inferring dependence from action changes.
+        for bit in (0,1):
+            upper=max(sum(policy[c[bit]]==g[c][0]for c in cells)for policy in product(actions,repeat=2))
+            assert upper==2
+        selections=[g[c][1]for c in cells]
+        hits=[[x==y for x,y in zip(a,keys)]for a in zip(*selections)]
+        n=[sum(h)for h in hits]
+        common=sum(all(t)for t in zip(*hits))
+        stable=sum(x==y and x is not None for x,y in selections)
+        overall.update(families=1,total=sum(n),double=common,stable=stable,
+                       clear_orders=sum(t>=3 for t in n),clear_each=int(min(n)>=3),
+                       clear_common=int(common>=3),perfect=int(common==4),
+                       all_three=int(len(set(keys))==3))
+        per_order.update(n)
+        by_support[len(set(keys))].update(families=1,total=sum(n),double=common,stable=stable,
+                    clear_orders=sum(t>=3 for t in n),clear_each=int(min(n)>=3),
+                    clear_common=int(common>=3),perfect=int(common==4))
+        for j,edge in ((2,"opening"),(1,"middle")):
+            for i in range(4):
+                if i&j:continue
+                for x,y in zip(selections[i],selections[i^j]):
+                    a,b=keys[i],keys[i^j]
+                    status=("invalid" if x is None or y is None else "both" if (x,y)==(a,b)else
+                            "reversed" if (x,y)==(b,a)else "same" if x==y else "other switch")
+                    bounds[edge,status]+=1
+                    bounds[edge,"observed"]+=int(x==a)+int(y==b)
+                    bounds[edge,"swapped"]+=int(x==b)+int(y==a)
+        print("Intervention grid",k,n,"same cells passed",common,"stable",stable)
+    for edge in ("opening","middle"):
+        counts={s:v for (e,s),v in bounds.items()if e==edge}
+        assert counts["observed"]==overall["total"] and sum(t for k,t in counts.items()
+                   if k not in ("observed","swapped"))==48
+        print("Grid adjacent cells",edge,"48 edges, 96 endpoints",counts)
+    print("Grid passes",dict(overall),"correct per 4, by order",dict(sorted(per_order.items())))
+    for support,t in sorted(by_support.items()):
+        require(t["families"]==6,"Registered support counts")
+        print("Distinct winners",support,dict(t))
 
 
 def inner_summary(db,answers,scores,bootstrap):

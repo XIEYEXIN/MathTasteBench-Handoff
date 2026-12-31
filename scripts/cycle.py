@@ -4866,8 +4866,11 @@ def double_check():
 
 
 def cover_packets(double=False):
+    return comparison_packets(double_check() if double else cover_check(),"double" if double else "cover")
+
+
+def comparison_packets(families,tag):
     from copy import deepcopy
-    families=double_check()if double else cover_check()
     db=it.v.material(families)
     hidden=deepcopy(db)
     for a,_ in hidden.values():
@@ -4876,7 +4879,7 @@ def cover_packets(double=False):
     for i,(u,(f,j))in enumerate(sorted(db.items())):
         q=it.card(f,j)
         for rater in it.RATERS:
-            task=dict(role="blind",code=("double" if double else "cover")+str(i)+rater,rater=rater,ids=[u],phase="v51")
+            task=dict(role="blind",code=tag+str(i)+rater,rater=rater,ids=[u],phase="v51")
             text=it.v.render(task,db,{})
             require(text==it.v.render(task,hidden,{})and u not in text,"Label leak")
             blind.append((text,task))
@@ -4886,7 +4889,7 @@ def cover_packets(double=False):
                     and u not in text,"Evidence leak")
             answer.append((text,dict(role="control",id=u,view="full",order=o,phase="v51")))
     def index(arr):
-        arr.sort(key=lambda x:digest(("doubles-31" if double else "covers-31")+x[0]))
+        arr.sort(key=lambda x:digest(tag+"s-31"+x[0]))
         return [(p,dict(j,num=i,prompt_sha256=digest(p)))for i,(p,j)in enumerate(arr,1)]
     require(len({p for p,j in blind+answer})==40,"Repeated prompts")
     return db,index(blind),index(answer)
@@ -4987,6 +4990,122 @@ def cover_probe(double=False):
         require(sum(counts.values())==8,"Missing edge")
         print(label,"change",tag,dict(counts))
     if double:count_comparison(db,answer,scores,seen)
+
+
+def timing_families(verbose=False):
+    """An offline pair of tables and an adaptive table express the same logical quantifiers."""
+    from itertools import combinations
+    log=obj(path_for("5.6")/"iteration.json")
+    src,=(a for g in log["cohorts"]for a in g["families"]if a["name"]=="ramseyfiles")
+    assert src["trajectory_key"]=="t922" and src["split"]=="development"
+    letters="abcdef"
+    fixed=("abc","abd","ace","def")
+    starts=("bef","cdf")
+    choices=("adf","aef","bcf")
+    labels=(("abd","aef"),("ace","adf"))
+    statement=("A complete graph has six available edge colours a,b,c,d,e,f and no monochromatic "
+               "triangle. In every induced subgraph using at most three colours each vertex has "
+               "at most four neighbours of any one colour. We seek a certificate for an upper "
+               "bound of 1933 on the number of vertices. An entry for a palette bounds the size "
+               "of any vertex subset using only these colours.")
+    rules=("The default bounds for palettes of size three, four and five are 16, 65 and 326. "
+           "The local degree assumption permits 13 at certified triples. Only the following "
+           "certificate format is accepted. The triples abc, abd, ace, def and the fifth specified "
+           "above are certified. Exactly one listed triple is added. All other triples retain 16. "
+           "A table may then update at most three four-colour palettes, then at most two "
+           "five-colour palettes, then the full palette. An update uses one plus the sum of the "
+           "current entries obtained by deleting each colour in turn. Indeed the neighbours of "
+           "one vertex along edges of any given colour cannot use that colour between them. "
+           "Each palette is updated at most once but may be read any number of times. Each "
+           "table starts from the certified triples and the defaults. A code lists exactly the "
+           "colours whose omission is allowed in a five-colour update. For example code bde "
+           "allows the palettes acdef, abcef and abcdf.")
+    task={"C":"Which listed triple admits a pair of tables both certifying the bound, one "
+              "for each of the two stated codes? The extra triple must be the same in both "
+              "tables. The four- and five-colour entries may differ.",
+          "P":"Which listed triple can you commit to before learning which of the two stated "
+              "codes will apply, so that you can certify the bound in either case? You choose "
+              "the four- and five-colour entries after learning the code."}
+    quads=["".join(z)for z in combinations(letters,4)]
+    tabs=[s for n in range(4)for s in combinations(quads,n)]
+    assert len(tabs)==576
+    result=[]
+    for j,(left,right) in enumerate(labels):
+        keys=""
+        for op in starts:
+            possible=[]
+            for t in choices:
+                cert=set(fixed+(op,t))
+                mult={q:sum(set(x)<=set(q)for x in cert) for q in quads}
+                assert sorted(mult.values())[-3:]==[2,2,2]
+                def gain(row,code):
+                    # All improvements are nonnegative, so we may fill both parent slots.
+                    best=0
+                    for pair in combinations(code,2):
+                        score=sum(mult[q]*sum(d not in q for d in pair)for q in row)
+                        # Independently propagate numeric bounds to the full palette.
+                        def value(d):
+                            if d not in pair:return 326
+                            p=letters.replace(d,"")
+                            return 1+sum(65-3*mult[q] if q in row else 65
+                                         for q in (p.replace(m,"") for m in p))
+                        assert 1+sum(map(value,letters))==1957-3*score
+                        best=max(best,score)
+                    return best
+                cards=[[gain(row,code) for row in tabs]for code in (left,right)]
+                masks=[{i for i,x in enumerate(row)if x>=8}for row in cards]
+                assert not masks[0]&masks[1]
+                possible.append(tuple(map(bool,masks)))
+                if verbose:
+                    print("Timing",op,left,right,t,"branch uses",list(map(max,cards)),
+                          "winning tables",list(map(len,masks)),
+                          "late disclosure",max(map(min,zip(*cards))))
+            assert sorted(possible)==[(False,True),(True,False),(True,True)]
+            keys+="ABC"[possible.index((True,True))]
+        assert keys==("CA","BC")[j]
+        for i,axis in enumerate(("C","P")):
+            result.append(dict(name=("salt","maple","sand","cherry")[2*j+i],
+                          source=src["source"],problem_id=src["problem_id"],subject=src["subject"],
+                          split="development",intent=axis,problem=statement,
+                          opening=[f"The fifth certified triple is {z}."for z in starts],
+                          history=[f"The two codes are {left} and {right}.",rules],task=task[axis],
+                          options={k:f"Certify the triple {t}."for k,t in zip("ABC",choices)},
+                          gold=keys,preference_evidence=""))
+    return result
+
+
+def timing_packets():
+    return comparison_packets(timing_families(),"calendar")
+
+
+def timing_probe():
+    db,blind,solving=timing_packets()
+    require(signature(timing_families(True))=="54a058263ea035a21bd6e7e8cb89722a4b24cbfb9b82c6a3c5b288faef7af7e0" and
+            signature([j for _,j in blind])=="deda45f587d66ffc0ab1f8ae10a8a7373d6d7ba22f0ce5c8d779230eece2c7b7" and
+            signature([j for _,j in solving])=="66a7e5a6ca4b56b717c1ca371fea83d5633ae18eaaaee33485763bcb462580f3",
+            "Changed timing design")
+    directory=path_for("5.6")
+    stamp="2026-12-31T20:25:15+00:00"
+    seen={s["agent"]for name in ("matched","table6","coverblind","cover6","doubleblind","double6","count6")
+          for s in obj(directory/(name+".json"))["replies"]}
+    if (directory/"timingblind.json").exists():
+        direct_probe(db,blind,"s56-timingblind",stamp,directory/"timingblind.json",it.v.REVIEWER,seen)
+    if not (directory/"timing6.json").exists():return
+    stats=direct_probe(db,solving,"s56-timing6",stamp,directory/"timing6.json",it.SIX,seen)
+    paired=defaultdict(dict)
+    for u,(f,i) in db.items():
+        values=[stats[u][o]for o in ORDERS]
+        result="".join(v["restored"]if v["valid"]else "-" for v in values)
+        paired[f["opening"][i],f["history"][0],f["gold"][i]][f["intent"]]=result
+    require(len(paired)==4 and all(set(v)=={"C","P"} for v in paired.values()),"Unmatched paraphrases")
+    cross=Counter()
+    for (condition,codes,key),both in sorted(paired.items()):
+        print("Timing paired",condition,codes,key,both)
+        for x,y in zip(both["C"],both["P"]):
+            cross["invalid" if "-" in (x,y) else "both" if x==y==key else
+                  "static only" if x==key else "online only" if y==key else
+                  "same error" if x==y else "different errors"]+=1
+    print("Timing paired, by order",dict(cross))
 
 
 def route_probe():
@@ -5162,7 +5281,8 @@ def main():
     if a.route_probe:
         require(not any(v for k,v in vars(a).items()if k not in ("version","route_probe")),
                 "Use separate route probe on its own")
-        return route_probe()
+        route_probe()
+        return timing_probe()
     if a.estimate_probe:
         require(not any(v for k,v in vars(a).items()if k not in ("version","estimate_probe")),
                 "Use estimate check on its own")

@@ -2756,3 +2756,20 @@ python scripts/iteration_external.py --root ../tmp/five27/external --private-arc
 python scripts/cycle.py --version 5.5 --private-ledger ../tmp/five31/ledger-55.json
 python scripts/cycle.py --version 5.6 --private-ledger ../tmp/five31/ledger-56.json
 ```
+
+### 5.6 的第三批及共同必要条件
+
+本批 12 对分为开发 8、留出 4，四来源各 3 对，四个主维度各 3 对。先给每对三个候选设置相同的初步检验，再要求在后续推导、构造或规划时出现可验证分歧。表中条件是确实检查过的范围，不能保证穷尽其他捷径。
+
+|题源|新母题及三个行动都能通过的检验|
+|---|---|
+|AoPS|foldchart 的三个线性读数矩阵面积因子相同，成对位移互为相反数时记录都相同，需要恢复完整的双值对应。linkedturns 首步后红盘都余 12 次，前三个被换掉的数均为奇数，先手后对方都能任选红、蓝或共同移动。pairedclasses 每项都能放完五个待配对中的任意四个，最后一个必须和其余同时可放。|
+|HLE|tailpools 三条积分尾项界均消去主部，一个坏例子无法同时推翻两条错误界。contrastsectors 对三阶及以下项和每个单点的一阶邻域都正确。lockedarcs 按大小至多三的顶点集检查两侧容量都够，五点分割决定选择。|
+|Lean 轨迹|cevians 任意两线段都在三角形内部相交，需要三线共点。proofsplit 对每个将来可能遇到的条件都有两种首步可行，固定后续树会超支。quarticbound 在同一校准点均取正且成立，两个错误界的反例区间不相交。|
+|论文|[overlapseries](https://arxiv.org/pdf/0906.3763v1#page=2) 重叠递推对长度至多 14 的词给出相同的出现次数分布。[starforests](https://arxiv.org/pdf/2004.05207v2#page=12) 的界均适用于最大正度与最小正度之比不超过 9 的图。[lastforecast](https://arxiv.org/pdf/1409.3040v5#page=12) 在额外告知末轮结果的条件下各首步都达标。|
+
+内名 logtails 与旧题重名，改成 tailpools。初次核对还发现 foldchart 的选项与旧题 gridtransport 在数字掩码后相似度 0.94515，lockedarcs 与 conjugaterepair 的公式相似度 0.69014。检查后确认一个用“选行”同时描述读数矩阵和网格行，另一个把二分图方向和向量生成集都写成数字串。改成给出每个线性读数及每个格子的变量赋值，保留数学对象、选项顺序与答案。重跑选项三通道最高为 0.32270、0.35236、0.22773，源题、题干及上下文也无过阈值匹配。以上在盲审前完成。
+
+36 对都经四格复算，两个条件分别改变胜者，每组都有三个不同的获胜行动。复算用 `python scripts/cycle.py --version 5.6 --check-drafts --detail --exhaustive --source-cache ../lean_work`。这里登记审题清单，尚未进入选择或双序正式评测。
+
+16:41 UTC，周额度已用 83%。5.6 Luna 外测 2,258 份主答有分，去重 2,044。连辅助答复共输入 22,479,337，缓存 16,568,032，输出 1,775,881，其中推理 1,530,601，失败尝试 1。5.4 的该型号归档 121/140 个增量。

@@ -687,6 +687,88 @@ def screen_frontier(pool,bounds,chosen):
               "feasible at a third",3*n<=size,"shortfall in low-screen families",max(0,n//2-size//6))
 
 
+def retention_frontier(edition):
+    """Hold the actual incoming questions fixed. Never read any official response."""
+    import numpy as np
+    from scipy.optimize import milp,Bounds,LinearConstraint
+    from scipy.sparse import coo_matrix
+    require(int(edition.split(".")[1])>=3,"Need a prior incremental cohort")
+    lock=obj(path_for(edition)/"candidate.json")
+    prior=path_for(previous_name(edition))/"candidate.json"
+    rows=base_rows(obj(prior),read(prior))
+    old=set(rows)
+    actual={r["id"]for r in lock["items"]}
+    added=actual-old
+    assert len(added)==len(old-actual)
+    for r in lock["items"]:
+        if r["id"] in added:
+            require(not r["prior_number"] and r["first"]==edition,"Wrong birth cohort")
+            rows[r["id"]]=r
+    bounds=dict(lock["bounds"],add=len(added),max_add=len(added))
+    verify_choice(edition,rows,bounds,actual)
+    points={u:sum(merits(r,edition).values())for u,r in rows.items()}
+    recent={u for u in old if int(rows[u]["first"].split(".")[1])>=2}
+    obj0=sum(points[u]for u in actual)
+    terms=list(constraints(rows,bounds))
+    indices={u:i for i,u in enumerate(rows)}
+    def optimum(cost,extra=()):
+        ii,jj,vals,lo,hi=[],[],[],[],[]
+        for i,(eq,mn,mx) in enumerate(terms+list(extra)):
+            lo.append(mn)
+            hi.append(mx)
+            for j,v in eq.items():
+                ii.append(i)
+                jj.append(j)
+                vals.append(v)
+        c=[cost.get(u,0) for u in rows]
+        a=coo_matrix((vals,(ii,jj)),shape=(len(lo),len(rows))).tocsc()
+        out=milp(c,integrality=np.ones(len(rows)),bounds=Bounds(0,1),
+                 constraints=LinearConstraint(a,lo,hi),options={"mip_rel_gap":0.0})
+        require(out.success,str(out.message))
+        z={u for u,y in zip(rows,out.x) if y>.5}
+        verify_choice(edition,rows,bounds,z)
+        require(added<=z and abs(sum(cost.get(u,0)for u in z)-out.fun)<.01,"Retirement bound")
+        return z
+    keep={u:1 for u in recent}
+    weight={u:-v for u,v in points.items()}
+    edge=optimum(keep)
+    maximum=len(recent-edge)
+    minimal=len(recent-optimum({u:-1 for u in recent}))
+    best=optimum(weight,[({indices[u]:1 for u in recent},len(recent)-maximum,len(recent)-maximum)])
+    same=optimum(keep,[({indices[u]:w for u,w in points.items()},obj0,obj0)])
+    require(len(recent-best)==maximum and sum(points[u] for u in same)==obj0,"Frontier mismatch")
+    loss=obj0-sum(points[u] for u in best)
+    require(loss>=0 and minimal<=len(recent-actual)<=len(recent-same)<=maximum,"Retirement comparison")
+    print("Retirement",edition,"fixed incoming",len(added),"previously added since 5.2",len(recent),
+          "removed observed",len(recent-actual),"possible range",minimal,maximum,
+          "maximum at equal points",len(recent-same),"loss at maximum",loss)
+    for omit in (("paired","factor"),("screened_easy",),("paired","factor","screened_easy"),
+                 ("paired","factor","screened_easy","distance","untouched","agreement","review","proof","holdout_proof","long","summary")):
+        adjust={u:sum(p for k,p in merits(r,edition).items()if k not in omit) for u,r in rows.items()}
+        # A one-point difference dominates any possible tie-break over a 600-item choice.
+        low=optimum({u:-601*p-int(u in recent)for u,p in adjust.items()})
+        high=optimum({u:-601*p+int(u in recent)for u,p in adjust.items()})
+        require(sum(adjust[u] for u in low)==sum(adjust[u] for u in high),"Ablation points")
+        if len(omit)>3:
+            require((len(recent-low),len(recent-high))==(minimal,maximum),"Constant old item scores")
+        print("Retirement ablation",edition,omit if len(omit)<=3 else "all inherited bonuses",
+              "range at optimum",len(recent-low),len(recent-high))
+    return [len(recent-actual),minimal,maximum,len(recent-same),loss]
+
+
+def entry_results(items,results):
+    """After the structural analysis, tabulate outcomes by original entry, counting each ID once."""
+    first=it.fr.partition(items,lambda r:r["first"])
+    for k,g in sorted(first.items()):
+        for model in MODELS:
+            data=results[model]
+            count=it.pair_counts(g,data)
+            out=[count["n"],count["both"],count["one"],count["neither"]]
+            print("Entry group",k,model,"n/both/one/neither",out,"by split",
+                  [(s,len(h),it.pair_counts(h,data)["both"]) for s,h in
+                   sorted(it.fr.partition(g,lambda r:r["split"]).items())])
+
+
 def selection_study(edition,pool,bounds,chosen,prior,current):
     """A second optimization changes weights only. All tie breaks stay fixed."""
     alt="5.3" if int(edition.split(".")[1])>=4 else "5.4"
@@ -3301,12 +3383,15 @@ def validate_release(log,parent,questions,records,verified,forms,seen,complete,r
         if detail and all(not c["missing"] for c in counts.values()):
             repeated_screen(edition,bootstrap)
             blind_transfer(edition,bootstrap)
+            entry_results(lock['items'],{m:counts[m]['answers'] for m in MODELS})
             joint_turnover(prior,lock["items"],{m:inherited(records[m])for m in MODELS},
                            {m:counts[m]["answers"]for m in MODELS})
             alternative_appeal(edition,log,lock["items"],now,{m:counts[m]["answers"]for m in MODELS},bootstrap)
             masked_ceiling(edition,lock["items"],now,{m:counts[m]["answers"]for m in MODELS})
         if detail and reselect:
             screen_frontier(population[0],limits(log),chosen)
+            if int(edition.split('.')[1])>=3:
+                retention_frontier(edition)
         if detail and reselect and all(not c["missing"] for c in counts.values()):
             selection_study(edition,population[0],limits(log),chosen,records,updated)
         report(lock,now,counts,detail,bootstrap)

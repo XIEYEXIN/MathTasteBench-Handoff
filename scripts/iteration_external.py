@@ -2008,8 +2008,99 @@ def zebra_screen(grid,mc):
     cell_summary()
 
 
+def advanced_screen(prover,verifier):
+    """Validate the upstream annotation schema and fix a diagnostic subset without model outputs."""
+    import re
+    from statistics import median
+    require(digest(prover)=="a71e670987a97ca8863f5fcd137e1d289ed6f7bad8456dfbcbcb03049e2a6b81" and
+            digest(verifier)=="59997ab90eec9adce7f22fc395e610a04e247864b51a26f3683b98b194b056b6",
+            "Expected AdvancedMathBench 80abe34097edf2531e3d5b07337c4cc0710bfb24")
+    p,v=read(prover),read(verifier)
+    occupied={a["problem_id"] for a in p}
+    byid={a["problem_id"]:a["problem"] for a in p+v}
+    require(len(p)==len(occupied)==245 and len(v)==len({a["proof_id"] for a in v})==888 and
+            len(byid)==len(set(byid.values()))==535 and
+            all(byid[a["problem_id"]]==a["problem"] for a in p+v) and
+            len({(a["problem_id"],tuple(a["steps"])) for a in v})==len(v),"Source identity")
+    labels={}
+    print("AdvancedMathBench metadata only. Prover",len(p),"verifier",len(v),"unique problems",len(byid))
+    for row in v:
+        annotation=row["annotation"]
+        fault=annotation["first_fatal_error_step"]
+        fix=annotation["recoverable_error_steps"]
+        require(fix and len(set(fix))==len(fix) and (fix==[-1] or -1 not in fix) and
+                all(type(i) is int and -1<=i<len(row["steps"]) for i in [fault]+fix),"Step indices")
+        first=min([i for i in [fault]+fix if i>=0] or [-1])
+        require(row["first_error_step"]==first and row["is_correct"]==(first==-1) and
+                (fault==-1 or fix==[-1] or max(fix)<fault),"Annotation mismatch")
+        labels[row["proof_id"]]=("valid" if first==-1 else "recoverable" if fault==-1 else
+                                 "fatal" if first==fault else "recoverable_then_fatal")
+    def category(row):
+        return labels[row["proof_id"]]
+    triples=[]
+    for domain in ("ugd","qe"):
+        rows=[x for x in v if x["domain"]==domain]
+        for scope,sub in (("all",rows),("verifier only",[x for x in rows if x["problem_id"] not in occupied])):
+            groups=defaultdict(list)
+            for r in sub:
+                groups[r["problem_id"]].append(r)
+            mixed=0
+            keep=[]
+            for group in groups.values():
+                s=set(map(category,group))
+                mixed+=int("valid" in s and len(s)>1)
+                if {"valid","recoverable"}<=s and s&{"fatal","recoverable_then_fatal"}:
+                    require(len(group)==len({g["policy"]for g in group})==3,"Matched proof set")
+                    keep.extend(group)
+            print(domain,scope,len(sub),"problems",len(groups),"sources",len({r["source_id"] for r in sub}),
+                  "labels",dict(Counter(map(category,sub))),"valid+invalid",mixed,
+                  "all three",len(keep)//3,"median steps",median(len(r["steps"])for r in sub),
+                  "median error",median(r["first_error_step"] for r in sub if not r["is_correct"]),
+                  "Chinese questions",sum(bool(re.search("[一-龥]",r["problem"])) for r in sub))
+            if scope=="verifier only":
+                triples.extend(keep)
+    require(len(triples)==108 and all(r["domain"]=="qe" for r in triples),"Diagnostic scope")
+    # Fix the order by opaque proof ID. Every verifier would see one proof at a time.
+    order=sorted(triples,key=lambda r:signature(["MathTasteBench/QE-independent",r["proof_id"]]))
+    ids=[r["proof_id"]for r in order]
+    print("Non-overlapping with ProverBench, matched QE proofs",len(order),
+          "problem count",len({r["problem_id"]for r in order}),"sources",len({r["source_id"]for r in order}),
+          "ordered ID digest",signature(ids))
+    for who in sorted({r["policy"]for r in order}):
+        keep=[r for r in order if r["policy"]==who]
+        print("Source policy",who,dict(Counter(map(category,keep))))
+    require(signature(ids)=="77f083de51c681ee42e21f84722217db14d20248555229f25288c4afcc650d69",
+            "Changed QE comparison")
+    policies=sorted({r["policy"]for r in order})
+    grouped=defaultdict(dict)
+    code={"valid":"V","recoverable":"R","fatal":"F","recoverable_then_fatal":"F"}
+    for r in order:
+        grouped[r["problem_id"]][r["policy"]]=code[category(r)]
+    patterns=Counter("".join(g[p]for p in policies)for g in grouped.values())
+    # With three rows and columns, equal margins force equal counts within
+    # each set of three cyclic permutations. Check the bound by enumeration.
+    import itertools
+    keys=sorted(patterns)
+    best=0
+    for sizes in itertools.product(*(range(patterns[s]+1) for s in keys)):
+        if sum(sizes)<=best or sum(sizes)%3:
+            continue
+        margin=Counter()
+        for i,s in zip(sizes,keys):
+            for t in enumerate(s):
+                margin[t]+=i
+        if all(margin[pos,c]*3==sum(sizes) for pos in range(3) for c in "VRF"):
+            best=sum(sizes)
+    require(best==3*sum(min(patterns[t[i:]+t[:i]]for i in range(3))for t in ("VRF","VFR")),
+            "Balanced triple bound")
+    print("Ordered source policies",policies,"patterns",dict(sorted(patterns.items())),
+          "maximum triples with exactly balanced source labels",best)
+    return ids
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--advanced-cache",nargs=2,type=Path,metavar=("PROVER","VERIFIER"),help="Analyze AdvancedMathBench labels and paired proof groups only")
     ap.add_argument("--zebra-cache",nargs=2,type=Path,metavar=("GRID","MC"),help="Offline ZebraLogic calibration using two local Parquet files")
     ap.add_argument("--geometry-cache",type=Path,help="Audit the local non-model DDAR pilot only")
     ap.add_argument("--paper-cache",type=Path,help="Check the option-text rule on the eight pinned monthly files only")
@@ -2024,6 +2115,9 @@ def main():
     ap.add_argument("--construct-layout",action="store_true",help="Check unparsed arrays and explicit repetition counts offline")
     ap.add_argument("--require",nargs="+",default=[])
     args=ap.parse_args()
+    if args.advanced_cache:
+        require(not any(v for k,v in vars(args).items()if k!="advanced_cache"),"Metadata only")
+        return advanced_screen(*args.advanced_cache)
     if args.zebra_cache:
         require(not any(v for k,v in vars(args).items()if k!="zebra_cache"),"Separate from model scores")
         return zebra_screen(*args.zebra_cache)

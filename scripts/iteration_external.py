@@ -920,10 +920,28 @@ def gaps(manifest,index,items,responses,boot=False,exclude=()):
         report(tag,[r for r in items if simplify(r["subject"]) in subjects],lambda u,s:s in tags)
 
 
+def chain_witness(rec):
+    """Give a shortest continuation and validate it in the locked equation parser."""
+    state, goal = tuple(rec["state"]), rec["goal"]
+    d = x.independent_support(state)[goal]
+    require(d == rec["depth"], "Chain initial depth")
+    equations = []
+    for remaining in range(d-1, -1, -1):
+        action, nxt = next((op, later) for op, later in x.children(state)
+                           if x.independent_support(later).get(goal) == remaining)
+        state, z = x.successor(state, action)
+        require(state == nxt, "Chain successor")
+        equations.append(f"{action[0]} {action[1]} {action[2]} = {z}")
+    require(x.chain_score(rec, "\n".join(equations))["correct"], "Chain witness")
+    return equations
+
+
 def chain_reply_profile(index):
     """Measure first moves against every distinct reachable next multiset, with no model sampling."""
     pool={f"chain:{i}":a for i,a in enumerate(x.chain_pool())}
     totals=defaultdict(Counter)
+    outcomes=Counter()
+    denied={}
     for (_,kind,u,_),row in index.items():
         if kind!="answer" or u not in pool or "score" not in row:
             continue
@@ -934,6 +952,20 @@ def chain_reply_profile(index):
         children=set(t for a,t in x.children(rec["state"]))
         alive=[s for s in children if rec["goal"] in x.independent_support(s)]
         require((len(children),len(alive))==(rec["options"],rec["surviving"]),"Support "+u)
+        raw=row["reply"]["raw"].strip()
+        if not sc["first"] and raw in (
+                "No continuation exists.", "No valid continuation exists.",
+                f"No valid continuation reaches {rec['goal']}."):
+            denied[u]=chain_witness(rec)
+            outcomes["denies_path"]+=1
+        elif not sc["first"]:
+            outcomes["other_no_first"]+=1
+        elif not sc["viable"]:
+            outcomes["dead_first"]+=1
+        elif not sc["correct"]:
+            outcomes["later_failure"]+=1
+        else:
+            outcomes["done"]+=1
         for label in ("all",rec["depth"]):
             summary=totals[label]
             summary.update(n=1,first=int(sc["first"]),viable=int(sc["viable"]),done=int(sc["correct"]),
@@ -944,6 +976,11 @@ def chain_reply_profile(index):
             print("ChainSearch continuation",lab,"n,legal,viable,done,single viable state",
                   *(summary[k]for k in ("n","first","viable","done","unique")),
                   "mean viable percent",round(100*summary["random_state"]/summary["n"],3))
+    if outcomes:
+        require(sum(outcomes.values())==totals["all"]["n"], "Unclassified chain reply")
+        print("ChainSearch responses by first failure",dict(sorted(outcomes.items())))
+        for u in sorted(denied):
+            print("ChainSearch denied soluble",u," / ".join(denied[u]))
 
 
 def graph_reply_profile(root,index):

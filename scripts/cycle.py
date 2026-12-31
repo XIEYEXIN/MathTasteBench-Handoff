@@ -1526,8 +1526,73 @@ def inner_inputs(log,votes):
     return db,plans
 
 
+def public_ledger(log):
+    """Project a local review/development ledger without copying messages or diagnostics."""
+    from copy import deepcopy
+    require(log["version"] in ("5.5","5.6") and "publication" not in log and
+            signature({k:z for k,z in log.items() if k!="digest"})==log["digest"],"Private source")
+    result=deepcopy(log)
+    result["publication"]="categorical-v1"
+    result["source_sha256"]=log["digest"]
+    votes=defaultdict(dict)
+    db=it.v.material([a for c in log["cohorts"] for a in c["families"]])
+    def failures(row):
+        if "failures" in row:
+            row["failures"]=[it.public_packet(f) for f in row["failures"]]
+    def encode(job,cards,score):
+        z=it.compact_verdict(job,cards,score)
+        require(it.decode_verdict(job,cards,z)==score,"Lossy categorical projection")
+        return z
+    for b in result["batches"]:
+        for rec in b["records"]:
+            failures(rec)
+            if "reply" not in rec:
+                continue
+            j=rec["job"]
+            require(signature([rec["reply"],rec["score"]])==rec["sha256"],"Private review or grade")
+            if b["role"] in ("blind","audit"):
+                for uid,vote in rec["score"].items():
+                    votes[b["role"],uid][j["rater"]]=vote
+            rec["score"]=encode(j,db,rec["score"])
+            rec["reply"]=it.public_packet(rec["reply"])
+            rec["sha256"]=signature([rec["reply"],rec["score"]])
+    for block in result["reviews"]:
+        failures(block)
+        jobs={v["num"]:v for v in block["plan"]["jobs"]}
+        block["replies"]=[dict(it.public_packet(r),labels=it.form_labels(jobs[r["num"]],r))
+                          for r in block["replies"]]
+    if "inner_probe" in result:
+        cards,plans=inner_inputs(result,votes)
+        for label,block in result["inner_probe"]["runs"].items():
+            failures(block)
+            jobs={j["num"]:j for _,j in plans[label]}
+            def project(r):
+                j=jobs[r["num"]]
+                score=encode(j,cards,it.v.grade(j,cards,r,{}))
+                return dict(it.public_packet(r),verdict=score)
+            block["replies"]=[project(r)for r in block["replies"]]
+    result["digest"]=signature({k:z for k,z in result.items() if k!="digest"})
+    return result
+
+
+def check_local_ledger(edition,path):
+    """Recreate audit prompts including first-pass reviews, then verify every released field."""
+    full=obj(path)
+    public=obj(path_for(edition)/"iteration.json")
+    require(full["version"]==edition==public["version"] and public_ledger(full)==public,"Local ledger mismatch")
+    stats=[]
+    for log in (full,public):
+        verified=validate_iteration(log,historical(),set(),preview=log["parent_lock"] is None)
+        extra,counts=annotations(log,verified)
+        stats.append((verified,extra,counts))
+    require(stats[0]==stats[1],"Nonidentical reviews, scores or usage")
+    print("Private ledger verified",edition,"jobs",sum(len(b["records"]) for b in full["batches"]),
+          "forms",len(extra),"unique sessions",len(verified[-1]),"pending",dict(verified[3]))
+
+
 def inner_replay(log,votes,answers,seen,*,verbose=False,complete=False,bootstrap=False):
     """Verify the separately scheduled diagnostic. No votes, scores or eligibility changes flow back."""
+    public=log.get("publication")=="categorical-v1"
     probe=log["inner_probe"]
     db,plans=inner_inputs(log,votes)
     expected={name:signature([j for _,j in work])for name,work in plans.items()}
@@ -1555,16 +1620,16 @@ def inner_replay(log,votes,answers,seen,*,verbose=False,complete=False,bootstrap
         used=Counter()
         bynum={j["num"]:j for _,j in work}
         for err in block["failures"]:
-            it.check_response(err,name,bynum[err["num"]],created,model,seen,True)
+            it.check_response(err,name,bynum[err["num"]],created,model,seen,True,() if public else None)
         received=set()
         for r in block["replies"]:
             i=r["num"]
             require(i in bynum and i not in received,"Unknown/repeated inner answer")
             received.add(i)
             job=bynum[i]
-            it.check_response(r,name,job,created,model,seen)
+            it.check_response(r,name,job,created,model,seen,public_fields=("verdict",) if public else None)
             used.update(r["usage"])
-            result=it.v.grade(job,db,r,{})
+            result=it.decode_verdict(job,db,r["verdict"]) if public else it.v.grade(job,db,r,{})
             if review:
                 for uid,z in result.items():
                     votes2[uid].append(z)
@@ -1818,7 +1883,8 @@ def annotations(log,verified,strict=False):
                     proposed.extend(dict(id=r["id"],source=source,mother=mother)for r in panel["rows"])
         jobs=it.shape_jobs(batch,proposed,material)
         earliest=max(c["utc"] for c in chosen)
-        found,counts=it.read_shapes(record,batch,jobs,earliest,seen,strict)
+        found,counts=it.read_shapes(record,batch,jobs,earliest,seen,strict,
+                                    public=log.get("publication")=="categorical-v1")
         require(not result.keys()&found.keys(),"Repeated form judgement")
         result.update(found)
         usage.update(counts)
@@ -2800,6 +2866,96 @@ def hidden_fields(questions):
     print("Prompt invariance under key, evidence and record changes",len(prompts))
 
 
+def blind_transfer(version,bootstrap=False):
+    """Can six pre-key votes per mother separate later difficulty within the selected pool?"""
+    import random
+    samples=[]
+    distinct=set()
+    for k in range(1,int(version.split(".")[1])+1):
+        edition="5."+str(k)
+        folder=path_for(edition)
+        lock=obj(folder/"candidate.json")
+        included={r["id"]:r for r in lock["items"] if (not r["v5"] if k==1 else r["first"]==edition)}
+        ledgers=[obj(it.v.OUT),obj(it.TRIAL)] if k==1 else [obj(folder/"iteration.json")]
+        votes=defaultdict(dict)
+        for log in ledgers:
+            for b in log["batches"]:
+                if b["role"]!="blind":
+                    continue
+                for rec in b["records"]:
+                    who=rec["job"]["rater"]
+                    for u,grade in rec["score"].items():
+                        if u not in included:
+                            continue
+                        require(who not in votes[u] and it.before(rec["reply"]["started"],lock["locked_utc"]),
+                                "Repeated or late blind vote "+u)
+                        votes[u][who]=grade
+        require(set(votes)==set(included) and all(set(v)==set(it.RATERS)for v in votes.values()),"Blind coverage")
+        results=[]
+        for model in MODELS:
+            answers={(r["job"]["id"],r["job"]["order"]):r for r in read(records_for(edition,model))}
+            require(all((u,o) in answers and "score" in answers[u,o] for u in included for o in ORDERS),
+                    "Incomplete blind-outcome check")
+            results.append(answers)
+        for u,r in sorted(included.items()):
+            v=r["paired_with"]
+            if u>v:
+                continue
+            base=r["source"],r["mother"]
+            require(u<v and included[v]["paired_with"]==u and base not in distinct and
+                    all(r[f]==included[v][f] for f in ("source","mother","primary","split")),"Inconsistent family")
+            distinct.add(base)
+            hits=sum(votes[i][z].get("choice")==included[i]["key"] for i in (u,v) for z in it.RATERS)
+            ax=sum(votes[i][z].get("primary")==included[i]["primary"] for i in (u,v) for z in it.RATERS)
+            outcome=tuple(sum(all(a[i,o]["score"]["correct"] for o in ORDERS)for i in (u,v))for a in results)
+            samples.append((edition,r["split"],r["primary"],r["source"],hits,ax,outcome))
+    def tally(group):
+        return (len(group),*(sum(x[-1][m] for x in group)for m in (0,1)))
+    def describe(label,group):
+        print("Blind transfer",label,"families, both correct items by model (denominator 2 per family)",
+              {n:tally([z for z in group if z[4]==n])for n in sorted({x[4] for x in group})})
+    print("Reviewer check among included families",list(MODELS))
+    for v in sorted({x[0] for x in samples}):
+        describe(v,[x for x in samples if x[0]==v])
+    for label in ("development","heldout","all"):
+        group=[x for x in samples if label=="all" or x[1]==label]
+        describe(label,group)
+        conditions=[(4,"answer",3),(4,"answer+source",4),(5,"axis",3)]
+        for j,code,depth in conditions:
+            strata=defaultdict(lambda:[[],[]])
+            for rec in group:
+                strata[rec[:depth]][rec[j]==6].append(rec[-1])
+            shared=[(a,b) for a,b in strata.values() if a and b]
+            if not shared:
+                continue
+            # Weight both groups by the dissenting mothers' stratum frequencies.
+            counts=[sum(len(x[idx])for x in shared)for idx in (0,1)]
+            def contrast(m):
+                diff=sum(len(a)*sum(t[m]for t in b)/len(b)-sum(t[m]for t in a)for a,b in shared)
+                return round(50*diff/counts[0],2)
+            value=[contrast(m)for m in (0,1)]
+            null=[]
+            if bootstrap:
+                # Keep outcomes of both questions and both models together. Permuting
+                # mothers within a matched cell gives a reference scale, not causal inference.
+                gen=random.Random(631550)
+                results=[[],[]]
+                totals=[(len(a),len(b),a+b,tuple(map(sum,zip(*(a+b))))) for a,b in shared]
+                for _ in range(5000):
+                    out=[0,0]
+                    for na,nb,pop,total in totals:
+                        s=tuple(map(sum,zip(*gen.sample(pop,na))))
+                        for m in (0,1):
+                            out[m]+=(total[m]-s[m])*na/nb-s[m]
+                    for m in (0,1):
+                        results[m].append(round(50*out[m]/counts[0],2))
+                null=[(z[125],z[4874]) for z in map(sorted,results)]
+            print("Matched blind transfer",label,code,"strata",len(shared),"dissent/unanimous",counts,
+                  "unmatched dissent",sum(v[j]<6 for v in group)-counts[0],"unanimous minus dissent pp",value,
+                  "permutation reference",null)
+    return samples
+
+
 def repeated_screen(version,bootstrap=False):
     """All editions through version, each new development family once. No extrapolation to rejected items."""
     import random
@@ -3144,6 +3300,7 @@ def validate_release(log,parent,questions,records,verified,forms,seen,complete,r
             hidden_fields(now)
         if detail and all(not c["missing"] for c in counts.values()):
             repeated_screen(edition,bootstrap)
+            blind_transfer(edition,bootstrap)
             joint_turnover(prior,lock["items"],{m:inherited(records[m])for m in MODELS},
                            {m:counts[m]["answers"]for m in MODELS})
             alternative_appeal(edition,log,lock["items"],now,{m:counts[m]["answers"]for m in MODELS},bootstrap)
@@ -3312,7 +3469,7 @@ def external_contrast(lock,records,bootstrap=False):
     for model in MODELS:
         spec,base,_=ext.load_study(None,model==it.SIX)
         require(spec["model"]==model and spec["effort"]==it.LEVEL,"External model mismatch")
-        outside=read(ext.archive_for(spec))
+        outside=ext.archive_rows(spec)
         require(not any(t.get("agent") in called for row in outside for t in
                         row.get("failures",[])+([row["reply"]] if "reply" in row else [])),
                 "Internal and external sessions overlap")
@@ -3515,7 +3672,12 @@ def main():
     parser.add_argument("--capacity",action="store_true",help="Bound feasible changes without selecting a draft")
     parser.add_argument("--inner",action="store_true",help="Replay only the separate 5.5 development contrast")
     parser.add_argument("--private-replay",type=Path,help="Recheck public choices against original local run folders")
+    parser.add_argument("--private-ledger",type=Path,help="Recompute public categorical notes from a full local ledger")
     a=parser.parse_args()
+    if a.private_ledger:
+        require(not any(v for k,v in vars(a).items()if k not in ("version","private_ledger")),
+                "Separate ledger recheck")
+        return check_local_ledger(a.version,a.private_ledger)
     if a.private_replay:
         require(not any(v for k,v in vars(a).items()if k not in ("version","private_replay")),
                 "Separate private recheck from public analyses")

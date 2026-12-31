@@ -53,7 +53,48 @@ def verify_network_packet(r):
             "Original transport record changed")
 
 
-def check_response(r, batch, job, earliest, model, used, failure=False):
+# Later runs retain the original final submissions in a separate, local archive.
+# The published form is a strict schema. The hashes bind it to the source packet.
+def public_packet(r):
+    require("packet_sha256" not in r and r.get("strict") is True,"Missing original packet")
+    out={k:r[k] for k in ("batch","num","model","effort","prompt_sha256","started","strict","agent")
+         if k in r}
+    out["packet_sha256"]=signature(r)
+    if r.get("failure"):
+        out["failure"]=True
+    else:
+        verify_network_packet(r)
+        out.update(usage=r["usage"],submission_sha256=digest(r["raw"]),invalid=bool(r.get("invalid")))
+    check_public_packet(out)
+    return out
+
+
+def check_public_packet(r,extra=()):
+    import re
+    keys={"batch","num","model","effort","prompt_sha256","started","strict","packet_sha256"}|set(extra)
+    if "agent" in r:
+        require(re.fullmatch(r"[0-9a-f]{24}",r["agent"]),"Non-anonymous identifier")
+        keys.add("agent")
+    if r.get("failure"):
+        keys.add("failure")
+        require(r["failure"] is True,"Invalid transport marker")
+    else:
+        keys.update(("usage","invalid","submission_sha256"))
+        require("agent" in r and type(r["invalid"]) is bool,"Missing submission data")
+        use=r["usage"]
+        require(set(use)=={"input_tokens","cached_input_tokens","cache_write_input_tokens",
+                           "output_tokens","reasoning_output_tokens"}
+                and all(type(v) is int and v>=0 for v in use.values())
+                and use["cached_input_tokens"]<=use["input_tokens"]
+                and use["reasoning_output_tokens"]<=use["output_tokens"],"Invalid usage")
+    require(set(r)==keys and r["strict"] is True and type(r["num"]) is int and r["num"]>0 and
+            re.fullmatch(r"[A-Za-z0-9.-]{2,65}",r["batch"]) and
+            re.fullmatch(r"[0-9TZ.:+\-]{19,36}",r["started"]) and
+            all(re.fullmatch(r"[0-9a-f]{64}",r[k])for k in keys if k.endswith("_sha256")),
+            "Noncanonical public packet")
+
+
+def check_response(r, batch, job, earliest, model, used, failure=False, public_fields=None):
     require(r["batch"] == batch and r["num"] == job["num"] and
             r["prompt_sha256"] == job["prompt_sha256"] and before(earliest, r["started"]) and
             r["model"] == model == r.get("event_model", model) and r["effort"] == LEVEL and
@@ -62,6 +103,9 @@ def check_response(r, batch, job, earliest, model, used, failure=False):
     if r.get("agent"):
         require(r["agent"] not in used, "Reused context")
         used.add(r["agent"])
+    if public_fields is not None:
+        check_public_packet(r,public_fields)
+        return
     if failure:
         return
     usage = r["usage"]
@@ -153,7 +197,67 @@ def check_family(a, cache, checker=verify_pair):
         v.check_cli(q)
 
 
+def compact_verdict(job,db,score):
+    """Store only finite reviewer labels, offsets into the question, or a displayed choice."""
+    if job["role"] not in ("blind","audit"):
+        return score
+    result={}
+    for uid in job["ids"]:
+        note=dict(score[uid])
+        if "anchor" in note:
+            text=note.pop("anchor")
+            note["length"]=len(text)
+        result[uid]=note
+    return result
+
+
+def decode_verdict(job,db,value):
+    role=job["role"]
+    if role not in ("blind","audit"):
+        q=v.question(db,job["id"])
+        letter=value["choice"] if value["valid"] else None
+        require(letter is None or type(letter) is str and letter in q["options"],"Displayed choice")
+        result=dict(f.score_choice(q,job["order"],letter or "",job["view"]),valid=letter is not None)
+        require(signature(result)==signature(value),"Different displayed choice score")
+        return result
+    require(set(value)==set(job["ids"]),"Incomplete public vote")
+    votes={}
+    for uid,d in value.items():
+        allowed={"primary","secondary","risk"}|({"choice"}if role=="blind" else {"rival","need","distance","length"})
+        require(set(d)<=allowed and (not d or d["primary"] in list(f.AXES+"MU")) and
+                d.get("secondary") in [None,*f.AXES,"-"] and d.get("risk") in
+                (None,"OK","TIE","GAP","WRONG","CUE","LOW","UNC"),"Reviewer fields")
+        q=v.question(db,uid)
+        require(d.get("choice") in [None,"?",*q["options"]] and
+                d.get("rival") in [None,*q["options"]] and d.get("rival")!=q["gold"] and
+                d.get("need") in (None,"Y","N","?") and ("distance"in d)==("length"in d),"Review label")
+        row=dict(d)
+        if "length" in row:
+            size,offset=row.pop("length"),row["distance"]
+            text=q["prefix"]
+            require(row["need"]=="Y" and type(size)is int and 10<=size<=85 and type(offset)is int and
+                    0<=offset<=len(text)-size,"Invalid quoted interval")
+            end=len(text)-offset
+            row["anchor"]=text[end-size:end]
+            require(text.rindex(row["anchor"])==end-size,"Quoted interval")
+        votes[uid]=row
+    return votes
+
+
+def form_labels(job,r):
+    out={}
+    for u in job["ids"]:
+        key=f.card_key(job["code"],u)
+        t=f.keyed(r["raw"],key).split()
+        ok=(not r.get("invalid") and len(t)==3 and t[0]==key and t[1] in list("YN?") and t[2] in list("QDFLN?"))
+        out[u]="".join(t[1:]) if ok else "??"
+    return out
+
+
 def inspect_batches(log, db, groups, seen):
+    public=log.get("publication")=="categorical-v1"
+    if public:
+        require(log["version"] in ("5.5","5.6"),"Unexpected public ledger")
     votes, answers = defaultdict(dict), defaultdict(dict)
     prior, prompt_ids, batches, pending, usage = {}, set(), set(), Counter(), Counter()
     audit_done = {}
@@ -194,19 +298,32 @@ def inspect_batches(log, db, groups, seen):
                 if view == "full":
                     a, i = db[u]
                     require(a["input_tokens"][i][ORDERS.index(j["order"])] == j["tokens"], u)
-            ph = digest(v.render(j, db, prior))
+            if public and role=="audit":
+                # Audit prompts include the first review verbatim. Only the local replay
+                # can regenerate that field. The frozen batch digest binds these hashes.
+                ph=j["prompt_sha256"]
+            else:
+                ph=digest(v.render(j, db, prior))
             require(ph == j["prompt_sha256"] and ph not in prompt_ids, "Prompt identity")
             prompt_ids.add(ph)
             for err in rec.get("failures", []):
-                check_response(err, name, j, b["created"], expected, seen, True)
+                check_response(err, name, j, b["created"], expected, seen, True,() if public else None)
             if "reply" not in rec:
                 require(not ("score" in rec or "sha256" in rec), "Score without reply")
                 pending[name] += 1
                 continue
             r = rec["reply"]
-            check_response(r, name, j, b["created"], expected, seen)
-            score = v.grade(j, db, r, prior)
-            require(score == rec["score"] and signature([r, score]) == rec["sha256"], "Reply/score")
+            check_response(r, name, j, b["created"], expected, seen,public_fields=() if public else None)
+            if public:
+                score=decode_verdict(j,db,rec["score"])
+                require(compact_verdict(j,db,score)==rec["score"] and
+                        signature([r,rec["score"]])==rec["sha256"],"Projected review or grade")
+                if role=="blind":
+                    for u in j["ids"]:
+                        prior[j["code"],u]=r["packet_sha256"]
+            else:
+                score=v.grade(j,db,r,prior)
+                require(score==rec["score"] and signature([r,score])==rec["sha256"],"Reply/score")
             usage.update(r["usage"])
             if review:
                 for u in j["ids"]:
@@ -1169,7 +1286,7 @@ def shape_jobs(batch, additions, cards):
     return jobs
 
 
-def read_shapes(log,batch,jobs,earliest,seen,strict=False):
+def read_shapes(log,batch,jobs,earliest,seen,strict=False,public=False):
     voters=defaultdict(dict)
     usage=Counter()
     plan=log["plan"]
@@ -1177,7 +1294,7 @@ def read_shapes(log,batch,jobs,earliest,seen,strict=False):
             signature(plan["jobs"])==plan["sha256"] and plan["jobs"]==[j for _,j in jobs] and
             before(earliest,plan["created"]),"Form annotation plan")
     for err in log["failures"]:
-        check_response(err,batch,plan["jobs"][err["num"]-1],plan["created"],v.REVIEWER,seen,True)
+        check_response(err,batch,plan["jobs"][err["num"]-1],plan["created"],v.REVIEWER,seen,True,() if public else None)
     replies={r["num"]:r for r in log["replies"]}
     require(len(replies)==len(log["replies"]) and set(replies)<=set(range(1,len(jobs)+1)) and
             (not strict or len(replies)==len(jobs)),"Form coverage")
@@ -1185,13 +1302,20 @@ def read_shapes(log,batch,jobs,earliest,seen,strict=False):
         r=replies.get(j["num"])
         if not r:
             continue
-        check_response(r,batch,j,plan["created"],v.REVIEWER,seen)
+        check_response(r,batch,j,plan["created"],v.REVIEWER,seen,
+                       public_fields=("labels",) if public else None)
+        if public:
+            require(set(r["labels"])==set(j["ids"]) and all(type(t)is str and len(t)==2 and t[0] in "YN?"
+                    and t[1] in "QDFLN?" for t in r["labels"].values()),"Unexpected form labels")
         usage.update(r["usage"])
         keys={u:f.card_key(j["code"],u) for u in j["ids"]}
         require(len(set(keys.values()))==len(keys),"Blind key collision")
         for u,key in keys.items():
             votes=voters[u]
             require(j["rater"] not in votes,"Repeated form vote")
+            if public:
+                votes[j["rater"]]=r["labels"][u]
+                continue
             line=f.keyed(r["raw"],key).split()
             ok=(not r.get("invalid") and len(line)==3 and line[0]==key
                 and line[1] in list("YN?") and line[2] in list("QDFLN?"))

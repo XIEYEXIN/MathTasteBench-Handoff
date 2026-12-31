@@ -731,6 +731,101 @@ def task_panel(label,model=it.MODEL):
     return ("s51x-" if model==it.MODEL else "s51y-")+label
 
 
+# The original public archive ends at 2,068 graded answers and 19 follow-ups.
+# Additional records are derived from local final submissions. No proof terms,
+# responses, parser extractions, compiler messages or raw identifiers occur in this delta.
+SCORES=ROOT/"external_delta.jsonl"
+BASE_ROWS="ad3fc72302a62d24429f671838699306f166aab3c8b594aa7f2ad3284fa11c69"
+
+
+def graph_flags(rec):
+    if "original_score_sha256" in rec:
+        return rec["score"]["declined"],rec["score"]["denied"]
+    raw=rec["reply"]["raw"].strip()
+    parsed=rec["score"]["parsed"]
+    return (not parsed and raw.startswith(("I can’t","I couldn’t","I can't","I couldn't")),
+            not parsed and raw.startswith(("No valid node matching exists","No complete node matching exists")))
+
+
+def validate_projection(rec):
+    import re
+    category=name(rec["job"]["id"])
+    score=rec["score"]
+    fixed={"job","batch","kind","lock","model","score","score_hash","reply","reply_hash",
+           "original_score_sha256"}
+    if "failures" in rec:
+        fixed.add("failures")
+    require(set(rec)==fixed and rec["kind"]=="answer" and rec["model"]==it.MODEL and
+            re.fullmatch(r"[0-9a-f]{64}",rec["original_score_sha256"]) and
+            rec["batch"] in {"s51x-critique","s51x-graph","s51x-perturb","s51x-proof","s51x-lean"},
+            "Unrecognized external projection")
+    numeric={"steps","predicted","gold","expert","rating","listed","unique_values","exit"}
+    expected={"graph":{"correct","parsed","listed","unique_values","declined","denied"},
+              "perturb":{"correct","parsed"},"process":{"correct","parsed","steps","predicted","gold"},
+              "proof":{"expert","rating","parsed"},"mini":{"correct","parsed"}}
+    allowed={"timeout","seconds","environment","exit"} if category=="mini" else set()
+    require(category in expected and expected[category]<=score.keys()<=expected[category]|allowed,
+            "Noncanonical score fields")
+    for k,v in score.items():
+        if k in numeric:
+            require(type(v) is int or (v is None and k in ("rating","predicted")),"Integer score")
+        elif k=="seconds":
+            require(type(v) in (int,float) and 0<=v<86400,"Compiler timing")
+        else:
+            require(type(v) is bool,"Boolean score")
+    if category=="graph":
+        require(not (score["correct"] and not score["parsed"]) and
+                sum(score[k] for k in ("declined","denied","parsed"))<=1,"Graph flags")
+    if category=="process":
+        require(score["correct"]==(score["predicted"]==score["gold"]),"Step label")
+    it.check_public_packet(rec["reply"])
+    for r in rec.get("failures",[]):
+        it.check_public_packet(r)
+
+
+def public_result(row):
+    """Only for checked, completed answer records in the five unfinished panels."""
+    require(row["reply_hash"]==x.sha(row["reply"]) and row["score_hash"]==x.sha(row["score"]),
+            "Change before projection")
+    item={k:row[k] for k in ("job","batch","kind","lock","model")}
+    score={k:v for k,v in row["score"].items()
+           if k not in ("diagnostic","diagnostic_sha256","code_sha256","axioms","extracted")}
+    if name(row["job"]["id"])=="graph":
+        score["declined"],score["denied"]=graph_flags(row)
+    packet=it.public_packet(row["reply"])
+    item.update(score=score,score_hash=x.sha(score),original_score_sha256=row["score_hash"],
+                reply=packet,reply_hash=x.sha(packet))
+    if row.get("failures"):
+        item["failures"]=[it.public_packet(r) for r in row["failures"]]
+    validate_projection(item)
+    return item
+
+
+def archive_rows(manifest,private=None):
+    if manifest["model"]==it.SIX:
+        return read(archive_for(manifest))
+    original=read(ROWS)
+    if not SCORES.exists() and private is None:
+        return original
+    require(signature(original)==BASE_ROWS,"Unexpected initial external archive")
+    delta=read(SCORES) if SCORES.exists() else []
+    for r in delta:
+        validate_projection(r)
+    if private is None:
+        return original+delta
+    full=read(private)
+    def index(rows):
+        by_key={(r["batch"],r["job"]["num"]):r for r in rows}
+        require(len(by_key)==len(rows),"Repeat in archive")
+        return by_key
+    source=index(full)
+    initial=index(original)
+    require(all(source[k]==v for k,v in initial.items()),"Initial archive mismatch")
+    require(not initial.keys()&index(delta).keys() and
+            all(public_result(source[k])==row for k,row in index(delta).items()),"Local replay mismatch")
+    return full
+
+
 def checked(manifest,base,records,root=None,data=None):
     """Verify all calls, including grading calls and failed transports."""
     panels=batches(manifest)
@@ -738,7 +833,8 @@ def checked(manifest,base,records,root=None,data=None):
     chain=extend(base,manifest)
     used=set()
     other=ROOT/"external6.jsonl" if manifest["model"]==it.MODEL else ROWS
-    for path in (it.ANSWERS,it.SIX_ANSWERS,other,it.f.D/"external.jsonl",it.f.D/"responses.jsonl",it.f.D/"reviews.jsonl"):
+    other_paths=[other]+([SCORES] if other==ROWS and SCORES.exists() else [])
+    for path in (it.ANSWERS,it.SIX_ANSWERS,*other_paths,it.f.D/"external.jsonl",it.f.D/"responses.jsonl",it.f.D/"reviews.jsonl"):
         for entry in read(path):
             if entry.get("reply"):
                 used.add(entry["reply"]["agent"])
@@ -780,15 +876,19 @@ def checked(manifest,base,records,root=None,data=None):
             prompt=(topic_prompt(k,data[k]) if name(k) in TOPICS else
                     x.replay_prompt(root,chain,data,rec,index.get((model,"answer",k,None))))
             require(x.sha(prompt)==job["prompt_sha256"],"Prompt")
+        public="original_score_sha256" in rec
+        fields=() if public else None
+        if public:
+            validate_projection(rec)
         last=manifest["locked_utc"]
         for err in rec.get("failures",[]):
-            it.check_response(err,batch,job,last,who,used,True)
+            it.check_response(err,batch,job,last,who,used,True,fields)
             last=err["started"]
         if "reply" not in rec:
             require("score" not in rec and rec.get("failures"),"Vacant record")
             continue
         reply=rec["reply"]
-        it.check_response(reply,batch,job,last,who,used)
+        it.check_response(reply,batch,job,last,who,used,public_fields=fields)
         require(x.sha(reply)==rec["reply_hash"],"External output changed")
         if kind=="answer":
             primary.add(k)
@@ -799,6 +899,8 @@ def checked(manifest,base,records,root=None,data=None):
         score=rec["score"]
         require(x.sha(score)==rec["score_hash"] and not (reply.get("invalid") and score.get("correct")),
                 "External score")
+        if public:
+            continue
         if data is not None and name(k) in TOPICS:
             require(topic_result(k,data[k],x.valid_text(reply))==score,"Additional task score")
         if data is not None and name(k) in ("chain","graph","proof","process","imo"):
@@ -1106,10 +1208,9 @@ def graph_transfer(manifest,root,indices):
                 if not rec or "score" not in rec:
                     continue
                 score=rec["score"]
-                raw=rec["reply"]["raw"].strip()
-                require(x.graph_score((a,b),rec["reply"]["raw"])==score,"Graph scoring mismatch")
-                declined=not score["parsed"] and raw.startswith(("I can’t","I couldn’t","I can't","I couldn't"))
-                denied=not score["parsed"] and raw.startswith(("No valid node matching exists","No complete node matching exists"))
+                if "original_score_sha256" not in rec:
+                    require(x.graph_score((a,b),rec["reply"]["raw"])==score,"Graph scoring mismatch")
+                declined,denied=graph_flags(rec)
                 submitted[m][uid]=(int(score["correct"]),int(score["parsed"]),int(declined),int(denied),
                                    rec["reply"]["usage"]["reasoning_output_tokens"])
     print("Graph aligned, all rows. Model, group, n, submitted, correct bounds, parsed, unable, denied, reasoning median")
@@ -1142,19 +1243,20 @@ def graph_reply_profile(root,index):
             if uid not in replies:
                 continue
             record=replies[uid]
-            raw=record["reply"]["raw"].strip()
             score=record["score"]
-            require(score==x.graph_score((left,right),raw),uid)
+            if "original_score_sha256" not in record:
+                require(score==x.graph_score((left,right),record["reply"]["raw"].strip()),uid)
+            declined,denied=graph_flags(record)
             if score["correct"]:
                 bucket="accepted"
             elif score["parsed"]:
                 bucket=("listed_n_distinct_targets" if score["listed"]==score["unique_values"]==len(right)
                         else "wrong_size_or_targets")
-            elif raw.startswith(("No valid node matching exists","No complete node matching exists")):
+            elif denied:
                 witness=next(GraphMatcher(Graph(left),Graph(right)).isomorphisms_iter(),None)
                 require(witness and x.isomorphism((left,right),witness),"Missing witness "+uid)
                 bucket="denies_mapping_with_verified_witness"
-            elif raw.startswith(("I can’t","I couldn’t","I can't","I couldn't")):
+            elif declined:
                 bucket="explicit_inability"
             else:
                 bucket="unclassified_unparsed"
@@ -1215,12 +1317,12 @@ def matching_subjects(manifest, index, bootstrap=False):
             print("ProcessBench MATH",label,dict(errors))
 
 
-def paired_panels(manifest,base,second,data=None,root=None,bootstrap=False):
+def paired_panels(manifest,base,second,data=None,root=None,bootstrap=False,private=None):
     """Restrict the descriptive contrast to entire panels completed by both models."""
     require(manifest["model"]==it.SIX,"Second archive required")
     main=obj(FILE)
     require(manifest==dict(main,model=it.SIX),"Same external slate")
-    first=checked(main,base,read(ROWS),root,data)
+    first=checked(main,base,archive_rows(main,private),root,data)
     indices=[first,second]
     ready=[{k for k,t in completed(meta,base,idx).items() if not t["missing"]}
            for meta,idx in zip((main,manifest),indices)]
@@ -1913,6 +2015,7 @@ def main():
     ap.add_argument("--paper-cache",type=Path,help="Check the option-text rule on the eight pinned monthly files only")
     for field in ("root","math-python","library","perturb-library","lean","mathlib"):
         ap.add_argument("--"+field,type=Path)
+    ap.add_argument("--private-archive",type=Path,help="Check local full 5.6 Luna external records against the public supplement")
     ap.add_argument("--detail",action="store_true")
     ap.add_argument("--luna6",action="store_true",help="Evaluate the matched second archive only")
     ap.add_argument("--bootstrap",action="store_true",help="Cluster intervals for matched topic gaps")
@@ -1932,7 +2035,12 @@ def main():
         return geometry_screen(args.geometry_cache)
     manifest,base,data=load_study(args.root,args.luna6)
     print("External reference",manifest["model"],manifest["effort"])
-    records=read(archive_for(manifest))
+    records=archive_rows(manifest,args.private_archive)
+    compact=sum("original_score_sha256" in r for r in records)
+    if compact:
+        print("Structured scores",compact,"original grading requires --private-archive")
+        require(not (args.diagnose_timeouts or args.lean or args.math_python),
+                "Supply original final submissions for recompilation or regrading")
     index=checked(manifest,base,records,args.root,data)
     report(manifest,base,index,args.detail,args.require)
     if args.detail or args.bootstrap:
@@ -1943,7 +2051,7 @@ def main():
             paper_format_diagnostic(index,data)
             paper_split(index,data)
         if args.luna6:
-            paired_panels(manifest,base,index,data,args.root,args.bootstrap)
+            paired_panels(manifest,base,index,data,args.root,args.bootstrap,args.private_archive)
     if args.construct_layout:
         require(not (args.diagnose_timeouts or args.lean or args.ocw_delimiters),"Run each diagnostic separately")
         construct_diagnostic(manifest,base,args.root,data,records,args.math_python,args.library)

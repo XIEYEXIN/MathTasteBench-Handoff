@@ -3304,6 +3304,56 @@ def blind_transfer(version,bootstrap=False):
     return samples
 
 
+def repeat_contrasts(comparisons,bootstrap=False):
+    """Compare restored actions across separate 5.6 Luna screening and release calls.
+    Each family contributes four cells. All four comparisons cross the run boundary.
+    """
+    import random
+    def metrics(x,y,truth):
+        # The low bit is display order and the high bit is mathematical condition.
+        rates=[sum(x[i]==y[i^j] and x[i]!="-"for i in range(4))/4 for j in range(4)]
+        a,b,c,d=rates
+        condition=(a+b-c-d)/2
+        presentation=(a-b+c-d)/2
+        interaction=(a-b-c+d)/2
+        def margin(z):
+            return sum(int(z[i]==truth[i])-int(z[i]==truth[i^2])for i in range(4))/4
+        require(condition+interaction==a-c and presentation+interaction==a-b,"Contrast scale")
+        return rates+[a-b,a-c,b-d,condition,presentation,interaction,margin(x),margin(y)]
+    truth="AABB"
+    for x,expected in (("AAAA",(0,0,0)),("AABB",(1,0,0)),("ABAB",(0,1,0)),("ABBA",(0,0,1))):
+        require(tuple(metrics(x,x,truth)[7:10])==expected,"Action decomposition")
+    require(metrics("BBAA","BBAA",truth)[10:]==[-1,-1] and
+            metrics("AABB","ABBA",truth)[7:10]==[0,0,0],"Direction test")
+    rows=[]
+    for r in comparisons:
+        if not r["matched"]:continue
+        x,y=r["states"][:2]
+        rows.append(dict(v=r["v"],n=r["n"],axis=r["axis"],valid="-"not in x+y,stats=metrics(x,y,r["truth"])))
+    print("Repeat agreement: eligible",len(rows),"of",len(comparisons),
+          "same / order / condition / both; order cost, condition cost fixed or crossed;",
+          "condition, order, interaction; screen and retest net key over sibling")
+    def line(label,g,intervals=False):
+        if not g:return
+        def means(arr):return [round(100*sum(u)/len(arr),3)for u in zip(*(z["stats"]for z in arr))]
+        bounds=None
+        if bootstrap and intervals and len(g)>=10:
+            bins=list(it.fr.partition(g,lambda t:t["v"]).values())
+            rng=random.Random(20261231)
+            draws=[means([t for a in bins for t in rng.choices(a,k=len(a))])for _ in range(10000)]
+            bounds=[(j,v[249],v[9749])for j in (4,5,6,7,8,9)for v in [sorted(d[j]for d in draws)]]
+        print("Repeat agreement",label,len(g),means(g),bounds)
+    line("invalid never agrees",rows)
+    clean=[r for r in rows if r["valid"]]
+    line("clean",clean,True)
+    for k,g in sorted(it.fr.partition(clean,lambda t:t["v"]).items()):
+        line(k,g)
+    for k,g in sorted(it.fr.partition(clean,lambda t:t["axis"]).items()):
+        line(k,g)
+    for k in ("0-2","3","4"):
+        line("screen "+k,[t for t in clean if ("0-2" if t["n"]<3 else str(t["n"]))==k])
+
+
 def repeated_screen(version,bootstrap=False):
     """All editions through version, each new development family once. No extrapolation to rejected items."""
     import random
@@ -3318,6 +3368,7 @@ def repeated_screen(version,bootstrap=False):
         ledger=obj(it.TRIAL if k==1 else folder/"iteration.json")
         lock=obj(folder/"candidate.json")
         rows={r["id"]:r for r in lock["items"]if (not r["v5"]if k==1 else r["first"]==v)and r["screen"]}
+        db=it.v.material([a for c in ledger["cohorts"]for a in c["families"]])
         jobs=set(product(rows,ORDERS))
         def indexed(arr):
             result={}
@@ -3363,9 +3414,17 @@ def repeated_screen(version,bootstrap=False):
             states=[[choice(t[j])for j in keys]for t in groups]
             grades=[[x==g for x,g in zip(s,truth)]for s in states]
             double=[sum((x[0]and x[1],x[2]and x[3]))for x in grades]
-            comparisons.append(dict(v=v,axis=r["primary"],n=sum(grades[0]),valid="-"not in states[0],
+            matched=False
+            if r["single_factor"] and partner in db and uid in db and truth[0]!=truth[2]:
+                a,i=db[uid]
+                b,j=db[partner]
+                matched=(i!=j and a==b and a["opening"][i]!=b["opening"][j]and
+                         a["gold"][i]==truth[0] and b["gold"][j]==truth[2])
+            comparisons.append(dict(v=v,axis=r["primary"],truth=truth,matched=matched,
+                                    n=sum(grades[0]),valid="-"not in states[0],
                                     states=states,grades=grades,double=double))
     print("Independent screen repeats","families",len(family),"contexts",len(seen))
+    repeat_contrasts(comparisons,bootstrap)
     def summary(group,code):
         g=[t for t in group if t["valid"]]
         print("Repeat",code,"families",len(group),"invalid first",len(group)-len(g),
@@ -4426,13 +4485,18 @@ def route_blind():
     if not archive.exists():
         print("Matched design, no reviews loaded",prompts)
         return
-    log=obj(archive)
+    direct_probe(db,work,batch,stamp,archive,it.v.REVIEWER,set())
+
+
+def direct_probe(db,work,batch,stamp,archive,model,seen):
+    """One private submission per prompt. Shared protocol for the two matched probes."""
     req={"batch","created","digest","prompts","replies","failures"}
-    require(set(log)==req and log["prompts"]==prompts and log["batch"]==batch and log["created"]==stamp
-            and signature({k:v for k,v in log.items()if k!="digest"})==log["digest"],"Blind record")
+    log=obj(archive)
+    require(set(log)==req and log["prompts"]==signature([j for _,j in work])
+            and log["batch"]==batch and log["created"]==stamp and
+            signature({k:v for k,v in log.items()if k!="digest"})==log["digest"],"Probe record")
     jobs={j["num"]:j for _,j in work}
     found=set()
-    seen=set()
     for version in ("5.5","5.6"):
         p=obj(path_for(version)/"iteration.json")
         seen.update(x["reply"]["agent"]for b in p["batches"]for x in b["records"]if "reply"in x)
@@ -4444,15 +4508,24 @@ def route_blind():
         for r in log[group]:
             job=jobs[r["num"]]
             fail=group=="failures"
-            it.check_response(r,batch,job,stamp,it.v.REVIEWER,seen,fail,()if fail else ("verdict",))
+            it.check_response(r,batch,job,stamp,model,seen,fail,()if fail else ("verdict",))
             if fail:continue
             require(job["num"]not in found,"Repeated response")
             found.add(job["num"])
             usage.update(r["usage"])
-            u,=job["ids"]
-            stats[u][job["rater"]]=it.decode_verdict(job,db,r["verdict"])[u]
-    require(len(found)==24 and set(stats)==set(db) and all(set(d)==set(it.RATERS)for d in stats.values()),
-            "Incomplete blind panel")
+            result=it.decode_verdict(job,db,r["verdict"])
+            if job["role"]=="blind":
+                u,=job["ids"]
+                stats[u][job["rater"]]=result[u]
+            else:
+                require(job["role"]=="control"and job["view"]=="full","Unexpected view")
+                stats[job["id"]][job["order"]]=result
+    require(found==set(jobs) and set(stats)==set(db),"Incomplete probe")
+    if model!=it.v.REVIEWER:
+        require(len(found)==16 and all(set(d)==set(ORDERS)for d in stats.values()),"Order missing")
+        print("Matched solver",model,"transport failures",len(log["failures"]),"usage",dict(usage))
+        return stats
+    require(len(found)==24 and all(set(d)==set(it.RATERS)for d in stats.values()),"Incomplete blind panel")
     counts=defaultdict(Counter)
     for u,(a,i)in sorted(db.items()):
         ordered=[stats[u][r]for r in it.RATERS]
@@ -4465,6 +4538,330 @@ def route_blind():
               "correct",answers.count(a["gold"][i]),"risk",risk)
     print("Matched blind matrix",{k:dict(counts[k])for k in "RCBP"},
           "transport failures",len(log["failures"]),"usage",dict(usage))
+
+
+def cover_data():
+    """A paired C/B diagnostic, kept in the original mother's development split."""
+    source=obj(path_for("5.6")/"iteration.json")
+    mother,=(a for g in source["cohorts"]for a in g["families"]if a["name"]=="pairedclasses")
+    require(mother["split"]=="development"and mother["problem_id"]=="hard0p6_13977","Parent source")
+    inputs=((1,12),(3,6),(0,6),(4,12),(6,12),(2,6),(5,4),(7,6),(8,6),(9,6),(11,4),(10,6))
+    proposals=((2,6,10,11),(2,5,6,10),(5,6,10,11))
+    statement=("We seek the minimum number of offers needed to cover every integer. Each offer has "
+               "an index j from 0 to 11. The table gives (r,m) in order of increasing j, starting "
+               "with j=0.\n"+" ".join(f"({r},{m})"for r,m in inputs)+
+               "\nAn offer covers x if x is congruent to r modulo m OR to a*r+b modulo 12, "
+               "or both. Only the three listed four-element sets are under consideration as answers.")
+    common=("The coefficients z_j in our argument are nonnegative and the cost is their sum. "
+            "For each residue modulo 12 we have an inequality saying that the sum of z_j over "
+            "all offers containing that residue is at least one. An offer occurs at most once "
+            "in any such inequality. A genuine four-offer solution has z_j equal to one on its "
+            "chosen indices and zero elsewhere. To certify a lower bound we may instead add four "
+            "of the inequalities, with unit multipliers. After adding, only the resulting single "
+            "inequality and nonnegativity of the real z_j may be used.")
+    tasks={"C":"Which listed set, used as the indices of the chosen offers, realizes a cost of four?",
+           "B":"Which listed set, used as the residues whose inequalities we add, proves a cost of at least four?"}
+    families=[]
+    for tag,axis,b,gold in (("jade","C",1,"AC"),("flint","B",1,"CB"),
+                            ("oak","C",3,"BA"),("ash","B",3,"AC")):
+        families.append(dict(name="cover"+tag,source=mother["source"],problem_id=mother["problem_id"],
+                             subject=mother["subject"],split="development",intent=axis,problem=statement,
+                             opening=["The multiplier a is 11.","The multiplier a is 7."],
+                             history=["The offset b is "+str(b)+".",common],task=tasks[axis],
+                             options={k:"{"+", ".join(map(str,t))+"}"for k,t in zip("ABC",proposals)},
+                             gold=gold,preference_evidence=""))
+    return inputs,proposals,families
+
+
+def cover_check():
+    import itertools
+    inputs,options,families=cover_data()
+    answers={}
+    for a,b in itertools.product((11,7),(1,3)):
+        masks=[{x for x in range(12)if (x-r)%m==0 or (x-a*r-b)%12==0} for r,m in inputs]
+        # Unlike merely summing the covered sizes, these are exact checks on a full period.
+        matrix=[[int(x in mask)for x in range(12)]for mask in masks]
+        require(all(12%m==0 and 0<=r<12 for r,m in inputs),"Period")
+        for i,(r,m)in enumerate(inputs):
+            require(masks[i]=={t%12 for t in range(r,12+r,m)}|{(a*r+b)%12},"Residue enumeration")
+        universe=set(range(12))
+        missing=[sorted(universe-set().union(*(masks[j]for j in s)))for s in options]
+        conflict=[[i for i,m in enumerate(masks)if len(m.intersection(s))>1]for s in options]
+        # A coefficient c>=2 gives a countermodel supported at that offer, with mass 4/c.
+        for s,violations in zip(options,conflict):
+            for j in violations:
+                c=len(masks[j].intersection(s))
+                z=[4*int(k==j)for k in range(12)]  # Scaled by the common denominator c.
+                require(sum(z[k]*matrix[k][x]for k in range(12)for x in s)==4*c
+                        and sum(z)<4*c,"Countermodel cost")
+        require([sum(len(masks[j])for j in s)for s in options]==[14]*3,"Size cue")
+        fixed=set.intersection(*map(set,options))
+        left=universe-set().union(*(masks[j]for j in fixed))
+        pieces=[left&masks[j]for j in set.union(*map(set,options))-fixed]
+        require(fixed=={6,10} and len(left)==4 and sorted(map(len,pieces))==[0,2,2]
+                and set.union(*pieces)==left,"Review common-offer shortcut")
+        for axis,errors in (("C",missing),("B",conflict)):
+            key,=(idx for idx,z in zip("ABC",errors)if not z)
+            answers[axis,a,b]=key
+            for p in itertools.permutations(range(3)):
+                wins=[]
+                for i in p:
+                    v=[int(k in options[i]) for k in range(12)]
+                    if axis=="C":
+                        scores=[sum(row[j]*v[t] for t,row in enumerate(matrix))for j in range(12)]
+                        ok=min(scores)>=1
+                    else:
+                        scores=[sum(x*y for x,y in zip(v,row))for row in matrix]
+                        ok=max(scores)<=1
+                    if ok:wins.append("ABC"[i])
+                require(wins==[key],"Winner depends on presentation")
+        require(all(len(set().union(*(masks[j]for j in s)))<12 for s in itertools.combinations(range(12),3)),
+                "Direct lower bound")
+        print("Cover",a,b,"uncovered residues",missing,"violating offers",conflict)
+    for f in families:
+        b=int(f["history"][0][-2])
+        require(f["gold"]=="".join(answers[f["intent"],a,b]for a in (11,7)),"Wrong key")
+    require(all(answers["C",a,b]!=answers["B",a,b]for a,b in itertools.product((11,7),(1,3))),"Role shortcut")
+    for axis in ("C","B"):
+        seq=[answers[axis,a,b]for a,b in itertools.product((11,7),(1,3))]
+        require(set(seq)==set("ABC")and all(seq[i]!=seq[i^k]for i in range(4)for k in (1,2)),
+                "Either factor can be ignored")
+    return families
+
+
+def translate_families():
+    """A necessary test for three winners, under a common catalogue of translated four-sets."""
+    from itertools import combinations
+    import numpy as np
+    for n in (12,14,16,18):
+        # Summing all constraints forces exactly two hits per row for a successful proposal.
+        # The initial position of a four-set is immaterial, so include zero in its offsets.
+        supports=np.array(list(combinations(range(n),n//2)))
+        vectors=np.eye(n,dtype=np.int8)[supports].sum(axis=1,dtype=np.int8)
+        answers={}
+        for shifts in combinations(range(1,n),3):
+            counts=vectors.copy()
+            for d in shifts:
+                counts+=np.roll(vectors,d,axis=1)
+            valid=frozenset(np.flatnonzero((counts==2).all(axis=1)))
+            if valid:answers.setdefault(valid,[]).append((0,)+shifts)
+        # Three distinct winners need a support exclusive to each of three response families.
+        room=sum(bool((a-b-c)and (b-a-c)and (c-a-b))for a,b,c in combinations(answers,3))
+        require((len(answers),room)=={12:(8,0),14:(2,0),16:(8,18),18:(3,0)}[n],
+                "Unexpected eligibility classes")
+        print("Translate screen",n,"supports",len(supports),"solution families",len(answers),
+              "triples with exclusive witnesses",room)
+
+
+def double_data():
+    """Double coverage improves the one-coordinate tests but does not force a long proof."""
+    _,_,source=cover_data()
+    parent=source[0]
+    order=(0,1,5,12,2,4,6,14,3,7,13,11,8,15,9,10)
+    extra=(0,1,2,4,5)
+    opts=((0,2,3,7,8,10,11,15),(0,4,8,9,11,12,13,15),(0,3,5,10,11,12,13,14))
+    statement=("We need a double cover of the residues modulo 16. Every offer has unit cost. "
+               "For offers j=0 through 15, in order, the starting points are\n"
+               +", ".join(map(str,order))+".\n"
+               "From its starting point an offer covers the four offsets 0, p, p+q and "
+               "12+(p-3)(q-4), by addition modulo 16. There is one further offer, numbered 16, "
+               "covering just the residues {0, 1, 2, 4, 5}. Different offer numbers remain "
+               "separate even when their covered sets coincide.")
+    common=("Give offer j a nonnegative real coefficient z_j. The cost is the sum of all "
+            "seventeen coefficients. Each residue gives one inequality. The sum of coefficients "
+            "of offers covering that residue must be at least two. For a proposed double cover "
+            "use coefficients one on the chosen offers and zero elsewhere. For a proposed lower "
+            "bound add the indicated residue inequalities with unit multipliers, then use only "
+            "the resulting single inequality and nonnegativity of the real coefficients.")
+    tasks={"C":"Which listed set, used as the indices of the chosen offers, realizes a cost of eight?",
+           "B":"Which listed set, used as the residues whose inequalities we add, proves a cost of at least eight?"}
+    families=[]
+    for label,axis,q,gold in (("rain","C",4,"BA"),("reed","B",4,"AC"),
+                              ("lake","C",6,"CB"),("birch","B",6,"BA")):
+        families.append(dict(name="double"+label,source=parent["source"],problem_id=parent["problem_id"],
+            subject=parent["subject"],split="development",intent=axis,problem=statement,
+            opening=["The first offset parameter p is 2.","The first offset parameter p is 4."],
+            history=["The second offset parameter q is "+str(q)+".",common],
+            task=tasks[axis],options={k:"{"+", ".join(map(str,t))+"}"for k,t in zip("ABC",opts)},
+            gold=gold,preference_evidence=""))
+    return order,extra,opts,families
+
+
+def double_check():
+    from itertools import product,permutations
+    order,extra,opts,families=double_data()
+    require(set(order)==set(range(16)) and len(order)==16 and
+            all(len(s)==len(set(s))==8 and len(set(s)&set(extra))==2 for s in opts),"Index checks")
+    expected={}
+    for p,q in product((2,4),(4,6)):
+        offsets=[0,p,p+q,12+(p-3)*(q-4)]
+        S=[{(r+d)%16 for d in offsets}for r in order]+[set(extra)]
+        require(all(len(s)==4 for s in S[:-1]),"Repeated offsets")
+        if (p,q)==(2,6):
+            # A disputed certificate. A single nonzero variable suffices to refute its implication.
+            require(S[8]=={3,5,11,13} and S[8]<=set(opts[2]) and 4*len(S[8])==16,
+                    "Countermodel for the proposed tie")
+        if (p,q)==(4,4):
+            counts=[Counter(order[j]%4 for j in action)for action in opts]
+            require(all(S[j]==set(range(order[j]%4,16,4))for j in range(16)) and
+                    [len(c)for c in counts]==[4,3,3] and set(counts[0].values())=={2},
+                    "Modulo-four simplification")
+        count=Counter(t for s in S[:-1]for t in s)
+        require(count==Counter({i:4 for i in range(16)}),"Unbalanced translates")
+        # Independent lookup works backwards from a required residue to possible starts.
+        cols=[{order.index((i-d)%16)for d in offsets}|({16}if i in extra else set())for i in range(16)]
+        require(all(v=={j for j in range(17)if i in S[j]}for i,v in enumerate(cols)),"Dual mismatch")
+        for mode,rows in (("C",cols),("B",S)):
+            values=[[len(set(action)&row)for row in rows]for action in opts]
+            require(all(sum(v[:16])==32 for v in values),"Unequal budgets")
+            # If a weight exceeds two, the sum of inequalities has a countermodel of cost 16/c.
+            for action,v in zip(opts,values):
+                if mode=="B"and max(v)>2:
+                    k=v.index(max(v))
+                    z=[16*int(j==k)for j in range(17)]  # denominator v[k]
+                    require(sum(z[j]for i in action for j in cols[i])==16*v[k]
+                            and sum(z)<8*v[k],"Lower-bound counterexample")
+            for v in zip(*values):
+                require(v.count(2)>=2,"One local equality separates all options")
+            for perm in permutations(range(3)):
+                win,=(j for j in perm if (min(values[j])>=2 if mode=="C" else max(values[j])<=2))
+                require(all(t==2 for t in values[win]),"Saturation")
+                expected[mode,p,q]="ABC"[win]
+            print("Double",p,q,mode,"winner","ABC"[win],"distinct offers",len({frozenset(s)for s in S}),
+                  "unequal positions",[[j for j,t in enumerate(v)if t!=2]for v in values])
+    for f in families:
+        require(f["gold"]=="".join(expected[f["intent"],p,int(f["history"][0][-2])]for p in (2,4)),
+                "Double-cover key")
+    for mode in ("C","B"):
+        keys=[expected[mode,p,q]for p,q in product((2,4),(4,6))]
+        require(set(keys)==set("ABC") and all(keys[i]!=keys[i^j]for i,j in product(range(4),(1,2))),
+                "Both offsets required")
+    require(all(expected["B",p,q]!=expected["C",p,q]for p,q in product((2,4),(4,6))),"Role check")
+    return families
+
+
+def cover_packets(double=False):
+    from copy import deepcopy
+    families=double_check()if double else cover_check()
+    db=it.v.material(families)
+    hidden=deepcopy(db)
+    for a,_ in hidden.values():
+        a.update(intent="NOT-SHOWN",gold="BB",preference_evidence="NOT-SHOWN")
+    blind,answer=[],[]
+    for i,(u,(f,j))in enumerate(sorted(db.items())):
+        q=it.card(f,j)
+        for rater in it.RATERS:
+            task=dict(role="blind",code=("double" if double else "cover")+str(i)+rater,rater=rater,ids=[u],phase="v51")
+            text=it.v.render(task,db,{})
+            require(text==it.v.render(task,hidden,{})and u not in text,"Label leak")
+            blind.append((text,task))
+        for o in ORDERS:
+            text=it.fr.next_prompt(q,o)
+            require(text==it.fr.next_prompt(dict(q,gold=next(t for t in q["options"]if t!=q["gold"]),preference_evidence="MISSING"),o)
+                    and u not in text,"Evidence leak")
+            answer.append((text,dict(role="control",id=u,view="full",order=o,phase="v51")))
+    def index(arr):
+        arr.sort(key=lambda x:digest(("doubles-31" if double else "covers-31")+x[0]))
+        return [(p,dict(j,num=i,prompt_sha256=digest(p)))for i,(p,j)in enumerate(arr,1)]
+    require(len({p for p,j in blind+answer})==40,"Repeated prompts")
+    return db,index(blind),index(answer)
+
+
+def counted_packets():
+    """A single true, symmetric sentence inserted on all eight inputs, never just on errors."""
+    from copy import deepcopy
+    db,_,baseline=cover_packets(True)
+    other=deepcopy(db)
+    suffix=" Each of the three listed sets has exactly eight distinct elements."
+    for a,i in other.values():
+        if not a["problem"].endswith(suffix):a["problem"]+=suffix
+    work=[]
+    for text,j in baseline:
+        q=it.card(*other[j["id"]])
+        p=it.fr.next_prompt(q,j["order"])
+        require(p.count(suffix)==1 and p.replace(suffix,"")==text,"Extraneous change")
+        work.append((p,dict(j,prompt_sha256=digest(p))))
+    work.sort(key=lambda x:digest("counted-31"+x[0]))
+    require(len({p for p,j in work+baseline})==32,"Diagnostic overlap")
+    return other,[(p,dict(j,num=i))for i,(p,j)in enumerate(work,1)]
+
+
+def count_comparison(db,answer,baseline,seen):
+    target=path_for("5.6")/"count6.json"
+    other,work=counted_packets()
+    require(signature([j for _,j in work])=="2caa1c88d7ffb851d19ce6cde0e8b22ad8155b43d2856aa2cfbe89813d81e922",
+            "Counted input change")
+    if not target.is_file():
+        print("Count contrast registered")
+        return
+    check=direct_probe(other,work,"s56-count6","2026-12-31T19:11:51+00:00",target,it.SIX,seen)
+    require(set(db)==set(other)==set(baseline)==set(check) and len(answer)==len(work)==16,"Changed population")
+    counts=Counter()
+    for u,(f,i)in sorted(db.items()):
+        parts=["".join(t[u][o]["restored"]if t[u][o]["valid"]else "-"for o in ORDERS)
+               for t in (baseline,check)]
+        print("Count pair",u,f["gold"][i],parts)
+        for a,b in zip(*parts):
+            counts[(a==f["gold"][i],b==f["gold"][i])]+=1
+        for name,answers in zip(("base","count"),parts):
+            counts[name,"stable"]+=int(answers[0]==answers[1]and "-"not in answers)
+            counts[name,"both"]+=int(answers==f["gold"][i]*2)
+            counts[name,"invalid"]+=answers.count("-")
+    print("Count paired hits both, original only, note only, neither",
+          [counts[k]for k in ((True,True),(True,False),(False,True),(False,False))],
+          "both orders / stable / invalid",[[counts[name,c]for c in ("both","stable","invalid")]
+                                           for name in ("base","count")])
+
+
+def cover_probe(double=False):
+    db,blind,answer=cover_packets(double)
+    if double:
+        require(signature(double_data()[3])=="5a634f618a3e60b57ebe4ed2d71fe5ad7290570fd970259ebde300f3de38cf39" and
+                signature([j for _,j in blind])=="88a514b926ae840dfb560fdd1851459629e03c2d7bd7d92eeff6fc7d3cf2d93b" and
+                signature([j for _,j in answer])=="7de5ebfd14e70eb70a5e294f82506e1341fd1566e1f06e0962d29cf95caff878",
+                "Changed double cover")
+    else:
+        require(signature(cover_data()[2])=="f4956a2ccad597e3b802c7be1e92bc98ad5663d52c29757721b4df937df7c57c" and
+                signature([j for _,j in blind])=="5d25c0324cf7d666ba5aab39f2a8fcf0197f46aed7d6ba95b54ae537ca7c9dfe" and
+                signature([j for _,j in answer])=="d9d6f696d36eb19b44bcd880eccb7dd9a329af7761d7cc846c9046714cbd80c5",
+                "Changed paired cover")
+    home=path_for("5.6")
+    label="double" if double else "cover"
+    stamp="2026-12-31T19:06:15+00:00" if double else "2026-12-31T18:53:52+00:00"
+    seen={r["agent"]for name in ("matched.json","table6.json")for r in obj(home/name)["replies"]}
+    if double:
+        seen.update(r["agent"]for name in ("coverblind.json","cover6.json")for r in obj(home/name)["replies"])
+    if not (home/(label+"blind.json")).is_file():
+        print("Cover design only")
+        return
+    direct_probe(db,blind,"s56-"+label+"blind",stamp,home/(label+"blind.json"),it.v.REVIEWER,seen)
+    if not (home/(label+"6.json")).is_file():return
+    scores=direct_probe(db,answer,"s56-"+label+"6",stamp,home/(label+"6.json"),it.SIX,seen)
+    outputs={}
+    expected={}
+    for u,(f,i)in sorted(db.items()):
+        b=int(f["history"][0][-2])
+        z=f["intent"],i,b
+        outputs[z]="".join(scores[u][o]["restored"]if scores[u][o]["valid"]else "-" for o in ORDERS)
+        expected[z]=f["gold"][i]
+    require(len(outputs)==8,"Two by two by role")
+    for axis in "CB":
+        keys=sorted(k for k in outputs if k[0]==axis)
+        counts=Counter(outputs[k].count(expected[k])for k in keys)
+        print(label,"comparison",axis,"correct",[expected[k]for k in keys],"answers",[outputs[k]for k in keys],
+              "two/one/neither",[counts[t]for t in (2,1,0)])
+    for n,tag in enumerate(("goal","first parameter","second parameter")):
+        counts=Counter()
+        for k in outputs:
+            for j in outputs:
+                if not (k<j and k[n]!=j[n] and all(k[h]==j[h]for h in range(3)if h!=n)):continue
+                require(expected[k]!=expected[j],"Identical targets")
+                for a,b in zip(outputs[k],outputs[j]):
+                    counts["invalid"if "-"in (a,b)else "both"if (a,b)==(expected[k],expected[j])else
+                           "reversed"if (b,a)==(expected[k],expected[j])else "same"if a==b else "other"]+=1
+        require(sum(counts.values())==8,"Missing edge")
+        print(label,"change",tag,dict(counts))
+    if double:count_comparison(db,answer,scores,seen)
 
 
 def route_probe():
@@ -4628,7 +5025,14 @@ def main():
     parser.add_argument("--private-ledger",type=Path,help="Recompute public categorical notes from a full local ledger")
     parser.add_argument("--estimate-probe",action="store_true",help="Run the development estimate and symmetry checks")
     parser.add_argument("--route-probe",action="store_true",help="Verify the separate contingent proof table")
+    parser.add_argument("--cover-probe",action="store_true",help="Compare construction and proof on the same sets")
     a=parser.parse_args()
+    if a.cover_probe:
+        require(not any(v for k,v in vars(a).items()if k not in ("version","cover_probe")),
+                "Use the paired cover probe on its own")
+        cover_probe()
+        translate_families()
+        return cover_probe(True)
     if a.route_probe:
         require(not any(v for k,v in vars(a).items()if k not in ("version","route_probe")),
                 "Use separate route probe on its own")

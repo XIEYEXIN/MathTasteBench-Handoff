@@ -1387,12 +1387,115 @@ def inner_replay(log,votes,answers,seen,*,verbose=False,complete=False,bootstrap
             print("Inner blind counts",dict(Counter(counts.values())),"risk",
                   dict(Counter(v.get("risk")for arr in votes2.values()for v in arr)))
             print("Inner blind concerns",[u for u,n in counts.items()if n<2])
+            inspect_inner_objections(db)
         if all(len(scores.get(u,{}))==2 for u in db):
             views=("full","short","neutral","trim")
             ready=all(len(answers.get((u,v),{}))==2 for u in db for v in views)
             require(ready or not complete,"Original controls pending")
             if ready and verbose:
                 inner_summary(db,answers,scores,bootstrap)
+
+
+def inspect_inner_objections(db):
+    """Independently replay the five non-matching choices on the 12 development contrasts."""
+    from itertools import combinations
+    from functools import lru_cache
+    from fractions import Fraction as Q
+    def case(name,i):
+        return it.card(*db["next-"+name+"-"+str(i)])
+    # Neighbouring holes in the middle layer must be at least two lattice steps apart.
+    q=case("socketlayers",0)
+    def cell(c):
+        return divmod(ord(c)-65,5)
+    def dist(x,y):
+        return sum((v-w)**2 for v,w in zip(cell(x),cell(y)))
+    require("ADLNUY" in q["prefix"] and "ACEKNU" in q["prefix"],"Layer version")
+    for guess,x,y in (("BOPRVX","R","X"),("BHJPRT","B","H")):
+        require(x in guess and y in guess and 16*dist(x,y)<64,"Claimed packing")
+    free=[chr(i)for i in range(65,90) if all(16*dist(chr(i),w)+49>=64 for w in "ADLNUYACEKNU")]
+    placements=[set(p)for p in combinations(free,6)if all(dist(u,v)>=4 for u,v in combinations(p,2))]
+    packs={k:sum(set(v[-3:-1])<=p for p in placements)for k,v in q["options"].items()}
+    require([k for k,n in packs.items()if n>0]==[q["gold"]],"Socket packing")
+    print("Layer pair extensions",packs)
+    q=case("rootledger",0)
+    require("center is h=1" in q["prefix"] and q["options"][q["gold"]].endswith("(xᵢ+2)²."),"Root setting")
+    # Same degree forces D1=-D2-2D3. For the reported option, 7D2+9D3=0.
+    # D2=9k, D3=-7k, D1=5k, so the retained residue changes by -12k modulo 8.
+    require(all((k*12)%8 or abs(k)*14>25 for k in range(-25,26)if k),"Root degree")
+    q=case("waveorders",0)
+    require("W(ω^(2h) z⁴) W(η^(3h) z³)"in q["prefix"],"Phase edit")
+    # The repeated exponent in each family must be mapped to itself by reciprocal reflection.
+    allowed=[j for j in (5,1,7) if (-j-2)%3==2 and (-2*j-3)%8==3]
+    require(allowed==[5]and "ξ^(5m)"in q["options"][q["gold"]],"Phase")
+    q=case("claimwindows",0)
+    require("days 4 and 6 are 3 and 1"in q["prefix"] and "days 3 and 5 are 3 and 1"in q["prefix"],
+            "Probability settings")
+    weights=(1,1,3,3,1,1,2)
+    def best(words):
+        # Enumerate all leaves of a fixed prefix tree. At each success take only the best
+        # continuation available before future trials are observed. An unclaimed success resets 'last'.
+        def visit(day,available,last):
+            if day==8:return int(last)
+            w=weights[day-1]
+            failure=visit(day+1,available,last)
+            choices=[visit(day+1,available,False)]
+            for k,t in enumerate(available):
+                if str(day)in t:
+                    choices.append(visit(day+1,available[:k]+available[k+1:],True))
+            return (8-w)*failure+w*max(choices)
+        return Q(visit(1,words,False),8**7)
+    odds={k:best(tuple(v.removeprefix("Reserve ").removesuffix(".").split(" and ")))
+          for k,v in q["options"].items()}
+    require([k for k,p in odds.items()if p>=Q(13,20)]==[q["gold"]],"Claim threshold")
+    print("Online win probabilities",odds)
+    # Distances on the graph of bracket interval sets, adjacent iff six of seven blocks agree.
+    q=case("thirdrotation",1)
+    start,fixed,north,south=(frozenset(x.split())for x in ("15 16 17 24 25 34 89","13 23 49 58 59 67 68",
+                  "28 29 37 38 47 57 67","12 13 45 48 49 68 78"))
+    require(all(" ".join(sorted(s)) in q["prefix"]for s in (start,fixed,south,north)),"Rotation setting")
+    @lru_cache(None)
+    def brackets(i,j):
+        if i==j:return [frozenset()]
+        return [a|b|{str(i)+str(j)} for k in range(i,j)for a in brackets(i,k)for b in brackets(k+1,j)]
+    forms=[s-{"19"}for s in brackets(1,9)]
+    graph=defaultdict(set)
+    pairs=defaultdict(list)
+    for s in forms:
+        for b in s:pairs[s-{b}].append(s)
+    for r,t in pairs.values():
+        graph[r].add(t)
+        graph[t].add(r)
+    require(len(graph)==1430 and all(len(s)==7 for s in graph.values()),"Associativity graph")
+    def trees(root):
+        chain={root:None}
+        dist={root:0}
+        todo=[root]
+        for s in todo:
+            for t in sorted(graph[s]-chain.keys(),key=sorted):
+                dist[t]=dist[s]+1
+                chain[t]=s
+                todo.append(t)
+        return dist,chain
+    fixed_dist,fixed_path=trees(fixed)
+    alt,second=trees(south)
+    north_dist,_=trees(north)
+    steps={}
+    def path(s,end):
+        while end[s]is not None:
+            yield next(iter(s-end[s]))
+            s=end[s]
+    for x,v in q["options"].items():
+        first=v[-3:-1]
+        one,=[s for s in graph[start]if first not in s]
+        require(alt[one]==fixed_dist[one]==north_dist[one]==8 and
+                all(any(d[t]==fixed_dist[t]==7 for t in graph[one])for d in (alt,north_dist)),
+                "Local step distances")
+        routes=[(tuple([first,next(iter(one-two)),next(iter(two-three))]),
+                 tuple(path(three,fixed_path)),tuple(path(three,second))) for two in graph[one]
+                for three in graph[two] if max(alt[three],fixed_dist[three])<=6]
+        if routes:steps[x]=min(routes)
+    require(list(steps)==[q["gold"]],"Common rotation prefix")
+    print("Common prefix, extensions to Fixed and South by removed blocks",steps)
 
 
 def inner_summary(db,answers,scores,bootstrap):
@@ -1409,8 +1512,8 @@ def inner_summary(db,answers,scores,bootstrap):
             given=scores[uid] if view=="inner" else answers[uid,view]
             for order in ORDERS:
                 x,y=original[order],given[order]
-                require((y["restored"]==q["gold"])==y["correct"] if view=="inner" else True,
-                        "Edited key")
+                if view=="inner":
+                    require((y["restored"]==q["gold"])==y["correct"],"Edited key")
                 s[view,"invalid"]+=not y["valid"]
                 s[view,"right"]+=y["correct"]
                 s[view,"change"]+=changed(x,y)
@@ -1533,7 +1636,7 @@ def annotations(log,verified,strict=False):
 
 MODELS=(it.MODEL,it.SIX)
 REPLIES={it.MODEL:"responses.jsonl",it.SIX:"luna6.jsonl"}
-LOCKS={'5.2':'f939f03227ffbef57563d98c28507f5e1c6e3ccecb224a3f2422e073ebab9f70','5.3':'5efa5a5aba0a8f37ea8d0ca90c051b345da624756f871b4b6becb069ccf2984b'}
+LOCKS={'5.2':'f939f03227ffbef57563d98c28507f5e1c6e3ccecb224a3f2422e073ebab9f70','5.3':'5efa5a5aba0a8f37ea8d0ca90c051b345da624756f871b4b6becb069ccf2984b','5.4':'44cfab83d136ccc8fe70b97629b268200c44f3a3bddfa01d69988cb1470624dd'}
 
 
 def records_for(edition,model):

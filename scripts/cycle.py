@@ -4346,6 +4346,74 @@ def route_packets():
     return db,[(src,dict(job,num=i,prompt_sha256=digest(src)))for i,(src,job)in enumerate(work,1)]
 
 
+def route_comparison_inputs():
+    """Remove only the opening. The common input is diagnostic and has no answer key."""
+    families=route_families()
+    db=it.v.material(families)
+    arr=[]
+    for u,(a,i)in sorted(db.items()):
+        q=it.card(a,i)
+        for o in ORDERS:
+            full=it.fr.next_prompt(q,o)
+            assert full==it.fr.next_prompt(dict(q,gold=next(t for t in q["options"]if t!=q["gold"]),preference_evidence="MASKED"),o)
+            arr.append((full,dict(role="control",id=u,view="full",order=o,phase="v51")))
+            if i==0:
+                left,right=[it.fr.next_prompt(it.card(a,j),o).replace(a["opening"][j]+"\n\n","",1)
+                            for j in (0,1)]
+                require(left==right and all(t not in left for t in a["opening"]),"Opening leaks")
+                require(left==it.fr.next_prompt(dict(q,prefix="\n\n".join([*a["history"],a["task"]])),o),
+                        "Opening affects another section")
+                arr.append((left,dict(role="control",id=u,view="stem",order=o,phase="v51")))
+    arr.sort(key=lambda t:digest("common-source-31"+t[0]))
+    require(len({p for p,_ in arr})==24,"Non-unique diagnostic")
+    return db,[(p,dict(j,num=i,prompt_sha256=digest(p)))for i,(p,j)in enumerate(arr,1)]
+
+
+def route_comparison():
+    db,work=route_comparison_inputs()
+    prompts=signature([j for p,j in work])
+    require(prompts=="2866c443c25b7e56ab180de0d6593fdb06d34d6c000664d31eaccf2f10895536",
+            "Changed comparison manifest")
+    path=path_for("5.6")/"table6.json"
+    if not path.exists():return
+    log=obj(path)
+    require(set(log)=={"batch","created","prompts","replies","failures","digest"} and
+            log["batch"]=="s56-table6" and log["created"]=="2026-12-31T18:34:29+00:00"
+            and log["prompts"]==prompts and log["digest"]==signature({k:v for k,v in log.items()if k!="digest"}),
+            "Different table comparison")
+    jobs={t["num"]:t for _,t in work}
+    primary=obj(path.parent/"matched.json")
+    seen={r["agent"]for r in primary["replies"]}
+    accepted=set()
+    usage=Counter()
+    labels={}
+    n=Counter()
+    for fail,group in ((True,"failures"),(False,"replies")):
+        for r in log[group]:
+            j=jobs[r["num"]]
+            it.check_response(r,log["batch"],j,log["created"],it.SIX,seen,fail,()if fail else ("verdict",))
+            if fail:continue
+            require(j["num"]not in accepted,"Repeated answer")
+            accepted.add(j["num"])
+            usage.update(r["usage"])
+            s=it.decode_verdict(j,db,r["verdict"])
+            a,i=db[j["id"]]
+            entry=i if j["view"]=="full"else "common"
+            require((s["correct"]is None)==(entry=="common"),"Unscored condition")
+            labels[a["intent"],entry,j["order"]]=s["restored"] if s["valid"]else "-"
+            n["invalid"]+=not s["valid"]
+    require(len(labels)==len(accepted)==24,"Missing condition or order")
+    for f in route_families():
+        k=f["intent"]
+        left,right,common=["".join(labels[k,i,o]for o in ORDERS)for i in (0,1,"common")]
+        gold=f["gold"]
+        hits=[sum(y==x for y in v)for x,v in zip(gold,(left,right))]
+        n.update(items=2,individual=sum(hits),both=hits.count(2),all_four=int(sum(hits)==4),
+                 stable_without=int(common[0]==common[1] and "-"not in common))
+        print("Table comparison",k,gold,"left",left,"right",right,"no opening",common)
+    print("Table test only",dict(n),"failures",len(log["failures"]),"usage",dict(usage))
+
+
 def route_blind():
     """No public answer text. Bind the 24 distinct direct judgements to the exact input set."""
     db,work=route_packets()
@@ -4417,6 +4485,7 @@ def route_probe():
                 assert a==winner
     print("Verified route branch coverage under all action and signal orders")
     route_blind()
+    route_comparison()
 
 
 def estimate_probe():

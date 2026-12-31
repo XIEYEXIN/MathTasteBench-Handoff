@@ -1181,6 +1181,209 @@ def chain_reply_profile(index):
             print("ChainSearch denied soluble",u," / ".join(denied[u]))
 
 
+def subsequent_sources(manifest,data):
+    """Screen all enrolled later drafts, even those discarded. Never change the frozen comparison."""
+    import re
+    import unicodedata
+    import numpy as np
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+    def literal(text):
+        s=unicodedata.normalize("NFKC",text).lower().replace("−","-")
+        s=re.sub(r"\\(?:begin|end)\{[^}]*\}|\\(?:left|right|qquad|quad|text(?:bf)?|displaystyle|mathbf|mathrm|rm|bigg|big|,|;|!)","",s)
+        s=re.sub(r"\\(?:dfrac|tfrac)",r"\\frac",s)
+        for a,b in zip(("\\cdot","\\times","×","·","√","π","≥","≤","∑"),("*","*","*","*","sqrt","pi","ge","le","sum")):
+            s=s.replace(a,b)
+        return re.sub(r"[^a-z0-9+<>=*/^!\-]","",s)
+
+    def formula(text):
+        s=re.sub(r"\\(?:dfrac|tfrac|frac)","/",text)
+        s=re.sub(r"\\(?:left|right|cdot|mathrm|begin|end|exp|operatorname|text|quad|sum|limits|frac)\b","",s)
+        s=unicodedata.normalize("NFKC",s).replace("−","-")
+        return "".join(re.findall(r"(?<![a-zA-Z])[a-zA-Z](?![a-zA-Z])|\d+|[=+<>^*/\-]",s)).lower()
+
+    def statement(u,r):
+        k=name(u)
+        if k=="mini":return r
+        if k=="lmb":return r["mcq"]["question"]
+        if k=="graph":return x.graph_prompt(r)
+        if k=="chain":return x.chain_prompt(r)
+        return r[{"ob":"question","ocw":"question","imo":"Problem","tqa":"Question"}.get(k,"problem")]
+
+    inside={}
+    indexed={}
+    publications=set()
+    for number in range(1,7):
+        log=obj(ROOT.parent/f"v5_{number}"/"iteration.json")
+        for c in log["cohorts"]:
+            for a in c["families"]:
+                key=f'{number}:{c["name"]}:{a["name"]}'
+                require(key not in indexed,"Repeated draft name")
+                indexed[key]=a["source"]
+                if a["source"]=="arxiv":
+                    publications.add("arxiv:"+a["problem_id"].split("/")[-1].split("v")[0])
+                for field in ("origin_text","problem"):
+                    inside[key+":"+field]=a[field]
+    jobs=manifest["jobs"]
+    outside={u:statement(u,data[u]) for u in sorted(jobs)}
+    print("Later crosscheck",len(indexed),dict(Counter(indexed.values())),len(outside),
+          "compared",sum(bool(j["compare"])for j in jobs.values()))
+    print("Direct paper matches",sorted(u for u,j in jobs.items() if j["cluster"] in publications))
+    require(signature(inside)=="b757fb92b2cf19337b16e297cc26537f795286495431a2b944dd59df33589f42" and
+            signature(outside)=="d88c3096480a88a51a1939681c6e25ad8dd0130f6c19bb8686af170d06a95fd5",
+            "Reassess new or altered statements before using this comparison")
+    print("Input fingerprints",signature(inside),signature(outside))
+    n=len(inside)
+    akeys=list(inside)
+    bkeys=list(outside)
+    texts=list(inside.values())+list(outside.values())
+    for method,limit,f in (("literal",.47,literal),("family",.59,lambda t:re.sub(r"\d+","#",literal(t))),
+                           ("formula",.67,formula)):
+        t=[f(s) for s in texts]
+        if method=="formula":
+            t=[s if len(s)>=10 else "" for s in t]
+        mat=TfidfVectorizer(analyzer="char",ngram_range=(3,5),sublinear_tf=True,dtype=np.float32).fit_transform(t)
+        # Compare all against all. Include excluded IDs in the inspection, not in the score.
+        transpose=mat[n:].T.tocsr()
+        hits=[]
+        highest={}
+        for start in range(0,n,64):
+            batch=(mat[start:min(n,start+64)]@transpose).toarray()
+            for i,j in zip(*np.where(batch>=limit)):
+                uid=bkeys[j]
+                hits.append((akeys[start+i],uid,round(float(batch[i,j]),5),jobs[uid]["compare"]))
+            for i,row in enumerate(batch):
+                key=akeys[start+i]
+                part=key.split(":")[-1]
+                j=int(row.argmax())
+                highest[part]=max(highest.get(part,(0,"","")),(round(float(row[j]),5),key,bkeys[j]))
+        print("Crosscheck",method,"limit",limit,"maxima",highest,"hits",len(hits),hits)
+        del mat,transpose
+
+
+def single_vertex_tasks(root,manifest):
+    """Paired change of the requested output. Select before reading any one-vertex answers."""
+    probes=[]
+    for i,g,h in x.graph_data(root,"hard"):
+        uid=f"graph:hard:{i}"
+        job=manifest["jobs"][uid]
+        if not job["compare"]:continue
+        def local(net):
+            return {v:(len(a),tuple(sorted(len(net[u])for u in a)))for v,a in net.items()}
+        left,right=local(g),local(h)
+        require(Counter(left.values())==Counter(right.values()),"Graph fingerprints")
+        if len(set(left.values()))!=len(left):continue
+        inverse={f:v for v,f in right.items()}
+        mapping={v:inverse[f]for v,f in left.items()}
+        require(x.isomorphism((g,h),mapping),"Not a full edge-preserving bijection")
+        deg=Counter(map(len,g.values()))
+        pick=min(g,key=lambda v:(-deg[len(g[v])],digest("single-vertex/"+uid+"/"+str(v))))
+        require(deg[len(g[pick])]>1,"Degree alone wins")
+        current=x.question(root,uid,(g,h),{})
+        require(digest(current)==job["prompt_sha256"],"Not the original graph input")
+        prompt,sep,tail=current.rpartition("Provide only a complete node matching list")
+        require(sep and "Include isolated vertices."in tail,"Unexpected instruction")
+        prompt+=("Provide only the matching pair for Graph 1: Node #"+str(pick)+
+                 ', in the form "Graph 1: Node #'+str(pick)+' -> Graph 2: Node #k", replacing k by its node number.')
+        probes.append((prompt,dict(id=uid,phase="external",role="answer",vertex=pick,
+                                    same_degree=deg[len(g[pick])],gold=mapping[pick])))
+    probes.sort(key=lambda p:digest("fixed-short-output/"+p[1]["id"]))
+    require(len({p for p,j in probes})==31,"Changed hard-graph diagnostic")
+    return [(p,dict(j,num=i,prompt_sha256=digest(p)))for i,(p,j)in enumerate(probes,1)]
+
+
+def extract_vertex(raw):
+    """Use the same explicit correspondence notation as graph_score, with exactly one pair."""
+    import re
+    pairs=re.findall(r"(?:Graph\s*1\s*:\s*)?Node\s*#?(\d+)\s*(?:->|→|↔)\s*"
+                     r"(?:Graph\s*2\s*:\s*)?(?:Node\s*)?#?(\d+)",raw.replace("**",""),re.I)
+    return list(map(int,pairs[0]))if len(pairs)==1 else None
+
+
+def single_vertex_report(root=None):
+    """Exploratory output-scope change, kept outside the aligned and raw main panels."""
+    base=obj(FILE)
+    require(digest(FILE)==FIXED,"Graph protocol changed")
+    path=ROOT/"graph_single.json"
+    if not path.exists():
+        require(root,"Supply original graph cache to rebuild this design")
+        data=single_vertex_tasks(root,base)
+        truth={j["id"]:j.pop("gold")for p,j in data}
+        print("Graph task and target hashes",signature([j for p,j in data]),signature(truth))
+        return
+    block=obj(path)
+    required={"jobs","truth","batch","created","replies","failures","digest"}
+    require(set(block)==required and block["batch"]=="s51y-single31"and
+            block["created"]=="2026-12-31T18:37:31+00:00" and
+            block["digest"]==signature({k:v for k,v in block.items()if k!="digest"}),"Single vertex archive")
+    jobs=block["jobs"]
+    truth=block["truth"]
+    require(signature(jobs)=="a55ecd9afbcc18bb8ccabb193892d5dc5ae9d9257368a3f5535bb1f72feaa2f8" and
+            signature(truth)=="468ac7158c0874ba99e961de6f3a876f629664ae181f70e62707201a23ebc8a2",
+            "Different vertex set")
+    if root:
+        work=single_vertex_tasks(root,base)
+        expected={j["id"]:j.pop("gold")for p,j in work}
+        require(expected==truth and [j for p,j in work]==jobs,"Wrong vertex or graph")
+    old=archive_rows(dict(base,model=it.SIX))
+    reference={r["job"]["id"]:r for r in old if r["kind"]=="answer"and r["job"]["id"]in truth}
+    seen={r["reply"]["agent"]for r in old if "reply"in r}
+    require(len(reference)==len(jobs)==31 and all("score"in r for r in reference.values()),"Full map missing")
+    arrived=set()
+    counts=Counter()
+    usage=Counter()
+    reasons=defaultdict(Counter)
+    for fail,key in ((True,"failures"),(False,"replies")):
+        for row in block[key]:
+            n=row["num"]
+            j=jobs[n-1]
+            it.check_response(row,block["batch"],j,block["created"],it.SIX,seen,fail,()if fail else ("pair",))
+            if fail:continue
+            require(n not in arrived,"Repeat")
+            arrived.add(n)
+            usage.update(row["usage"])
+            pair=row["pair"]
+            require(pair is None or type(pair)is list and len(pair)==2 and
+                    all(type(t)is int and 0<=t<100000 for t in pair),"Non-numeric correspondence")
+            k=j["id"]
+            r=reference[k]
+            hit=r["score"]["correct"]
+            declined,denied=graph_flags(r)
+            full=("solved" if hit else "declined" if declined else "denied" if denied
+                  else "invalid map" if r["score"]["parsed"] else "unparsed")
+            state=("invalid" if pair is None or row["invalid"] else
+                   "wrong source" if pair[0]!=j["vertex"]else "correct" if pair[1]==truth[k]else "wrong target")
+            counts[int(hit),int(state=="correct")]+=1
+            reasons[full][state]+=1
+    require(len(arrived)==31,"Partial single vertex results")
+    print("Single vertex diagnostic. Both, full only, single only, neither",
+          [counts[k]for k in ((1,1),(1,0),(0,1),(0,0))])
+    print("Same-degree counts",dict(sorted(Counter(j["same_degree"]for j in jobs).items())))
+    print("Whole-map outcomes by single vertex result",{k:dict(v)for k,v in sorted(reasons.items())})
+    print("Uniform expected hits within degree ties",round(sum(1/j["same_degree"]for j in jobs),3))
+    if root:
+        # The score archive needs no graphs. This extra diagnostic requires the public graph cache.
+        graphs={f"graph:hard:{i}":(g,h)for i,g,h in x.graph_data(root,"hard")}
+        wrong=Counter()
+        for row in block["replies"]:
+            j=jobs[row["num"]-1]
+            k=j["id"]
+            pair=row["pair"]
+            if not pair or row["invalid"] or pair[0]!=j["vertex"] or pair[1]==truth[k]:
+                continue
+            g,h=graphs[k]
+            i,t=pair
+            if t not in h:
+                wrong["missing vertex"]+=1
+            elif len(g[i])!=len(h[t]):
+                wrong["wrong degree"]+=1
+            else:
+                require(sorted(len(g[v])for v in g[i])!=sorted(len(h[v])for v in h[t]),"Target not unique")
+                wrong["wrong neighbour degrees"]+=1
+        print("Wrong single targets by invariant",dict(wrong))
+    print("Separate diagnostic only",len(block["failures"]),"failures",dict(usage))
+
+
 def graph_transfer(manifest,root,indices):
     """Check the pre-existing difficulty levels including unfinished rows as worst/best bounds."""
     from statistics import median
@@ -2226,6 +2429,8 @@ def main():
     ap.add_argument("--advanced-cache",nargs=2,type=Path,metavar=("PROVER","VERIFIER"),help="Analyze AdvancedMathBench labels and paired proof groups only")
     ap.add_argument("--zebra-cache",nargs=2,type=Path,metavar=("GRID","MC"),help="Offline ZebraLogic calibration using two local Parquet files")
     ap.add_argument("--geometry-cache",type=Path,help="Audit the local non-model DDAR pilot only")
+    ap.add_argument("--later-sources",action="store_true",help="Screen 5.1 through 5.6 source and draft statements offline")
+    ap.add_argument("--single-vertex",action="store_true",help="Analyze only the single-vertex GraphPattern follow-up")
     ap.add_argument("--paper-cache",type=Path,help="Check the option-text rule on the eight pinned monthly files only")
     for field in ("root","math-python","library","perturb-library","lean","mathlib"):
         ap.add_argument("--"+field,type=Path)
@@ -2238,6 +2443,15 @@ def main():
     ap.add_argument("--construct-layout",action="store_true",help="Check unparsed arrays and explicit repetition counts offline")
     ap.add_argument("--require",nargs="+",default=[])
     args=ap.parse_args()
+    if args.later_sources:
+        require(args.root and not any(v for k,v in vars(args).items()if k not in ("later_sources","root")),
+                "Use --later-sources --root separately")
+        manifest,_,data=load_study(args.root)
+        return subsequent_sources(manifest,data)
+    if args.single_vertex:
+        require(not any(v for k,v in vars(args).items()if k not in ("single_vertex","root")),
+                "Keep single-vertex results separate")
+        return single_vertex_report(args.root)
     if args.advanced_cache:
         require(not any(v for k,v in vars(args).items()if k!="advanced_cache"),"Metadata only")
         return advanced_screen(*args.advanced_cache)

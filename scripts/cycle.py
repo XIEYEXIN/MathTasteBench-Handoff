@@ -151,6 +151,136 @@ def composition(oldrows,newrows,previous,current,latest,bootstrap=False):
               round(vals[249],3),round(vals[9749],3))
 
 
+def drift_study(prior,items,before,after,bootstrap=False):
+    """Describe a fully observed turnover. No hypothetical model predictions."""
+    old={r["id"]:r for r in prior}
+    new={r["id"]:r for r in items}
+    keep=[r for u,r in old.items() if u in new]
+    lost=[r for u,r in old.items() if u not in new]
+    fresh=[r for u,r in new.items() if u not in old]
+    require(len(old)==len(new)==600 and 0<len(lost)==len(fresh)<600,"Wrong delta")
+    require(all(before[t["id"]]==after[t["id"]]for t in keep),"Retained score moved")
+    scores={**before,**after}
+    group=(fresh,keep,lost)
+    def hit(r):
+        return int(it.fr.both(scores[r["id"]]))
+    def summary(rows):
+        c=it.pair_counts(rows,scores)
+        n=len(rows)
+        invalid_blank=sum(all(not t["correct"]for t in scores[r["id"]].values())
+                          and any(not t["valid"]for t in scores[r["id"]].values())for r in rows)
+        two_wrong=c["neither"]-c["same_wrong"]-invalid_blank
+        require(c["n"]==n and two_wrong>=0 and 2*c["both"]+c["one"]==c["original"]+c["rotated"]
+                and c["both"]==sum(map(hit,rows)),"Partial score")
+        return [n,c["both"],c["one"],c["same_wrong"],two_wrong,invalid_blank,
+                c["original"]+c["rotated"],c["invalid"]]
+    print("Drift columns: n, both, one, same wrong, different wrong, zero with invalid, single hits, invalid replies")
+    for name,g in zip(("incoming","retained","departing"),group):
+        print("Drift counts",name,summary(g))
+        for k,v in sorted(it.fr.partition(g,lambda r:r["split"]).items()):
+            print("Drift split",name,k,summary(v))
+        for k,v in sorted(it.fr.partition(g,lambda r:it.fr.bucket(r["chars"])).items()):
+            print("Drift length",name,k,summary(v))
+    left,ref,right=(summary(g)for g in group)
+    net=left[1]-right[1]
+    gain=(left[-2]-right[-2])/2
+    order=(right[2]-left[2])/2
+    require(gain+order==net,"Order decomposition")
+    print("Net change in both, half the single-hit change, minus half the change in one",net,gain,order)
+    def rounded(x):
+        return [round(a,3)for a in x]
+    n=len(fresh)
+    terms=(left[1]-n*ref[1]/len(keep),n*ref[1]/len(keep)-right[1])
+    require(abs(sum(terms)-net)<1e-8,"Reference decomposition")
+    print("Retained reference, hit contributions from incoming and departing",rounded(terms))
+    def strata(g,fields):
+        return it.fr.partition(g,lambda r:tuple(it.fr.bucket(r["chars"])if f=="length"
+                                                else r[f]for f in fields))
+    # Exponential multipliers keep all variants together, including when a mother
+    # occurs in several cells. Cell shares are fixed at incoming frequencies.
+    def align(fields,subsets,labels):
+        dist=[strata(g,fields)for g in subsets]
+        support=sorted(set.intersection(*(set(m) for m in dist)))
+        groups=[[m[z]for z in support]for m in dist]
+        cover=[sum(map(len,w))for w in groups]
+        if not support:
+            print("Aligned empty",fields,labels)
+            return
+        share=[len(g)/cover[0]for g in groups[0]]
+        rates=[sum(w*sum(map(hit,g))/len(g)for w,g in zip(share,parts))for parts in groups]
+        diff=rates[0]-rates[-1]
+        print("Aligned",fields,labels,"cells",len(support),"n",cover,
+              "full",[len(g)for g in subsets],"rates pp",rounded(100*z for z in rates),
+              "gap pp",round(100*diff,3))
+        if not bootstrap:
+            return
+        import numpy as np
+        seed=np.random.default_rng(20261231)
+        clusters={}
+        layout=[]
+        for blocks in groups:
+            idx=[clusters.setdefault(it.fr.cluster(r),len(clusters)) for b in blocks for r in b]
+            passed=[hit(r)for b in blocks for r in b]
+            at=np.cumsum([0]+[len(b)for b in blocks[:-1]])
+            layout.append((np.asarray(idx),np.asarray(passed),at))
+        def means(g):
+            idx,success,at=g
+            ww=weights[:,idx]
+            denom=np.add.reduceat(ww,at,axis=1)
+            numer=np.add.reduceat(ww*success,at,axis=1)
+            return ((numer/denom)*share).sum(axis=1)
+        def columns(a):
+            return [a[0]-a[-1]]+([a[0]-a[1],a[1]-a[2]]if len(a)==3 else [])
+        values=[]
+        for _ in range(50):
+            weights=seed.exponential(size=(200,len(clusters)))
+            values.append(np.column_stack(columns([means(g)for g in layout])))
+        draws=np.concatenate(values)
+        quant=np.quantile(100*draws,(.025,.975),axis=0)
+        print("Aligned intervals pp",fields,labels,"clusters",len(clusters),"overall then successive gaps",
+              quant.T.round(3).tolist())
+    for f in ((),("primary","source","width"),("primary","source","width","split"),
+              ("primary","source","width","length")):
+        align(f,group,"in/kept/out")
+    for field in ("heldout","development"):
+        align(("primary","source","width"),
+              [[r for r in g if r["split"]==field]for g in (fresh,lost)],field+" in/out")
+    for label,fn in (("axis",lambda r:r["primary"]),("source",lambda r:r["source"]),
+                     ("paired",lambda r:"factor" if r["single_factor"] else "paired" if r["paired_with"] else "solo")):
+        vals=[it.fr.partition(g,fn)for g in group]
+        for k in sorted(set.union(*(set(x) for x in vals))):
+            print("Drift cells",label,k,[summary(m[k])[:3]for m in vals])
+
+
+def selection_study(edition,pool,bounds,chosen,prior,current):
+    """A second optimization changes weights only. All tie breaks stay fixed."""
+    alt="5.3" if int(edition.split(".")[1])>=4 else "5.4"
+    for changed in (("long",),("screened_easy",),("long","screened_easy")):
+        counter=solve(edition,pool,bounds,weights_from=(alt,changed))
+        removed=sorted(chosen-counter)
+        added=sorted(counter-chosen)
+        print("Weight sensitivity, alternate rule",alt,changed,"exchanges",len(added))
+        require(len(removed)==len(added),"Unequal optimizer sizes")
+        def exposure(ids):
+            rows=[pool[u]for u in ids]
+            return (len(rows),sum(bool(r["prior_number"])for r in rows),
+                    sum(r["chars"]>=5000 for r in rows),sum(r["chars"]>=10000 for r in rows),
+                    sum(r["split"]=="heldout"for r in rows),
+                    sum(r["screen"]==2*r["key"]for r in rows))
+        print("Weight exposure: all, inherited, long, very long, held out, both screened right")
+        print("Actual only",exposure(removed),"alternate only",exposure(added))
+        for model in MODELS:
+            scores={**inherited(prior[model]),**inherited(current[model])}
+            def interval(ids):
+                known=[pool[u]for u in ids if set(scores.get(u,{}))==set(ORDERS)]
+                right=it.pair_counts(known,scores)["both"]
+                return len(known),right,right+len(ids)-len(known)
+            a,b=interval(removed),interval(added)
+            require(a[0]==len(removed),"Actual outcomes incomplete")
+            print("Alternative support",model,changed,"known, low, high",a,b,
+                  "bounds on alternative minus observed",b[1]-a[1],b[2]-a[1])
+
+
 def base_rows(parent,questions):
     """Carry previous structural evidence. No scores from the locked evaluation appear here."""
     require([r["id"] for r in parent["items"]]==[q["id"] for q in questions],"Parent item order")
@@ -327,8 +457,15 @@ def merits(r,edition):
     return {k:int(v) for k,v in common.items() if v}
 
 
-def value(edition,r):
-    return 1000000*sum(merits(r,edition).values())+int(digest(edition+"/"+r["id"])[:8],16)%1000
+def value(edition,r,weights_from=None):
+    weights=merits(r,edition)
+    if weights_from:
+        other,fields=weights_from
+        alternate=merits(r,other)
+        for key in fields:
+            weights[key]=alternate.get(key,0)
+    base=sum(weights.values())
+    return 1000000*base+int(digest(edition+"/"+r["id"])[:8],16)%1000
 
 
 def constraints(rows,bounds):
@@ -390,17 +527,17 @@ def constraints(rows,bounds):
                if r["id"] in fresh},-60000,0
 
 
-def verify_choice(edition,rows,bounds,chosen):
+def verify_choice(edition,rows,bounds,chosen,*,weights_from=None):
     require(len(chosen)==600 and chosen<=rows.keys(),"Wrong coverage")
     bits=[u in chosen for u in rows]
     for i,(eq,lo,hi) in enumerate(constraints(rows,bounds)):
         require(lo<=sum(bits[j]*w for j,w in eq.items())<=hi,"Margin "+str(i))
     by=it.fr.partition([rows[u] for u in chosen],it.fr.cluster)
     require(all(len({r["split"] for r in g})==1 for g in by.values()),"Split group")
-    return sum(value(edition,rows[k]) for k in chosen)
+    return sum(value(edition,rows[k],weights_from) for k in chosen)
 
 
-def solve(edition,rows,bounds):
+def solve(edition,rows,bounds,*,weights_from=None):
     import numpy as np
     from scipy.optimize import milp,Bounds,LinearConstraint
     from scipy.sparse import coo_matrix
@@ -413,12 +550,13 @@ def solve(edition,rows,bounds):
             j.append(k)
             w.append(c)
     matrix=coo_matrix((w,(i,j)),shape=(len(low),len(rows))).tocsc()
-    opt=milp([-value(edition,r) for r in rows.values()],integrality=np.ones(len(rows)),
+    opt=milp([-value(edition,r,weights_from) for r in rows.values()],integrality=np.ones(len(rows)),
              bounds=Bounds(0,1),constraints=LinearConstraint(matrix,low,high),
              options={"mip_rel_gap":0.0})
     require(opt.success,str(opt.message))
     selected={u for u,x in zip(rows,opt.x) if x>0.5}
-    require(abs(verify_choice(edition,rows,bounds,selected)+opt.fun)<.01,"Integer objective")
+    require(abs(verify_choice(edition,rows,bounds,selected,weights_from=weights_from)+opt.fun)<.01,
+            "Integer objective")
     return selected
 
 
@@ -1711,7 +1849,11 @@ def validate_release(log,parent,questions,records,verified,forms,seen,complete,r
             print("Lineage",m)
             composition(parent["items"],lock["items"],inherited(records[m]),
                         counts[m]["answers"],edition,bootstrap)
+            if detail:
+                drift_study(prior,lock["items"],inherited(records[m]),counts[m]["answers"],bootstrap)
     if verbose:
+        if detail and reselect and all(not c["missing"] for c in counts.values()):
+            selection_study(edition,population[0],limits(log),chosen,records,updated)
         report(lock,now,counts,detail,bootstrap)
     return lock,now,updated
 

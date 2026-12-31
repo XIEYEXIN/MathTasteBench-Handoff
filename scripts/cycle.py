@@ -508,6 +508,64 @@ def drift_study(prior,items,before,after,bootstrap=False):
             print("Drift cells",label,k,[summary(m[k])[:3]for m in vals])
 
 
+def screen_frontier(pool,bounds,chosen):
+    """Change no lock. Minimize 3/4 or 4/4 screens at fixed development volume and identical fresh holdouts."""
+    if "screen_mix" not in bounds:
+        return
+    import numpy as np
+    from scipy.optimize import milp,Bounds,LinearConstraint
+    from scipy.sparse import coo_matrix
+    masks=defaultdict(set)
+    counts=Counter()
+    for u,r in pool.items():
+        if r["prior_number"]:
+            masks["old"].add(u)
+        elif r["split"]=="heldout":
+            require(not r["screen"],"Scored holdout")
+            masks["holdout"].add(u)
+        else:
+            p=pool[r["paired_with"]]
+            marks=[(s,k["key"])for k in (r,p) for s in k["screen"]]
+            require(len(marks)==4 and p["split"]==r["split"]=="development","Incomplete screen")
+            invalid=any(s=="-"for s,k in marks)
+            n=sum(s==k for s,k in marks)
+            masks["dev"].add(u)
+            if n>=3 and not invalid:
+                masks["high"].add(u)
+            if u<r["paired_with"]:
+                counts["invalid" if invalid else str(n)]+=1
+    size=len(chosen & masks["dev"])
+    observed=len(chosen & masks["high"])
+    require(size%2==observed%2==0,"Incomplete selected pairs")
+    print("Screen supply in families",sorted(counts.items()),"development families",size//2,
+          "observed >=3",observed//2,"target at most a third",size//6)
+    eqs=list(constraints(pool,bounds))
+    eqs.append(({i:1 for i,u in enumerate(pool) if u in masks["dev"]},size,size))
+    high=np.array([int(u in masks["high"])for u in pool])
+    js,ks,ws,lo,hi=[],[],[],[],[]
+    for j,(eq,a,b) in enumerate(eqs):
+        lo.append(a)
+        hi.append(b)
+        for k,w in eq.items():
+            js.append(j)
+            ks.append(k)
+            ws.append(w)
+    mat=coo_matrix((ws,(js,ks)),shape=(len(lo),len(pool))).tocsc()
+    for fixed in (True,False):
+        same=masks["holdout"] | (masks["old"] if fixed else set())
+        low=np.array([int(u in same and u in chosen)for u in pool])
+        up=np.array([int(u not in same or u in chosen)for u in pool])
+        opt=milp(high,integrality=np.ones(len(pool)),bounds=Bounds(low,up),
+                 constraints=LinearConstraint(mat,lo,hi),options={"mip_rel_gap":0.0})
+        require(opt.success,str(opt.message))
+        x=np.rint(opt.x).astype(int)
+        n=int(high@x)
+        require(np.all(x>=low)and np.all(x<=up)and np.all(mat@x>=lo)and np.all(mat@x<=hi)
+                and n%2==0 and n<=observed and abs(n-opt.fun)<.01,"Shadow feasibility")
+        print("Screen minimum >=3 in families","reuse fixed" if fixed else "reuse free",n//2,
+              "feasible at a third",3*n<=size,"shortfall in low-screen families",max(0,n//2-size//6))
+
+
 def selection_study(edition,pool,bounds,chosen,prior,current):
     """A second optimization changes weights only. All tie breaks stay fixed."""
     alt="5.3" if int(edition.split(".")[1])>=4 else "5.4"
@@ -2605,6 +2663,150 @@ def groups_for(rows,detail):
             yield (name,k),g
 
 
+def hidden_fields(questions):
+    """Fail if a change restricted to key, rationale or record identity changes a single byte."""
+    prompts=set()
+    for q in questions:
+        for order in ORDERS:
+            ref=it.fr.next_prompt(q,order).encode("utf-8")
+            for gold in q["options"]:
+                if gold!=q["gold"]:
+                    require(it.fr.next_prompt(dict(q,gold=gold),order).encode("utf-8")==ref,"Visible key")
+            for alt in (dict(q,preference_evidence=""),dict(q,problem_id="withheld",source_record={})):
+                require(it.fr.next_prompt(alt,order).encode("utf-8")==ref,"Visible evidence or record ID")
+            prompts.add(digest(ref.decode("utf-8")))
+    require(len(prompts)==2*len(questions),"Duplicate rendering")
+    print("Prompt invariance under key, evidence and record changes",len(prompts))
+
+
+def repeated_screen(version,bootstrap=False):
+    """All editions through version, each new development family once. No extrapolation to rejected items."""
+    import random
+    from itertools import product
+    # Keep the exploratory three editions separate from subsequent checks.
+    seen=set()
+    family=set()
+    comparisons=[]
+    for k in range(1,int(version.split(".")[1])+1):
+        v="5."+str(k)
+        folder=path_for(v)
+        ledger=obj(it.TRIAL if k==1 else folder/"iteration.json")
+        lock=obj(folder/"candidate.json")
+        rows={r["id"]:r for r in lock["items"]if (not r["v5"]if k==1 else r["first"]==v)and r["screen"]}
+        jobs=set(product(rows,ORDERS))
+        def indexed(arr):
+            result={}
+            for rec in arr:
+                j=rec["job"]
+                key=(j["id"],j["order"])
+                if key not in jobs:
+                    continue
+                require(key not in result,"Multiple replies")
+                result[key]=rec
+            require(set(result)==jobs,"Incomplete repeat "+v)
+            return result
+        dev=indexed(t for b in ledger["batches"]if b["role"]=="dev"for t in b["records"]if t["job"]["view"]=="full")
+        groups=[dev]+[indexed(it.f.read(records_for(v,m)))for m in MODELS]
+        def choice(rec):
+            r=rec["score"]
+            return r["restored"] if r["valid"] else "-"
+        for job in sorted(jobs):
+            entries=[g[job]for g in groups]
+            rowspec=rows[job[0]]
+            require(rowspec["split"]=="development" and len({r["job"]["prompt_sha256"]for r in entries})==1,
+                    "Repeated development input")
+            for rec,m in zip(entries,(it.MODEL,*MODELS)):
+                reply=rec["reply"]
+                require(reply["model"]==m and reply["effort"]==it.LEVEL and reply["strict"]
+                        and reply["agent"] not in seen and reply["prompt_sha256"]==rec["job"]["prompt_sha256"]
+                        and bool(rec["score"]["correct"])==(choice(rec)==rowspec["key"]),"Different repeat protocol")
+                seen.add(reply["agent"])
+            require(it.before(entries[0]["reply"]["started"],lock["locked_utc"])
+                    and all(it.before(lock["locked_utc"],r["reply"]["started"])for r in entries[1:]),
+                    "Retest order")
+        for uid,r in rows.items():
+            partner=r["paired_with"]
+            require(partner in rows and uid!=partner and rows[partner]["paired_with"]==uid and
+                    r["screen"]=="".join(choice(dev[uid,o])for o in ORDERS),"Screen match")
+            if uid>partner:
+                continue
+            name=(r["source"],r["mother"])
+            require(name not in family and name==(rows[partner]["source"],rows[partner]["mother"]),"Repeated source")
+            family.add(name)
+            keys=list(product((uid,partner),ORDERS))
+            truth=[rows[u]["key"]for u,_ in keys]
+            states=[[choice(t[j])for j in keys]for t in groups]
+            grades=[[x==g for x,g in zip(s,truth)]for s in states]
+            double=[sum((x[0]and x[1],x[2]and x[3]))for x in grades]
+            comparisons.append(dict(v=v,axis=r["primary"],n=sum(grades[0]),valid="-"not in states[0],
+                                    states=states,grades=grades,double=double))
+    print("Independent screen repeats","families",len(family),"contexts",len(seen))
+    def summary(group,code):
+        g=[t for t in group if t["valid"]]
+        print("Repeat",code,"families",len(group),"invalid first",len(group)-len(g),
+              "order and double denominators",4*len(g),2*len(g),
+              "orders", [sum(sum(a)for a in x)for x in zip(*(t["grades"]for t in g))],
+              "doubles",[sum(x)for x in zip(*(t["double"]for t in g))])
+    for v,group in sorted(it.fr.partition(comparisons,lambda t:t["v"]).items()):
+        summary(group,v)
+    clean=[t for t in comparisons if t["valid"]]
+    summary(comparisons,"pooled")
+    def period(t):
+        return "5.1-3" if t["v"] in ("5.1","5.2","5.3") else t["v"]
+    strata=it.fr.partition(clean,period)
+    for label,group in sorted(strata.items()):
+        for n in range(5):
+            summary([t for t in group if t["n"]==n],label+" score="+str(n))
+    for i,m in enumerate(MODELS,1):
+        trans=Counter()
+        for t in clean:
+            for k,(x,y) in enumerate(zip(t["states"][0],t["states"][i])):
+                a,b=t["grades"][0][k],t["grades"][i][k]
+                trans["right" if a else "wrong","invalid" if y=="-"else "right" if b else
+                      "same wrong" if x==y else "other wrong"]+=1
+        print("Screen actions",m,dict(trans))
+        def compare(arr):
+            # Ignore differences between editions and ties in the four screening calls.
+            numerator=0;size=0
+            strata=defaultdict(Counter)
+            for t in arr:
+                strata[t["v"]][t["n"],t["double"][i]]+=1
+            for tab in strata.values():
+                for (a,x),na in tab.items():
+                    for (b,y),nb in tab.items():
+                        if a<=b:continue
+                        numerator+=na*nb*((x>y)+.5*(x==y))
+                        size+=na*nb
+            return 100*numerator/size if size else None
+        z=compare(clean)
+        interval=None
+        if bootstrap and z is not None:
+            rng=random.Random(20261231)
+            bins=list(it.fr.partition(clean,lambda t:t["v"]).values())
+            draws=[compare([t for g in bins for t in rng.choices(g,k=len(g))])for _ in range(10000)]
+            if None not in draws:
+                draws.sort()
+                interval=tuple(round(draws[j],3)for j in (249,9749))
+        print("Screen rank",m,"within edition, ties half",None if z is None else round(z,3),interval)
+
+        for label,group in sorted(strata.items()):
+            # Resample the two items together, at fixed numbers of screened families in each bucket.
+            three=[t["double"][i]for t in group if t["n"]==3]
+            for name,b in [("0-2",[t["double"][i]for t in group if t["n"]<=2]),
+                           ("4",[t["double"][i]for t in group if t["n"]==4])]:
+                if not three or not b:
+                    continue
+                def gap(a,b):
+                    return 50*(sum(a)/len(a)-sum(b)/len(b))
+                interval=None
+                if bootstrap and min(len(three),len(b))>=5:
+                    rng=random.Random(20270101)
+                    draws=sorted(gap(rng.choices(three,k=len(three)),rng.choices(b,k=len(b)))
+                                 for _ in range(10000))
+                    interval=tuple(round(draws[j],3)for j in (249,9749))
+                print("Repeat gap",m,label,"3 minus",name,len(three),len(b),round(gap(three,b),3),interval)
+
+
 def screen_check(changes,answers):
     """Describe later outcomes on registered full development pairs. Never reclassify scores."""
     paired={r["id"]:r for r in changes if r["single_factor"] and r["paired_with"]}
@@ -2817,11 +3019,16 @@ def validate_release(log,parent,questions,records,verified,forms,seen,complete,r
                 drift_study(prior,lock["items"],inherited(records[m]),counts[m]["answers"],bootstrap)
                 fixed_mix(prior,lock["items"],inherited(records[m]),counts[m]["answers"],bootstrap)
     if verbose:
+        if detail:
+            hidden_fields(now)
         if detail and all(not c["missing"] for c in counts.values()):
+            repeated_screen(edition,bootstrap)
             joint_turnover(prior,lock["items"],{m:inherited(records[m])for m in MODELS},
                            {m:counts[m]["answers"]for m in MODELS})
             alternative_appeal(edition,log,lock["items"],now,{m:counts[m]["answers"]for m in MODELS},bootstrap)
             masked_ceiling(edition,lock["items"],now,{m:counts[m]["answers"]for m in MODELS})
+        if detail and reselect:
+            screen_frontier(population[0],limits(log),chosen)
         if detail and reselect and all(not c["missing"] for c in counts.values()):
             selection_study(edition,population[0],limits(log),chosen,records,updated)
         report(lock,now,counts,detail,bootstrap)

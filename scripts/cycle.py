@@ -427,6 +427,114 @@ def content_checks(log):
     return masks
 
 
+def decision_evidence(log):
+    """Retrospective probes on four 5.3 sources. No selection or response changes."""
+    from itertools import combinations,permutations,product
+    from math import comb,gcd
+    from fractions import Fraction as F
+    import re
+    db={a["name"]:a for c in log["cohorts"] for a in c["families"]}
+    def report(a,i,probes):
+        # probes maps a visible test to the set of actions that are still possible.
+        key=a["gold"][i]
+        expected={key}
+        require(set.intersection(*map(set,probes.values()))==expected,"Inconsistent diagnostic "+a["name"])
+        def count(arms):
+            out={frozenset(a["options"]):0}
+            for y in arms:
+                for k,v in list(out.items()):
+                    b=k&frozenset(y)
+                    out[b]=min(out.get(b,v+1),v+1)
+            return out[frozenset(expected)]
+        winners=[k for k,y in probes.items() if set(y)==expected]
+        print("Local diagnostic",a["name"],i,len(probes),"unique",len(winners),
+              "minimum",count(probes.values()),"example",winners[:1])
+
+    # R. Express powers directly as rotations on each two-letter orbit.
+    a=db["tracktrace"]
+    opts={k:list(map(int,re.findall(r"\d+",v))) for k,v in a["options"].items()}
+    require(all(len(v)==4 for v in opts.values()),"Malformed speeds")
+    def fixed(shift):
+        d=30//gcd(30,shift)
+        return 0 if 6%d else comb(30//d,6//d)
+    steps=dict(zip("ABCDEFGH",(13,29,17,3,5,1,21,19)))
+    def code(v,r):
+        return (1+(-1)**r)*sum(fixed(r*d)for d in v)
+    for i,opening in enumerate(a["opening"]):
+        pairs=re.findall("([A-H])↔([A-H])",opening)+[("E","F"),("G","H")]
+        require(sorted(x for edge in pairs for x in edge)==sorted(steps),"Swap partition")
+        def actual(r):
+            return 0 if r%2 else 2*sum(fixed(r//2*(steps[x]+steps[y]))for x,y in pairs)
+        report(a,i,{r:{k for k,v in opts.items() if actual(r)==code(v,r)}for r in range(30)})
+        print("Rotation r=2",actual(2),{k:code(v,2)for k,v in opts.items()})
+
+    # R. The extreme intervals are determined by comparing the secant slope with 3.
+    a=db["tracefold"]
+    charts={k:re.search(r"\b[UV]{2}\b",v)[0]for k,v in a["options"].items()}
+    for i,opening in enumerate(a["opening"]):
+        c=F(re.search(r"0\.\d+",opening)[0])+F(12,25)
+        checks={}
+        for j,d in enumerate((F(9,10),F(6,5))):
+            # s = 50c/(sqrt(p)+sqrt(q)). Clear radicals without rounding.
+            p,q=(25*(c+t)**2+F(656,25) for t in (-d,d))
+            excess=(50*c/3)**2-p-q
+            require(excess<=0 or excess**2!=4*p*q,"Tangent endpoint")
+            moving="U" if excess>0 and excess**2>4*p*q else "V"
+            checks[j]={k for k,v in charts.items() if v[j]==moving}
+        report(a,i,checks)
+
+    # P. Exhaust all paths of order seven and test both cuts by direct connectivity.
+    a=db["pathturn"]
+    wants={k:int(re.search(r"beside (\d+)",v)[1])for k,v in a["options"].items()}
+    def admissible(path,j):
+        edges={frozenset(edge)for edge in zip(path,path[1:])}
+        if {1,j} in edges:return True
+        for left in edges:
+            if 1 not in left:continue
+            u,=left-{1}
+            if u<=j:continue
+            for right in edges:
+                if j not in right or left&right:continue
+                v,=right-{j}
+                temp=(edges-{left,right})|{frozenset((1,j)),frozenset((u,v))}
+                if len(temp)!=len(edges):continue
+                seen={1}
+                for _ in edges:
+                    for e in temp:
+                        if seen&e:seen|=e
+                if len(seen)==len(path):return True
+        return False
+    for i,opening in enumerate(a["opening"]):
+        x,y=map(int,re.findall(r"\d+",opening))
+        paths=[(x,)+s+(y,)for s in permutations(sorted(set(range(1,8))-{x,y}))]
+        report(a,i,{''.join(map(str,p)):{k for k,j in wants.items() if admissible(p,j)}for p in paths})
+
+    # C. Retain only a subset of the requested starting signs. Feasibility is joint.
+    a=db["twosidedmaxima"]
+    opts={k:re.search(r"\[([.+]+)\]",v)[1]for k,v in a["options"].items()}
+    ending=re.search(r"\[([.+]+)\]",a["recap"])[1]
+    def signs(z):
+        h=0
+        out=""
+        for x in z:
+            h=max(0,h+x)
+            out+="+" if h else "."
+        return out
+    for i,opening in enumerate(a["opening"]):
+        h=int(re.search(r"[+−]1",opening)[0].replace("−","-"))
+        low=[v for v in product(range(-2,3),repeat=4)if sum(v)==h and signs(v)==ending[:4]]
+        high=[v for v in product(range(-2,3),repeat=5)if sum(v)==-h]
+        support=Counter(signs((lo+hi)[::-1])[::-1]for lo in low for hi in high if signs(lo+hi)==ending)
+        def feasible(sub):
+            return {k for k,v in opts.items() if any(all(w[j]==v[j]for j in sub)for w in support)}
+        require(feasible(range(9))=={a["gold"][i]},"Simultaneous row feasibility")
+        for n in range(1,10):
+            wins=[tuple(j+1 for j in sub)for sub in combinations(range(9),n)if len(feasible(sub))==1]
+            if wins:break
+        print("Local diagnostic",a["name"],i,"vectors",sum(support.values()),"patterns",len(support),
+              "minimum signs",n,"examples",wins[:4],"witnesses",{k:support[v]for k,v in opts.items()})
+
+
 def contrast_cues(log, keep=None):
     """Inventory from text and keys only. The comparison is conditional on the option set."""
     groups=[a for g in log["cohorts"] for a in g["families"] if keep is None or a["name"] in keep]
@@ -2063,6 +2171,7 @@ def state(version,cache=None,exhaustive=False,reselect=False,detail=False,
                     feedback_profile(log)
                 elif edition=="5.3":
                     contingent_routes(log)
+                    decision_evidence(log)
                 review_profile(log,verified,extra)
         if n==last and not locked:
             if ready:

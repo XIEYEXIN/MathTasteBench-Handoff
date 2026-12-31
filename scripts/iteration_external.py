@@ -1286,8 +1286,111 @@ def ocw_diagnostic(manifest,base,root,data,records,python,library):
         print("OCW diagnostic only",k,dict(g))
 
 
+def geometry_screen(root):
+    """Audit the local DDAR feasibility runs, separately from all model scores."""
+    import json
+    methods="mid flip foot reflect circle orthocenter".split()
+    used={}
+    def load(name):
+        path=root/(name+".json")
+        used[path.name]=digest(path)
+        return obj(path)
+    def counts(rows):
+        return Counter(r.get("status",r.get("error"))for r in rows)
+    all_rows={}
+    for group,n in (("imo",30),("jgex",231)):
+        original=load("ag_"+group+"_20261231")
+        rows=original["checked"]
+        require(original["plan"]["commit"]=="6777cb586cbb46beed28db12dc72c69770b68337"
+                and len(rows)==n and [r["n"]for r in rows]==list(range(n))
+                and all(r["seed"]==20261231+r["n"]for r in rows),"Raw DDAR inventory")
+        for r in rows:
+            all_rows[group+":"+str(r["n"])]=r
+        patched=load("ag_"+group+"_cyclic_20261231")["checked"]
+        require([r["n"]for r in patched]==[r["n"]for r in rows if r.get("error")=="TypeError"],
+                "Cyclic condition check")
+        late=load("ag_imo_slow_20261231" if group=="imo" else "ag_jgex_extra600")["checked"]
+        require([r["n"]for r in late]==[r["n"]for r in (rows if group=="imo"else patched)
+                                       if r.get("error")=="wall timeout"],"Extended timeout population")
+        for r in patched+late:
+            require(all(r[k]==rows[r["n"]][k]for k in ("seed","text_sha256","uid")),"Changed example")
+        print("DDAR",group,"original 240s",counts(rows),"cyclic diagnostic",counts(patched),
+              "600s follow-up",counts(late))
+    scope=load("ag_scope")["checked"]
+    require(len(scope)==len(all_rows) and {r["key"]for r in scope}==set(all_rows)
+            and all(r["nseeds"]==12 and bool(r["counterexample"])==(r["valid"]<12)
+                    for r in scope),"Numerical probes")
+    eligible={r["key"]for r in scope if r["valid"]==12 and r["key"].startswith("jgex:")
+              and all_rows[r["key"]].get("status")=="saturated"}
+    base=[]
+    for i in range(2):
+        baseline=load("ag_base_"+str(i))["checked"]
+        require(len(baseline)==len(eligible) and {r["key"]for r in baseline}=={k+":none"for k in eligible},
+                "No-action controls")
+        base.append({r["key"][:-5]:r["coords"] for r in baseline
+                     if r.get("status")=="saturated" and not r["direct"]})
+    pool=base[0].keys()&base[1].keys()
+    print("Without goal-conditioned construction",sum(r["valid"]<12 for r in scope),"unstable of",len(scope),
+          "JGEX candidates",len(eligible),"two saturated baselines",len(pool))
+    def verify_trace(z):
+        t,=z["traces"]
+        known={tuple(k):False for block in t["givens"]for k in block["givens"]}
+        for b in t["aux"]:
+            if "zadd"in b["names"]:
+                known.update({tuple(k):True for k in b["givens"]if "zadd"in k})
+        missing=set()
+        for step in t["log"]:
+            needs={tuple(k)for k in step["premises"]}
+            missing.update(needs-known.keys())
+            depends=any(known.get(k,False)for k in needs)
+            for key in map(tuple,step["steps"]):
+                known[key]=known.get(key,False) or depends
+        last,=step["steps"]
+        require(z["final"] and known[tuple(last)]==z["support_propagated"]
+                and set(map(tuple,z["missing"]))==missing,"Dependency trace mismatch")
+        return not missing and known[tuple(last)]
+    stable=defaultdict(set)
+    totals=Counter()
+    for m in methods:
+        runs=[]
+        for i in range(2):
+            name="ag_"+m+"_"+str(i)
+            part=load(name)
+            raw=part["checked"]
+            actions={r["key"]:r for r in raw}
+            require(len(raw)==part["plan"]["n"]==len(actions)
+                    and all(k.rsplit(":",1)[0] in pool for k in actions),"Action inventory")
+            logs=load("trace_"+name)
+            require(used[name+".json"]==logs["plan"]["raw"] and
+                    [r["key"]for r in logs["checked"]]==[r["key"]for r in raw if r.get("status")=="solved"],
+                    "Replays must include every success")
+            hits=set()
+            for z in logs["checked"]:
+                k=z["key"]
+                a,b=actions[k],z["solver"]
+                require(a["legal"] and b["legal"] and not a["direct"] and not b["direct"]
+                        and b["status"]=="solved" and a["coords"]==b["coords"]==base[i][k.rsplit(":",1)[0]],
+                        "Reconstruction moved a premise")
+                if verify_trace(z):
+                    hits.add(k)
+            totals.update(counts(raw))
+            totals["supported"]+=len(hits)
+            runs.append((list(actions),hits))
+        require(runs[0][0]==runs[1][0],"Unequal seed inventories")
+        both=runs[0][1]&runs[1][1]
+        for k in both:
+            uid,action=k.rsplit(":",1)
+            stable[uid].add(action)
+        print("Actions per seed, supported in both",m,len(runs[0][0]),len(both))
+    root_hash=digest(json.dumps(sorted(used.items()),ensure_ascii=False,separators=(",",":")))
+    require(root_hash=="8ff9a0307517421ec20f48e41b1c43680ec8e89e648fa8f093ecc1f033b81d43","Screen cache changed")
+    print("DDAR trials",dict(totals),"supported actions",sum(map(len,stable.values())),
+          "unique source indices",len(stable),"distribution",sorted((k,len(g))for k,g in stable.items()))
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--geometry-cache",type=Path,help="Audit the local non-model DDAR pilot only")
     for field in ("root","math-python","library","perturb-library","lean","mathlib"):
         ap.add_argument("--"+field,type=Path)
     ap.add_argument("--detail",action="store_true")
@@ -1298,6 +1401,9 @@ def main():
     ap.add_argument("--construct-layout",action="store_true",help="Check unparsed arrays and explicit repetition counts offline")
     ap.add_argument("--require",nargs="+",default=[])
     args=ap.parse_args()
+    if args.geometry_cache:
+        require(not any(v for k,v in vars(args).items()if k!="geometry_cache"),"Separate from model scores")
+        return geometry_screen(args.geometry_cache)
     manifest,base,data=load_study(args.root,args.luna6)
     print("External reference",manifest["model"],manifest["effort"])
     records=read(archive_for(manifest))

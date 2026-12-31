@@ -196,6 +196,151 @@ def joint_turnover(prior,items,before,after):
             print("Shared stable errors",name,[z[0]for z in errors])
 
 
+def alternative_appeal(edition,log,rows,questions,data,bootstrap=False):
+    """Count wrong actions by mathematical role in three-option pairs, independently of errors used in screening."""
+    lookup={r["id"]:r for r in rows if r.get("first")==edition}
+    cards={q["id"]:q for q in questions}
+    blind=defaultdict(dict)
+    early=obj(it.v.OUT)["batches"] if edition=="5.1" else []
+    for b in early+log["batches"]:
+        if b["role"]!="blind":
+            continue
+        for rec in b["records"]:
+            j=rec["job"]
+            for uid in set(j["ids"])&set(lookup):
+                require(j["rater"] not in blind[uid],"Repeat blind vote")
+                blind[uid][j["rater"]]=rec["score"][uid].get("choice")
+    stats=[]
+    for k,r in lookup.items():
+        u=r["paired_with"]
+        if not r["single_factor"] or r["width"]!=3 or k>=u:
+            continue
+        t=lookup[u]
+        require(t["paired_with"]==k and t["key"]!=r["key"] and t["mother"]==r["mother"]
+                and cards[k]["options"]==cards[u]["options"] and cards[k]["problem"]==cards[u]["problem"],
+                "Different action across variants")
+        def choice(a,v):
+            correct=a["key"]
+            other=lookup[a["paired_with"]]["key"]
+            if v not in cards[a["id"]]["options"]:
+                return "invalid"
+            return "right" if v==correct else "partner" if v==other else "third"
+        require(all(set(blind[i])==set(it.RATERS)for i in (k,u)), "Insufficient blind votes")
+        panel=Counter(choice(g,x)for g in (r,t)for x in blind[g["id"]].values())
+        tag=dict(edition=edition,split=r["split"],primary=r["primary"],mother=(r["source"],r["mother"]),
+                 designated=sum(g["rival"]==lookup[g["paired_with"]]["key"]for g in (r,t)),
+                 panel=panel,blind=panel["right"]==6)
+        for model in MODELS:
+            flat=Counter()
+            for g in (r,t):
+                res=data[model][g["id"]]
+                require(set(res)==set(ORDERS),"Missing order")
+                arr=[choice(g,z["restored"]if z["valid"]else None)for z in res.values()]
+                flat.update(arr)
+                if arr[0]==arr[1]:
+                    flat["fixed-"+arr[0]]+=1
+                flat["named"]+=sum(z["valid"]and z["restored"]==g["rival"]for z in res.values())
+            require(flat["right"]+flat["third"]+flat["partner"]+flat["invalid"]==4,"Wrong action count")
+            tag[model]=flat
+        stats.append(tag)
+    require(2*len(stats)==sum(r["single_factor"] and r["width"]==3 for r in lookup.values()),"Missing variant")
+    print("Rival appeal",edition,"three-choice pairs only. Panel: right/partner/third/invalid.",
+          "Models: same counts, named errors, stable right/partner/third, pairs with a third choice, all four correct.")
+    print("Partner is the other variant's gold, third is never correct. Model order",MODELS)
+    for label,block in [("all",stats)]+[(str(k),v)for field in ("split","blind","primary")
+            for k,v in sorted(it.fr.partition(stats,lambda x:x[field]).items())]:
+        if not block:
+            continue
+        def n(t,keys):
+            return [sum(z[t][k]for z in block)for k in keys.split()]
+        def model_line(m):
+            return n(m,"right partner third invalid named fixed-right fixed-partner fixed-third")+[
+                sum(r[m]["third"]>0 for r in block),sum(r[m]["right"]==4 for r in block)]
+        print("Appeal",edition,label,len(block),"nominated partner",sum(z["designated"]for z in block),
+              "panel",n("panel","right partner third invalid"),*[model_line(m)for m in MODELS])
+    if bootstrap and stats:
+        import numpy as np
+        # A common action can be wrong in both conditions. One weight per mother.
+        clusters=it.fr.partition(stats,lambda t:t["mother"])
+        draws=np.random.default_rng(590123).exponential(size=(4000,len(clusters)))
+        for m in MODELS:
+            t=np.array([[sum(r[m][key]for r in group)for key in ("partner","third")]
+                        for group in clusters.values()])
+            w=draws@t
+            if t.sum():
+                print("Partner share of valid errors",edition,m,round(100*t[:,0].sum()/t.sum(),3),
+                      np.round(np.percentile(100*w[:,0]/w.sum(axis=1),[2.5,97.5]),3).tolist())
+
+
+def fixed_mix(prior,items,before,after,bootstrap=False):
+    """Hold v4's observed topic counts fixed. Use no v4 outcomes or fitted predictions."""
+    qs,tags,_=it.f.baseline()
+    def one(spec):
+        rows,answers=spec
+        require(len(rows)==600 and all(set(answers[r["id"]])==set(ORDERS) for r in rows),
+                "Mixture analysis needs two answers on every item")
+    for spec in ((prior,before),(items,after)):
+        one(spec)
+    def mother(r):
+        return r["source"],r["mother"]
+    clusters={k:i for i,k in enumerate(sorted(set(map(mother,prior+items))))}
+    if bootstrap:
+        import numpy as np
+    for fine in (False,True):
+        # A cell never borrows a rate from a different source, primary judgement or width.
+        def key(origin,axis,n):
+            return (origin,axis,n) if fine else (origin,axis)
+        target=Counter(key(it.f.challenge.group(q),a["label"],len(q["options"]))for q,a in zip(qs,tags))
+        def cells(group):
+            return it.fr.partition(group,lambda r:key(r["source"],r["primary"],r["width"]))
+        left,right=map(cells,(prior,items))
+        support=sorted(set(target)&set(left)&set(right))
+        mass=sum(target[x]for x in support)
+        require(0<mass<=600,"No common reference cells")
+        unobserved=sorted(set(target)-set(support))
+        print("Fixed v4 mix",("source primary width" if fine else "source primary"),
+              "reference, previous, current support",mass,*(sum(len(p[k])for k in support)for p in (left,right)),
+              "missing reference",[(k,target[k])for k in unobserved])
+        arrays=[]
+        def hits(r,data):
+            return (int(it.fr.both(data[r["id"]])),
+                    sum(z["correct"]for z in data[r["id"]].values())/2)
+        for groups,data in ((left,before),(right,after)):
+            block=[]
+            for k in support:
+                g=groups[k]
+                block.append((target[k]/mass,[clusters[mother(r)]for r in g],[hits(r,data)for r in g]))
+            arrays.append(block)
+        def calc(t,j):
+            return 100*sum(w*sum(y[j]for y in yy)/len(yy)for w,ix,yy in t)
+        def rounded(seq):
+            return [round(float(x),3)for x in seq]
+        for j,kind in enumerate(("both","single")):
+            p,q=(calc(block,j)for block in arrays)
+            raw=[100*sum(hits(r,data)[j]for r in rows)/600 for rows,data in ((prior,before),(items,after))]
+            # Conservative identification interval if unavailable cells were arbitrary in either edition.
+            change=(q-p)*mass/600
+            span=100*(600-mass)/600
+            print("Fixed v4",kind,"raw",rounded(raw),"aligned",rounded([p,q,q-p]),
+                  "bounds full delta",rounded([change-span,change+span]),
+                  "raw minus aligned delta",round(raw[1]-raw[0]-q+p,3))
+        if bootstrap:
+            # Draw the same multiplier for an old and a new row from a common source problem.
+            rng=np.random.default_rng(20261231)
+            draws=[]
+            for _ in range(20):
+                w=rng.exponential(size=(200,len(clusters)))
+                contrast=np.zeros((200,2))
+                for sign,block in zip((-1,1),arrays):
+                    for wt,idx,yy in block:
+                        sub=w[:,idx]
+                        contrast+=sign*wt*(sub@np.array(yy))/sub.sum(axis=1,keepdims=True)
+                draws.append(100*contrast)
+            ci=np.quantile(np.concatenate(draws),[.025,.975],axis=0)
+            print("Fixed v4 paired mother interval, common support, both then single",
+                  rounded(ci[:,0]),rounded(ci[:,1]))
+
+
 def drift_study(prior,items,before,after,bootstrap=False):
     """Describe a fully observed turnover. No hypothetical model predictions."""
     old={r["id"]:r for r in prior}
@@ -2302,10 +2447,12 @@ def validate_release(log,parent,questions,records,verified,forms,seen,complete,r
                         counts[m]["answers"],edition,bootstrap)
             if detail:
                 drift_study(prior,lock["items"],inherited(records[m]),counts[m]["answers"],bootstrap)
+                fixed_mix(prior,lock["items"],inherited(records[m]),counts[m]["answers"],bootstrap)
     if verbose:
         if detail and all(not c["missing"] for c in counts.values()):
             joint_turnover(prior,lock["items"],{m:inherited(records[m])for m in MODELS},
                            {m:counts[m]["answers"]for m in MODELS})
+            alternative_appeal(edition,log,lock["items"],now,{m:counts[m]["answers"]for m in MODELS},bootstrap)
         if detail and reselect and all(not c["missing"] for c in counts.values()):
             selection_study(edition,population[0],limits(log),chosen,records,updated)
         report(lock,now,counts,detail,bootstrap)
@@ -2516,6 +2663,7 @@ def early_reviews(cache,exhaustive,detail):
     print("5.5 unbound source pool",len(checked[0])//2,"families, shape ratings",len(extra),dict(usage))
     it.results(log,checked,detail)
     if detail:
+        review_profile(log,checked,extra)
         for a in (a for g in log["cohorts"]for a in g["families"]):
             print("Draft cues",a["name"],cue_flags(a),instruction_risk(it.card(a,0))["response"])
 
@@ -2712,6 +2860,7 @@ def main():
         prior_rivals(lock["items"],data)
         order_evidence(list(base_rows(lock,questions).values()),data,a.bootstrap)
         annotated=base_rows(lock,questions)
+        alternative_appeal("5.1",obj(it.TRIAL),list(annotated.values()),questions,data,a.bootstrap)
         impact=[dict(r,route=annotated[r["id"]]["route"],first=annotated[r["id"]]["first"])for r in lock["items"]]
         response_shift(impact,{q["id"]:q for q in questions},data,a.bootstrap)
         return

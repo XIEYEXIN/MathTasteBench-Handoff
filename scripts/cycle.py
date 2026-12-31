@@ -1280,6 +1280,164 @@ def edited_premises(log,verbose):
     return verified
 
 
+def inner_inputs(log,votes):
+    """Pre-declared development diagnostic. Reconstruct each prompt without reading a model answer."""
+    from cycle_proofs import verify_pair
+    from itertools import product
+    from copy import deepcopy
+    edits={u:edit for g in log["comparisons"] for u,edit in g.get("interventions",{}).items()}
+    original=[a for g in log["cohorts"] for a in g["families"]
+              if a.get("matched_control") and it.v.adjudicate(a,votes)["eligible"]]
+    require(len(original)==12 and all(a["split"]=="development" for a in original),
+            "Matched development group changed")
+    proposals=[]
+    for a in original:
+        old,new=edits[a["name"]]
+        history=[p.replace(old,new)for p in a["history"]]
+        case={k:a[k]for k in ("name","opening","options","problem","task")}
+        keys=verify_pair(dict(case,history=history))
+        require(len(keys)==2 and len(set(keys))==2 and all(k in a["options"] and k!=g
+                for k,g in zip(keys,a["gold"])),"Each edit must change both unique answers")
+        b=dict(a,history=history,gold="".join(keys),preference_evidence="")
+        for i in (0,1):
+            start,other=it.card(a,i),it.card(b,i)
+            require(start["prefix"].count(old)==1 and new not in start["prefix"] and
+                    start["prefix"].replace(old,new)==other["prefix"],"Probe edits more than one premise")
+        proposals.append(b)
+    db=it.v.material(proposals)
+    dummy=deepcopy(db)
+    for uid,(item,i) in dummy.items():
+        options=list(item["options"])
+        hidden="".join(options[(options.index(x)+1)%len(options)]for x in db[uid][0]["gold"])
+        item.update(gold=hidden,preference_evidence="UNSHOWN")
+    plans={}
+    def render(name,work):
+        prompts=[]
+        for spec in work:
+            prompt=it.v.render(spec,db,{})
+            require(prompt==it.v.render(spec,dummy,{}),"Evidence or label exposed to model")
+            prompts.append((prompt,spec))
+        prompts.sort(key=lambda p:digest(name+p[0]))
+        plans[name]=[(src,dict(job,num=i,prompt_sha256=digest(src)))for i,(src,job)in enumerate(prompts,1)]
+    packets=[]
+    for offset,bit,rater in product((0,6),(0,1),it.RATERS):
+        code=f"inner-{offset}-{bit}{rater}"
+        ids=[it.card(a,bit^(int(digest("inner"+a["name"])[:2],16)%2))["id"]
+             for a in proposals[offset:offset+6]]
+        packets.append(dict(role="blind",code=code,ids=ids,rater=rater))
+    render("s55-inner-blind",packets)
+    render("s55-inner-change",[dict(role="control",view="full",id=u,order=o)for u,o in product(db,ORDERS)])
+    used={r["job"]["prompt_sha256"]for b in log["batches"] for r in b["records"]}
+    fresh=[j["prompt_sha256"] for jobs in plans.values()for _,j in jobs]
+    require(len(fresh)==len(set(fresh))==60 and not used.intersection(fresh),"Probe duplicates")
+    return db,plans
+
+
+def inner_replay(log,votes,answers,seen,*,verbose=False,complete=False,bootstrap=False):
+    """Verify the separately scheduled diagnostic. No votes, scores or eligibility changes flow back."""
+    probe=log["inner_probe"]
+    db,plans=inner_inputs(log,votes)
+    expected={name:signature([j for _,j in work])for name,work in plans.items()}
+    require(expected==probe["manifests"] and set(probe["runs"])<=set(expected),"Inner batch manifests")
+    frozen=probe["registered"]
+    require(all(it.before(r["reply"]["started"],frozen)if b["role"] in ("blind","audit")
+                else it.before(frozen,b["created"]) for b in log["batches"]for r in b["records"]),
+            "Probe registration must precede any development scores")
+    votes2=defaultdict(list)
+    scores=defaultdict(dict)
+    for name,work in plans.items():
+        if name not in probe["runs"]:
+            require(not complete,"Inner run not started")
+            continue
+        review=name.endswith("blind")
+        model=it.v.REVIEWER if review else it.MODEL
+        block=probe["runs"][name]
+        created=block["created"]
+        require(it.before(frozen,created) and block["model"]==model and block["effort"]==it.LEVEL,
+                "Inner model or timing")
+        if not review:
+            require(log["parent_lock"] and it.before(obj(path_for("5.4")/"candidate.json")["locked_utc"],created)
+                    and len(votes2)==24 and all(len(arr)==3 for arr in votes2.values()),
+                    "Premature diagnostic")
+        used=Counter()
+        bynum={j["num"]:j for _,j in work}
+        for err in block["failures"]:
+            it.check_response(err,name,bynum[err["num"]],created,model,seen,True)
+        received=set()
+        for r in block["replies"]:
+            i=r["num"]
+            require(i in bynum and i not in received,"Unknown/repeated inner answer")
+            received.add(i)
+            job=bynum[i]
+            it.check_response(r,name,job,created,model,seen)
+            used.update(r["usage"])
+            result=it.v.grade(job,db,r,{})
+            if review:
+                for uid,z in result.items():
+                    votes2[uid].append(z)
+            else:
+                scores[job["id"]][job["order"]]=result
+        if verbose:
+            print("Inner run",name,len(received),"/",len(work),"failed",len(block["failures"]),dict(used))
+        require(not complete or len(received)==len(work),"Missing inner answers")
+    if len(votes2)==24 and all(len(a)==3 for a in votes2.values()):
+        gold={u:it.card(*pair)["gold"]for u,pair in db.items()}
+        counts={u:sum(v.get("choice")==gold[u]for v in arr)for u,arr in votes2.items()}
+        if verbose:
+            print("Inner blind counts",dict(Counter(counts.values())),"risk",
+                  dict(Counter(v.get("risk")for arr in votes2.values()for v in arr)))
+            print("Inner blind concerns",[u for u,n in counts.items()if n<2])
+        if all(len(scores.get(u,{}))==2 for u in db):
+            views=("full","short","neutral","trim")
+            ready=all(len(answers.get((u,v),{}))==2 for u in db for v in views)
+            require(ready or not complete,"Original controls pending")
+            if ready and verbose:
+                inner_summary(db,answers,scores,bootstrap)
+
+
+def inner_summary(db,answers,scores,bootstrap):
+    import random
+    stats=defaultdict(Counter)
+    views=("full","short","neutral","trim","inner")
+    def changed(a,b):
+        return int(a["valid"] and b["valid"] and a["restored"]!=b["restored"])
+    for uid,(a,i) in db.items():
+        s=stats[a["name"]]
+        original=answers[uid,"full"]
+        q=it.card(a,i)
+        for view in views:
+            given=scores[uid] if view=="inner" else answers[uid,view]
+            for order in ORDERS:
+                x,y=original[order],given[order]
+                require((y["restored"]==q["gold"])==y["correct"] if view=="inner" else True,
+                        "Edited key")
+                s[view,"invalid"]+=not y["valid"]
+                s[view,"right"]+=y["correct"]
+                s[view,"change"]+=changed(x,y)
+                s[view,"joint"]+=x["correct"] and y["correct"]
+                s[view,"valid"]+=x["valid"] and y["valid"]
+            s[view,"double"]+=it.fr.both(given)
+        s["middle"]+=it.fr.both(original) and it.fr.both(scores[uid])
+    groups=list(stats.values())
+    require(len(groups)==12,"Diagnostic families")
+    for v in views:
+        keys=("invalid","right","double","valid","change","joint")
+        print("Inner comparison",v,{k:sum(s[v,k]for s in groups)for k in keys},
+              "all four",sum(s[v,"double"]==2 for s in groups))
+    print("Two conditions, joint passes /4",dict(Counter(s["full","double"]+s["inner","double"]for s in groups)),
+          "middle four /24",sum(s["middle"]for s in groups),
+          "all eight /12",[k for k,s in stats.items()if s["middle"]==2])
+    def contrast(s):
+        return (2*s["inner","change"]-s["neutral","change"]-s["trim","change"])/8
+    values=[contrast(s)for s in groups]
+    print("Inner switch contrast pp",round(100*sum(values)/len(values),3))
+    if bootstrap:
+        rng=random.Random(20261231)
+        n=len(values)
+        sample=sorted(100*sum(rng.choices(values,k=n))/n for _ in range(10000))
+        print("Inner switch 95% percentile",round(sample[249],3),round(sample[9749],3))
+
+
 def validate_iteration(log,identity,seen,cache=None,strict=False,exhaustive=False,preview=False):
     from cycle_proofs import REGISTERED, verify_pair
     require(__debug__,"Run Python without -O to retain the proof checks")
@@ -1326,6 +1484,8 @@ def validate_iteration(log,identity,seen,cache=None,strict=False,exhaustive=Fals
     if version=="5.5":
         edited_premises(log,exhaustive)
     votes,answers,pending,usage=it.inspect_batches(log,db,groups,seen)
+    if version=="5.5" and "inner_probe" in log:
+        inner_replay(log,votes,answers,seen,verbose=exhaustive)
     if strict:
         require(not pending,"Missing rating or screening")
         for uid,(a,i) in db.items():
@@ -2907,11 +3067,22 @@ def main():
     parser.add_argument("--external",action="store_true",help="Compare with graded external panels using the original 5.1 mappings")
     parser.add_argument("--check-drafts",action="store_true",help="Check the original 5.4 reserve or the unbound 5.5 pool")
     parser.add_argument("--capacity",action="store_true",help="Bound feasible changes without selecting a draft")
+    parser.add_argument("--inner",action="store_true",help="Replay only the separate 5.5 development contrast")
     a=parser.parse_args()
     if a.restore_aops:
         require(not any(v for k,v in vars(a).items()if k not in ("version","restore_aops")),
                 "Use --restore-aops separately from offline verification")
         return restore_proofs(a.version)
+    if a.inner:
+        require(a.version=="5.5" and not any(v for k,v in vars(a).items() if k not in
+                ("version","inner","complete","bootstrap","source_cache")),"Use --version 5.5 --inner separately")
+        log=obj(path_for("5.5")/"iteration.json")
+        seen=set()
+        verified=validate_iteration(log,historical(),seen,a.source_cache,preview=log["parent_lock"] is None)
+        annotations(log,verified)
+        checked={r.get("agent") for v in log["inner_probe"]["runs"].values()for r in v["failures"]+v["replies"]}
+        return inner_replay(log,verified[1],verified[2],seen-checked,verbose=True,
+                            complete=a.complete,bootstrap=a.bootstrap)
     if a.capacity:
         require(not (a.complete or a.require_ready or a.external or a.reselect or a.actions51 or a.through
                 or a.check_drafts) and not (path_for(a.version)/"candidate.json").exists(),

@@ -1184,6 +1184,34 @@ def edited_premises(log,verbose):
                            far_suffix=int(right>=1000))
             if verbose:
                 print("Inner premise",name,a["gold"],["".join(sorted(s))for s in keys],left,right)
+                if len(a["options"])==3:
+                    summary["three"]+=1
+                    original=set(a["gold"])
+                    if unique and original|set().union(*keys)==set(a["options"]):
+                        summary["three_with_two_edits"]+=1
+                    # Additional, unissued setting of the original factor. No model has to answer it.
+                    extras={
+                        "differencepaths":"The index coefficient is h=0.",
+                        "loopfibers":"The integer parameter in the real observations is h=0.",
+                        "mergecontrast":"The coefficient in the target is h=0.",
+                        "tailbridges":"The row record starts at offset 5.",
+                        "sightlineposts":"The ordered packet pair is M then N.",
+                        "roundingcells":"The raw interval for r is [9.9,11]."}
+                    if name in extras:
+                        shown=a["opening"]+[extras[name]]
+                        require(len(set(shown))==3,"Third intervention must be distinct")
+                        for history in (a["history"],spec["history"]):
+                            raw=dict(spec,history=history,opening=shown)
+                            baseline=verify_pair(raw)
+                            require(len(baseline)==3 and set(baseline)==set(a["options"]),
+                                    "An action has no unique case")
+                            for order in permutations(a["options"]):
+                                restore=dict(zip(a["options"],order))
+                                options={t:a["options"][z]for t,z in restore.items()}
+                                answers=verify_pair(dict(raw,options=options))
+                                require("".join(restore[t]for t in answers)==baseline,"Third intervention label")
+                            print("Third opening",name,"original"if history==a["history"]else "edited",baseline)
+                        summary["three_with_extra_opening"]+=1
     if verbose:
         print("Inner premises",dict(summary))
     return verified

@@ -1431,6 +1431,15 @@ def graph_transfer(manifest,root,indices):
         for k,metric in enumerate(("accepted","parsed")):
             tab=Counter((aa[u][k],bb[u][k])for u in ids)
             print("Graph both, only 5.6, only 6, neither",label,metric,[tab[t]for t in ((1,1),(1,0),(0,1),(0,0))])
+        # Attribute the observed hit difference to disjoint submission types without rescoring.
+        buckets=defaultdict(list)
+        for u in ids:
+            require(aa[u][0]<=aa[u][1] and bb[u][0]<=bb[u][1],"Unparsed hit")
+            buckets[aa[u][1],bb[u][1]].append(u)
+        for pair in ((1,1),(1,0),(0,1),(0,0)):
+            part=buckets[pair]
+            print("Graph submitted/parsed",label,pair,len(part),"hits 5.6 and 6",
+                  sum(aa[u][0]for u in part),sum(bb[u][0]for u in part))
 
 
 def graph_reply_profile(root,index):

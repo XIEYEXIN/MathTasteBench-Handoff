@@ -4629,6 +4629,20 @@ def cover_check():
     return families
 
 
+def dense_numbered_menus():
+    """Count printed decimal runs, not mathematical objects. No responses or keys needed."""
+    import re
+    for number in (5,6):
+        log=obj(path_for(f"5.{number}")/"iteration.json")
+        rows=[a for c in log["cohorts"]for a in c["families"]]
+        groups=[]
+        for f in rows:
+            vals=[len(re.findall(r"[0-9]+",opt))for opt in f["options"].values()]
+            if min(vals)>=7:
+                groups.append((f["name"],f["intent"],f["split"],vals))
+        print("Numeric menus",number,len(rows),len(groups),groups)
+
+
 def translate_families():
     """A necessary test for three winners, under a common catalogue of translated four-sets."""
     from itertools import combinations
@@ -5031,6 +5045,7 @@ def main():
         require(not any(v for k,v in vars(a).items()if k not in ("version","cover_probe")),
                 "Use the paired cover probe on its own")
         cover_probe()
+        dense_numbered_menus()
         translate_families()
         return cover_probe(True)
     if a.route_probe:

@@ -868,7 +868,7 @@ def structural(log,verified,base,cards,forms,*,capacity=False):
                     summary_votes=sv,route_votes=rv,summary=sv=="YY",
                     route=rv[0] if len(set(rv))==1 and rv[0]!="?" else None)
                 questions[uid]=q
-    if log["version"]=="5.5":
+    if log["version"] in ("5.5","5.6"):
         probes=edited_premises(log,False)
         for row in rows.values():
             if row["prior_number"]:
@@ -1143,24 +1143,27 @@ def restore_proofs(edition):
 
 
 def registration_start(log,preview):
-    """Allow only the 5.5 source pool and independent reviews to precede its parent lock."""
+    """A new pool can be registered and reviewed before its parent is locked. Scores cannot."""
     version=log["version"]
     parent=path_for(previous_name(version))/"candidate.json"
     if preview:
-        require(version=="5.5" and log["parent_lock"] is None and not log.get("questions")
+        require(version in ("5.5","5.6") and log["parent_lock"] is None and not log.get("questions")
                 and not (path_for(version)/"candidate.json").exists()
                 and not any(t["study"]=="incremental selection" for t in log["decisions"]),
                 "Only unbound proposals are available here")
     else:
         require(log["parent_lock"]==digest(parent),"Parent lock")
         locked=obj(parent)["locked_utc"]
-    if version!="5.5":
+    if version not in ("5.5","5.6"):
         return locked
     prior=obj(parent.with_name("iteration.json"))
-    basis=prior["cohorts"][:20]
-    require(len(basis)==20 and prior["parent_lock"]==LOCKS["5.3"] and
+    size,anchor,pin={
+        "5.5":(20,"5.3","5bf05f385e5d12219e48b33c1447e2bc0d690d375e3dfe6ccf0ea9d9049bbe0b"),
+        "5.6":(14,"5.4","ec45b0f465de7db3a7b32ccda7dda6f171c9d55c48b90ef624d137e6b15d5a35")}[version]
+    basis=prior["cohorts"]
+    require(len(basis)==size and prior["parent_lock"]==LOCKS[anchor] and
             signature([(c["name"],c["utc"],c["fingerprint"])for c in basis])==
-            log["registration_basis"]=="5bf05f385e5d12219e48b33c1447e2bc0d690d375e3dfe6ccf0ea9d9049bbe0b",
+            log["registration_basis"]==pin,
             "Previous source groups")
     require(all(b["role"] in ("blind","audit") or
                 (not preview and it.before(locked,b["created"]))for b in log["batches"]),
@@ -1197,7 +1200,11 @@ def edited_premises(log,verbose):
     cards={a["name"]:a for g in log["cohorts"] for a in g["families"]}
     summary=Counter()
     verified={}
-    require(signature(log["comparisons"][0]["interventions"])==
+    if log["version"]=="5.6":
+        names=[n for scan in log["comparisons"] for n in scan["interventions"]]
+        require(len(names)==len(set(names)) and set(names)==set(cards),"Missing or repeated second edit")
+    else:
+        require(signature(log["comparisons"][0]["interventions"])==
             "d5648cce68772fec15630eaeb189096298b109abb06ac9fc05f4f5dbc39dafb0","Interventions")
     for scan in log["comparisons"]:
         for name,(old,new) in scan.get("interventions",{}).items():
@@ -1242,6 +1249,13 @@ def edited_premises(log,verbose):
             else:
                 summary["ambiguous"]+=1
             left,right=map(min,zip(*margins))
+            if log["version"]=="5.6":
+                require(unique and k==2 and keys[0]!=keys[1] and len(a["options"])==3 and
+                        set(a["gold"])|set().union(*keys)==set(a["options"]),"Missing joint action "+name)
+                for view in ("short","trim","neutral"):
+                    for i in (0,1):
+                        text=it.card(a,i,view)["prefix"]
+                        require(text.count(old)==1 and new not in text,"Ambiguous middle in "+name+" "+view)
             verified[name]=(unique and k==2,min(left,right)>=1000)
             summary.update(n=1,forced=k,far_both=int(min(left,right)>=1000),
                            far_suffix=int(right>=1000))
@@ -1584,7 +1598,7 @@ def validate_iteration(log,identity,seen,cache=None,strict=False,exhaustive=Fals
         db.update(portion)
         groups[name]=set(portion),c["utc"]
     require(groups.keys()==REGISTERED[version].keys(),"Missing registration")
-    if version=="5.5":
+    if version in ("5.5","5.6"):
         edited_premises(log,exhaustive)
     votes,answers,pending,usage=it.inspect_batches(log,db,groups,seen)
     if version=="5.5" and "inner_probe" in log:
@@ -2993,12 +3007,12 @@ def external_contrast(lock,records,bootstrap=False):
                   [hits[p] for p in [(1,1),(1,0),(0,1),(0,0)]])
 
 
-def early_reviews(cache,exhaustive,detail):
+def early_reviews(version,cache,exhaustive,detail):
     """Replay the unbound source pool. No released item is selected or scored."""
     from cycle_proofs import REGISTERED
     identity=historical()
     seen=set()
-    for n in range(2,5):
+    for n in range(2,int(version.split(".")[-1])):
         edition="5."+str(n)
         old=obj(path_for(edition)/"iteration.json")
         require(old["version"]==edition and
@@ -3010,12 +3024,13 @@ def early_reviews(cache,exhaustive,detail):
                 identity[1].add(a["name"])
         seen.update(r["reply"]["agent"]for b in old["batches"]for r in b["records"]if "reply"in r)
         seen.update(r["agent"]for ev in old["reviews"]for r in ev["replies"])
-    log=obj(path_for("5.5")/"iteration.json")
+        seen.update(r["agent"]for ev in old.get("inner_probe",{}).get("runs",{}).values()for r in ev["replies"])
+    log=obj(path_for(version)/"iteration.json")
     checked=validate_iteration(log,identity,seen,cache,exhaustive=exhaustive,preview=True)
     extra,usage=annotations(log,checked)
     if any("reply" in r for b in log["batches"] for r in b["records"]):
         limits(log)
-    print("5.5 unbound source pool",len(checked[0])//2,"families, shape ratings",len(extra),dict(usage))
+    print(version,"unbound source pool",len(checked[0])//2,"families, shape ratings",len(extra),dict(usage))
     it.results(log,checked,detail)
     if detail:
         review_profile(log,checked,extra)
@@ -3168,7 +3183,7 @@ def main():
     parser.add_argument("--actions51",action="store_true",help="Only inspect actions on the two complete 5.1 logs")
     parser.add_argument("--through",type=int,help="Restrict --actions51 to completed blocks 1..N")
     parser.add_argument("--external",action="store_true",help="Compare with graded external panels using the original 5.1 mappings")
-    parser.add_argument("--check-drafts",action="store_true",help="Check the original 5.4 reserve or the unbound 5.5 pool")
+    parser.add_argument("--check-drafts",action="store_true",help="Check the original 5.4 reserve or an unbound 5.5 or 5.6 pool")
     parser.add_argument("--capacity",action="store_true",help="Bound feasible changes without selecting a draft")
     parser.add_argument("--inner",action="store_true",help="Replay only the separate 5.5 development contrast")
     a=parser.parse_args()
@@ -3196,8 +3211,8 @@ def main():
     if a.check_drafts:
         require(not (a.complete or a.require_ready or a.external or a.reselect or a.actions51 or a.through),
                 "Drafts cannot be evaluated as a release")
-        if a.version=="5.5":
-            return early_reviews(a.source_cache,a.exhaustive,a.detail)
+        if a.version in ("5.5","5.6"):
+            return early_reviews(a.version,a.source_cache,a.exhaustive,a.detail)
         check_drafts(a.source_cache)
         return
     if a.external:

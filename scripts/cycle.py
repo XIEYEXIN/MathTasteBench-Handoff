@@ -849,6 +849,111 @@ def describe_retirement(edition,rows,panels,prior,current):
               [[d[k]for d in diffs]for k in (8,12)])
 
 
+def split_account(edition,pool,selected,results,bootstrap=False):
+    """Break down a realized split gap. Rejected development items have no official outcomes."""
+    from fractions import Fraction
+    fresh=[r for r in pool.values() if not r["prior_number"]]
+    require(all(r["first"]==edition for r in fresh),"Wrong entry edition")
+    base=[pool[u] for u in sorted(selected)]
+    before=[r for r in base if int(r["first"].split(".")[1])<2]
+    after=[r for r in base if int(r["first"].split(".")[1])>=2]
+    def screen(r):
+        require(r["split"]=="development" and r["screen"] and len(r["screen"])==2,
+                "No evaluation for a development candidate")
+        return sum(k==r["key"]for k in r["screen"])
+    def official(r,m):
+        require(r["id"]in selected and set(results[m][r["id"]])==set(ORDERS),"Unknown outcome")
+        return sum(results[m][r["id"]][k]["correct"]for k in ORDERS)
+    def pp(x):return round(100*float(x),3)
+    def rates(group,fn):
+        a=list(map(fn,group))
+        return [Fraction(sum(a),2*len(a)),Fraction(a.count(2),len(a))]
+    def table(vals):return [pp(z) for z in vals]
+    for name in ["all",*it.f.AXES]:
+        subset=[r for r in fresh if name in ("all",r["primary"])]
+        d=[r for r in subset if r["split"]=="development"]
+        s=[r for r in d if r["id"]in selected]
+        h=[r for r in subset if r["split"]=="heldout" and r["id"]in selected]
+        sizes=[len(d),len(s),len(h)]
+        if min(sizes)==0:
+            print("Unobserved screen contrast",edition,name,sizes)
+            continue
+        require(not any(r["screen"]for r in h),"Held-out screen found")
+        initial,kept=rates(d,screen),rates(s,screen)
+        full=[rates(x,lambda r:official(r,m))for m in MODELS for x in (s,h)]
+        print("Split stages",edition,name,sizes,"invalid first orders",sum(r["screen"].count("-")for r in d),
+              "pool/selected screen, selected and held per model, [single, both]",
+              *map(table,(initial,kept,*full)))
+        for label,x,y,dev,held,d6,h6 in zip(("single","both"),initial,kept,*full):
+            # (x-y) is the observed contrast on screens, (y-dev) is the net repeat change.
+            # (held-x) also includes source composition, cohort allocation and stochastic variation.
+            parts=[x-y,y-dev,held-x]
+            transfer=(h6-held)-(d6-dev)
+            require(sum(parts)==held-dev and sum(parts)+transfer==h6-d6,"Split identity")
+            print("Split accounting",edition,name,label,"pool minus selected / selected minus repeat / held minus pool",
+                  table(parts),"gaps both models",table([held-dev,h6-d6]),"interaction",pp(transfer))
+    def resample(title,g,h):
+        if not bootstrap:return
+        import numpy as np
+        def matrix(group):
+            out=[]
+            grouped=it.fr.partition(group,it.fr.cluster)
+            for k in sorted(grouped):
+                a=grouped[k]
+                row=[len(a)]
+                for m in MODELS:
+                    t=[official(r,m)for r in a]
+                    row.extend([sum(t)/2,t.count(2)])
+                out.append(row)
+            return np.array(out,dtype=float)
+        left,right=matrix(g),matrix(h)
+        if min(len(left),len(right))<10:return
+        rng=np.random.default_rng(int(digest("edition-split/"+edition+"/"+title)[:8],16))
+        def sample(t):
+            x=t[rng.integers(0,len(t),size=(10000,len(t)))].sum(axis=1)
+            return x[:,1:]/x[:,:1]
+        draws=sample(right)-sample(left)
+        diffs=np.column_stack([draws,draws[:,2:]-draws[:,:2]])
+        print("Split interval",edition,title,"mothers",len(left),len(right),"single/both by model then interaction",
+              np.round(np.sort(diffs*100,axis=0)[[249,9749]].T,3).tolist())
+    def summarize(title,g):
+        d,h=([r for r in g if r["split"]==s]for s in ("development","heldout"))
+        if not d or not h:return
+        cells=[]
+        for m in MODELS:
+            a,b=(rates(arr,lambda r:official(r,m))for arr in (d,h))
+            cells.append([table(a),table(b),table([y-x for x,y in zip(a,b)])])
+        print("Split cohorts",edition,title,[len(d),len(h)],"dev/held/gap [single,both]",*cells)
+        resample(title,d,h)
+    for name,group in (("all",base),("early",before),("recent",after)):
+        summarize(name,group)
+        for ax in it.f.AXES:summarize(name+"-"+ax,[r for r in group if r["primary"]==ax])
+    # An exact decomposition by time of entry, with the two split sizes as observed.
+    # Use the development composition as one reference, then switch references symmetrically.
+    cohorts=it.fr.partition(base,lambda r:r["first"])
+    ds={v:[r for r in group if r["split"]=="development"]for v,group in cohorts.items()}
+    hs={v:[r for r in group if r["split"]=="heldout"]for v,group in cohorts.items()}
+    if not all(ds.values())or not all(hs.values()):
+        print("Not every entry edition in both groups",edition)
+        return
+    for m in MODELS:
+        for i,mode in enumerate(("single","both")):
+            def strata(part):
+                n=sum(map(len,part.values()))
+                return {v:(Fraction(len(g),n),rates(g,lambda r:official(r,m))[i]) for v,g in part.items()}
+            d,h=strata(ds),strata(hs)
+            by_effect=[]
+            for v in sorted(cohorts):
+                p,x=d[v]
+                q,y=h[v]
+                by_effect.append(((x+y)*(q-p)/2,(y-x)*(p+q)/2))
+            mix,residual=map(sum,zip(*by_effect))
+            require(mix+residual==sum(q*y for q,y in h.values())-sum(p*x for p,x in d.values()),
+                    "Entry decomposition changed total")
+            print("Entry mix",edition,m,mode,"mix / within-edition / gap",table([mix,residual,mix+residual]),
+                  "by entry",dict(zip(sorted(cohorts),map(table,by_effect))))
+
+
 def entry_results(items,results):
     """After the structural analysis, tabulate outcomes by original entry, counting each ID once."""
     first=it.fr.partition(items,lambda r:r["first"])
@@ -3477,6 +3582,7 @@ def validate_release(log,parent,questions,records,verified,forms,seen,complete,r
             repeated_screen(edition,bootstrap)
             blind_transfer(edition,bootstrap)
             entry_results(lock['items'],{m:counts[m]['answers'] for m in MODELS})
+            split_account(edition,population[0],chosen,{m:counts[m]["answers"]for m in MODELS},bootstrap)
             joint_turnover(prior,lock["items"],{m:inherited(records[m])for m in MODELS},
                            {m:counts[m]["answers"]for m in MODELS})
             alternative_appeal(edition,log,lock["items"],now,{m:counts[m]["answers"]for m in MODELS},bootstrap)
@@ -3569,6 +3675,173 @@ def observed_blocks(last,cache=None):
 
 
 
+PERTURB_AUDIT=(
+    # The two tuples use model order 5.6, 6. Each row is original, simple, hard.
+    {
+        "presentation":((1002,1206,1695,1712),(1002,1695,2175,3155),(267,554,757,1002,2675,3194)),
+        "algebra":((2417,),(),(246,555,1020,1712,3157)),
+        "reference":((),(),(981,)),
+        "interpretation":((2194,),(2194,),(969,2194)),
+        "miss":((246,976,3136),(734,1694,2436),(734,987,1695,1697,2673,3136)),
+    },
+    {
+        "presentation":((1206,1712),(1206,1695),(554,987,1695,2675)),
+        "algebra":((2417,),(2417,),(246,555,3157)),
+        "reference":((),(),(981,)),
+        "interpretation":((),(),(567,969)),
+        "miss":((506,528),(246,),(16,1002,2673)),
+    },
+)
+
+
+def perturb_sensitivity(archive,bootstrap=False):
+    """Retrospective annotation, only for the two pinned releases. No input to panel scores."""
+    kinds=("original","simple","hard")
+    rows=[[r for r in data if r["job"]["id"].startswith("perturb:")] for data in archive]
+    if any(len(group)!=213 or any("score" not in r for r in group)for group in rows):return
+    pin=signature(sorted((r["model"],r["job"]["id"],r["reply_hash"],r["score_hash"])
+                         for group in rows for r in group))
+    require(pin=="f4fbff6bf4f49051888a45061ffb16b235c1b50040c12ec21762c82484ba64c9",
+            "Retrospective annotations only apply to the original 426 answers")
+    data=[]
+    for model,group,notes in zip(MODELS,rows,PERTURB_AUDIT):
+        q={}
+        for r in group:
+            _,kind,n=r["job"]["id"].split(":")
+            key=(int(n),kinds.index(kind))
+            require(r["model"]==model and key not in q,"Expected paired archive order")
+            q[key]="credited" if r["score"]["correct"] else None
+        for reason,lists in notes.items():
+            for j,ids in enumerate(lists):
+                for n in ids:
+                    require(q[n,j] is None,"Annotation overlap or change in official grade")
+                    q[n,j]=reason
+        require(all(q.values()) and len(q)==213,"Unexplained miss")
+        print("Perturb annotations",model,{k:[sum(z==k and col==j for (_,col),z in q.items())
+              for j in range(3)]for k in sorted(set(q.values()))})
+        data.append(q)
+    require(data[0].keys()==data[1].keys(),"Missing matched answer")
+    fixed={"credited","presentation","algebra"}
+    excluded={513,567,969,981,2194}
+    for style,accept,omit in (("unaltered",{"credited"},set()),("equivalent",fixed,set()),
+                              ("equivalent plus reference",fixed|{"reference"},set()),
+                              ("equivalent, remove flagged triples",fixed,excluded)):
+        ids=sorted({n for n,_ in data[0]}-omit,key=str)
+        assert len(ids)==71-len(omit)
+        trials=[{n:tuple(int(q[n,j]in accept)for j in range(3))for n in ids}for q in data]
+        controls=[n for n in ids if all(all(t[n][:2])for t in trials)]
+        missed=sorted(n for n in controls if all(not t[n][-1]for t in trials))
+        print("Perturb sensitivity",style,len(ids),"joint controls",len(controls),"both hard misses",missed)
+        for model,t in zip(MODELS,trials):
+            eligible=[n for n in ids if all(t[n][:2])]
+            print("  ",model,"by form",list(map(sum,zip(*t.values()))),
+                  "all / controls",sum(t[n][2]for n in eligible),len(eligible),
+                  "hard gain and loss vs original",
+                  [sum(t[n][2]-t[n][0]==s for n in ids)for s in (1,-1)])
+        if bootstrap:
+            import numpy as np
+            x=np.array([[t[n][2]-t[n][0]for t in trials]for n in ids])
+            draws=np.random.default_rng(20261231).integers(0,len(x),(10000,len(x)))
+            s=100*x[draws].mean(axis=1)
+            print("  hard minus original",np.round(100*x.mean(axis=0),3).tolist(),
+                  "intervals",np.round(np.sort(s,axis=0)[[249,9749]].T,3).tolist())
+
+
+def triple_check(jobs,checks,bootstrap=False):
+    """Original, simple and hard variants remain one unit. No reading of model rationale."""
+    from statistics import mean
+    kinds=("original","simple","hard")
+    ids=sorted(u for u in jobs if u.startswith("perturb:"))
+    if not ids or not all(set(ids)<=b.keys()for b in checks):
+        return
+    groups=defaultdict(dict)
+    for u in ids:
+        _,k,n=u.split(":")
+        assert k in kinds and k not in groups[n]
+        groups[n][k]=u
+    matched=Counter()
+    all_rows=[]
+    for n,v in groups.items():
+        require(set(v)==set(kinds) and len({jobs[u]["cluster"]for u in v.values()})==1,"Triple split")
+        if not all(jobs[u]["compare"]for u in v.values()):continue
+        states=[tuple(int(b[v[k]]["correct"])for k in kinds)for b in checks]
+        all_rows.append(states)
+        for label,pred in (("all",lambda t:True),("both controls correct in both models",lambda t:all(t[:2]))):
+            if all(map(pred,states)):
+                matched[label,tuple(t[-1]for t in states)]+=1
+    assert len(all_rows)==71
+    for scope in sorted({s for s,_ in matched}):
+        print("Joint triples",scope,"both hard, 5.6 only, 6 only, neither",
+              [matched[scope,z]for z in ((1,1),(1,0),(0,1),(0,0))])
+    for idx,ref in ((0,"original"),(1,"simple")):
+        diffs=[[t[2]-t[idx]for t in states]for states in all_rows]
+        pct=[round(100*mean(v),3)for v in zip(*diffs)]
+        transfers=[dict(sorted(Counter(col).items()))for col in zip(*diffs)]
+        limits=None
+        if bootstrap:
+            import numpy as np
+            x=np.array(diffs,dtype=float)
+            a=np.random.default_rng(20261231).integers(0,len(x),(10000,len(x)))
+            samples=x[a].mean(axis=1)*100
+            samples=np.column_stack([samples,samples[:,1]-samples[:,0]])
+            limits=np.round(np.sort(samples,axis=0)[[249,9749]].T,3).tolist()
+        print("Hard minus",ref,"all matched families",len(diffs),pct,"changes",transfers,
+              "intervals by model and difference",limits)
+
+
+def split_task_gaps(target,label,metric,catalog,jobs,internal,external):
+    """Sensitivity to internal screening and case weights. External records do not change."""
+    from statistics import mean
+    from math import isclose
+    def avg(data):
+        require(data,"Empty split")
+        return tuple(map(mean,zip(*data.values())))
+    def equal_cluster(data,cluster):
+        grouped=defaultdict(dict)
+        for k,p in data.items():
+            grouped[cluster(k)][k]=p
+        return avg({name:avg(a) for name,a in grouped.items()}),len(grouped)
+    def gap(out,ins):
+        return [round((a-b)*100,3)for a,b in zip(out,ins)]
+    def level(x):
+        return [round(z*100,3)for z in x]
+    def mother(k):
+        return it.fr.cluster(catalog[k])
+    ext=avg(external)
+    internal_mean,ni=equal_cluster(internal,mother)
+    external_mean,ne=equal_cluster(external,lambda k:jobs[k]["cluster"])
+    parts=it.fr.partition(list(internal),lambda k:catalog[k]["split"])
+    require(set(parts)=={"development","heldout"},"Unexpected split")
+    dev,hold=parts["development"],parts["heldout"]
+    require(not set(map(mother,dev))&set(map(mother,hold)),"Cross-split family")
+    def subset(ids):return avg({k:internal[k]for k in ids})
+    d,h=subset(dev),subset(hold)
+    for a,b,m in zip(d,h,avg(internal)):
+        require(isclose((a*len(dev)+b*len(hold))/len(internal),m,abs_tol=1e-12),"Split means")
+    print("External sensitivity",target,label,metric,"outside",level(ext),"development",len(dev),
+          level(d),"heldout",len(hold),level(h),"gaps all/dev/held/equal-family",
+          gap(ext,avg(internal)),gap(ext,d),gap(ext,h),gap(external_mean,internal_mean),
+          "equal-family inside/outside",ni,ne,level(internal_mean),level(external_mean))
+    # Same source, principal judgment and number of options. Standardize to pooled
+    # internal frequencies only on cells present on both sides of the split.
+    def stratum(k):
+        r=catalog[k]
+        return r["source"],r["primary"],r["width"]
+    a,b=(it.fr.partition(ids,stratum)for ids in (dev,hold))
+    common=sorted(set(a)&set(b))
+    na,nb=(sum(len(g[k])for k in common)for g in (a,b))
+    if not common:
+        print("Unshared support",target,label,metric)
+        return
+    def standardized(g):
+        w={k:len(a[k])+len(b[k])for k in common}
+        cells={k:subset(g[k])for k in common}
+        return tuple(sum(w[k]*cells[k][j]for k in common)/(na+nb)for j in range(2))
+    sc,sh=standardized(a),standardized(b)
+    print("Split support",target,label,metric,"cells",len(common),"items",na,nb,"standardized dev/held",
+          level(sc),level(sh),"held minus dev",gap(sh,sc),"gaps",gap(ext,sc),gap(ext,sh))
+
+
 def paired_task_gaps(spec,rows,records,available,bootstrap=False):
     """Report only complete panels. Resample paired model contrasts within each study."""
     from statistics import mean
@@ -3576,6 +3849,7 @@ def paired_task_gaps(spec,rows,records,available,bootstrap=False):
     jobs=spec["jobs"]
     raw=[inherited(records[m])for m in MODELS]
     checks=[available[m]for m in MODELS]
+    triple_check(jobs,checks,bootstrap)
     def grouped(data,cluster):
         b=defaultdict(list)
         for k,(lo,hi)in data.items():
@@ -3633,6 +3907,7 @@ def paired_task_gaps(spec,rows,records,available,bootstrap=False):
             interval=percent((draws[249],draws[9749]))
         print("Paired gap",target,label,metric,"n",len(internal),len(external),"groups",len(i),len(e),
               "inside",percent(inside),"outside",percent(outside),"gaps,difference",percent(sep),"interval",interval)
+        split_task_gaps(target,label,metric,catalog,jobs,internal,external)
 
 
 def external_contrast(lock,records,bootstrap=False):
@@ -3641,6 +3916,7 @@ def external_contrast(lock,records,bootstrap=False):
     rows=lock["items"]
     require(len(rows)==600,"Complete internal selection needed")
     available={}
+    perturb_rows=[]
     called=set()
     for model in MODELS:
         require(len(records[model])==1200,"Complete internal result needed for both models")
@@ -3650,6 +3926,7 @@ def external_contrast(lock,records,bootstrap=False):
         spec,base,_=ext.load_study(None,model==it.SIX)
         require(spec["model"]==model and spec["effort"]==it.LEVEL,"External model mismatch")
         outside=ext.archive_rows(spec)
+        perturb_rows.append([r for r in outside if r["job"]["id"].startswith("perturb:")])
         require(not any(t.get("agent") in called for row in outside for t in
                         row.get("failures",[])+([row["reply"]] if "reply" in row else [])),
                 "Internal and external sessions overlap")
@@ -3663,6 +3940,7 @@ def external_contrast(lock,records,bootstrap=False):
         available[model]={u:v["score"] for (m,kind,u,_),v in checked.items()
                           if m==model and kind=="answer" and "score" in v}
     paired_task_gaps(spec,rows,records,available,bootstrap)
+    perturb_sensitivity(perturb_rows,bootstrap)
     left,right=[available[m] for m in MODELS]
     for name in ("m500","graph","chain","mc","ocw","aime25","aime26"):
         common=sorted(u for u in left.keys()&right.keys() if ext.name(u)==name)

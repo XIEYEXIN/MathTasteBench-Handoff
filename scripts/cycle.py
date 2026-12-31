@@ -753,7 +753,100 @@ def retention_frontier(edition):
             require((len(recent-low),len(recent-high))==(minimal,maximum),"Constant old item scores")
         print("Retirement ablation",edition,omit if len(omit)<=3 else "all inherited bonuses",
               "range at optimum",len(recent-low),len(recent-high))
-    return [len(recent-actual),minimal,maximum,len(recent-same),loss]
+    # This part still accepts no formal outcomes. Apply the same tie order to all four
+    # objectives. Preserve the actual new families, source margins and development screens.
+    achieved=targets({u:rows[u]for u in actual})
+    floors={**bounds,**achieved}
+    verify_choice(edition,rows,floors,actual)
+    strict=list(constraints(rows,floors))
+    relaxed=terms
+    terms=strict
+    require(added<=actual and len(terms)==len(relaxed),"Invalid support")
+    screen_weights={u:sum(w for k,w in merits(r,edition).items()
+                          if k in ("agreement","review","summary","screened_easy"))for u,r in rows.items()}
+    max_screen=sum(screen_weights[u]for u in optimum({u:-v for u,v in screen_weights.items()}))
+    quality_floor=({indices[u]:v for u,v in screen_weights.items()},max_screen,max_screen)
+    free_max=len(recent-optimum(keep))
+    fixed_max=len(recent-optimum(keep,[quality_floor]))
+    fixed_min=len(recent-optimum({u:-1 for u in recent},[quality_floor]))
+    print("Coverage capacity",edition,"observed",achieved,"maximum retirement",free_max,
+          "at best quality and screen",fixed_min,fixed_max)
+    require(fixed_min<=fixed_max<=free_max<=maximum,"Coverage ordering")
+    terms=relaxed
+    quality={"agreement","review","summary"}
+    rules={"current":None,"no-pair":{"paired","factor"},"quality+screen":quality|{"screened_easy"},
+           "quality":quality,
+           "floor+screen":quality|{"screened_easy"},"floor":quality,
+           "floor+screen+rotation":quality|{"screened_easy"}}
+    panels={}
+    for name,keys in rules.items():
+        terms=strict if name.startswith("floor")else relaxed
+        extra=[]
+        if name=="floor+screen+rotation":
+            extra=[quality_floor,({indices[u]:1 for u in recent},len(recent)-fixed_max,len(recent)-fixed_max)]
+        def points_for(r):
+            weights=merits(r,edition)
+            if keys is None:return sum(weights.values())
+            if name=="no-pair":return sum(x for k,x in weights.items()if k not in keys)
+            return sum(x for k,x in weights.items()if k in keys)
+        weights={u:points_for(r)for u,r in rows.items()}
+        panels[name]=[]
+        totals=set()
+        for i in range(9):
+            salt=edition if not i else "retirement-v1/"+str(i)+"/"+edition
+            tie={u:int(digest(salt+"/"+u)[:8],16)%1000 for u in rows}
+            cost={u:-1000000*weights[u]-tie[u]for u in rows}
+            z=optimum(cost,extra)
+            if name.startswith("floor"):
+                verify_choice(edition,rows,floors,z)
+            if name=="floor+screen+rotation":
+                require(len(recent-z)==fixed_max and sum(screen_weights[u]for u in z)==max_screen,
+                        "Coverage rotation changed the protected quality score")
+            if not i and name=="current":
+                require(z==actual,"Fixed incoming replay changed locked set")
+            totals.add(sum(weights[u]for u in z))
+            panels[name].append(z)
+        require(len(totals)==1,"Tie break altered merit score")
+    print("Replacement panel digest",edition,signature({k:[sorted(z)for z in v]for k,v in panels.items()}))
+    return rows,panels
+
+
+def describe_retirement(edition,rows,panels,prior,current):
+    """Post-selection sensitivity. No missing or counterfactual answers are imputed."""
+    chosen=panels["current"][0]
+    old={u for u,r in rows.items()if r["prior_number"]}
+    recent={u for u in old if int(rows[u]["first"].split(".")[1])>=2}
+    models={}
+    for m in MODELS:
+        a,b=inherited(prior[m]),inherited(current[m])
+        require(set(a)==old and set(b)==chosen and all(a[u]==b[u]for u in old&chosen),
+                "Unknown or changed inherited result")
+        models[m]={**a,**b}
+    def summary(z):
+        current_rows=[rows[u]for u in sorted(z)]
+        assert z-old==chosen-old and len(z)==600
+        out=[len(z-chosen),len(recent-z),sum(bool(r["paired_with"])for r in current_rows),
+             sum(bool(r["single_factor"])for r in current_rows),
+             sum((r["distance"]or 0)>=1000 for r in current_rows),
+             sum(r["chars"]>=5000 for r in current_rows),
+             sum(r["primary"]=="P"and r["route"]=="L"for r in current_rows),
+             sum(r["split"]=="heldout"for r in current_rows)]
+        for m in MODELS:
+            p=it.pair_counts(current_rows,models[m])
+            require(p["n"]==600 and not p["partial"],"Incomplete panel support")
+            out.extend([p["both"],p["original"]+p["rotated"],p["one"],p["invalid"]])
+        return list(map(int,out))
+    print("Replacement panel columns swapped, recent dropped, paired, single factor, distant, long,"
+          " P routes, held out, then both, singles, one, invalid for each model",list(MODELS))
+    base=[summary(z)for z in panels["current"]]
+    def span(values):
+        return [(min(v),sorted(v)[4],max(v))for v in zip(*values)]
+    for name,alternatives in panels.items():
+        result=[summary(z)for z in alternatives]
+        diffs=[[a-b for a,b in zip(p,q)]for p,q in zip(result,base)]
+        print("Replacement replay",edition,name,"original tie",result[0],"min/median/max",span(result))
+        print("Replacement matched changes",edition,name,span(diffs),"both by tie",
+              [[d[k]for d in diffs]for k in (8,12)])
 
 
 def entry_results(items,results):
@@ -3391,7 +3484,9 @@ def validate_release(log,parent,questions,records,verified,forms,seen,complete,r
         if detail and reselect:
             screen_frontier(population[0],limits(log),chosen)
             if int(edition.split('.')[1])>=3:
-                retention_frontier(edition)
+                rows,panels=retention_frontier(edition)
+                if all(not c["missing"] for c in counts.values()):
+                    describe_retirement(edition,rows,panels,records,updated)
         if detail and reselect and all(not c["missing"] for c in counts.values()):
             selection_study(edition,population[0],limits(log),chosen,records,updated)
         report(lock,now,counts,detail,bootstrap)
@@ -3739,6 +3834,125 @@ def screen_capacity(log,verified,forms,parent,questions):
               "minimum unfinished items needed",need)
 
 
+def estimate_probe():
+    """Development counterexample and repair. Never adds an item or response to a release."""
+    from itertools import combinations,permutations,product
+    from fractions import Fraction
+    from math import prod
+
+    def canonical(w):
+        return min(order[i:]+order[:i]for order in (w,w[::-1])for i in range(len(w)))
+    def old(a):
+        total=Fraction(a[0]-a[1]+a[2]-a[3]+a[4],2)
+        v=[total]
+        for x in a[:-1]:
+            v.append(x-v[-1])
+        assert min(v)>0 and v[-1]+v[0]==a[-1]
+        return v
+    # The five-edge example is from a development family. Tie the test to its exact proposals.
+    from re import findall
+    family,=(a for b in obj(path_for("5.4")/"iteration.json")["cohorts"]
+             for a in b["families"]if a["name"]=="neighborcaps")
+    assert family["split"]=="development" and family["gold"]=="CA"
+    for side,h in enumerate((22,24)):
+        groups=defaultdict(list)
+        maximum={}
+        assert str(h) in family["opening"][side]
+        for key,s in family["options"].items():
+            p,q,r=map(int,findall(r"\d+",s))
+            limits=(h,p,46-h,q,r)
+            groups[canonical(limits)].append(key)
+            v=old(limits)
+            z=old([1/x for x in v])
+            coeff=z[1:]+z[:1]
+            assert all(coeff[i-1]+coeff[i]==1/v[i]for i in range(5))
+            assert sum(x*y for x,y in zip(coeff,limits))==5
+            assert prod(v).denominator==1
+            maximum[key]=int(prod(v))
+        winners=[s for s in maximum if maximum[s]<170000]
+        assert winners==[family["gold"][side]]
+        duplicates=[sorted(a)for a in groups.values() if len(a)>1]
+        assert duplicates==([["A","B"]]if side==0 else [])
+        print("Prior caps",h,"equivalent choices",duplicates,"exact maxima",maximum)
+
+    # Every proposed proof supplies nine multiplicative bounds on the same positive variables.
+    labels="abcdefghi"
+    actions={"A":"adebfgich","B":"abgfcehdi","C":"aehbigcdf"}
+    def edges(order):
+        return {frozenset((i,j))for i,j in zip(order,order[1:]+order[:1])}
+    graphs={a:edges(o)for a,o in actions.items()}
+    assert all("".join(sorted(o))==labels for o in actions.values())
+    assert all(len(g&h)==1 for g,h in combinations(graphs.values(),2))
+    assert not set.intersection(*graphs.values())
+    # Independent finite check with exponents in {-1,0,1}. When a test fails,
+    # exactly one ternary assignment violates the goal and all nine entries matter.
+    admissible={}
+    for order in actions.values():
+        at=[labels.index(k)for k in order]
+        tested_edges=list(zip(at,at[1:]+at[:1]))
+        admissible[order]=[z for z in product((-1,0,1),repeat=9)
+                           if all(z[i]+z[j]<=0 for i,j in tested_edges)]
+    orbits=set()
+    exceptions=set()
+    gold=[]
+    tested=0
+    for x,y in product(range(2),repeat=2):
+        w=dict(zip(labels,[(31,21)[x],(21,31)[x],(30,19)[y],(19,30)[y],20,25,18,22,23]))
+        assert sum(w.values())==209
+        winners=[]
+        for key,o in actions.items():
+            g=graphs[key]
+            a=tuple(w[i]for i in o)
+            orbits.add(canonical(a))
+            # Twice each exponent in the multiplicative certificate.
+            b=[sum((-1)**k*a[(r+1+k)%9]for k in range(9))for r in range(9)]
+            assert all(b[i-1]+b[i]==2*a[i]for i in range(9))
+            diff={}
+            for size in range(1,10):
+                for ss in combinations(labels,size):
+                    s=frozenset(ss)
+                    if any(e<=s for e in g):continue
+                    adj=set.union(*[set(e)-s for e in g if e&s])
+                    diff[ss]=sum(w[i]for i in s)-sum(w[j]for j in adj)
+                    if size<=3:assert diff[ss]<0
+                    else:assert size==4 and len(adj)==5
+            assert len(diff)==75 and all(v!=0 for v in diff.values())
+            violating=[s for s,v in diff.items() if v>0]
+            assert len(violating)==(0 if min(b)>0 else 1)
+            if not violating:
+                winners.append(key)
+                for e in g:
+                    # Deleting just this edge leaves an 8-edge path. Set its endpoints to two.
+                    i=next(k for k in range(9)if frozenset((o[k-1],o[k]))==e)
+                    v={o[(i+k)%9]:(-1)**k for k in range(9)}
+                    assert all(sum(v[j]for j in h)==2*int(h==e)for h in g)
+                    assert sum(w[j]*v[j]for j in labels)==b[i-1]>0
+                    tested+=1
+            else:
+                s,=violating
+                v={j:(1 if j in s else -1)for j in labels}
+                assert all(sum(v[j]for j in e)<=0 for e in g)
+                assert sum(w[j]*v[j]for j in labels)==diff[s]==-min(b)==3
+                exceptions.add(s)
+            print("Estimate",x,y,key,"min twice edge exponent",min(b),"independent-set margins",
+                  [max(v for s,v in diff.items()if len(s)==k)for k in range(1,5)],
+                  "violating support",["".join(s)for s in violating])
+        assert len(winners)==1
+        verdict={}
+        for order,directions in admissible.items():
+            bad=[z for z in directions if sum(w[i]*u for i,u in zip(labels,z))>0]
+            assert len(bad)<=1 and all(0 not in z for z in bad)
+            verdict[order]=not bad
+        for perm in permutations(actions):
+            selection=[i for i,k in enumerate(perm) if verdict[actions[k]]]
+            assert len(selection)==1 and perm[selection[0]]==winners[0]
+        gold+=winners
+    assert len(orbits)==12 and len(exceptions)==8 and tested==36
+    assert "".join(gold)=="BAAC"
+    print("Development estimate only",len(orbits),"orbits",len(exceptions),
+          "distinct witnesses",tested,"single deletions","keys","".join(gold))
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version",default="5.2")
@@ -3758,7 +3972,12 @@ def main():
     parser.add_argument("--inner",action="store_true",help="Replay only the separate 5.5 development contrast")
     parser.add_argument("--private-replay",type=Path,help="Recheck public choices against original local run folders")
     parser.add_argument("--private-ledger",type=Path,help="Recompute public categorical notes from a full local ledger")
+    parser.add_argument("--estimate-probe",action="store_true",help="Run the development estimate and symmetry checks")
     a=parser.parse_args()
+    if a.estimate_probe:
+        require(not any(v for k,v in vars(a).items()if k not in ("version","estimate_probe")),
+                "Use estimate check on its own")
+        return estimate_probe()
     if a.private_ledger:
         require(not any(v for k,v in vars(a).items()if k not in ("version","private_ledger")),
                 "Separate ledger recheck")

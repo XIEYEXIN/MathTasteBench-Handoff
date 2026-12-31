@@ -315,6 +315,102 @@ def last_explicit_paper_choice(raw):
     return choice if choice in list("ABCDE") else None
 
 
+PAPER_MONTHS=("202511","202512","202601","202602","202603","202604","202605","202606")
+PAPER_FILES="c5a64ce9f14d31e4c124254d4a0528e65a20882c0ea56680ff6fffe03586cd72"
+STRONGER="a788cf50b06ecec06bc039d7399ab4a40b3e0da3c5fcb0efd55be295727a6af2"
+
+
+def phrase_rule(options):
+    """Only the exact option texts after the fixed shuffle. Chosen on February data."""
+    cue=[k for k,t in options.items()if digest(t)==STRONGER]
+    return (cue[0],True) if cue else (next(iter(options)),False)
+
+
+def paper_counterexample(row):
+    """February no. 9. Exact-size and up-to-size homogeneity disagree on a path."""
+    from itertools import permutations,combinations
+    require(signature(row["mcq"])=="8b3a81789cb99cc58363c0212303a159659fa8823d8889e12630bbfc820c8932"
+            and row["no"]==9,"Different graph question")
+    vertices=tuple(range(3))
+    def same(x,y):
+        return all((abs(a-b)==1)==(abs(c-d)==1)for (a,b),(c,d)in
+                   zip(combinations(x,2),combinations(y,2)))
+    autos=[p for p in permutations(vertices)if same(vertices,p)]
+    require(len(autos)==2,"Path automorphisms")
+    def set_hom(n):
+        return all(any({p[i]for i in x}==set(y)for p in autos)
+                   for x in combinations(vertices,n)for y in permutations(vertices,n)if same(x,y))
+    def extension(n):
+        return all(any(tuple(p[i]for i in x)==y for p in autos)
+                   for x in combinations(vertices,n)for y in permutations(vertices,n)if same(x,y))
+    require(set_hom(2) and not set_hom(1) and not extension(2) and not extension(1)
+            and not any((p[0],p[1])==(1,0)for p in autos),"Exact-size witness")
+    print("LMB Feb 9, three-vertex path, set on 2, set on 1, extension on 2",
+          set_hom(2),set_hom(1),extension(2))
+
+
+def paper_months(root):
+    """A deterministic text-only diagnostic. All months were already public at discovery."""
+    import json,re
+    archive={}
+    hashes=[]
+    for month in PAPER_MONTHS:
+        path=root/("lm-"+month+".json")
+        if path.exists():
+            cached=obj(path)
+            require(("/"+LMB+"/data/"+month+"/qa_"+month+"_final.json")in cached["url"],"Version")
+            rows=cached["data"]
+        else:
+            path=root/"data"/month/("qa_"+month+"_final.json")
+            rows=json.loads(path.read_text("utf8"))
+        archive[month]=rows
+        hashes.append([month,digest(json.dumps(rows,ensure_ascii=False,separators=(",",":")))])
+    require(signature(hashes)==PAPER_FILES and hashes[3][1]==TOPICS["lmb"][1],"Changed monthly archive")
+    paper_counterexample(archive["202602"][8])
+    total=Counter()
+    links=Counter()
+    discovery={re.sub(r"v\d+$","",r["paper_link"].split("/")[-1])for r in archive["202602"]}
+    other=Counter()
+    for month,rows in archive.items():
+        counts=Counter()
+        for i,row in enumerate(rows):
+            paper=re.sub(r"v\d+$","",row["paper_link"].split("/")[-1])
+            links[paper]+=1
+            choices=display("lmb:"+str(i),row)
+            visible={k:z["text"]for k,z in choices.items()}
+            answer,trigger=phrase_rule(visible)
+            target=row["mcq"]["correct_choice"]["label"]
+            hit=choices[answer]["label"]==target
+            counts.update(total=1,signal=int(trigger),hit=int(hit),signal_hit=int(trigger and hit),
+                          first=int(choices["A"]["label"]==target),matches_feb=int(paper in discovery),
+                          only_in_target=int(digest(row["mcq"]["correct_choice"]["text"])==STRONGER))
+        counts["uniform_if_absent_x5"]=5*counts["signal_hit"]+counts["total"]-counts["signal"]
+        print("Paper text rule",month,dict(counts))
+        total.update(counts)
+        if month!="202602":
+            other.update(counts)
+    print("Paper diagnostic only, seven other releases",dict(other))
+    print("Paper diagnostic only, all releases",dict(total),"papers",len(links),"repeated",sum(links.values())-len(links))
+
+
+def paper_split(index,data):
+    panels=defaultdict(Counter)
+    for (_,kind,u,_),row in index.items():
+        if kind!="answer" or name(u)!="lmb" or "score"not in row:
+            continue
+        task=data[u]
+        marks=display(u,task)
+        pred,active=phrase_rule({k:z["text"]for k,z in marks.items()})
+        block=panels["replacement"if active else "ordinary"]
+        block.update(n=1,rule_hit=int(topic_result(u,task,pred)["correct"]))
+        choice=last_explicit_paper_choice(x.valid_text(row["reply"]))
+        for typ,outcome in (("archived",row["score"]),("explicit",topic_result(u,task,choice or ""))):
+            for field in ("parsed","correct","weaker"):
+                block[typ+"_"+field]+=int(outcome[field])
+    for tag,scores in sorted(panels.items()):
+        print("Paper split diagnostic only",tag,dict(scores))
+
+
 def paper_format_diagnostic(index,data):
     """Inspect display labels before and after a more restrictive extraction. Original ledger is untouched."""
     read_choice=last_explicit_paper_choice
@@ -1391,6 +1487,7 @@ def geometry_screen(root):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--geometry-cache",type=Path,help="Audit the local non-model DDAR pilot only")
+    ap.add_argument("--paper-cache",type=Path,help="Check the option-text rule on the eight pinned monthly files only")
     for field in ("root","math-python","library","perturb-library","lean","mathlib"):
         ap.add_argument("--"+field,type=Path)
     ap.add_argument("--detail",action="store_true")
@@ -1401,6 +1498,9 @@ def main():
     ap.add_argument("--construct-layout",action="store_true",help="Check unparsed arrays and explicit repetition counts offline")
     ap.add_argument("--require",nargs="+",default=[])
     args=ap.parse_args()
+    if args.paper_cache:
+        require(not any(v for k,v in vars(args).items() if k!="paper_cache"),"Separate from model scores")
+        return paper_months(args.paper_cache)
     if args.geometry_cache:
         require(not any(v for k,v in vars(args).items()if k!="geometry_cache"),"Separate from model scores")
         return geometry_screen(args.geometry_cache)
@@ -1415,6 +1515,7 @@ def main():
         if args.root:
             graph_reply_profile(args.root,index)
             paper_format_diagnostic(index,data)
+            paper_split(index,data)
         if args.luna6:
             paired_panels(manifest,base,index,data,args.root,args.bootstrap)
     if args.construct_layout:

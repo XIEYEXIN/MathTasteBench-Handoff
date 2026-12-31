@@ -1926,6 +1926,7 @@ def inner_replay(log,votes,answers,seen,*,verbose=False,complete=False,bootstrap
                   dict(Counter(v.get("risk")for arr in votes2.values()for v in arr)))
             print("Inner blind concerns",[u for u,n in counts.items()if n<2])
             inspect_inner_objections(db)
+            inspect_ticket_policies(log,db)
         if all(len(scores.get(u,{}))==2 for u in db):
             views=("full","short","neutral","trim")
             ready=all(len(answers.get((u,v),{}))==2 for u in db for v in views)
@@ -2037,6 +2038,114 @@ def inspect_inner_objections(db):
     print("Common prefix, extensions to Fixed and South by removed blocks",steps)
 
 
+def inspect_ticket_policies(log,db):
+    """Test a shortcut in claimwindows and a development-only replacement on the same source."""
+    from itertools import permutations,product
+    from fractions import Fraction
+    a,=[a for g in log["cohorts"]for a in g["families"]if a["name"]=="claimwindows"]
+    edited=db["next-claimwindows-0"][0]
+    require(a["split"]=="development" and a["opening"]==edited["opening"] and a["options"]==edited["options"]
+            and "days 4 and 6 are 1 and 3" in it.card(a,0)["prefix"]
+            and "days 4 and 6 are 3 and 1" in it.card(edited,0)["prefix"],
+            "Ticket settings")
+    original=tuple(tuple(s.removeprefix("Reserve ").removesuffix(".").split(" and "))
+                   for _,s in sorted(a["options"].items()))
+    assert original==(("23567","12346"),("23456","12357"),("12457","12367"))
+    revision=(("12457","23467"),("12346","12567"),("23457","12567"))
+
+    def values(d,w,words):
+        # Record the win numerator for all four remaining inventories with no active claim.
+        # With a live claim add q, the weight of the entirely unsuccessful suffix.
+        q=1
+        full=(0,)*4
+        priorities=[full,full]
+        calendar={full}
+        for i in reversed(range(len(w))):
+            p=w[i]
+            valid=[1<<j for j,a in enumerate(words)if str(i+1) in a]
+            def update(v,order=None):
+                def success(mask):
+                    reward=[q+v[mask^u] for u in (valid if order is None else order) if u&mask]
+                    if order is None:
+                        return max(reward+[v[mask]])
+                    return reward[0] if reward else v[mask]
+                return tuple((d-p)*v[s]+p*success(s) for s in range(4))
+            # One ordered subset per day. Its first unspent entry is mandatory, else pass.
+            # Preserve a whole vector per suffix. Separate coordinate maxima would
+            # secretly let the calendar observe the remaining inventory.
+            orders=[a for k in range(len(valid)+1)for a in permutations(valid,k)]
+            calendar={update(v,order)for v in calendar for order in orders}
+            for j in (0,1):
+                order=sorted(valid,reverse=bool(j)) if i>=2 else []
+                priorities[j]=update(priorities[j],order)
+            if d==20 and w==(3,1,3,8,2,1,6) and words==revision[0] and i<=1:
+                pay={s:{k:full[s^k]+(q if k else 0) for k in [0]+valid if not k or s&k}
+                     for s in (3,2)}
+                print("Ticket day",i+1,"payoffs by inventory, action",pay)
+            full=update(full)
+            q*=d-p
+        best=max(v[3]for v in calendar)
+        simple=max(v[3]for v in priorities)
+        assert simple<=best<=full[3]
+        return full[3],best,simple
+
+    for d,menu,limit,expected in ((8,original,Fraction(13,20),"CABC"),
+                                  (20,revision,Fraction(329,500),"ABCA")):
+        for i,(u,v)in enumerate(product(range(2),repeat=2)):
+            x,y=((3-2*u,3-2*v) if d==8 else (3-u,8-7*v))
+            w=((1,1,x,y,4-x,4-y,2) if d==8 else (3,1,x,y,5-x,9-y,6))
+            rows=[values(d,w,t) for t in menu]
+            winners=[s for s,row in zip("ABC",rows) if row[0]>=limit*d**7]
+            assert winners==[expected[i]]
+            if d==8:
+                assert (a if v else edited)["gold"][u]==expected[i] and max(r[2]for r in rows)>=limit*d**7
+            else:
+                assert max(r[1]for r in rows)<limit*d**7
+            assert len({values(d,w[:3],t)[0]for t in menu})==1
+            assert all((d-w[6])*values(d,w[:6],t)[0]+w[6]*d**6>=limit*d**7 for t in menu)
+            print("Ticket plans",w,"optimal/calendar/fixed from day 3",rows)
+
+
+def grid_label_contrasts(families):
+    """Reverse gold labels on parallel edges of a whole family, preserving order and actions.
+
+    Descriptive sensitivity analysis only. The two batches were not randomly assigned.
+    """
+    from itertools import product
+    cells=list(product((0,1),repeat=2))
+    nets={}
+    for axis,edge in enumerate(("opening","middle")):
+        deltas=[]
+        for _,group in sorted(families.items()):
+            # Each of the eight endpoints contributes +1 for its own key, -1 for
+            # the neighbour's, and 0 for third choices and invalid responses.
+            change=0
+            for x,y in cells:
+                key,answers=group[x,y]
+                opposite=group[x^(axis==0),y^(axis==1)][0]
+                assert key!=opposite and len(answers)==2
+                change+=sum((a==key)-(a==opposite) for a in answers)
+            deltas.append(change)
+        nets[edge]=deltas
+        # Every sign vector gets the same weight, including signs for ties.
+        totals=Counter({0:1})
+        for d in deltas:
+            nxt=Counter()
+            for subtotal,m in totals.items():
+                for signed in (-d,d):
+                    nxt[subtotal+signed]+=m
+            totals=nxt
+        observed=sum(deltas)
+        above=sum(m for s,m in totals.items() if s>=observed)
+        assert len(deltas)==12 and sum(totals.values())==4096 and totals[observed]>0
+        print("Grid label contrast",edge,observed,"/ 96",deltas,
+              "at least observed",above,"/ 4096",
+              "omit any one",observed-max(deltas),observed-min(deltas),"/ 88")
+    joint=Counter((a>0,b>0) for a,b in zip(nets["opening"],nets["middle"]))
+    print("Grid family positive opening/middle",dict(sorted(joint.items())))
+    return {edge:sum(deltas) for edge,deltas in nets.items()}
+
+
 def intervention_grid(log,db,answers,scores):
     """Diagnostics for the registered 12-family two-by-two change. Never modifies grading."""
     from itertools import product
@@ -2093,8 +2202,10 @@ def intervention_grid(log,db,answers,scores):
                     bounds[edge,"observed"]+=int(x==a)+int(y==b)
                     bounds[edge,"swapped"]+=int(x==b)+int(y==a)
         print("Intervention grid",k,n,"same cells passed",common,"stable",stable)
+    nets=grid_label_contrasts(families)
     for edge in ("opening","middle"):
         counts={s:v for (e,s),v in bounds.items()if e==edge}
+        assert nets[edge]==counts["observed"]-counts["swapped"]
         assert counts["observed"]==overall["total"] and sum(t for k,t in counts.items()
                    if k not in ("observed","swapped"))==48
         print("Grid adjacent cells",edge,"48 edges, 96 endpoints",counts)

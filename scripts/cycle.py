@@ -612,6 +612,13 @@ def structural(log,verified,base,cards,forms,*,capacity=False):
                     summary_votes=sv,route_votes=rv,summary=sv=="YY",
                     route=rv[0] if len(set(rv))==1 and rv[0]!="?" else None)
                 questions[uid]=q
+    if log["version"]=="5.5":
+        probes=edited_premises(log,False)
+        for row in rows.values():
+            if row["prior_number"]:
+                continue
+            changed,far=probes.get(row["template"],(False,False))
+            row.update(inner_switch=changed,inner_distant=changed and far)
     return rows,questions,panels
 
 
@@ -699,6 +706,11 @@ def constraints(rows,bounds):
         yield cnt(lambda r:not r["prior_number"] and r["primary"]==k,n,150)
     for s,n in bounds.get("new_source",{}).items():
         yield cnt(lambda r:not r["prior_number"] and r["source"]==s,n,it.SIZES[s])
+    if "inner" in bounds:
+        for field,thirds in bounds["inner"].items():
+            require(field in ("inner_switch","inner_distant") and thirds in (1,2,3),
+                    "Unknown intervention target")
+            yield {i:3*int(r[field])-thirds for i,r in enumerate(seq) if not r["prior_number"]},0,1800
     if "exclude_ids" in bounds:
         forbid=set(bounds["exclude_ids"])
         require(forbid<=rows.keys(),"Unknown format exclusion")
@@ -818,7 +830,7 @@ def recover_proof(a, destination):
     row=json.loads(data)
     meta=row["metadata"]
     content=row["messages"][-1]["content"]
-    if not (meta["data_type"]==ref["data_type"]=="proof" and row["source"]=="AoPS" and meta["problem_idx"]==a["problem_id"] and row["uuid"]==a["trajectory_key"] and
+    if not (meta["data_type"]==ref["data_type"] in ("proof","refinement") and row["source"]=="AoPS" and meta["problem_idx"]==a["problem_id"] and row["uuid"]==a["trajectory_key"] and
             meta["problem"]==a["origin_text"] and hashlib.sha256(content.encode()).hexdigest()==a["sha256"]):
         raise ValueError("Data and proof identifiers disagree")
     record=dict(uuid=row["uuid"],source=row["source"],metadata={k:meta[k]for k in
@@ -845,7 +857,7 @@ def proof_cache(a, restore=False, check=False):
         return
     base=ROOT.parent.parent/"tmp/five31/nemo/verified"
     require(re.fullmatch("[a-f0-9]{64}",key) and ref["file"]=="../tmp/five31/nemo/verified/"+key+".jsonl.gz"
-            and ref["row_zero_based"]==0 and ref["data_type"]=="proof","Invalid proof address")
+            and ref["row_zero_based"]==0 and ref["data_type"] in ("proof","refinement"),"Invalid proof address")
     path=base/(key+".jsonl.gz")
     if restore and not path.is_file():
         recover_proof(a,base)
@@ -856,7 +868,7 @@ def proof_cache(a, restore=False, check=False):
                 and row["revision"]=="bdfde42d2d75c5f8fcc3e295bc150b15b42eaf17"
                 and row["license"]=="cc-by-4.0" and ref["license"]=="CC BY 4.0"
                 and all(row[k]==ref[k]for k in ("revision","shard","byte_start","byte_end","record_sha256"))
-                and rec["metadata"]["data_type"]=="proof" and rec["source"]=="AoPS"
+                and rec["metadata"]["data_type"]==ref["data_type"] and rec["source"]=="AoPS"
                 and rec["metadata"]["problem_idx"]==a["problem_id"] and rec["uuid"]==a["trajectory_key"]
                 and rec["metadata"]["problem"]==a["origin_text"] and len(rec["messages"])==1
                 and digest(rec["messages"][0]["content"])==a["sha256"],"Invalid proof cache")
@@ -928,6 +940,7 @@ def edited_premises(log,verbose):
     from itertools import permutations
     cards={a["name"]:a for g in log["cohorts"] for a in g["families"]}
     summary=Counter()
+    verified={}
     require(signature(log["comparisons"][0]["interventions"])==
             "d5648cce68772fec15630eaeb189096298b109abb06ac9fc05f4f5dbc39dafb0","Interventions")
     for scan in log["comparisons"]:
@@ -968,12 +981,14 @@ def edited_premises(log,verbose):
             else:
                 summary["ambiguous"]+=1
             left,right=map(min,zip(*margins))
+            verified[name]=(unique and k==2,min(left,right)>=1000)
             summary.update(n=1,forced=k,far_both=int(min(left,right)>=1000),
                            far_suffix=int(right>=1000))
             if verbose:
                 print("Inner premise",name,a["gold"],["".join(sorted(s))for s in keys],left,right)
     if verbose:
         print("Inner premises",dict(summary))
+    return verified
 
 
 def validate_iteration(log,identity,seen,cache=None,strict=False,exhaustive=False,preview=False):
